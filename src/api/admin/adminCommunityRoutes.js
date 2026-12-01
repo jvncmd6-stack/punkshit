@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import crypto from 'crypto';
-import { db } from '../../database/db.js';
+import { InlineKeyboard } from 'grammy';
+import { ENV } from '../../config/env.js';
+import { db, addFeed } from '../../database/db.js';
 import { requireUser } from '../../middlewares/authTma.js';
-import { broadcastToTelegram, escHtml } from '../../services/syncEngine.js';
+import { getBot, broadcastToTelegram, buildMiniAppUrl, escHtml } from '../../services/syncEngine.js';
 import { isAdminUser, isOwnerUser, logAudit } from './adminHelpers.js';
 
 export const adminCommunityRouter = Router();
@@ -151,13 +153,33 @@ adminCommunityRouter.post('/admin/menfess/review', requireUser, async (req, res)
   db.prepare('UPDATE menfess SET status = ? WHERE id = ?').run(status, id);
 
   if (status === 'approved') {
-    await broadcastToTelegram({
-      target: 'both',
-      text: `<b>KOTAK RAHASIA (${escHtml(mf.category.toUpperCase())})</b>\n\n<i>"${escHtml(mf.text)}"</i>`,
-      buttonText: 'KIRIM MENFESS',
-      startParam: 'kotak',
-      feedText: `Menfess baru di kategori ${mf.category}.`
-    });
+    addFeed(`Menfess baru di kategori ${mf.category}.`);
+
+    const bot = getBot();
+    const menfessCh = ENV.MENFESS_CHANNEL_ID || process.env.MENFESS_CHANNEL_ID;
+    const targets = [...new Set([menfessCh, ENV.GROUP_ID].filter(Boolean))];
+
+    if (bot && targets.length) {
+      const appUrl = buildMiniAppUrl('kotak');
+      const kb = /^https?:\/\//i.test(appUrl)
+        ? new InlineKeyboard().url('💌 KIRIM MENFESS', appUrl)
+        : undefined;
+
+      const msgText =
+        `<b>KOTAK RAHASIA (${escHtml(mf.category.toUpperCase())})</b>\n\n` +
+        `<i>"${escHtml(mf.text)}"</i>`;
+
+      for (const chatId of targets) {
+        try {
+          await bot.api.sendMessage(chatId, msgText, {
+            parse_mode: 'HTML',
+            reply_markup: kb
+          });
+        } catch (err) {
+          console.error(`[Menfess Broadcast Error -> ${chatId}]:`, err.message);
+        }
+      }
+    }
   }
 
   const pendingMenfess = db.prepare("SELECT * FROM menfess WHERE status = 'pending' ORDER BY created_at ASC LIMIT 30").all();
