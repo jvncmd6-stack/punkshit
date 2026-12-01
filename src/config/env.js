@@ -11,15 +11,16 @@ for (const key of REQUIRED) {
 }
 
 const DATA_DIR = path.resolve(process.env.DATA_DIR || './data');
-const DEFAULT_CHANNEL = process.env.CHANNEL_ID.trim();
+const INFO_CH = process.env.CHANNEL_ID.trim();
 
 export const ENV = {
   PORT: Number(process.env.PORT) || 3000,
   BOT_TOKEN: process.env.BOT_TOKEN.trim(),
   GROUP_ID: process.env.GROUP_ID.trim(),
-  CHANNEL_ID: DEFAULT_CHANNEL,
-  INFO_CHANNEL_ID: (process.env.INFO_CHANNEL_ID || process.env.PROMOTE_CHANNEL_ID || DEFAULT_CHANNEL).trim(),
-  MENFESS_CHANNEL_ID: (process.env.MENFESS_CHANNEL_ID || DEFAULT_CHANNEL).trim(),
+  GROUP_URL: (process.env.GROUP_URL || '').trim(),
+  CHANNEL_ID: INFO_CH,
+  CHANNEL_URL: (process.env.CHANNEL_URL || '').trim(),
+  MENFESS_CHANNEL_ID: (process.env.MENFESS_CHANNEL_ID || INFO_CH).trim(),
   WEBAPP_URL: process.env.WEBAPP_URL.trim(),
   MINIAPP_LINK: process.env.MINIAPP_LINK.trim(),
   OWNER_IDS: (process.env.OWNER_IDS || '')
