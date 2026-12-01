@@ -56,14 +56,12 @@
     var hasShield = Number(u.streakShield || u.streak_shield || 0) > 0;
     var onlineList = S.onlineUsers || [];
 
-    // Misi Kolektif Satu Markas (Anti-CDC: semua warga gabung dalam 1 target markas)
     var totalOnlineCred = onlineList.reduce(function (acc, w) {
       return acc + (Number(w.cred) || 0);
     }, Number(u.cred) || 0);
     var collectiveTarget = Math.max(500, Math.ceil((totalOnlineCred + 120) / 500) * 500);
     var pct = Math.min(100, Math.round((totalOnlineCred / collectiveTarget) * 100));
 
-    // Avatar strip warga aktif
     var onlineStrip = '';
     if (onlineList.length) {
       onlineStrip =
@@ -77,7 +75,7 @@
             }).join('') +
             '<span style="font-size:11.5px;color:#94a3b8;margin-left:2px">' + onlineList.length + ' aktif</span>' +
           '</div>' +
-          '<button class="pill" style="background:rgba(56,189,248,.18);color:#7DD3FC;font-size:11px;font-weight:700" data-act="mk-greet">👋 Sapa Markas</button>' +
+          '<button class="pill" style="background:rgba(56,189,248,.18);color:#7DD3FC;font-size:11px;font-weight:700" data-act="mk-greet">👋 Sapa Semua</button>' +
         '</div>';
     }
 
@@ -93,7 +91,6 @@
         }).join('') +
       '</div>';
 
-    // Filter Kabar Tongkrongan
     var feedFilter = S.curTab.markasFeed || 'all';
     var allFeed = Array.isArray(S.feed) ? S.feed : [];
     var filteredFeed = allFeed.filter(function (f) {
@@ -129,7 +126,6 @@
       : '<div class="rw"><small>Belum ada kabar di kategori ini cuy. Yuk bikin keramaian di markas!</small></div>';
 
     return (
-      // Hero Card Markas
       '<div class="grp" style="margin-bottom:14px;background:radial-gradient(circle at 90% 10%,rgba(56,189,248,.22),transparent 55%),linear-gradient(145deg,#132240,#0b1222);border:1px solid rgba(96,165,250,.28)">' +
         '<div style="padding:14px">' +
           '<div class="rw" style="padding:0;border:none">' +
@@ -145,7 +141,6 @@
         '</div>' +
       '</div>' +
 
-      // Absen Harian Banner
       '<div class="grp" style="margin-bottom:14px;border:1px solid ' + (done ? 'rgba(255,255,255,.08)' : 'rgba(52,199,89,.35)') + '">' +
         '<div class="rw">' +
           '<div>' +
@@ -156,7 +151,6 @@
         '</div>' +
       '</div>' +
 
-      // Quick Stats Grid (2x2)
       '<div class="gg" style="margin-bottom:14px">' +
         '<div class="gc" style="align-items:flex-start;padding:12px 14px;cursor:pointer" data-act="app" data-id="kas">' +
           '<small>SALDO PSC</small><b style="font-size:20px;color:var(--yel)">' + (u.psc || 0) + '</b>' +
@@ -172,7 +166,6 @@
         '</div>' +
       '</div>' +
 
-      // Soliditas Satu Markas (Anti-CDC: Semua warga patungan dalam satu bar)
       '<div class="grp" style="margin-bottom:14px;padding:12px 14px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
           '<b style="font-size:13px">🤝 Soliditas Satu Markas</b>' +
@@ -184,7 +177,6 @@
         '<small style="display:block;margin-top:6px;color:#94a3b8">Satu tongkrongan satu barisan—kumpulin Street Cred barengan buat naikin pamor markas!</small>' +
       '</div>' +
 
-      // Pintasan Cepat Markas
       '<h3 class="gh">PINTASAN CEPAT</h3>' +
       '<div class="chips" style="margin-bottom:14px">' +
         '<button class="chip" data-act="app" data-id="lapakwarga">🏪 Lapak Warga</button>' +
@@ -195,7 +187,6 @@
         '<a class="chip" href="' + C.esc(CFG.GROUP_URL) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">💬 Grup Tele</a>' +
       '</div>' +
 
-      // Live Activity Feed Timeline dari Mas Raka
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
         '<h3 class="gh" style="margin:0">KABAR TONGKRONGAN</h3>' +
         '<button class="pill" style="font-size:11px" data-act="mk-refresh-feed">🔄 Segarkan</button>' +
@@ -256,12 +247,14 @@
     } else if (act === 'mk-greet') {
       t.disabled = true;
       try {
-        await API.post('/api/social/greet', {});
-        C.notify('Mas Raka', '→ Grup Markas 👋', 'Sapaan hangat lo udah dikirim ke tongkrongan!');
+        var gRes = await API.post('/api/social/greet', { mode: 'all', broadcast: true });
+        if (gRes && gRes.feed) S.feed = gRes.feed;
+        updateDynamicIsland();
+        C.notify('Mas Raka', '→ Grup Markas 👋', (gRes && gRes.message) || 'Sapaan massal lo udah dikirim ke seluruh warga markas!');
       } catch (err) {
-        C.notify('Mas Raka', 'Sabar Cuy', err.message);
+        C.notify('Mas Raka', 'Info Sapa', err.message);
       } finally {
-        setTimeout(function () { t.disabled = false; }, 3000);
+        t.disabled = false;
       }
     } else if (act === 'mk-feed-tab') {
       S.curTab.markasFeed = t.getAttribute('data-tab') || 'all';
