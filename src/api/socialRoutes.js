@@ -70,9 +70,52 @@ socialRouter.get('/rules-help', (req, res) => {
   });
 });
 
-// POST /api/social/greet -> Sapa warga lain (Jalur pribadi ke PC penerima + log feed WebApp)
+// POST /api/social/greet -> Sapa semua warga aktif (Markas) ATAU sapa personal (App Warga)
 socialRouter.post('/social/greet', requireUser, async (req, res) => {
-  const targetId = String(req.body?.targetUserId || '');
+  const targetId = String(req.body?.targetUserId || '').trim();
+  const isBroadcastAll = req.body?.mode === 'all' || Boolean(req.body?.broadcast) || !targetId;
+
+  if (isBroadcastAll) {
+    const activeCutoff = Date.now() - 30 * 60 * 1000;
+    const onlineUsers = db.prepare(`
+      SELECT id, name, username
+      FROM users
+      WHERE id != ? AND COALESCE(is_frozen, 0) = 0 AND COALESCE(presence_at, 0) >= ?
+      ORDER BY presence_at DESC
+      LIMIT 25
+    `).all(req.dbUser.id, activeCutoff);
+
+    const mentionTags = onlineUsers.map((w) =>
+      w.username ? `@${escHtml(w.username)}` : `<a href="tg://user?id=${escHtml(w.id)}">${escHtml(w.name)}</a>`
+    );
+
+    const senderTag = req.dbUser.username ? ` (@${escHtml(req.dbUser.username)})` : '';
+    const greetLine = mentionTags.length
+      ? `Absen nongki: ${mentionTags.join(' ')}`
+      : 'Yuk merapat ke tongkrongan, markas lagi rame!';
+
+    await broadcastToTelegram({
+      target: 'group',
+      text:
+        `👋 <b>SAPAAN DARI MARKAS!</b>\n` +
+        `<b>${escHtml(req.dbUser.name)}</b>${senderTag} nyapa semua warga yang lagi nongkrong!\n\n` +
+        `${greetLine}`,
+      buttonText: '👋 IKUT NONGKRONG',
+      startParam: 'markas',
+      feedText: `${req.dbUser.name} menyapa seluruh warga di markas.`
+    });
+
+    const feed = db.prepare('SELECT id, text, created_at AS createdAt FROM feed ORDER BY id DESC LIMIT 12').all();
+    return res.json({
+      ok: true,
+      count: onlineUsers.length,
+      message: onlineUsers.length
+        ? `Berhasil nyapa ${onlineUsers.length} warga aktif di grup!`
+        : 'Sapaan hangat lo udah meluncur ke grup markas!',
+      feed
+    });
+  }
+
   const target = db.prepare('SELECT * FROM users WHERE id = ?').get(targetId);
   if (!target) return res.status(404).json({ error: 'Warga tidak ditemukan.' });
 
@@ -87,7 +130,7 @@ socialRouter.post('/social/greet', requireUser, async (req, res) => {
     );
   }
 
-  res.json({ ok: true });
+  res.json({ ok: true, message: `Sapaan ke ${target.name} terkirim!` });
 });
 
 // POST /api/wanted -> Pasang Wanted Board & lempar ke Grup
@@ -159,7 +202,7 @@ socialRouter.post('/wanted/join', requireUser, (req, res) => {
   res.json({ wanted });
 });
 
-// POST /api/menfess -> Kirim Kotak Rahasia
+// POST /api/menfess -> Kirim Kotak Rahasia (Tujuan Channel: ENV.MENFESS_CHANNEL_ID)
 socialRouter.post('/menfess', requireUser, (req, res) => {
   const category = String(req.body?.category || 'Confession').trim().slice(0, 30);
   const text = String(req.body?.text || '').trim().slice(0, 280);
@@ -169,7 +212,7 @@ socialRouter.post('/menfess', requireUser, (req, res) => {
   db.prepare('INSERT INTO menfess (id, sender_id, category, text, status, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     .run(id, req.dbUser.id, category, text, 'pending', Date.now());
 
-  res.json({ ok: true });
+  res.json({ ok: true, targetChannelId: ENV.MENFESS_CHANNEL_ID });
 });
 
 // POST /api/polls/vote -> Sidang Warga
@@ -305,7 +348,7 @@ socialRouter.post('/capsule', requireUser, (req, res) => {
   res.json({ ok: true });
 });
 
-// POST /api/meme -> Upload meme / Photobooth (JPG/PNG/WEBP/GIF/WebM) ke Grup & Channel Info
+// POST /api/meme -> Upload meme / Photobooth ke Grup & Channel Info (ENV.CHANNEL_ID)
 socialRouter.post('/meme', requireUser, uploadMem.single('meme'), async (req, res) => {
   try {
     if (!req.file) {
