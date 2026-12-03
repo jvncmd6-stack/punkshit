@@ -26,6 +26,7 @@
   }
 
   P.renderAvatar=function(a={}){
+    const female=a.base==='female';
     const skin=color(a.skin,'#f3cfb1');
     const hair=color(a.hairColor,'#24242d');
     const shirt=color(a.topColor,'#eeeae2');
@@ -38,6 +39,14 @@
     const pd=shade(pants,-24);
 
     let s='';
+
+    const fashionContext={
+      rect,path,shade,skin,hair,shirt,pants,shoe,outline
+    };
+
+    const fashion=layer=>
+      P.renderFashion(layer,a,fashionContext);
+
 
     // Ground shadow
     s+=`<ellipse cx="32" cy="91" rx="20"
@@ -67,8 +76,11 @@
       s+=rect(36,68,6,7,pd);
     }
 
+    s+=fashion('bottom');
+
     // Shoes
-    const sy=a.shoes==='boots'?78:83;
+    const sy=['boots','high_top'].includes(a.shoes)
+      ?78:a.shoes==='platform'?81:83;
     s+=rect(17,sy,15,90-sy,outline);
     s+=rect(33,sy,15,90-sy,outline);
     s+=rect(19,sy+1,11,87-sy,shoe);
@@ -76,9 +88,15 @@
     s+=rect(19,87,11,2,shade(shoe,45));
     s+=rect(35,87,11,2,shade(shoe,45));
 
+    s+=fashion('shoes');
+
     // Torso
-    s+=rect(19,42,26,23,outline);
-    s+=rect(21,43,22,21,shirt);
+    s+=female
+      ?path('M23 42H41V46H44V54H41V59H45V65H19V59H23V54H20V46H23Z',outline)
+      :rect(19,42,26,23,outline);
+    s+=female
+      ?path('M24 43H40V47H42V53H39V59H43V64H21V59H25V53H22V47H24Z',shirt)
+      :rect(21,43,22,21,shirt);
     s+=rect(21,59,22,5,sd);
 
     // Arms
@@ -117,6 +135,8 @@
         s+=rect(22,y,20,1,sd);
     }
 
+    s+=fashion('top');
+
     // Neck
     s+=rect(27,37,10,7,outline);
     s+=rect(29,38,6,6,sk);
@@ -139,6 +159,14 @@
     s+=rect(14,25,3,5,skin);
     s+=rect(47,23,4,9,outline);
     s+=rect(47,25,3,5,sk);
+
+    // Character-specific facial details
+    if(female){
+      s+=rect(19,31,5,2,'#e5a2a4');
+      s+=rect(40,31,5,2,'#e5a2a4');
+      s+=rect(24,36,2,1,shade(skin,-12));
+      s+=rect(38,36,2,1,shade(skin,-12));
+    }
 
     // Facial details
     s+=rect(22,22,7,2,shade(hair,12));
@@ -166,6 +194,25 @@
     }else{
       s+=rect(29,34,6,1,'#925a50');
     }
+
+    if(female && a.expression!=='sleepy'){
+      s+=rect(21,25,3,1,outline);
+      s+=rect(40,25,3,1,outline);
+      s+=rect(22,26,1,3,outline);
+      s+=rect(41,26,1,3,outline);
+    }
+
+    // Denim seams and clothing folds
+    if(a.bottom==='jeans' || a.bottom==='cargo'){
+      s+=rect(23,65,5,1,shade(pants,22));
+      s+=rect(36,65,5,1,shade(pants,22));
+      s+=rect(23,74,1,6,shade(pants,15));
+      s+=rect(35,76,4,1,shade(pants,15));
+    }
+
+    s+=rect(23,46,3,1,shade(shirt,25));
+    s+=rect(38,53,3,2,sd);
+    s+=rect(23,57,4,1,sd);
 
     // Hair layers
     s+=rect(19,7,26,7,outline);
@@ -199,6 +246,15 @@
       s+=rect(18,21,2,15,hl);
     }
 
+    if(female && a.hair==='long'){
+      s+=path('M15 30H21V42H24V49H20V55H16V45H13V34H15Z',hair);
+      s+=path('M43 30H49V42H51V51H45V56H42V44H40V35H43Z',hair);
+      s+=rect(16,35,2,9,hl);
+      s+=rect(45,39,2,8,hl);
+    }
+
+    s+=fashion('hair');
+
     // Accessories
     if(a.accessory==='glasses'){
       s+=`<path d="M20 25H30V31H20ZM34 25H44V31H34ZM30 27H34"
@@ -218,6 +274,8 @@
       s+=rect(16,17,38,4,outline);
       s+=rect(17,17,36,2,'#5c739a');
     }
+
+    s+=fashion('accessory');
 
     return `<svg xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 64 96"

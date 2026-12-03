@@ -1,3 +1,6 @@
+import {
+  communityActivityRouter
+} from './src/api/communityActivityRoutes.js';
 import { personalizationRouter } from './src/api/personalizationRoutes.js';
 import { createSparkJournalRouter } from './src/api/sparkJournalRoutes.js';
 import { requireUser } from './src/middlewares/authTma.js';
@@ -347,6 +350,7 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
+app.use('/api', communityActivityRouter);
 app.use('/api', personalizationRouter);
 app.use('/api', userRouter);
 app.use('/api', actionRouter);

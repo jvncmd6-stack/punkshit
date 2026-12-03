@@ -1,3 +1,4 @@
+import {registerCommunityActivity} from '../services/activity/telegramActivity.js';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import { InlineKeyboard, InputFile } from 'grammy';
@@ -38,6 +39,7 @@ function todayWib() {
 }
 
 export function registerBotHandlers(bot) {
+  registerCommunityActivity(bot);
   registerLapakCommands(bot);
   registerAdminEconomyCommands(bot);
 

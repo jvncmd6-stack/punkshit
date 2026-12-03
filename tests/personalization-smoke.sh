@@ -82,6 +82,7 @@ try{
   const draft=structuredClone(initial);
 
   draft.avatar.hair='long';
+  draft.avatar.base='female';
   draft.avatar.top='jacket';
   draft.room.lighting='night';
   draft.room.items[0].x=180;
@@ -93,6 +94,14 @@ try{
   const loaded=await call('/me');
 
   assert.equal(loaded.avatar.hair,'long');
+  assert.equal(loaded.avatar.base,'female');
+
+  const invalidBase=structuredClone(loaded);
+  invalidBase.avatar.base='invalid';
+
+  await call('/save',invalidBase,'901',400);
+
+  console.log('PASS: Male and Female character persistence');
   assert.equal(loaded.room.lighting,'night');
   assert.equal(loaded.room.items[0].x,180);
 
@@ -246,6 +255,26 @@ try{
   console.log('PASS: Room privacy and visitor access');
   console.log('PASS: Insufficient balance protection');
 
+
+
+  const fashion=structuredClone(await call('/me'));
+
+  fashion.avatar.base='female';
+  fashion.avatar.hair='wolf_cut';
+  fashion.avatar.top='varsity';
+  fashion.avatar.bottom='baggy';
+  fashion.avatar.accessory='beanie';
+
+  await call('/save',fashion);
+
+  const fitted=await call('/me');
+
+  assert.equal(fitted.avatar.base,'female');
+  assert.equal(fitted.avatar.hair,'wolf_cut');
+  assert.equal(fitted.avatar.top,'varsity');
+  assert.equal(fitted.avatar.bottom,'baggy');
+
+  console.log('PASS: Expanded Fashion Collection');
 
   console.log('ALL PERSONALIZATION SMOKE TESTS PASSED');
 

@@ -3,6 +3,7 @@
   const API=window.PunkAPI;
 
   const labels={
+    base:'Character Base',
     skin:'Skin Tone',
     hairColor:'Hair Color',
     hair:'Hairstyle',
@@ -95,12 +96,12 @@
         color:#bdd96a;font-size:10px;
       }
       .ps-p-preview{
-        height:220px;border-radius:18px;
+        height:270px;border-radius:18px;
         display:grid;place-items:center;
         background:radial-gradient(
           ellipse at center,#424c50,#262c33);
       }
-      .ps-p-preview svg{max-width:150px}
+      .ps-p-preview svg{max-width:180px}
       .ps-p-colors{
         display:flex;gap:8px;
         flex-wrap:wrap;padding:6px 0;
@@ -137,9 +138,23 @@
           ${P.renderAvatar(avatar)}
         </div>
 
+        <div class="ps-p-panel">
+          <small>CHARACTER BASE</small>
+          <div class="ps-p-actions">
+            <button data-character-base="male"
+              data-active="${avatar.base!=='female'?1:0}">
+              Male
+            </button>
+            <button data-character-base="female"
+              data-active="${avatar.base==='female'?1:0}">
+              Female
+            </button>
+          </div>
+        </div>
+
         <h4>Wardrobe</h4>
         <div class="ps-p-grid">
-          ${Object.entries(catalog.options).map(([key,opts])=>`
+          ${Object.entries(catalog.options).filter(([key])=>key!=='base').map(([key,opts])=>`
             <label>${esc(labels[key]||key)}
               <select data-avatar-field="${key}">
                 ${opts.filter(v=>P.canUse(catalog,key,v)).map(v=>`
@@ -185,6 +200,15 @@
     };
 
     root.onclick=e=>{
+      const base=e.target.closest('[data-character-base]');
+
+      if(base){
+        avatar.base=base.dataset.characterBase;
+        changed();
+        render();
+        return;
+      }
+
       const color=e.target.closest('[data-avatar-color]');
 
       if(color){
@@ -203,6 +227,7 @@
         const opts={...catalog.options,...catalog.palette};
 
         Object.entries(opts).forEach(([key,values])=>{
+          if(key==='base')return;
           values=values.filter(v=>P.canUse(catalog,key,v));
           avatar[key]=values[
             Math.floor(Math.random()*values.length)

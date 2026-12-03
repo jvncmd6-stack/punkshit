@@ -1,3 +1,5 @@
+import {commissionRouter} from './marketplace/commissionRoutes.js';
+import {wargaStoreRouter} from './marketplace/storeRoutes.js';
 import { Router } from 'express';
 import crypto from 'crypto';
 import { ENV } from '../config/env.js';
@@ -359,3 +361,7 @@ marketRouter.post('/shop/collab-submit', requireUser, uploadMem.single('media'),
     res.status(400).json({ error: err.message || 'Gagal mengajukan item collab.' });
   }
 });
+
+marketRouter.use(wargaStoreRouter);
+
+marketRouter.use(commissionRouter);
