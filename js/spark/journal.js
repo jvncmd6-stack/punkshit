@@ -1,0 +1,485 @@
+
+import { store } from "./state.js?v=65";
+
+const $ = id => document.getElementById(id);
+
+const API =
+  "https://punkshit-os.eastasia.cloudapp.azure.com";
+
+let current = null;
+let session = null;
+let generation = 0;
+let busy = false;
+
+const dialog = document.createElement("dialog");
+
+dialog.id = "journalDialog";
+dialog.className = "journal-dialog";
+
+dialog.innerHTML = `
+  <header class="jr-header">
+    <div>
+      <small>SPARK BUDDIES</small>
+      <h2>Our Journal</h2>
+      <p id="jrPartner"></p>
+    </div>
+    <button type="button" id="jrClose"
+      aria-label="Tutup">×</button>
+  </header>
+
+  <section class="jr-summary">
+    <small>OUR JOURNEY</small>
+    <h3 id="jrPet">Spark</h3>
+    <strong id="jrDays">0 hari</strong>
+    <p id="jrCount"></p>
+  </section>
+
+  <section id="jrPrivacy" class="jr-panel">
+    <h3>Shared Journal</h3>
+    <p>
+      Catatan dapat dibaca kedua partner setelah
+      kalian sama-sama menyetujui akses.
+    </p>
+    <p id="jrConsentStatus"></p>
+    <button id="jrConsent" type="button" disabled>
+      Aktifkan Journal
+    </button>
+    <small>
+      Kenangan akan dihapus dari database aktif
+      ketika koneksi Spark diputus.
+    </small>
+  </section>
+
+  <section id="jrEditor" class="jr-panel" hidden>
+    <h3>Tulis kenangan</h3>
+    <form id="jrForm">
+      <label>Jenis kenangan
+        <select id="jrKind">
+          <option value="note">Daily Note</option>
+          <option value="capsule">Time Capsule</option>
+        </select>
+      </label>
+
+      <label>Judul
+        <input id="jrTitle" maxlength="80"
+          placeholder="Judul kenangan" required>
+      </label>
+
+      <label>Catatan
+        <textarea id="jrBody" rows="4"
+          maxlength="2000"
+          placeholder="Tulis sesuatu buat partner..."
+          required></textarea>
+      </label>
+
+      <label id="jrDateWrap" hidden>
+        Tanggal dibuka (WIB)
+        <input type="date" id="jrDate">
+      </label>
+
+      <button id="jrSubmit" type="submit">
+        Simpan kenangan
+      </button>
+    </form>
+  </section>
+
+  <section id="jrTimelineWrap" hidden>
+    <div class="jr-heading">
+      <h3>Memory Timeline</h3>
+      <button type="button" id="jrRefresh">
+        Refresh
+      </button>
+    </div>
+    <div id="jrTimeline"></div>
+  </section>
+
+  <p id="jrStatus" role="status"
+    aria-live="polite"></p>
+`;
+
+document.body.appendChild(dialog);
+
+const trigger = document.createElement("button");
+
+trigger.id = "journalOpen";
+trigger.type = "button";
+trigger.textContent = "Our Journal";
+trigger.className = "jr-open";
+
+$("sparkDailyDialog").insertBefore(
+  trigger,$("sdFeedback")
+);
+
+function notify(message) {
+  $("jrStatus").textContent = message;
+}
+
+async function request(path,method="GET",body) {
+  const token = store.DIRECT_TMA;
+
+  if (!token) {
+    throw new Error("Buka Journal melalui Telegram.");
+  }
+
+  const response = await fetch(
+    API+"/api/spark/journal"+path,
+    {
+      method,
+      cache:"no-store",
+      headers:{
+        "Authorization":"tma "+token,
+        "Content-Type":"application/json"
+      },
+      signal:AbortSignal.timeout(15000),
+      ...(body === undefined ? {} : {
+        body:JSON.stringify(body)
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || data.ok === false) {
+    throw new Error(
+      data.message || "Journal gagal dimuat."
+    );
+  }
+
+  return data;
+}
+
+const clean = v =>
+  String(v || "").trim()
+    .replace(/^@+/,"").toLowerCase();
+
+function node(tag,text,className) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+
+  if (className) e.className = className;
+
+  return e;
+}
+
+function formatDate(ts) {
+  return new Intl.DateTimeFormat("id-ID",{
+    dateStyle:"medium",
+    timeZone:"Asia/Jakarta"
+  }).format(new Date(ts));
+}
+
+function clearPrivateView() {
+  document.dispatchEvent(new CustomEvent(
+    "spark:journal-state",{detail:null}
+  ));
+  current = null;
+
+  $("jrPet").textContent = "Spark";
+  $("jrDays").textContent = "—";
+  $("jrPartner").textContent = "";
+  $("jrCount").textContent = "";
+
+  $("jrEditor").hidden = true;
+  $("jrTimelineWrap").hidden = true;
+  $("jrTimeline").replaceChildren();
+
+  $("jrConsent").disabled = true;
+  $("jrConsentStatus").textContent = "";
+}
+
+function setBusy(value) {
+  busy = value;
+
+  $("jrConsent").disabled = value || !current;
+  $("jrSubmit").disabled = value;
+  $("jrRefresh").disabled = value;
+
+  $("jrTimeline")
+    .querySelectorAll("button")
+    .forEach(e => e.disabled = value);
+}
+
+function render(data) {
+  current = data;
+
+  document.dispatchEvent(new CustomEvent(
+    "spark:journal-state",{
+      detail:{
+        active:data.active,
+        pairId:data.pairId
+      }
+    }
+  ));
+
+  $("jrPet").textContent = data.petName || "Spark";
+  $("jrDays").textContent = data.streak+" hari";
+  $("jrPartner").textContent = "@"+data.partner;
+
+  $("jrCount").textContent = data.active
+    ? data.entries.length+"/100 kenangan"
+    : "Journal belum aktif";
+
+  $("jrConsentStatus").textContent =
+    "Lu: "+(data.myConsent ? "Setuju" : "Belum setuju")+
+    " · Partner: "+
+    (data.partnerConsent ? "Setuju" : "Belum setuju");
+
+  $("jrConsent").textContent = data.myConsent
+    ? "Tarik persetujuan"
+    : "Aktifkan Journal";
+
+  $("jrEditor").hidden = !data.active;
+  $("jrTimelineWrap").hidden = !data.active;
+
+  const list = $("jrTimeline");
+  list.replaceChildren();
+
+  if (!data.active) return;
+
+  if (!data.entries.length) {
+    list.appendChild(node(
+      "p",
+      "Belum ada kenangan. Mulai cerita kalian.",
+      "jr-empty"
+    ));
+  }
+
+  data.entries.forEach(entry => {
+    const card = document.createElement("article");
+    card.className = "jr-entry";
+
+    card.appendChild(node(
+      "small",
+      formatDate(entry.created_at)+" · "+
+      (entry.mine ? "Catatan lu" : "Catatan partner")
+    ));
+
+    card.appendChild(node(
+      "h4",entry.title
+    ));
+
+    if (entry.kind === "capsule") {
+      card.appendChild(node(
+        "span",
+        entry.locked
+          ? "🔒 Time Capsule"
+          : "Time Capsule terbuka",
+        "jr-tag"
+      ));
+    }
+
+    card.appendChild(node(
+      "p",
+      entry.locked
+        ? "Terbuka pada "+entry.unlock_date+" (WIB)."
+        : entry.body || ""
+    ));
+
+    card.appendChild(node(
+      "small",
+      "Streak "+entry.streak+" hari"
+    ));
+
+    if (entry.mine) {
+      const del = node(
+        "button","Hapus catatan","jr-delete"
+      );
+
+      del.type = "button";
+      del.disabled = busy;
+
+      del.onclick = () => removeEntry(entry.id);
+
+      card.appendChild(del);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+async function reload(g,sessionId) {
+  const data = await request("/"+sessionId);
+
+  if (g !== generation || !dialog.open) return;
+
+  render(data);
+}
+
+async function action(fn) {
+  if (busy || !session || !dialog.open) return;
+
+  const g = generation;
+  const id = session;
+
+  setBusy(true);
+  notify("");
+
+  try {
+    await fn(id,g);
+
+  } catch (err) {
+    if (g !== generation) return;
+
+    clearPrivateView();
+    notify(err.message || "Journal gagal dimuat.");
+
+  } finally {
+    if (g === generation) setBusy(false);
+  }
+}
+
+async function open() {
+  if (!$("pairGate").hidden) return;
+
+  const g = ++generation;
+  const partner = clean($("p2Name").textContent);
+
+  clearPrivateView();
+  session = null;
+
+  $("jrForm").reset();
+  $("jrDateWrap").hidden = true;
+
+  $("sparkDailyDialog").close();
+
+  dialog.showModal();
+
+  setBusy(true);
+  notify("Memuat Journal...");
+
+  try {
+    const data = await request("/pairs");
+
+    if (g !== generation) return;
+
+    const matches = data.pairs.filter(
+      p => clean(p.partner) === partner
+    );
+
+    if (matches.length !== 1) {
+      throw new Error(
+        "Identitas pasangan belum ditemukan."
+      );
+    }
+
+    session = matches[0].pairId;
+
+    await reload(g,session);
+
+    if (g === generation) notify("");
+
+  } catch (err) {
+    if (g === generation) {
+      notify(err.message || "Journal gagal dimuat.");
+    }
+
+  } finally {
+    if (g === generation) setBusy(false);
+  }
+}
+
+async function removeEntry(id) {
+  if (!confirm("Hapus kenangan ini?")) return;
+
+  await action(async (pair,g) => {
+    await request(
+      "/"+pair+"/entries/"+id,
+      "DELETE"
+    );
+
+    await reload(g,pair);
+
+    if (g === generation) {
+      notify("Kenangan dihapus.");
+    }
+  });
+}
+
+$("jrConsent").onclick = () => {
+  if (!current) return;
+
+  const allow = !current.myConsent;
+
+  if (!confirm(
+    allow
+      ? "Izinkan partner membaca catatan Journal?"
+      : "Jeda akses Journal untuk kedua partner?"
+  )) return;
+
+  action(async (pair,g) => {
+    const data = await request(
+      "/"+pair+"/consent",
+      "POST",{allow}
+    );
+
+    if (g === generation) render(data);
+  });
+};
+
+$("jrKind").onchange = () => {
+  const capsule = $("jrKind").value === "capsule";
+
+  $("jrDateWrap").hidden = !capsule;
+  $("jrDate").required = capsule;
+};
+
+$("jrForm").onsubmit = e => {
+  e.preventDefault();
+
+  action(async (pair,g) => {
+    await request(
+      "/"+pair+"/entries",
+      "POST",
+      {
+        kind:$("jrKind").value,
+        title:$("jrTitle").value.trim(),
+        body:$("jrBody").value.trim(),
+        unlockDate:$("jrDate").value
+      }
+    );
+
+    if (g !== generation) return;
+
+    $("jrForm").reset();
+    $("jrDateWrap").hidden = true;
+    $("jrDate").required = false;
+
+    await reload(g,pair);
+
+    if (g === generation) {
+      notify("Kenangan berhasil disimpan.");
+    }
+  });
+};
+
+$("jrRefresh").onclick = () =>
+  action((pair,g) => reload(g,pair));
+
+$("jrClose").onclick = () => dialog.close();
+
+dialog.addEventListener("close",() => {
+  generation++;
+  session = null;
+  busy = false;
+
+  clearPrivateView();
+
+  $("jrForm").reset();
+  $("jrDate").required = false;
+  notify("");
+});
+
+document.addEventListener("visibilitychange",() => {
+  if (dialog.open && document.hidden) {
+    dialog.close();
+  }
+});
+
+trigger.onclick = open;
+
+// Refresh persetujuan dan isi ketika Journal aktif.
+setInterval(() => {
+  if (dialog.open && session && !busy) {
+    action((pair,g) => reload(g,pair));
+  }
+},10000);

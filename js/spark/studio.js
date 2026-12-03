@@ -440,3 +440,14 @@ $("studioPhotoB").onchange = e =>
 
 $("studioSave").onclick = () => saveStudio(false);
 $("studioShare").onclick = () => saveStudio(true);
+
+
+export function getStudioAlbumSnapshot() {
+  if (!dialog.open || !ready || !duo) return null;
+
+  return {
+    partner:duo.partner,
+    canvas,
+    session:renderVersion
+  };
+}

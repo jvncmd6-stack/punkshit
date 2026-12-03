@@ -1,3 +1,5 @@
+import { createSparkJournalRouter } from './src/api/sparkJournalRoutes.js';
+import { requireUser } from './src/middlewares/authTma.js';
 /* Batch 13 */
 
 import express from 'express';
@@ -354,6 +356,7 @@ app.use('/api', socialExtraRouter);
 app.use('/api', kotakBirthdayRouter);
 app.use('/api', sparkArenaRouter);
 app.use('/api', sparkRouter);
+app.use('/api', createSparkJournalRouter(db, requireUser));
 app.use('/api', titleRouter);
 
 if (

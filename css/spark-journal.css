@@ -1,0 +1,237 @@
+
+/* Spark Journal */
+
+.jr-open {
+  width:100%;
+  min-height:44px;
+  margin-top:10px;
+  border-radius:12px;
+  background:#34343e;
+  color:#fff;
+  font-weight:600;
+}
+
+.journal-dialog {
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:min(94vw,480px);
+  max-height:90dvh;
+  margin:auto;
+  padding:18px;
+  border:0;
+  border-radius:22px;
+  overflow:auto;
+  scrollbar-width:none;
+  background:#17171e;
+  color:#f4f4f5;
+  font:400 15px/1.5 system-ui,sans-serif;
+}
+
+.journal-dialog::backdrop {
+  background:rgba(0,0,0,.8);
+}
+
+.jr-header,.jr-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.jr-header h2 {
+  margin:0;
+  font-size:24px;
+}
+
+.jr-header p {
+  margin:3px 0 0;
+  color:#bdbbc6;
+}
+
+.journal-dialog small {
+  color:#bdbbc6;
+  font-size:12px;
+}
+
+.jr-header small,.jr-summary small {
+  color:#dcb584;
+  letter-spacing:.6px;
+}
+
+.jr-summary,.jr-panel,.jr-entry {
+  margin-top:12px;
+  padding:16px;
+  border-radius:16px;
+  background:#25252d;
+}
+
+.jr-summary {
+  background:linear-gradient(
+    135deg,#352b25,#25252d
+  );
+}
+
+.jr-summary h3 {
+  margin:7px 0 2px;
+  font-size:19px;
+}
+
+.jr-summary strong {
+  color:#f1c38d;
+  font-size:34px;
+  letter-spacing:-1px;
+}
+
+.jr-summary p {
+  margin:2px 0;
+  color:#c2bdc3;
+}
+
+.jr-panel h3,.jr-heading h3 {
+  margin:0 0 9px;
+  font-size:17px;
+}
+
+.jr-panel p,.jr-entry p {
+  margin:8px 0 14px;
+  overflow-wrap:anywhere;
+}
+
+.jr-panel label {
+  display:block;
+  margin:12px 0;
+  color:#cbc9d0;
+  font-size:13px;
+}
+
+.jr-panel input,
+.jr-panel select,
+.jr-panel textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  margin-top:6px;
+  padding:12px;
+  border:0;
+  border-radius:12px;
+  background:#17171e;
+  color:#fff;
+  font:400 16px/1.5 system-ui,sans-serif;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+.journal-dialog textarea {
+  resize:vertical;
+}
+
+.journal-dialog button {
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:11px;
+  background:#3b3b44;
+  color:#fff;
+  font:600 14px system-ui,sans-serif;
+}
+
+#jrSubmit,#jrConsent {
+  width:100%;
+  margin:6px 0 10px;
+  background:#e5b47c;
+  color:#191919;
+}
+
+.jr-heading {
+  margin-top:20px;
+}
+
+.jr-heading h3 {
+  margin:0;
+}
+
+.jr-entry h4 {
+  margin:6px 0 10px;
+  font-size:16px;
+  overflow-wrap:anywhere;
+}
+
+.jr-entry p {
+  white-space:pre-wrap;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+.jr-tag {
+  display:inline-block;
+  font-size:12px;
+  color:#e5b47c;
+}
+
+.jr-entry .jr-delete {
+  display:block;
+  min-height:36px;
+  margin-top:12px;
+  color:#f2a0a0;
+  background:transparent;
+  padding:0;
+}
+
+.jr-empty,#jrStatus {
+  color:#bdbbc6;
+  font-size:13px;
+}
+
+.journal-dialog button:disabled {
+  opacity:.4;
+}
+
+
+/* Shared Album */
+
+#albumGrid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.album-card {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  background:#25252d;
+  border-radius:14px;
+}
+
+.album-card img {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:8px;
+  object-fit:contain;
+}
+
+.album-card strong {
+  overflow-wrap:anywhere;
+  font-size:15px;
+}
+
+.album-card .album-delete {
+  background:transparent;
+  color:#f2a0a0;
+}
+
+#albumCount,#albumStatus {
+  color:#bdbbc6;
+  font-size:13px;
+}
+
+.studio-dialog .album-save {
+  width:100%;
+  margin-top:8px;
+  background:#34343e;
+  color:#f4f4f5;
+}
