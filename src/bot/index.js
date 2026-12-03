@@ -1,9 +1,16 @@
+import { registerRakaControl } from './rakaControl.js';
+import { registerRakaIntegration } from './rakaIntegration.js';
+import { registerRakaSocial } from './rakaSocial.js';
+import {
+  registerRakaRoutine,
+  startRakaRoutine
+} from './rakaRoutine.js';
+import { registerRakaNpc } from './rakaNpc.js';
 import { Bot } from 'grammy';
 import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
 import { bindBotInstance } from '../services/syncEngine.js';
 import { registerBotHandlers } from './handlers.js';
-import { registerLapakCommands } from './lapakCommands.js';
 import { registerSparkAdminSync } from './sparkAdminSync.js';
 
 let botInstance = null;
@@ -93,12 +100,19 @@ export function startBot() {
     { command: 'pasal', description: 'Pasal & Aturan Tongkrongan' },
     { command: 'help', description: 'Pusat Bantuan Warga' },
     { command: 'kamus', description: 'Kamus Command Warga' },
+    { command: 'raka', description: 'Ngobrol dengan Mas Raka' },
+    { command: 'rakasocial', description: 'Aktivitas tongkrongan Mas Raka' },
+    { command: 'rakainfo', description: 'Informasi PUNKSHIT.OS' },
     { command: 'myid', description: 'Cek Telegram ID Kamu' }
   ]).catch(() => {});
 
-  registerLapakCommands(bot);
   registerSparkAdminSync(bot);
+  registerRakaControl(bot);
   registerBotHandlers(bot);
+  registerRakaNpc(bot);
+  registerRakaRoutine(bot);
+  registerRakaSocial(bot);
+  registerRakaIntegration(bot);
 
   bot.catch((err) => {
     console.error('[Bot Error]:', err.message);
@@ -106,7 +120,10 @@ export function startBot() {
 
   bot.start({
     drop_pending_updates: true,
-    onStart: () => console.log('[PUNKSHIT.OS] Bot Mas Raka aktif.')
+    onStart: () => {
+      console.log('[PUNKSHIT.OS] Bot Mas Raka aktif.');
+      startRakaRoutine(bot);
+    }
   });
 
   return bot;
