@@ -1,3 +1,4 @@
+import {missionRouter} from './src/api/missionRoutes.js';
 import {communityEventRouter} from './src/api/communityEventRoutes.js';
 import {memberDirectoryRouter} from './src/api/memberDirectoryRoutes.js';
 import {livePresenceRouter} from './src/api/livePresenceRoutes.js';
@@ -353,6 +354,7 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
+app.use('/api', missionRouter);
 app.use('/api', communityEventRouter);
 app.use('/api', memberDirectoryRouter);
 app.use('/api', livePresenceRouter);

@@ -1,3 +1,4 @@
+import {missions} from './missionRoutes.js';
 import { Router } from 'express';
 import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
@@ -207,6 +208,7 @@ userRouter.get('/me', async (req, res) => {
     inv,
     catalog: mergedCatalog,
     onlineUsers: getOnlineUsers(),
+    missions: user ? missions(user.id) : [],
     feed,
     events,
     wanted,

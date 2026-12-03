@@ -71,14 +71,8 @@
         '</div>' +
       '</div>';
 
-    var missions = S.missions && S.missions.length ? S.missions : [
-      { id: 'd_absen', period: 'daily', title: 'Absen Nyawa Hari Ini', rewardPsc: 2, rewardCred: 5, done: Boolean(u.absenToday), claimed: Boolean(u.absenToday) },
-      { id: 'd_game', period: 'daily', title: 'Main 1x di Arena Gabut', rewardPsc: 5, rewardCred: 5, done: false, claimed: false },
-      { id: 'd_poll', period: 'daily', title: 'Ikut Voting Sidang Warga', rewardPsc: 5, rewardCred: 5, done: false, claimed: false },
-      { id: 'w_absen5', period: 'weekly', title: 'Absen 5 Hari Minggu Ini', rewardPsc: 25, rewardCred: 20, done: false, claimed: false },
-      { id: 'w_social', period: 'weekly', title: 'Berbagi Saweran / Gift ke Warga', rewardPsc: 20, rewardCred: 15, done: Boolean(u.hasShared), claimed: false },
-      { id: 'w_game3', period: 'weekly', title: 'Main 3 Jenis Mini-Game', rewardPsc: 20, rewardCred: 15, done: false, claimed: false }
-    ];
+    var missions = Array.isArray(S.missions)
+      ? S.missions : [];
 
     var daily = missions.filter(function (m) { return m.period === 'daily'; });
     var weekly = missions.filter(function (m) { return m.period === 'weekly'; });
@@ -208,7 +202,7 @@
       t.disabled = true;
       try {
         var res = await API.post('/api/missions/claim', { missionId: id });
-        S.user = res.user;
+        S.user = {...S.user,...res.user};
         if (res.missions) S.missions = res.missions;
         C.notify('Mas Raka', 'Misi Beres! 🔥', res.message || 'Mantap cuy, hadiah misi udah masuk ke dompet lo!');
         C.refresh();
