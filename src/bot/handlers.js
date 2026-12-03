@@ -1,4 +1,7 @@
-import { InlineKeyboard } from 'grammy';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { InlineKeyboard, InputFile } from 'grammy';
 import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
 import { escHtml, notifyPrivateUser, buildMiniAppUrl } from '../services/syncEngine.js';
@@ -167,6 +170,40 @@ export function registerBotHandlers(bot) {
 
   bot.command('help', async (ctx) => {
     await ctx.reply(getSetting('help_text', DEFAULT_HELP), { parse_mode: 'HTML' });
+  });
+
+  // Manual Backup Database (Khusus Admin/Owner)
+  bot.command('backup', async (ctx) => {
+    if (!isBotAdmin(ctx.from.id)) return;
+
+    const stamp = new Date(Date.now() + 7 * 3600 * 1000)
+      .toISOString()
+      .replace(/[:T]/g, '-')
+      .slice(0, 16);
+    const fileName = `backup-punkshit-${stamp}.db`;
+    const tempPath = path.join(os.tmpdir(), fileName);
+
+    try {
+      await db.backup(tempPath);
+      const stats = fs.statSync(tempPath);
+      const sizeKb = (stats.size / 1024).toFixed(1);
+
+      await ctx.replyWithDocument(new InputFile(tempPath, fileName), {
+        caption:
+          `📦 <b>MANUAL BACKUP DATABASE</b>\n` +
+          `• Waktu: <code>${stamp} WIB</code>\n` +
+          `• Ukuran: <code>${sizeKb} KB</code>`,
+        parse_mode: 'HTML'
+      });
+    } catch (err) {
+      await ctx.reply(`❌ Gagal tarik backup database: <code>${escHtml(err.message)}</code>`, {
+        parse_mode: 'HTML'
+      });
+    } finally {
+      if (fs.existsSync(tempPath)) {
+        fs.unlinkSync(tempPath);
+      }
+    }
   });
 
   // 3. Spark Buddies, Cek Dompet PSC & Flexing Kartu
