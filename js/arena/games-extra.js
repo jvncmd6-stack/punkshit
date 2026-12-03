@@ -107,7 +107,7 @@
     area.innerHTML = '<div style="padding:20px;text-align:center">Menyiapkan sesi...</div>';
 
     try {
-      var ses = await API.post('/api/arena/session/start', { game: 'react', mode: mode === 'nightmare' ? 'bo5' : mode });
+      var ses = await API.post('/api/arena/session/start', { game: 'react', mode: mode });
       sesId = ses.sessionId;
     } catch (err) {
       area.innerHTML = '<div style="color:#FCA5A5">' + C.esc(err.message) + '</div>';

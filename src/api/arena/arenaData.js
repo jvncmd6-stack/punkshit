@@ -51,6 +51,14 @@ db.exec(`
   );
 `);
 
+db.exec(`
+  CREATE INDEX IF NOT EXISTS arcade_session_user_status
+  ON arcade_sessions(user_id,status,expires_at);
+  CREATE INDEX IF NOT EXISTS arcade_session_created
+  ON arcade_sessions(user_id,created_at);
+  CREATE INDEX IF NOT EXISTS arcade_score_game_time
+  ON arcade_scores(game,created_at,user_id);
+`);
 export const FISH_POOLS = {
   pinggir: [
     { key: 'lele_kaleng', name: 'Lele Kaleng Sarden', rarity: 'Common', minW: 0.5, maxW: 1.4, price: 6, xp: 14, tension: 0.34, chance: 34 },
