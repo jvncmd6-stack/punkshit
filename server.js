@@ -1,12 +1,10 @@
+/* Batch 13 */
 
 import express from 'express';
+import { runWeeklyAutoBackup } from './src/services/weeklyBackup.js';
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import os from 'node:os';
-import { InputFile } from 'grammy';
 import { ENV } from './src/config/env.js';
 import { db, initDb } from './src/database/db.js';
 import { authTma } from './src/middlewares/authTma.js';
@@ -22,7 +20,6 @@ import { sparkRouter } from './src/api/sparkRoutes.js';
 import { titleRouter } from './src/api/titleRoutes.js';
 import * as botMod from './src/bot/index.js';
 
-const execFileAsync = promisify(execFile);
 
 // Penanganan error global
 
@@ -83,101 +80,6 @@ try {
 } catch (_) {}
 
 // Backup mingguan
-
-let backupRunning = false;
-
-async function runWeeklyAutoBackup(nowWib) {
-  if (backupRunning) return;
-
-  backupRunning = true;
-  let tmpDir;
-
-  try {
-    const ownerIds = (ENV.OWNER_IDS || [])
-      .map(String)
-      .filter(Boolean);
-
-    const bot =
-      typeof botMod.getBotInstance === 'function'
-        ? botMod.getBotInstance()
-        : null;
-
-    if (!ownerIds.length || !bot) return;
-
-    if (nowWib.getUTCDay() !== 0) return;
-
-    const hourWib = nowWib.getUTCHours();
-
-    if (hourWib < 2 || hourWib > 4) return;
-
-    const todayStr = nowWib.toISOString().slice(0, 10);
-    const key = `auto_backup_${todayStr}`;
-
-    const done = db
-      .prepare(
-        'SELECT value FROM bot_settings WHERE key = ?'
-      )
-      .get(key);
-
-    if (done) return;
-
-    try {
-      db.pragma('wal_checkpoint(TRUNCATE)');
-    } catch (_) {}
-
-    tmpDir = await fs.promises.mkdtemp(
-      path.join(os.tmpdir(), 'punkshit-backup-')
-    );
-
-    const tmpFile = path.join(tmpDir, 'backup.tar.gz');
-
-    await execFileAsync('tar', [
-      '-czf',
-      tmpFile,
-      '-C',
-      ENV.DATA_DIR,
-      '.'
-    ]);
-
-    const caption =
-      `<b>Cadangan mingguan Punkshit OS</b>\n` +
-      `Tanggal: <code>${todayStr}</code>\n` +
-      `Simpan file ini sebagai cadangan database dan aset.`;
-
-    await bot.api.sendDocument(
-      ownerIds[0],
-      new InputFile(
-        tmpFile,
-        `punkshit_backup_${todayStr}.tar.gz`
-      ),
-      {
-        caption,
-        parse_mode: 'HTML'
-      }
-    );
-
-    db.prepare(
-      'INSERT OR REPLACE INTO bot_settings (key, value) VALUES (?, ?)'
-    ).run(key, '1');
-
-    console.log(
-      `[Auto-Backup] Backup ${todayStr} berhasil dikirim.`
-    );
-  } catch (err) {
-    console.error('[Auto-Backup Error]', err.message);
-  } finally {
-    if (tmpDir) {
-      await fs.promises
-        .rm(tmpDir, {
-          recursive: true,
-          force: true
-        })
-        .catch(console.error);
-    }
-
-    backupRunning = false;
-  }
-}
 
 // Pemeliharaan data
 
@@ -284,36 +186,26 @@ const allowedOrigins = [
   ...rawCors.split(','),
   ENV.WEBAPP_URL || '',
   'https://web.telegram.org'
-]
-  .map(s => s.trim().replace(/\/+$/, ''))
-  .filter(s => s && s !== '*');
+].map(value => {
+  try {
+    const url = new URL(value.trim());
+
+    return ['http:', 'https:'].includes(url.protocol)
+      ? url.origin
+      : null;
+  } catch {
+    return null;
+  }
+}).filter(Boolean);
 
 app.use(
   cors({
     origin(origin, cb) {
-      if (
-        !origin ||
-        rawCors === '*' ||
-        !allowedOrigins.length
-      ) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return cb(null, true);
       }
 
-      const cleanOrigin = origin.replace(/\/+$/, '');
-
-      if (
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.github.io') ||
-        cleanOrigin.endsWith('.vercel.app')
-      ) {
-        return cb(null, true);
-      }
-
-      return cb(
-        new Error(
-          'Origin tidak diizinkan: ' + cleanOrigin
-        )
-      );
+      return cb(null, false);
     },
 
     methods: [
@@ -480,6 +372,12 @@ if (
     app.use('/api', adminRouter);
   }
 }
+
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    error: 'Fitur tidak ditemukan.'
+  });
+});
 
 // Penanganan error API
 

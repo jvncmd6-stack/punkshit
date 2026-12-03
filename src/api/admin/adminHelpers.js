@@ -1,3 +1,4 @@
+/* Batch 11 */
 import { db } from '../../database/db.js';
 import { ENV } from '../../config/env.js';
 
@@ -23,16 +24,27 @@ export function initAdminTables() {
     );
   `);
 
-  try { db.exec('ALTER TABLE users ADD COLUMN is_frozen INTEGER DEFAULT 0'); } catch (_) {}
-  try { db.exec('ALTER TABLE items ADD COLUMN is_archived INTEGER DEFAULT 0'); } catch (_) {}
-  try { db.exec('ALTER TABLE items ADD COLUMN is_limited INTEGER DEFAULT 0'); } catch (_) {}
-  try { db.exec("ALTER TABLE inventory ADD COLUMN item_snapshot TEXT DEFAULT ''"); } catch (_) {}
+  const migrations = [
+    ['users', 'is_frozen INTEGER DEFAULT 0'],
+    ['items', 'is_archived INTEGER DEFAULT 0'],
+    ['items', 'is_limited INTEGER DEFAULT 0'],
+    ['inventory', "item_snapshot TEXT DEFAULT ''"]
+  ];
+
+  for (const [table, definition] of migrations) {
+    const column = definition.split(' ')[0];
+    const columns = db.pragma(`table_info(${table})`);
+
+    if (!columns.some(c => c.name === column)) {
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${definition}`);
+    }
+  }
 }
 
 export function isOwnerUser(user) {
   if (!user) return false;
   const ownerIds = (ENV.OWNER_IDS || []).map(String);
-  return ownerIds.includes(String(user.id)) || user.role === 'owner';
+  return ownerIds.includes(String(user.id));
 }
 
 export function isAdminUser(user) {
@@ -42,15 +54,24 @@ export function isAdminUser(user) {
 }
 
 export function isOwnerOnly(req) {
-  if (req.dbUser && isOwnerUser(req.dbUser)) return true;
-  const uid = String(req.tgUser?.id || req.dbUser?.id || req.query.ownerId || '');
-  const ownerIds = (ENV.OWNER_IDS || []).map(String);
-  return Boolean(uid && ownerIds.includes(uid));
+  if (!req.tgUser?.id || !req.dbUser?.id) {
+    return false;
+  }
+
+  const uid = String(req.tgUser.id);
+
+  if (uid !== String(req.dbUser.id)) {
+    return false;
+  }
+
+  return isOwnerUser(req.dbUser);
 }
 
 export function logAudit(actorId, action, detail) {
   try {
     db.prepare('INSERT INTO audit_logs (actor_id, action, detail, created_at) VALUES (?, ?, ?, ?)')
       .run(String(actorId), action, detail, Date.now());
-  } catch (_) {}
+  } catch (err) {
+    console.error('[Admin Audit Error]', err);
+  }
 }

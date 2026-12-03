@@ -1,3 +1,4 @@
+/* Batch 12 */
 import { Router } from 'express';
 import crypto from 'crypto';
 import { InlineKeyboard } from 'grammy';
@@ -42,13 +43,37 @@ adminCommunityRouter.post('/admin/users/freeze', requireUser, (req, res) => {
   if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const rawTarget = String(req.body?.target || '').trim().replace(/^@/, '');
-  const mode = String(req.body?.mode || 'freeze');
+  const mode = String(req.body?.mode || '');
+
+  if (!['freeze', 'unfreeze'].includes(mode)) {
+    return res.status(400).json({
+      error: 'Aksi moderasi tidak valid.'
+    });
+  }
   const reason = String(req.body?.reason || 'Penertiban Markas').trim();
   if (!rawTarget) return res.status(400).json({ error: 'Target warga wajib diisi.' });
 
   const targetUser = db.prepare('SELECT * FROM users WHERE id = ? OR LOWER(username) = LOWER(?)').get(rawTarget, rawTarget);
   if (!targetUser) return res.status(404).json({ error: 'Warga tidak ditemukan di database.' });
   if (isOwnerUser(targetUser)) return res.status(403).json({ error: 'Akun Owner tidak dapat dibekukan.' });
+
+  const levels = {
+    member: 1,
+    moderator: 2,
+    admin: 3
+  };
+
+  const actorLevel = isOwnerUser(req.dbUser)
+    ? 4
+    : (levels[req.dbUser.role] || 0);
+
+  const targetLevel = levels[targetUser.role] || 4;
+
+  if (actorLevel <= targetLevel) {
+    return res.status(403).json({
+      error: 'Lu tidak bisa mengatur akun dengan jabatan setara atau lebih tinggi.'
+    });
+  }
 
   const flag = mode === 'freeze' ? 1 : 0;
   db.prepare('UPDATE users SET is_frozen = ? WHERE id = ?').run(flag, targetUser.id);
@@ -62,7 +87,17 @@ adminCommunityRouter.post('/admin/broadcast', requireUser, async (req, res) => {
 
   const target = String(req.body?.target || 'both');
   const text = String(req.body?.text || '').trim();
-  if (text.length < 3) return res.status(400).json({ error: 'Teks pengumuman terlalu pendek.' });
+  if (!['group', 'channel', 'both'].includes(target)) {
+    return res.status(400).json({
+      error: 'Target pengumuman tidak valid.'
+    });
+  }
+
+  if (text.length < 3 || text.length > 3000) {
+    return res.status(400).json({
+      error: 'Pengumuman harus 3–3000 karakter.'
+    });
+  }
 
   await broadcastToTelegram({
     target,
@@ -116,8 +151,24 @@ adminCommunityRouter.post('/admin/polls', requireUser, async (req, res) => {
   if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const question = String(req.body?.question || '').trim();
-  const options = Array.isArray(req.body?.options) ? req.body.options : [];
-  if (!question || options.length < 2) return res.status(400).json({ error: 'Minimal 2 pilihan sidang.' });
+  const options = Array.isArray(req.body?.options)
+    ? req.body.options.map(x => String(x).trim())
+    : [];
+
+  const uniqueOptions = new Set(
+    options.map(x => x.toLowerCase())
+  );
+
+  if (!question ||
+      question.length > 300 ||
+      options.length < 2 ||
+      options.length > 10 ||
+      options.some(x => !x || x.length > 100) ||
+      uniqueOptions.size !== options.length) {
+    return res.status(400).json({
+      error: 'Isi 2–10 pilihan unik tanpa pilihan kosong.'
+    });
+  }
 
   const id = 'pl_' + crypto.randomBytes(4).toString('hex');
   const optsJson = JSON.stringify(options.map((label) => ({ label: String(label), votes: 0 })));
@@ -145,12 +196,30 @@ adminCommunityRouter.post('/admin/menfess/review', requireUser, async (req, res)
   if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const id = String(req.body?.id || '');
-  const decision = String(req.body?.decision || 'reject');
-  const mf = db.prepare('SELECT * FROM menfess WHERE id = ?').get(id);
+  const decision = String(req.body?.decision || '');
+
+  if (!['approve', 'reject'].includes(decision)) {
+    return res.status(400).json({
+      error: 'Keputusan tidak valid.'
+    });
+  }
+
+  const mf = db.prepare(
+    "SELECT * FROM menfess WHERE id = ? AND status = 'pending'"
+  ).get(id);
   if (!mf) return res.status(404).json({ error: 'Menfess tidak ditemukan.' });
 
   const status = decision === 'approve' ? 'approved' : 'rejected';
-  db.prepare('UPDATE menfess SET status = ? WHERE id = ?').run(status, id);
+  const reviewed = db.prepare(`
+    UPDATE menfess SET status = ?
+    WHERE id = ? AND status = 'pending'
+  `).run(status, id);
+
+  if (reviewed.changes !== 1) {
+    return res.status(409).json({
+      error: 'Menfess sudah diproses.'
+    });
+  }
 
   if (status === 'approved') {
     addFeed(`Menfess baru di kategori ${mf.category}.`);

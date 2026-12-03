@@ -1,0 +1,249 @@
+(function () {
+  var C = window.PunkCore;
+  var API = window.PunkAPI;
+  var CFG = window.PUNK_CONFIG;
+  var S = C.S;
+  var M = window.PunkIDMod;
+  var A = M.profileActions;
+  var pendingBannerFile = null;
+  var previewUrl = '';
+
+  var compressBannerIfNeeded = A.compressBannerIfNeeded;
+  var openTitlesSheet = A.openTitlesSheet;
+  var syncTitleStateToUser = A.syncTitleStateToUser;
+  var renderTitlesSheetHTML = A.renderTitlesSheetHTML;
+
+  function openEditProfileSheet() {
+    var u = S.user;
+    pendingBannerFile = null;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = '';
+    var curBanner = u.bannerUrl ? API.assetUrl(u.bannerUrl) : '';
+    var ringNames = CFG.RING_NAMES || ['Biru Neon', 'Emas', 'Hijau Toxic', 'Ungu Cyber'];
+
+    C.sheet(
+      '<h2 style="margin-bottom:4px">Edit profil</h2>' +
+      '<p class="sub">Atur nama, bio, banner, dan lagu profil lu.</p>' +
+
+      '<label>Banner profil</label>' +
+      '<div class="up-box" id="bn-drop">' +
+        '<input type="file" id="bn-file" accept="image/*" hidden>' +
+        '<div style="font-size:13px;font-weight:600;color:var(--gblue)">Pilih gambar</div>' +
+        '<small style="color:var(--mut);font-size:11.5px">Mendukung JPG, PNG, WEBP, atau GIF animasi</small>' +
+        (curBanner ? '<img id="bn-prev" class="up-prev" src="' + C.esc(curBanner) + '" alt="Preview">' : '<img id="bn-prev" class="up-prev" style="display:none" alt="Preview">') +
+      '</div>' +
+
+      '<label>Nama panggilan</label>' +
+      '<input id="ed-name" maxlength="24" value="' + C.esc(u.name) + '">' +
+
+      '<label>Bio</label>' +
+      '<input id="ed-bio" maxlength="90" value="' + C.esc(u.bio || '') + '" placeholder="Tulis bio lo...">' +
+
+      '<label>Link Spotify (opsional)</label>' +
+      '<input id="ed-sp" value="' + C.esc(u.spotifyUrl || '') + '" placeholder="https://open.spotify.com/track/...">' +
+
+      '<label>Warna avatar</label>' +
+      '<div class="chips" id="ed-rings">' +
+        ringNames.map(function (n, idx) {
+          return '<button type="button" class="chip' + (Number(u.ringStyle) === idx ? ' on' : '') + '" data-act="pid-pick-ring" data-idx="' + idx + '">' + C.esc(n) + '</button>';
+        }).join('') +
+      '</div>' +
+
+      '<button class="btn" data-act="pid-save-profile">Simpan perubahan</button>'
+    );
+
+    var box = document.getElementById('bn-drop');
+    var inp = document.getElementById('bn-file');
+    var prev = document.getElementById('bn-prev');
+
+    box.onclick = function (e) { if (e.target !== inp) inp.click(); };
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        C.notify('Mas Raka', 'Ukuran File', 'Maksimal ukuran banner 5MB ya cuy.');
+        return;
+      }
+      pendingBannerFile = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      prev.src = previewUrl;
+      prev.style.display = 'block';
+    };
+  }
+
+  function openPresenceSheet() {
+    var cur = S.user.presence || '';
+    var list = CFG.PRESENCE_LIST || [
+      '☕ Nongki Santai',
+      '🔥 On Fire',
+      '🎮 Push Arena',
+      '🎨 Lagi Berkarya',
+      '🎧 Dengerin Lagu',
+      '🛌 Mode Rebahan'
+    ];
+
+    C.sheet(
+      '<h2>Status aktivitas</h2>' +
+      '<p class="sub">Lagi ngapain sekarang?</p>' +
+      '<div class="chips" style="justify-content:center">' +
+        list.map(function (p) {
+          var label = (typeof p === 'string') ? p : ((p.e || '') + ' ' + (p.t || '')).trim();
+          return '<button class="chip' + (cur === label ? ' on' : '') + '" data-act="pid-set-presence" data-val="' + C.esc(label) + '">' + C.esc(label) + '</button>';
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  if (window.__punkIdBound) return;
+  window.__punkIdBound = true;
+
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t || t.disabled) return;
+    var act = t.getAttribute('data-act');
+
+    if (act === 'pid-flip') {
+      t.classList.toggle('on');
+    } else if (act === 'pid-titles-sheet') {
+      openTitlesSheet();
+    } else if (act === 'pid-title-act') {
+      var actionType = t.getAttribute('data-type');
+      var titleId = t.getAttribute('data-id') || '';
+      t.disabled = true;
+      try {
+        var res = await API.post('/api/titles/action', { type: actionType, titleId: titleId });
+        if (res && res.ok) {
+          syncTitleStateToUser(res);
+          C.sheet(renderTitlesSheetHTML());
+          C.refresh();
+          C.notify('Mas Raka', 'Label profil', res.message || 'Label lu udah diperbarui.');
+        } else {
+          t.disabled = false;
+          C.notify('Mas Raka', 'Belum Bisa Cuy', (res && res.message) || 'Gagal memproses gelar.');
+        }
+      } catch (err) {
+        t.disabled = false;
+        C.notify('Mas Raka', 'Info', err.message);
+      }
+    } else if (act === 'pid-copy-id') {
+      var u = S.user || {};
+      var txt = '' + (u.name || 'Warga') + ' · ' + (u.memberNo || 'PSK-0001') + (u.username ? ' (@' + u.username + ')' : '');
+      try {
+        await navigator.clipboard.writeText(txt);
+        C.notify('Mas Raka', 'Punk ID', 'ID lu udah disalin.');
+      } catch (err) {
+        C.notify('Mas Raka', 'Punk ID', 'Belum bisa salin ID. Coba lagi.');
+      }
+    } else if (act === 'pid-edit') {
+      openEditProfileSheet();
+    } else if (act === 'pid-tune-border') {
+      if (M.openBorderTuneSheet) M.openBorderTuneSheet(t.getAttribute('data-id'));
+    } else if (act === 'pid-tune-gift') {
+      if (M.openGiftTuneSheet) M.openGiftTuneSheet(t.getAttribute('data-id') || '');
+    } else if (act === 'pid-pick-ring') {
+      document.querySelectorAll('#ed-rings .chip').forEach(function (c) { c.classList.remove('on'); });
+      t.classList.add('on');
+    } else if (act === 'pid-save-profile') {
+      var name = (document.getElementById('ed-name').value || '').trim();
+      var bio = (document.getElementById('ed-bio').value || '').trim();
+      var rawSp = (document.getElementById('ed-sp').value || '').trim();
+      var sp = M.normalizeSpotifyUrl ? M.normalizeSpotifyUrl(rawSp) : rawSp;
+      var activeRing = document.querySelector('#ed-rings .chip.on');
+      var ringStyle = activeRing ? Number(activeRing.getAttribute('data-idx')) : 0;
+
+      if (name.length < 2) {
+        C.notify('Mas Raka', 'Cek Nama', 'Nama panggilan minimal 2 huruf ya cuy.');
+        return;
+      }
+
+      t.disabled = true;
+      t.textContent = 'Menyimpan...';
+      try {
+        if (pendingBannerFile) {
+          var readyFile = await compressBannerIfNeeded(pendingBannerFile);
+          var fd = new FormData();
+          fd.append('banner', readyFile);
+          var upRes = await API.upload('/api/profile/banner', fd);
+          if (upRes.user) S.user = upRes.user;
+        }
+        var res = await API.post('/api/profile', { name: name, bio: bio, spotifyUrl: sp, ringStyle: ringStyle });
+        if (res.user) S.user = res.user;
+        pendingBannerFile = null;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = '';
+        C.shut();
+        C.refresh();
+        C.notify('Mas Raka', 'Profil', 'Udah gua simpan profil baru lu.');
+      } catch (err) {
+        t.disabled = false;
+        t.textContent = 'Simpan perubahan';
+        C.notify('Mas Raka', 'Belum Berhasil', err.message);
+      }
+    } else if (act === 'pid-sync-tele') {
+      t.disabled = true;
+      try {
+        var res = await API.post('/api/profile/sync-telegram', {});
+        if (res.user) S.user = res.user;
+        C.refresh();
+        C.notify('Mas Raka', 'Sinkron Telegram', 'Info Telegram lu udah diperbarui.');
+      } catch (err) {
+        C.notify('Mas Raka', 'Gagal Sinkron', err.message);
+      } finally {
+        t.disabled = false;
+      }
+    } else if (act === 'pid-presence-sheet') {
+      openPresenceSheet();
+    } else if (act === 'pid-set-presence') {
+      var val = t.getAttribute('data-val');
+      try {
+        var res = await API.post('/api/presence', { status: val });
+        if (res.user) S.user = res.user;
+        if (res.onlineUsers) S.onlineUsers = res.onlineUsers;
+        C.shut();
+        C.refresh();
+        C.notify('Mas Raka', 'Status aktivitas', 'Status lu sekarang: ' + val);
+      } catch (err) {
+        C.notify('Mas Raka', 'Info', err.message);
+      }
+    } else if (act === 'pid-equip-skin') {
+      var rawSkinId = t.getAttribute('data-id') || '';
+      var nextSkin = (!rawSkinId || S.user.equippedSkinId === rawSkinId) ? null : rawSkinId;
+      try {
+        var res = await API.post('/api/profile/equip', { type: 'skin', itemId: nextSkin });
+        if (res.user) S.user = res.user;
+        C.refresh();
+        C.notify('Mas Raka', 'Card Skin', nextSkin ? 'Card Skin berhasil dipasang ke kartu PunkID!' : 'Card Skin dilepas (kembali default).');
+      } catch (err) {
+        C.notify('Mas Raka', 'Info', err.message);
+      }
+    } else if (act === 'pid-equip-border') {
+      var rawBorderId = t.getAttribute('data-id') || '';
+      var nextBorder = (!rawBorderId || S.user.equippedBorderId === rawBorderId) ? null : rawBorderId;
+      try {
+        var res = await API.post('/api/profile/equip', { type: 'border', itemId: nextBorder });
+        if (res.user) S.user = res.user;
+        C.refresh();
+        C.notify('Mas Raka', 'Avatar Border', nextBorder ? 'Border terpasang! Tap "🎯 Atur Posisi" kalau mau geser/zoom.' : 'Border dilepas.');
+      } catch (err) {
+        C.notify('Mas Raka', 'Info', err.message);
+      }
+    } else if (act === 'pid-pin-gift') {
+      var rawGiftId = t.getAttribute('data-id') || '';
+      var beforeList = M.getPinnedList ? M.getPinnedList(S.user) : [];
+      var wasPinned = rawGiftId && beforeList.indexOf(rawGiftId) !== -1;
+      try {
+        var res = await API.post('/api/profile/equip', { type: 'pin', itemId: rawGiftId || null });
+        if (res.user) S.user = res.user;
+        C.refresh();
+        var afterList = M.getPinnedList ? M.getPinnedList(S.user) : [];
+        var msg = !rawGiftId
+          ? 'Pin gift di-reset.'
+          : (wasPinned ? 'Gift dilepas dari pin utama.' : 'Gift dipasang! Tap "🎯 Atur Gift" buat atur besar kecil & posisinya (' + afterList.length + '/6).');
+        C.notify('Mas Raka', 'Orbit Gift Profil', msg);
+      } catch (err) {
+        C.notify('Mas Raka', 'Info', err.message);
+      }
+    }
+  });
+})();

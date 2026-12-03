@@ -1,3 +1,4 @@
+/* Batch 13 */
 import { Router } from 'express';
 import crypto from 'crypto';
 import { db } from '../../database/db.js';
@@ -53,7 +54,13 @@ adminCatalogRouter.post('/admin/collab/review', requireUser, async (req, res) =>
   if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const id = String(req.body?.id || '');
-  const decision = String(req.body?.decision || 'reject');
+  const decision = String(req.body?.decision || '');
+
+  if (!['approve', 'reject'].includes(decision)) {
+    return res.status(400).json({
+      error: 'Keputusan tidak valid.'
+    });
+  }
   const sub = db.prepare('SELECT * FROM item_submissions WHERE id = ?').get(id);
   if (!sub || sub.status !== 'pending') {
     return res.status(404).json({ error: 'Pengajuan collab tidak ditemukan atau sudah diproses.' });
@@ -66,12 +73,29 @@ adminCatalogRouter.post('/admin/collab/review', requireUser, async (req, res) =>
 
   if (decision === 'approve') {
     const itemId = 'collab-' + crypto.randomBytes(3).toString('hex');
-    const finalPrice = Number(sub.price) || 100;
+    const finalPrice = Number(sub.price);
+
+    if (!Number.isSafeInteger(finalPrice) ||
+        finalPrice < 1 || finalPrice > 100000) {
+      return res.status(400).json({
+        error: 'Harga collab tidak valid.'
+      });
+    }
     const primaryCreatorId = creators[0]?.id || String(sub.creator_id || '').trim();
     const fullDesc = `${sub.desc || 'Item spesial kolaborasi warga.'} (Collab by ${creatorLabel})`;
     const now = Date.now();
 
     db.transaction(() => {
+      const claimed = db.prepare(`
+        UPDATE item_submissions
+        SET status = 'approved', reviewed_by = ?
+        WHERE id = ? AND status = 'pending'
+      `).run(String(req.dbUser.id), id);
+
+      if (claimed.changes !== 1) {
+        throw new Error('Submission already reviewed');
+      }
+
       db.prepare(`
         INSERT INTO items (id, type, name, price, rarity, stock, desc, image_url, creator_id, creator_name, creators_json, is_collab, created_at)
         VALUES (?, ?, ?, ?, 'Collab', -1, ?, ?, ?, ?, ?, 1, ?)
@@ -88,8 +112,7 @@ adminCatalogRouter.post('/admin/collab/review', requireUser, async (req, res) =>
         now
       );
 
-      db.prepare("UPDATE item_submissions SET status = 'approved', reviewed_by = ? WHERE id = ?")
-        .run(String(req.dbUser.id), id);
+
 
       const insInv = db.prepare('INSERT INTO inventory (user_id, item_id, acquired_at) VALUES (?, ?, ?)');
       creators.forEach((cr, idx) => {
@@ -113,8 +136,17 @@ adminCatalogRouter.post('/admin/collab/review', requireUser, async (req, res) =>
       ).catch(() => {});
     }
   } else {
-    db.prepare("UPDATE item_submissions SET status = 'rejected', reviewed_by = ? WHERE id = ?")
-      .run(String(req.dbUser.id), id);
+    const rejected = db.prepare(`
+      UPDATE item_submissions
+      SET status = 'rejected', reviewed_by = ?
+      WHERE id = ? AND status = 'pending'
+    `).run(String(req.dbUser.id), id);
+
+    if (rejected.changes !== 1) {
+      return res.status(409).json({
+        error: 'Collab sudah diproses.'
+      });
+    }
     logAudit(req.dbUser.id, 'TOLAK COLLAB', `${sub.name} oleh ${creatorLabel}`);
 
     for (const cr of creators) {
@@ -128,18 +160,54 @@ adminCatalogRouter.post('/admin/collab/review', requireUser, async (req, res) =>
   res.json({ ok: true, catalog: getCatalog() });
 });
 
-adminCatalogRouter.post('/admin/items', requireUser, uploadMem.single('asset'), async (req, res) => {
+function requireCatalogAdmin(req, res, next) {
+  if (!isAdminUser(req.dbUser)) {
+    return res.status(403).json({
+      error: 'Akses ditolak.'
+    });
+  }
+  next();
+}
+
+adminCatalogRouter.post('/admin/items',
+  requireUser,
+  requireCatalogAdmin,
+  uploadMem.single('asset'), async (req, res) => {
   if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   try {
     const type = String(req.body?.type || 'gift').trim();
     const name = String(req.body?.name || '').trim().slice(0, 32);
-    const price = Math.max(1, Number(req.body?.price) || 50);
+    const price = Number(req.body?.price ?? 50);
     const rarity = String(req.body?.rarity || 'Rare').trim();
     const stock = req.body?.stock !== undefined && req.body?.stock !== '' ? Number(req.body.stock) : -1;
     const desc = String(req.body?.desc || '').trim().slice(0, 100);
 
-    if (name.length < 2) return res.status(400).json({ error: 'Nama item wajib diisi.' });
+    if (name.length < 2) {
+      return res.status(400).json({
+        error: 'Nama item wajib diisi.'
+      });
+    }
+
+    if (!['gift', 'border', 'skin', 'theme'].includes(type)) {
+      return res.status(400).json({
+        error: 'Tipe item tidak valid.'
+      });
+    }
+
+    if (!Number.isSafeInteger(price) ||
+        price < 1 || price > 100000) {
+      return res.status(400).json({
+        error: 'Harga item harus 1–100000 PSC.'
+      });
+    }
+
+    if (!Number.isSafeInteger(stock) ||
+        stock < -1 || stock > 100000) {
+      return res.status(400).json({
+        error: 'Jumlah stok tidak valid.'
+      });
+    }
 
     let imageUrl = '';
     if (req.file) {
@@ -164,7 +232,10 @@ adminCatalogRouter.post('/admin/items', requireUser, uploadMem.single('asset'), 
 
     res.json({ ok: true, catalog: getCatalog() });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Gagal menambah item.' });
+    console.error('[Catalog Error]', err);
+    res.status(500).json({
+      error: 'Item belum berhasil ditambahkan.'
+    });
   }
 });
 
@@ -177,32 +248,8 @@ adminCatalogRouter.delete('/admin/items/:id', requireUser, (req, res) => {
   if (!item) return res.status(404).json({ error: 'Item tidak ditemukan.' });
 
   if (isForce) {
-    db.transaction(() => {
-      db.prepare('DELETE FROM inventory WHERE item_id = ?').run(itemId);
-      db.prepare("UPDATE users SET equipped_border_id = '' WHERE equipped_border_id = ?").run(itemId);
-      db.prepare("UPDATE users SET equipped_skin_id = '' WHERE equipped_skin_id = ?").run(itemId);
-      db.prepare("UPDATE users SET equipped_theme_id = '' WHERE equipped_theme_id = ?").run(itemId);
-      db.prepare("UPDATE users SET pinned_gift_id = '' WHERE pinned_gift_id = ?").run(itemId);
-
-      try {
-        const pinnedUsers = db.prepare("SELECT id, pinned_gift_id FROM users WHERE pinned_gift_id LIKE ?").all(`%${itemId}%`);
-        const updPin = db.prepare('UPDATE users SET pinned_gift_id = ? WHERE id = ?');
-        for (const u of pinnedUsers) {
-          const arr = JSON.parse(u.pinned_gift_id || '[]').filter((gid) => String(gid) !== itemId);
-          updPin.run(arr.length ? JSON.stringify(arr) : '', u.id);
-        }
-      } catch (_) {}
-
-      db.prepare('DELETE FROM items WHERE id = ?').run(itemId);
-    })();
-
-    logAudit(req.dbUser.id, 'HAPUS PERMANEN', `${item.name} (${itemId}) dihapus paksa dari sistem & gudang`);
-    return res.json({
-      ok: true,
-      archived: false,
-      forced: true,
-      message: `Item "${item.name}" berhasil dihapus permanen dari katalog & gudang warga.`,
-      catalog: getCatalog()
+    return res.status(403).json({
+      error: 'Penghapusan paksa dinonaktifkan. Gunakan arsip katalog.'
     });
   }
 

@@ -329,3 +329,104 @@
   background: #080b12;
   padding: 8px;
 }
+
+
+/* Batch 08 - Profil */
+
+.pc {
+  border: none;
+  border-radius: 24px;
+  background: #111b2b;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.cv {
+  height: 176px;
+  border-radius: 24px 24px 0 0;
+}
+
+.pb {
+  padding: 0 16px 20px;
+}
+
+.av-slot {
+  margin-bottom: 16px;
+}
+
+.pc .nm {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.role-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.pc .hd {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pc .bio {
+  border: none;
+  background: none;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 12px 0;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.pid-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pid-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  margin: 0;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.gift-live-bob {
+  animation-iteration-count: 2;
+}
+
+.lim-tag {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-live-bob,
+  .dc-border,
+  .dc-border-fx,
+  .dc-border-fx::before,
+  .r3 {
+    animation: none;
+  }
+}

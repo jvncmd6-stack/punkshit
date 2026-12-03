@@ -1,3 +1,4 @@
+/* Batch 10 */
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -8,6 +9,18 @@ import { syncTelegramAvatar } from '../services/syncEngine.js';
 fs.mkdirSync(path.join(ENV.UPLOAD_DIR, 'banners'), { recursive: true });
 
 const avatarSyncCooldown = new Map();
+
+const cooldownCleanup = setInterval(() => {
+  const now = Date.now();
+
+  for (const [id, expires] of avatarSyncCooldown) {
+    if (expires <= now) {
+      avatarSyncCooldown.delete(id);
+    }
+  }
+}, 5 * 60 * 1000);
+
+cooldownCleanup.unref();
 
 // Endpoint migrasi browser khusus Owner yang memakai verifikasi query ?ownerId=
 const OWNER_BROWSER_PATHS = [
@@ -20,7 +33,8 @@ export function verifyTelegramInitData(initData) {
   if (!initData) return null;
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');
-  if (!hash) return null;
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return null;
+  if (new Set(params.keys()).size !== [...params.keys()].length) return null;
   params.delete('hash');
 
   const dataCheckString = [...params.entries()]
@@ -38,10 +52,18 @@ export function verifyTelegramInitData(initData) {
     .update(dataCheckString)
     .digest('hex');
 
-  if (signature !== hash) return null;
+  if (!crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(hash, 'hex')
+  )) return null;
 
   const authDate = Number(params.get('auth_date') || 0);
-  if (!authDate || Math.abs(Date.now() / 1000 - authDate) > 604800) return null;
+  const age = Date.now() / 1000 - authDate;
+
+  if (!Number.isSafeInteger(authDate) ||
+      age < -60 || age > 86400) {
+    return null;
+  }
 
   try {
     return JSON.parse(params.get('user'));
@@ -52,7 +74,9 @@ export function verifyTelegramInitData(initData) {
 
 export function authTma(req, res, next) {
   if (OWNER_BROWSER_PATHS.includes(req.path)) {
-    return next();
+    return res.status(403).json({
+      error: 'Akses backup browser dinonaktifkan sementara.'
+    });
   }
 
   const raw = (
@@ -63,7 +87,7 @@ export function authTma(req, res, next) {
 
   const tgUser = verifyTelegramInitData(raw);
   if (!tgUser || !tgUser.id) {
-    return res.status(401).json({ error: 'Sesi Telegram tidak valid. Buka ulang dari bot.' });
+    return res.status(401).json({ error: 'Sesi lu perlu diperbarui. Buka ulang lewat Mas Raka.' });
   }
 
   req.tgUser = tgUser;
@@ -80,7 +104,7 @@ export function authTma(req, res, next) {
     const isOwner = (ENV.OWNER_IDS || []).map(String).includes(uid) || user.role === 'owner';
     if (!isOwner && Number(user.is_frozen) === 1 && req.method !== 'GET') {
       return res.status(403).json({
-        error: '🧊 Akun kamu sedang dibekukan sementara oleh pengurus markas demi ketertiban.'
+        error: 'Akun lu sedang dibatasi oleh pengurus.'
       });
     }
 

@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { db } from '../database/db.js';
-import { broadcastToTelegram, escHtml } from '../services/syncEngine.js';
 import {
   CRED_RANKS,
   SHOP_TITLES,
@@ -95,7 +94,10 @@ export function buildUserTitlePayload(userRow) {
     ...ACHIEVEMENT_TITLES.map(t => ({ ...t, category: 'achievement', price: 0, minCred: 0 }))
   ];
 
-  const activeObj = allCatalog.find(t => t.id === userRow.active_title) || null;
+  const activeObj = allCatalog.find(
+    t => t.id === userRow.active_title &&
+      unlockedIds.includes(t.id)
+  ) || null;
 
   return {
     username: userRow.username,
@@ -121,103 +123,224 @@ export function buildUserTitlePayload(userRow) {
   };
 }
 
+function getAuthenticatedUserId(req) {
+  if (!req.tgUser?.id || !req.dbUser?.id) return '';
+
+  const uid = String(req.tgUser.id);
+
+  return String(req.dbUser.id) === uid ? uid : '';
+}
+
+function getUserById(uid) {
+  return db.prepare(
+    'SELECT * FROM users WHERE id = ?'
+  ).get(String(uid));
+}
+
+function failure(message) {
+  return { ok: false, message };
+}
+
 titleRouter.get('/titles', (req, res) => {
-  const authUser = req.tgUser || req.dbUser || req.user || {};
-  const usn = cleanUsn(authUser.username || req.query.username);
-  if (!usn) return res.status(400).json({ ok: false, message: 'Username tidak terbaca.' });
+  try {
+    const username = getAuthenticatedUserId(req);
 
-  const row = getUserRow(usn);
-  if (!row) return res.status(404).json({ ok: false, message: 'Akun PunkID belum terdaftar.' });
+    if (!username) {
+      return res.status(401).json(
+        failure('Sesi Telegram lu belum terbaca.')
+      );
+    }
 
-  res.json({ ok: true, ...buildUserTitlePayload(row) });
+    const row = getUserById(username);
+
+    if (!row) {
+      return res.status(404).json(
+        failure('Punk ID lu belum terdaftar.')
+      );
+    }
+
+    res.json({
+      ok: true,
+      ...buildUserTitlePayload(row)
+    });
+
+  } catch (err) {
+    console.error('[Title Read Error]', err);
+
+    res.status(500).json(
+      failure('Koleksi belum bisa dimuat. Coba lagi.')
+    );
+  }
 });
 
-titleRouter.post('/titles/action', async (req, res) => {
-  try {
-    const body = req.body || {};
-    const type = String(body.type || '').toUpperCase();
-    const titleId = String(body.titleId || '').trim();
-    const authUser = req.tgUser || req.dbUser || req.user || {};
-    const usn = cleanUsn(authUser.username || body.username);
+const applyTitleAction = db.transaction(
+  (username, type, titleId) => {
 
-    if (!usn) return res.status(400).json({ ok: false, message: 'Username tidak terbaca.' });
-    const row = getUserRow(usn);
-    if (!row) return res.status(404).json({ ok: false, message: 'Akun PunkID belum terdaftar.' });
+    const row = getUserById(username);
 
-    const unlocked = new Set(syncAchievementTitles(row));
+    if (!row) {
+      return failure('Punk ID lu belum terdaftar.');
+    }
+
+    if (Number(row.is_frozen || 0) === 1) {
+      return failure('Akun lu sedang dibatasi.');
+    }
+
+    const unlocked = new Set(
+      syncAchievementTitles(row)
+    );
 
     if (type === 'BUY_TITLE') {
-      const item = SHOP_TITLES.find(t => t.id === titleId);
-      if (!item) return res.json({ ok: false, message: 'Gelar tidak ditemukan.' });
+      const item = SHOP_TITLES.find(
+        t => t.id === titleId
+      );
+
+      if (!item) {
+        return failure('Label ini nggak tersedia.');
+      }
+
       if (unlocked.has(item.id)) {
-        return res.json({ ok: false, message: `Gelar "${item.name}" sudah kamu miliki!` });
+        return failure('Label ini udah lu punya.');
       }
+
       if ((Number(row.cred) || 0) < item.minCred) {
-        return res.json({ ok: false, message: `Cred kurang! Butuh minimal ${item.minCred} Cred buat nebus "${item.name}".` });
+        return failure(
+          `Butuh ${item.minCred} Cred buat label ini.`
+        );
       }
+
       if ((Number(row.psc) || 0) < item.price) {
-        return res.json({ ok: false, message: `Saldo PSC kurang! Butuh ${item.price} PSC.` });
+        return failure(
+          `Saldo lu belum cukup. Butuh ${item.price} PSC.`
+        );
       }
 
       unlocked.add(item.id);
-      db.prepare(`
+
+      const result = db.prepare(`
         UPDATE users
         SET psc = psc - ?,
             unlocked_titles = ?,
             active_title = ?
         WHERE id = ?
-      `).run(item.price, JSON.stringify([...unlocked]), item.id, row.id);
+          AND psc >= ?
+      `).run(
+        item.price,
+        JSON.stringify([...unlocked]),
+        item.id,
+        row.id,
+        item.price
+      );
 
-      // Siarkan otomatis ke grup untuk gelar sultan (>= 450 PSC)
-      if (item.price >= 450) {
-        await broadcastToTelegram({
-          target: 'group',
-          text:
-            `🏷️ <b>GELAR BARU DITEBUS!</b>\n` +
-            `<b>${escHtml(row.name || usn)}</b> baru aja bakar <b>${item.price} PSC</b> buat pasang gelar <b>"${escHtml(item.name)}"</b> di PunkID!`,
-          buttonText: '🪪 CEK PUNKID',
-          startParam: 'gue',
-          feedText: `${row.name || usn} baru menebus gelar "${item.name}" (${item.price} PSC)!`
-        }).catch(() => {});
+      if (result.changes !== 1) {
+        throw new Error('Title purchase update failed');
       }
 
-      const updated = getUserRow(usn);
-      return res.json({
+      db.prepare(`
+        INSERT INTO audit_logs
+          (actor_id, action, detail, created_at)
+        VALUES (?, ?, ?, ?)
+      `).run(
+        String(row.id),
+        'BUY_TITLE',
+        JSON.stringify({
+          titleId: item.id,
+          amount: item.price
+        }),
+        Date.now()
+      );
+
+      return {
         ok: true,
-        message: `🔥 Gelar "${item.name}" resmi kebeli & langsung terpasang! (-${item.price} PSC)`,
-        ...buildUserTitlePayload(updated)
-      });
+        message: `Label ${item.name} udah masuk koleksi lu.`,
+        ...buildUserTitlePayload(getUserById(username))
+      };
     }
 
     if (type === 'EQUIP_TITLE') {
       if (!titleId) {
-        db.prepare("UPDATE users SET active_title = '' WHERE id = ?").run(row.id);
-        const updated = getUserRow(usn);
-        return res.json({
+        db.prepare(`
+          UPDATE users
+          SET active_title = ''
+          WHERE id = ?
+        `).run(row.id);
+
+        return {
           ok: true,
-          message: `Balik pakai pangkat default: ${getRankByCred(row.cred).title}`,
-          ...buildUserTitlePayload(updated)
-        });
+          message: 'Label profil udah dilepas.',
+          ...buildUserTitlePayload(getUserById(username))
+        };
+      }
+
+      const item = [
+        ...SHOP_TITLES,
+        ...ACHIEVEMENT_TITLES
+      ].find(t => t.id === titleId);
+
+      if (!item) {
+        return failure('Label ini nggak tersedia.');
       }
 
       if (!unlocked.has(titleId)) {
-        return res.json({ ok: false, message: 'Kamu belum punya gelar ini.' });
+        return failure('Label ini belum lu punya.');
       }
 
-      const found = [...SHOP_TITLES, ...ACHIEVEMENT_TITLES].find(t => t.id === titleId);
-      db.prepare('UPDATE users SET active_title = ? WHERE id = ?').run(titleId, row.id);
+      db.prepare(`
+        UPDATE users
+        SET active_title = ?
+        WHERE id = ?
+      `).run(titleId, row.id);
 
-      const updated = getUserRow(usn);
-      return res.json({
+      return {
         ok: true,
-        message: `✅ Gelar "${found ? found.name : titleId}" dipasang ke PunkID!`,
-        ...buildUserTitlePayload(updated)
-      });
+        message: `Label ${item.name} udah dipasang.`,
+        ...buildUserTitlePayload(getUserById(username))
+      };
     }
 
-    return res.json({ ok: false, message: 'Aksi tidak dikenal.' });
+    return failure('Aksi nggak dikenal.');
+  }
+);
+
+titleRouter.post('/titles/action', (req, res) => {
+  try {
+    const username = getAuthenticatedUserId(req);
+
+    if (!username) {
+      return res.status(401).json(
+        failure('Sesi Telegram lu belum terbaca.')
+      );
+    }
+
+    const body = req.body || {};
+    const type = String(body.type || '').toUpperCase();
+    const titleId = String(body.titleId || '').trim();
+
+    if (!['BUY_TITLE', 'EQUIP_TITLE'].includes(type)) {
+      return res.status(400).json(
+        failure('Aksi nggak dikenal.')
+      );
+    }
+
+    if (titleId.length > 64) {
+      return res.status(400).json(
+        failure('Label nggak valid.')
+      );
+    }
+
+    const result = applyTitleAction.immediate(
+      username,
+      type,
+      titleId
+    );
+
+    return res.json(result);
+
   } catch (err) {
-    console.error('[Title Action Error]:', err);
-    res.status(500).json({ ok: false, message: err.message });
+    console.error('[Title Action Error]', err);
+
+    res.status(500).json(
+      failure('Belum berhasil. Cek koleksi lu sebelum coba lagi.')
+    );
   }
 });

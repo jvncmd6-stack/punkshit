@@ -114,3 +114,74 @@
     transition: none;
   }
 }
+
+
+/* Batch 08 - Keterbacaan launcher */
+
+.home {
+  gap: 10px;
+  overflow-y: auto;
+  padding-bottom: calc(24px + var(--safe-bottom, 0px));
+}
+
+#launcher {
+  flex: 1 1 174px;
+  min-height: 174px;
+}
+
+#launcher .launcher-page {
+  gap: 16px 6px;
+  padding-inline: 0;
+}
+
+#launcher .app span {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.home .w small {
+  font-size: 14px;
+}
+
+.home .w p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.home .w {
+  padding: 12px;
+}
+
+.home .wd {
+  height: clamp(116px, 17dvh, 136px);
+}
+
+.home .srch {
+  font-size: 14px;
+  min-height: 42px;
+}
+
+.home .dock {
+  margin-top: 0;
+  flex: 0 0 76px;
+}
+
+@media (max-height: 650px) {
+  .home .wd {
+    height: 112px;
+  }
+
+  .home .dock {
+    flex-basis: 68px;
+  }
+
+  .home .w small,
+  .home .w p {
+    font-size: 13px;
+  }
+
+  #launcher .launcher-page {
+    gap: 10px 6px;
+  }
+}

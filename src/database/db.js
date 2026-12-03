@@ -8,11 +8,14 @@ db.pragma('busy_timeout = 5000');
 db.pragma('foreign_keys = ON');
 
 function safeAddColumn(table, colDef) {
-  try {
-    db.exec(`ALTER TABLE ${table} ADD COLUMN ${colDef}`);
-  } catch (_) {
-    // Abaikan jika kolom sudah ada
-  }
+  const column = colDef.trim().split(/\s+/)[0];
+  const columns = db.pragma(`table_info(${table})`);
+
+  if (columns.some(c =>
+    c.name.toLowerCase() === column.toLowerCase()
+  )) return;
+
+  db.exec(`ALTER TABLE ${table} ADD COLUMN ${colDef}`);
 }
 
 export function initDb() {

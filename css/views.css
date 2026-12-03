@@ -377,3 +377,51 @@ input[type="radio"] {
   background: rgba(255, 69, 58, .16);
   color: var(--color-danger, #fb7185);
 }
+
+
+/* Batch 08 - Typography */
+
+.sc {
+  font-size: var(--text-body, 16px);
+  line-height: 1.5;
+}
+
+.lt {
+  font-size: 28px;
+}
+
+.gh {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.rw {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.rw small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.btn, .pill {
+  font-size: 15px;
+}
+
+.nav .bk {
+  font-size: 16px;
+}
+
+.sh label {
+  font-size: 14px;
+}
+
+.sh .sub {
+  font-size: 15px;
+}
+
+.ban span {
+  font-size: 15px;
+}

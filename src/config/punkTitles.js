@@ -1,31 +1,32 @@
+/* Batch 09 */
 export const CRED_RANKS = [
-  { minCred: 600, title: "Sesepuh Akut",       badge: "👑", color: "#ffd23f" },
-  { minCred: 350, title: "Pentolan Markas",    badge: "🔥", color: "#c084fc" },
-  { minCred: 200, title: "Biang Rame",         badge: "⚡", color: "#ff5a36" },
-  { minCred: 100, title: "Anak Nongkrong",     badge: "🎸", color: "#ff8a1f" },
-  { minCred: 50,  title: "Warga Tetap",        badge: "🧢", color: "#38bdf8" },
-  { minCred: 20,  title: "Baru Kenal",         badge: "🥤", color: "#4ade80" },
-  { minCred: 0,   title: "Anak Nyasar",        badge: "🛹", color: "#9ca3af" }
+  { minCred: 600, title: "Level 07",       badge: "", color: "#ffd23f" },
+  { minCred: 350, title: "Level 06",    badge: "", color: "#c084fc" },
+  { minCred: 200, title: "Level 05",         badge: "", color: "#ff5a36" },
+  { minCred: 100, title: "Level 04",     badge: "", color: "#ff8a1f" },
+  { minCred: 50,  title: "Level 03",        badge: "", color: "#38bdf8" },
+  { minCred: 20,  title: "Level 02",         badge: "", color: "#4ade80" },
+  { minCred: 0,   title: "Level 01",        badge: "", color: "#9ca3af" }
 ];
 
 export const SHOP_TITLES = [
-  { id: "sider",    name: "Sider Abadi",           price: 100, minCred: 10,  desc: "Cuma baca doang, munculnya pas ada gratisan." },
-  { id: "yapping",  name: "Tukang Yapping",        price: 150, minCred: 20,  desc: "Ngetik panjang lebar tapi intinya nggak ada." },
-  { id: "beban",    name: "Beban Grup",            price: 180, minCred: 25,  desc: "Nggak ngapa-ngapain tapi paling kenceng minta jatah." },
-  { id: "admin",    name: "Admin Jalur Belakang",  price: 250, minCred: 50,  desc: "Gayanya udah kayak yang punya grup." },
-  { id: "spill",    name: "Spill Master",          price: 300, minCred: 75,  desc: "Gudangnya info bocoran & drama terbaru." },
-  { id: "kalong",   name: "Raja Jam Kalong",       price: 350, minCred: 90,  desc: "Baru hidup di atas jam 1 pagi." },
-  { id: "fomo",     name: "Korban FOMO",           price: 450, minCred: 120, desc: "Apa pun yang lagi rame pasti langsung ikut." },
-  { id: "sepuh",    name: "Sepuh Turun Gunung",    price: 650, minCred: 200, desc: "Muka lama yang bikin grup langsung rame." },
-  { id: "donatur",  name: "Donatur Tanpa Syarat",  price: 900, minCred: 300, desc: "Saldo PSC numpuk, kerjanya pamer kekayaan." }
+  { id: "sider",    name: "Tanpa Konteks",           price: 100, minCred: 10,  desc: "Biar orang lain yang nebak." },
+  { id: "yapping",  name: "Banyak Cerita",        price: 150, minCred: 20,  desc: "Selalu ada cerita buat dibagi." },
+  { id: "beban",    name: "Figuran Utama",            price: 180, minCred: 25,  desc: "Bukan pemeran utama, tapi susah dilupain." },
+  { id: "admin",    name: "Di Balik Layar",  price: 250, minCred: 50,  desc: "Nggak harus selalu jadi pusat perhatian." },
+  { id: "spill",    name: "Bukan Rahasia",          price: 300, minCred: 75,  desc: "Ada cerita yang cukup disimpan sendiri." },
+  { id: "kalong",   name: "Anak Malam",       price: 350, minCred: 90,  desc: "Punya dunianya sendiri selepas tengah malam." },
+  { id: "fomo",     name: "Salah Frekuensi",           price: 450, minCred: 120, desc: "Punya cara sendiri buat menikmati hidup." },
+  { id: "sepuh",    name: "Muka Lama",    price: 650, minCred: 200, desc: "Selalu punya tempat di tongkrongan." },
+  { id: "donatur",  name: "Edisi Langka",  price: 900, minCred: 300, desc: "Nggak perlu banyak kata buat jadi berbeda." }
 ];
 
 export const ACHIEVEMENT_TITLES = [
-  { id: "first_fire",   name: "Bestie Jalur Api",  req: "Streak Spark 7 hari tanpa bolong" },
-  { id: "cctv",         name: "CCTV Grup",         req: "Setor harian 14 hari berturut-turut" },
-  { id: "kang_goreng",  name: "Kang Goreng",       req: "Selesaikan 10 misi atau event grup" },
-  { id: "mak_comblang", name: "Mak Comblang",      req: "Ajak 5 warga baru masuk & aktif" },
-  { id: "gak_napak",    name: "Gak Napak Tanah",   req: "Punya 3 slot Spark Lv 5+ aktif" }
+  { id: "first_fire",   name: "Satu Frekuensi",  req: "Streak Spark 7 hari tanpa bolong" },
+  { id: "cctv",         name: "Selalu Hadir",         req: "Setor harian 14 hari berturut-turut" },
+  { id: "kang_goreng",  name: "Banyak Aksi",       req: "Selesaikan 10 misi atau kumpulkan 150 Cred" },
+  { id: "mak_comblang", name: "Bawa Teman",      req: "Miliki 5 referral yang tercatat" },
+  { id: "gak_napak",    name: "Lingkar Dekat",   req: "Miliki 3 pasangan Spark dengan 400 XP atau streak 10 hari" }
 ];
 
 export const SPARK_LEVEL_NAMES = [
@@ -65,7 +66,7 @@ export function resolveUserBadgeAndTitle(user) {
     title,
     rankTitle: rank.title,
     isCustom: Boolean(custom),
-    display: `${rank.badge} ${title}`
+    display: title
   };
 }
 
