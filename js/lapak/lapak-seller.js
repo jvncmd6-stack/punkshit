@@ -1,3 +1,4 @@
+/* Batch 15 */
 (function () {
   var C = window.PunkCore;
   var API = window.PunkAPI;
@@ -8,6 +9,15 @@
   window.PunkLapak.pendingCollabFile = null;
   window.PunkLapak.pendingCollabUrl = '';
 
+  var mediaUrls = Object.create(null);
+
+  function releaseMedia(key) {
+    if (mediaUrls[key]) {
+      URL.revokeObjectURL(mediaUrls[key]);
+      delete mediaUrls[key];
+    }
+  }
+
   function bindMediaPicker(dropId, fileId, labelId, prevId, stateKey, onLoaded) {
     var drop = document.getElementById(dropId);
     var inp = document.getElementById(fileId);
@@ -15,15 +25,50 @@
     var prevBox = document.getElementById(prevId);
     if (!drop || !inp) return;
 
-    drop.onclick = function () { inp.click(); };
+    drop.onclick = function (e) {
+      if (e.target !== inp) inp.click();
+    };
+
+    var observer = new MutationObserver(function () {
+      if (!drop.isConnected) {
+        releaseMedia(stateKey);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
     inp.onchange = function () {
       var file = inp.files && inp.files[0];
       if (!file) return;
+
+      var isCollab = stateKey === 'pendingCollabFile';
+
+      var validType = isCollab
+        ? /^(image\/(png|webp|gif)|video\/webm)$/i.test(file.type)
+        : /^(image\/(jpeg|png|webp|gif)|video\/webm)$/i.test(file.type);
+
+      if (!validType || file.size > 10 * 1024 * 1024) {
+        inp.value = '';
+
+        C.notify(
+          'Mas Raka',
+          'Cek file',
+          'Format belum didukung atau ukuran file melebihi 10 MB.'
+        );
+
+        return;
+      }
+
+      releaseMedia(stateKey);
       window.PunkLapak[stateKey] = file;
-      lbl.innerHTML = '✅ File siap: <b>' + C.esc(file.name) + '</b>';
+      lbl.innerHTML = 'File siap: <b>' + C.esc(file.name) + '</b>';
       lbl.style.color = '#34C759';
 
       var url = URL.createObjectURL(file);
+      mediaUrls[stateKey] = url;
       if (stateKey === 'pendingCollabFile') {
         window.PunkLapak.pendingCollabUrl = url;
       }
@@ -46,26 +91,26 @@
   function openNewShopItemSheet() {
     window.PunkLapak.pendingShopFile = null;
     C.sheet(
-      '<h2>🛍️ Pajang Produk ke Etalase</h2>' +
+      '<h2>Buat produk</h2>' +
       '<p class="sub">Upload foto barang, stiker, GIF, atau WebM biar tampil di etalase toko lo.</p>' +
 
-      '<label>MEDIA PRODUK (GAMBAR / STIKER / GIF / WEBM)</label>' +
+      '<label>Media produk</label>' +
       '<div class="up-box" id="lw-drop">' +
         '<input type="file" id="lw-file" accept="image/*,video/webm,.gif,.webm" hidden>' +
-        '<div id="lw-file-label" style="font-size:13px;font-weight:600;color:var(--gblue)">📁 Tap Pilih File (JPG / PNG / GIF / WEBM)</div>' +
-        '<small style="color:var(--mut);font-size:11px">Maksimal ukuran file 10MB</small>' +
+        '<div id="lw-file-label" style="font-size:14px;font-weight:600;color:var(--gblue)">Pilih file</div>' +
+        '<small style="color:var(--mut);font-size:14px">Maksimal ukuran file 10MB</small>' +
       '</div>' +
       '<div id="lw-prev-box" style="display:none;margin:8px 0;text-align:center"></div>' +
 
-      '<label>NAMA PRODUK / JASA</label>' +
+      '<label>Nama produk atau jasa</label>' +
       '<input id="lw-title" maxlength="60" placeholder="mis. Stiker Pack / Akun / Jasa Desain">' +
 
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-        '<div><label>HARGA (PSC)</label><input id="lw-price" type="number" min="1" value="50"></div>' +
-        '<div><label>STOK (-1 = UNLIMITED)</label><input id="lw-stock" type="number" min="-1" max="999" value="1"></div>' +
+        '<div><label>Harga PSC</label><input id="lw-price" type="number" min="1" value="50"></div>' +
+        '<div><label>Stok (-1 = tanpa batas)</label><input id="lw-stock" type="number" min="-1" max="999" value="1"></div>' +
       '</div>' +
 
-      '<label>KATEGORI</label>' +
+      '<label>Kategori</label>' +
       '<select id="lw-cat">' +
         '<option value="Barang">Barang</option>' +
         '<option value="Stiker / GIF">Stiker / GIF</option>' +
@@ -73,10 +118,10 @@
         '<option value="Jasa">Jasa</option>' +
       '</select>' +
 
-      '<label>DESKRIPSI PRODUK</label>' +
+      '<label>Deskripsi</label>' +
       '<textarea id="lw-desc" rows="2" maxlength="200" placeholder="Jelasin detail barang atau cara transaksi..."></textarea>' +
 
-      '<button class="btn" data-act="lw-save">PAJANG DI ETALASE SEKARANG</button>'
+      '<button class="btn" data-act="lw-save">Terbitkan produk</button>'
     );
 
     bindMediaPicker('lw-drop', 'lw-file', 'lw-file-label', 'lw-prev-box', 'pendingShopFile');
@@ -105,42 +150,42 @@
     if (isMine) {
       actionSection =
         '<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:12px;margin-top:8px">' +
-          '<b style="font-size:12px;color:#FFD633;display:block;margin-bottom:6px">✏️ KELOLA & RESTOCK DAGANGAN</b>' +
-          '<label>NAMA PRODUK</label>' +
+          '<b style="font-size:14px;color:#FFD633;display:block;margin-bottom:6px">Kelola produk</b>' +
+          '<label>Nama produk</label>' +
           '<input id="lw-ed-title" maxlength="60" value="' + C.esc(m.title) + '">' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-            '<div><label>HARGA (PSC)</label><input id="lw-ed-price" type="number" min="1" value="' + price + '"></div>' +
-            '<div><label>STOK (-1 = UNLIMITED)</label><input id="lw-ed-stock" type="number" min="-1" max="999" value="' + stockNum + '"></div>' +
+            '<div><label>Harga PSC</label><input id="lw-ed-price" type="number" min="1" value="' + price + '"></div>' +
+            '<div><label>Stok (-1 = tanpa batas)</label><input id="lw-ed-stock" type="number" min="-1" max="999" value="' + stockNum + '"></div>' +
           '</div>' +
-          '<label>DESKRIPSI</label>' +
+          '<label>Deskripsi</label>' +
           '<textarea id="lw-ed-desc" rows="2" maxlength="200">' + C.esc(m.description || '') + '</textarea>' +
-          '<button class="btn" data-act="lw-edit-save" data-id="' + C.esc(m.id) + '">💾 SIMPAN PERUBAHAN / RESTOCK</button>' +
-          '<button class="btn b2" style="color:#FFD633" data-act="lw-boost" data-id="' + C.esc(m.id) + '">⚡ SUNDUL KE ATAS ETALASE (15 PSC)</button>' +
-          '<button class="btn b2" style="color:#FCA5A5" data-act="lw-delete" data-id="' + C.esc(m.id) + '">🗑️ HAPUS DARI ETALASE</button>' +
+          '<button class="btn" data-act="lw-edit-save" data-id="' + C.esc(m.id) + '">Simpan perubahan</button>' +
+          '<button class="btn b2" style="color:#FFD633" data-act="lw-boost" data-id="' + C.esc(m.id) + '">Promosikan · 15 PSC</button>' +
+          '<button class="btn b2" style="color:#FCA5A5" data-act="lw-delete" data-id="' + C.esc(m.id) + '">Hapus produk</button>' +
         '</div>';
     } else if (isSold) {
       actionSection =
-        '<button class="btn b2" disabled style="opacity:.65">STOK HABIS / TERJUAL</button>' +
-        '<button class="btn b2" data-act="shut">TUTUP DETAIL</button>';
+        '<button class="btn b2" disabled style="opacity:.65">Stok habis</button>' +
+        '<button class="btn b2" data-act="shut">Tutup</button>';
     } else {
       var btnTitle = m.category === 'Jasa' ? ('🛒 PESAN JASA · ' + price + ' PSC') : ('🛒 BELI SEKARANG · ' + price + ' PSC');
       actionSection =
-        '<div style="background:rgba(255,255,255,.05);padding:9px 11px;border-radius:10px;margin:10px 0;font-size:12px">' +
+        '<div style="background:rgba(255,255,255,.05);padding:9px 11px;border-radius:10px;margin:10px 0;font-size:14px">' +
           'Saldo PSC Lu: <b style="color:#FFD633">' + myPsc + ' PSC</b> ' +
           (enough
             ? '<span style="color:#6df0a0">(Sisa nanti: ' + (myPsc - price) + ' PSC)</span>'
             : '<span style="color:#FCA5A5">(Saldo kurang ' + (price - myPsc) + ' PSC)</span>') +
         '</div>' +
-        '<label>CATATAN / KONTAK UNTUK PELAPAK (OPSIONAL)</label>' +
+        '<label>Catatan untuk penjual</label>' +
         '<input id="lw-buy-note" maxlength="100" placeholder="Contoh: Cek DM Tele ya / Detail pesanan...">' +
         '<button class="btn" data-act="lw-buy" data-id="' + C.esc(m.id) + '"' + (enough ? '' : ' disabled') + '>' + btnTitle + '</button>' +
-        '<button class="btn b2" data-act="shut">BATAL</button>';
+        '<button class="btn b2" data-act="shut">Batal</button>';
     }
 
     C.sheet(
       mediaHtml +
       '<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);padding:8px 10px;border-radius:10px;margin-bottom:10px">' +
-        '<div><b style="font-size:13px">🏪 Toko ' + C.esc(m.seller_name || 'Warga') + '</b><small style="display:block;font-size:11px">Stok: ' + (stockNum < 0 ? 'Unlimited' : stockNum) + ' · Terjual: ' + (m.sold_count || 0) + 'x</small></div>' +
+        '<div><b style="font-size:14px">🏪 Toko ' + C.esc(m.seller_name || 'Warga') + '</b><small style="display:block;font-size:14px">Stok: ' + (stockNum < 0 ? 'Unlimited' : stockNum) + ' · Terjual: ' + (m.sold_count || 0) + 'x</small></div>' +
         '<span class="pill">' + C.esc(m.category || 'Etalase') + '</span>' +
       '</div>' +
       '<h2>' + C.esc(m.title) + '</h2>' +
@@ -158,33 +203,33 @@
     var initial = C.esc((u.name || '?')[0].toUpperCase());
 
     C.sheet(
-      '<h2>🎨 Ajukan Item Collab</h2>' +
+      '<h2>Creator Studio</h2>' +
       '<p class="sub">Bisa solo atau tim (<b>maks. 3 orang</b>). Kalau di-ACC admin, semua kreator dapat item gratis & <b>royalti 20% PSC</b> dibagi rata tiap laku!</p>' +
 
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-        '<div><label>TIPE ITEM PROFIL</label><select id="col-type"><option value="border">🖼️ Avatar Border</option><option value="skin">🪪 Card Skin</option><option value="gift">🎁 Gift Pin</option></select></div>' +
-        '<div><label>AJUAN HARGA (PSC)</label><input id="col-price" type="number" min="50" max="5000" value="150"></div>' +
+        '<div><label>Jenis karya</label><select id="col-type"><option value="border">🖼️ Avatar Border</option><option value="skin">🪪 Card Skin</option><option value="gift">🎁 Gift Pin</option></select></div>' +
+        '<div><label>AJUAN Harga PSC</label><input id="col-price" type="number" min="50" max="5000" value="150"></div>' +
       '</div>' +
 
       '<div style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.22);padding:10px;border-radius:12px;margin-top:8px">' +
-        '<b style="font-size:11.5px;color:#7DD3FC;display:block;margin-bottom:4px">🤝 PARTNER COLLAB (OPSIONAL · MAKS. 2 PARTNER)</b>' +
+        '<b style="font-size:14px;color:#7DD3FC;display:block;margin-bottom:4px">Partner kolaborasi</b>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
           '<input id="col-partner-1" maxlength="32" placeholder="Partner 2 (@username / ID)">' +
           '<input id="col-partner-2" maxlength="32" placeholder="Partner 3 (@username / ID)">' +
         '</div>' +
-        '<small id="col-split-info" style="display:block;font-size:10.5px;color:#cbd5e1;margin-top:4px">Solo Creator: Royalti 20% utuh untuk kamu.</small>' +
+        '<small id="col-split-info" style="display:block;font-size:14px;color:#cbd5e1;margin-top:4px">Solo Creator: Royalti 20% utuh untuk kamu.</small>' +
       '</div>' +
 
-      '<label>FILE DESAIN (PNG TRANSPARAN / GIF / WEBM)</label>' +
+      '<label>File desain</label>' +
       '<div class="up-box" id="col-drop">' +
         '<input type="file" id="col-file" accept="image/png,image/webp,image/gif,video/webm,.png,.gif,.webm" hidden>' +
-        '<div id="col-file-label" style="font-size:13px;font-weight:600;color:var(--gblue)">📁 Tap Upload Desain Karya Lo</div>' +
-        '<small style="color:var(--mut);font-size:11px">Disarankan PNG transparan / WebM rasio 1:1</small>' +
+        '<div id="col-file-label" style="font-size:14px;font-weight:600;color:var(--gblue)">Pilih karya</div>' +
+        '<small style="color:var(--mut);font-size:14px">Disarankan PNG transparan / WebM rasio 1:1</small>' +
       '</div>' +
 
       '<div id="col-stage-wrap" style="margin:10px 0;padding:14px 12px;border-radius:16px;background:radial-gradient(circle,rgba(56,189,248,.14),rgba(15,23,42,.95));border:1px solid rgba(255,255,255,.12)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-          '<b style="font-size:11.5px;color:#7DD3FC" id="col-stage-title">🎯 PRATINJAU LINGKARAN ACUAN AVATAR</b>' +
+          '<b style="font-size:14px;color:#7DD3FC" id="col-stage-title">Preview avatar</b>' +
           '<button type="button" class="pill" id="col-adj-reset" style="font-size:10px;padding:3px 8px">↺ Reset</button>' +
         '</div>' +
 
@@ -203,10 +248,10 @@
             '<div style="position:relative;z-index:2;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.55))">' +
               '<div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:#fff"><span>PUNKSHIT.OS</span><span>PREVIEW</span></div>' +
               '<div style="display:flex;align-items:center;gap:8px">' +
-                '<div style="width:28px;height:28px;border-radius:50%;border:1.5px solid #fff;background:#1e293b;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800">' +
+                '<div style="width:28px;height:28px;border-radius:50%;border:1.5px solid #fff;background:#1e293b;overflow:hidden;display:grid;place-items:center;font-size:14px;font-weight:800">' +
                   (photoSrc ? '<img src="' + C.esc(photoSrc) + '" style="width:100%;height:100%;object-fit:cover">' : initial) +
                 '</div>' +
-                '<div style="text-align:left"><div style="font-size:11px;font-weight:700;color:#fff">' + C.esc(u.name || 'Warga') + '</div><div style="font-size:9px;color:#cbd5e1">' + C.esc(u.memberNo || 'PSK-0001') + '</div></div>' +
+                '<div style="text-align:left"><div style="font-size:14px;font-weight:700;color:#fff">' + C.esc(u.name || 'Warga') + '</div><div style="font-size:9px;color:#cbd5e1">' + C.esc(u.memberNo || 'PSK-0001') + '</div></div>' +
               '</div>' +
               '<div style="font-size:10px;font-weight:700;color:#FFD633;text-align:left">PSK •••• ••••</div>' +
             '</div>' +
@@ -214,37 +259,46 @@
         '</div>' +
 
         '<div id="col-sliders-box" style="margin-top:8px">' +
-          '<label style="margin-top:4px">BESAR / KECIL (<span id="col-val-s">100%</span>)</label>' +
+          '<p class="sub">Ukuran dan posisi di sini hanya untuk preview. File asli tidak diubah.</p>' +
+          '<label style="margin-top:4px">Ukuran (<span id="col-val-s">100%</span>)</label>' +
           '<input id="col-adj-scale" type="range" min="60" max="160" value="100">' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-            '<div><label>POSISI X (<span id="col-val-x">0px</span>)</label><input id="col-adj-x" type="range" min="-40" max="40" value="0"></div>' +
-            '<div><label>POSISI Y (<span id="col-val-y">0px</span>)</label><input id="col-adj-y" type="range" min="-45" max="45" value="0"></div>' +
+            '<div><label>Posisi horizontal (<span id="col-val-x">0px</span>)</label><input id="col-adj-x" type="range" min="-40" max="40" value="0"></div>' +
+            '<div><label>Posisi vertikal (<span id="col-val-y">0px</span>)</label><input id="col-adj-y" type="range" min="-45" max="45" value="0"></div>' +
           '</div>' +
         '</div>' +
       '</div>' +
 
-      '<label>NAMA ITEM COLLAB</label>' +
+      '<label>Nama karya</label>' +
       '<input id="col-name" maxlength="40" placeholder="mis. Topi Beanie / Cyber Katana">' +
 
-      '<label>DESKRIPSI SINGKAT</label>' +
+      '<label>Deskripsi SINGKAT</label>' +
       '<textarea id="col-desc" rows="2" maxlength="140" placeholder="Ceritain dikit konsep desain item lo..."></textarea>' +
 
-      '<button class="btn" data-act="lp-collab-send">🚀 KIRIM PENGAJUAN KE ADMIN</button>'
+      '<button class="btn" data-act="lp-collab-send">Ajukan karya</button>'
     );
 
     var p1El = document.getElementById('col-partner-1');
     var p2El = document.getElementById('col-partner-2');
     var splitInfo = document.getElementById('col-split-info');
     function updateSplitPreview() {
-      var count = 1;
-      if (p1El && p1El.value.trim()) count++;
-      if (p2El && p2El.value.trim()) count++;
-      if (count === 1) {
-        splitInfo.textContent = 'Solo Creator (1 orang): Royalti 20% utuh untuk kamu.';
-      } else if (count === 2) {
-        splitInfo.textContent = 'Duo Collab (2 orang): Royalti 20% dibagi rata (10% + 10%) & masing-masing dapat item gratis.';
-      } else {
-        splitInfo.textContent = 'Trio Collab (3 orang): Royalti 20% dibagi rata 3 kreator & masing-masing dapat item gratis.';
+      var partners = [p1El, p2El].map(function (el) {
+        return el ? el.value.trim().replace(/^@+/, '').toLowerCase() : '';
+      }).filter(Boolean);
+
+      var unique = Array.from(new Set(partners));
+      var count = 1 + unique.length;
+
+      var share = (20 / count).toLocaleString('id-ID', {
+        maximumFractionDigits: 2
+      });
+
+      splitInfo.textContent =
+        count + ' kreator · sekitar ' + share +
+        '% royalti per kreator dari setiap penjualan.';
+
+      if (unique.length !== partners.length) {
+        splitInfo.textContent += ' Partner tidak boleh sama.';
       }
     }
     if (p1El) p1El.oninput = updateSplitPreview;
@@ -286,17 +340,17 @@
       if (kind === 'skin') {
         avatarGuide.style.display = 'none';
         cardGuide.style.display = 'block';
-        stageTitle.textContent = '🪪 PRATINJAU KARTU PUNKID';
+        stageTitle.textContent = 'Preview kartu';
         cardMediaLayer.style.transform = 'translate(' + px + 'px,' + py + 'px) scale(' + sc + ')';
       } else if (kind === 'gift') {
         avatarGuide.style.display = 'block';
         cardGuide.style.display = 'none';
-        stageTitle.textContent = '🎁 PRATINJAU ORBIT GIFT DI LUAR AVATAR';
+        stageTitle.textContent = 'Preview gift';
         mediaLayer.style.transform = 'translate(' + (px + 48) + 'px,' + (py - 32) + 'px) scale(' + (sc * 0.34) + ')';
       } else {
         avatarGuide.style.display = 'block';
         cardGuide.style.display = 'none';
-        stageTitle.textContent = '🎯 PRATINJAU LINGKARAN ACUAN AVATAR';
+        stageTitle.textContent = 'Preview avatar';
         mediaLayer.style.transform = 'translate(' + px + 'px,' + py + 'px) scale(' + sc + ')';
       }
     }

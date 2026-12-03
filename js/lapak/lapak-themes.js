@@ -1,3 +1,4 @@
+/* Batch 15 */
 (function () {
   var C = window.PunkCore;
   var S = C.S;
@@ -50,23 +51,31 @@
 
   function applyActiveOsTheme() {
     var u = S.user || {};
-    var themeId = u.equippedThemeId || u.equipped_theme_id || '';
-    if (!themeId && u.id) {
-      try { themeId = localStorage.getItem('punk_os_theme_' + String(u.id)) || ''; } catch (e) {}
-    }
-    if (!themeId && !u.id) {
-      try { themeId = localStorage.getItem('punk_os_theme_active') || ''; } catch (e) {}
-    }
+    var hasServerTheme =
+      u.equippedThemeId !== undefined ||
+      u.equipped_theme_id !== undefined;
+
+    var themeId = u.equippedThemeId != null
+      ? String(u.equippedThemeId)
+      : String(u.equipped_theme_id || '');
 
     try {
-      if (themeId) {
-        localStorage.setItem('punk_os_theme_active', themeId);
-        if (u.id) localStorage.setItem('punk_os_theme_' + String(u.id), themeId);
-      } else if (u.id) {
-        localStorage.removeItem('punk_os_theme_active');
-        localStorage.removeItem('punk_os_theme_' + String(u.id));
+      if (u.id && !hasServerTheme) {
+        themeId = localStorage.getItem(
+          'punk_os_theme_' + String(u.id)
+        ) || '';
       }
-    } catch (e) {}
+
+      if (u.id && hasServerTheme) {
+        var key = 'punk_os_theme_' + String(u.id);
+
+        if (themeId) {
+          localStorage.setItem(key, themeId);
+        } else {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch (_) {}
 
     var ph = document.getElementById('ph');
     var wall = document.getElementById('ph-wall') || (ph ? ph.querySelector('.wall') : null);
@@ -86,15 +95,15 @@
 
   function getMergedCatalogWithThemes() {
     var base = Array.isArray(S.catalog) ? S.catalog.slice() : [];
-    var existingIds = {};
-    base.forEach(function (it) {
-      if (it && it.id) existingIds[String(it.id)] = true;
+    base = base.filter(Boolean).map(function (it) {
+      var defaults = OS_THEMES[String(it.id)];
+
+      return defaults
+        ? Object.assign({}, defaults, it)
+        : it;
     });
-    Object.keys(OS_THEMES).forEach(function (k) {
-      if (!existingIds[k]) {
-        base.push(OS_THEMES[k]);
-      }
-    });
+
+    // Item hanya ditampilkan jika tersedia di katalog server.
     return base;
   }
 
@@ -112,7 +121,7 @@
 
   function extractInvMap() {
     var rawInv = Array.isArray(S.inv) ? S.inv : [];
-    var map = {};
+    var map = Object.create(null);
     var order = [];
 
     rawInv.forEach(function (entry) {
@@ -125,7 +134,8 @@
         id = String(entry).trim();
       } else if (typeof entry === 'object') {
         id = String(entry.itemId || entry.item_id || entry.id || entry.key || '').trim();
-        qty = Math.max(1, Number(entry.qty || entry.count || entry.amount || 1));
+        qty = Number(entry.qty || entry.count || entry.amount || 1);
+        qty = Number.isSafeInteger(qty) && qty > 0 ? qty : 1;
         meta = entry;
       }
 
@@ -143,7 +153,7 @@
 
   function resolveCatalogItem(id, fallbackMeta) {
     var cleanId = String(id || '').trim();
-    if (OS_THEMES[cleanId]) return OS_THEMES[cleanId];
+
 
     var catalog = getMergedCatalogWithThemes();
     var found = catalog.find(function (c) {
@@ -188,9 +198,16 @@
     if (it.type === 'border') return String(u.equippedBorderId || u.equipped_border_id || '') === id;
     if (it.type === 'skin') return String(u.equippedSkinId || u.equipped_skin_id || '') === id;
     if (it.type === 'theme') {
-      var curTh = u.equippedThemeId || u.equipped_theme_id || '';
-      if (!curTh && u.id) {
-        try { curTh = localStorage.getItem('punk_os_theme_' + String(u.id)) || ''; } catch (e) {}
+      var curTh = u.equippedThemeId != null
+        ? u.equippedThemeId
+        : u.equipped_theme_id;
+
+      if (curTh === undefined && u.id) {
+        try {
+          curTh = localStorage.getItem(
+            'punk_os_theme_' + String(u.id)
+          ) || '';
+        } catch (_) {}
       }
       return String(curTh) === id;
     }
@@ -226,30 +243,30 @@
     var qtySelectorHtml = (!isOutOfStock && price > 0 && it.type !== 'theme')
       ? '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 6px">' +
           '<button type="button" class="pill" id="lp-qty-minus" style="font-size:15px;padding:4px 12px;font-weight:900">−</button>' +
-          '<span style="font-size:13px;font-weight:800">Jumlah: <b id="lp-qty-val" data-max="' + Math.max(1, maxBuyable) + '" data-price="' + price + '">1</b>x</span>' +
+          '<span style="font-size:15px;font-weight:600">Jumlah: <b id="lp-qty-val" data-max="' + Math.max(1, maxBuyable) + '" data-price="' + price + '">1</b>x</span>' +
           '<button type="button" class="pill" id="lp-qty-plus" style="font-size:15px;padding:4px 12px;font-weight:900">+</button>' +
         '</div>'
       : '';
 
     var buyBtnHtml = isOutOfStock
-      ? '<button class="btn b2" disabled>' + (archived ? '✦ Edisi Limited (Penjualan Ditutup)' : '🚫 Stok Habis') + '</button>'
+      ? '<button class="btn b2" disabled>' + (archived ? 'Koleksi arsip' : 'Stok habis') + '</button>'
       : '<button class="btn" id="lp-buy-btn" data-act="lp-buy" data-id="' + C.esc(it.id) + '"' + (myPsc < price ? ' disabled' : '') + '>' +
-          (owned ? '➕ Beli Lagi (1x) · ' : '🛒 Beli Sekarang (1x) · ') + price + ' PSC' +
+          (owned ? 'Beli lagi (1x) · ' : 'Beli (1x) · ') + price + ' PSC' +
         '</button>';
 
     var actionBtn = '';
     if (it.type === 'theme') {
       actionBtn = owned
-        ? '<button class="btn" data-act="lp-equip-toggle" data-id="' + C.esc(it.id) + '">' + (equipped ? '✅ Tema Aktif (Tap Reset Default)' : '🎨 Terapkan Tema OS') + '</button>'
+        ? '<button class="btn" data-act="lp-equip-toggle" data-id="' + C.esc(it.id) + '">' + (equipped ? 'Lepas tema' : 'Gunakan tema') + '</button>'
         : buyBtnHtml;
     } else if (it.type === 'gift') {
       actionBtn =
-        (!archived
-          ? '<button class="btn" data-act="lp-toggle-send">🎁 KIRIM GIFT KE WARGA (' + price + ' PSC)</button>' +
+        (!isOutOfStock && price > 0 && myPsc >= price
+          ? '<button class="btn" data-act="lp-toggle-send">Kirim hadiah (' + price + ' PSC)</button>' +
             '<div id="lp-send-box" hidden style="background:rgba(255,255,255,.05);padding:10px;border-radius:12px;margin-top:8px">' +
-              '<label>TARGET PENERIMA (@username)</label>' +
+              '<label>Username penerima</label>' +
               '<input id="lp-to" placeholder="@username">' +
-              '<label>PESAN UCAPAN</label>' +
+              '<label>Pesan</label>' +
               '<input id="lp-msg" maxlength="100" placeholder="Tulis pesan manis atau nyindir...">' +
               '<label style="display:flex;align-items:center;gap:6px;margin:8px 0"><input id="lp-anon" type="checkbox"> Kirim sebagai Anonim</label>' +
               '<button class="btn" data-act="lp-send-gift" data-id="' + C.esc(it.id) + '">Kirim Gift · ' + price + ' PSC</button>' +
@@ -258,11 +275,11 @@
         qtySelectorHtml +
         buyBtnHtml +
         (owned
-          ? '<button class="btn b2" data-act="lp-equip-toggle" data-id="' + C.esc(it.id) + '">' + (equipped ? '📌 Lepas dari Orbit Profil' : '📌 Pasang di Orbit Profil') + '</button>'
+          ? '<button class="btn b2" data-act="lp-equip-toggle" data-id="' + C.esc(it.id) + '">' + (equipped ? 'Lepas dari profil' : 'Pasang di profil') + '</button>'
           : '');
     } else if (owned) {
       actionBtn =
-        '<button class="btn" data-act="lp-equip-toggle" data-id="' + C.esc(it.id) + '">' + (equipped ? '✅ Terpasang (Tap Lepas)' : '✨ Pasang ke Profil') + '</button>' +
+        '<button class="btn" data-act="lp-equip-toggle" data-id="' + C.esc(it.id) + '">' + (equipped ? 'Lepas item' : 'Gunakan item') + '</button>' +
         qtySelectorHtml +
         buyBtnHtml;
     } else {
@@ -271,7 +288,29 @@
 
     var typeLabel = it.type === 'theme' ? 'TEMA OS' : (it.type || 'item').toUpperCase();
 
+    var themePreview = '';
+
+    if (it.type === 'theme' && OS_THEMES[it.id]) {
+      var preview = OS_THEMES[it.id];
+
+      themePreview =
+        '<div style="padding:20px;border-radius:18px;margin:10px 0;background:' +
+        C.esc(preview.wallCss) + '">' +
+          '<div style="font-size:14px;color:#fff">Preview tema</div>' +
+          '<div style="font-size:28px;font-weight:700;color:#fff;margin:12px 0">Punkshit OS</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
+            ['Absen','Spark','Radio','Kas'].map(function (name) {
+              return '<div style="min-width:0;text-align:center;padding:12px 2px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:13px">' +
+                '<div style="width:28px;height:28px;margin:0 auto 8px;border-radius:8px;background:' +
+                C.esc(preview.accent) + '"></div>' +
+                name + '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
     C.sheet(
+      themePreview +
       '<div style="display:grid;place-items:center;padding:12px 0">' + C.renderItemVisual(it, 110, true) + '</div>' +
       '<div style="text-align:center">' +
         '<span class="pill">' + C.esc(typeLabel) + ' · ' + C.esc(it.rarity || 'Rare') + '</span>' +
@@ -282,7 +321,7 @@
         '<p class="sub">' + C.esc(it.desc || 'Item koleksi eksklusif PUNKSHIT.OS') + '</p>' +
       '</div>' +
       actionBtn +
-      '<button class="btn b2" data-act="shut">TUTUP</button>'
+      '<button class="btn b2" data-act="shut">Tutup</button>'
     );
 
     var minusBtn = document.getElementById('lp-qty-minus');
@@ -297,7 +336,7 @@
         qtyEl.textContent = String(q);
         var total = q * unitPrice;
         buyBtn.disabled = myPsc < total;
-        buyBtn.textContent = (owned ? '➕ Beli Lagi (' : '🛒 Beli Sekarang (') + q + 'x) · ' + total + ' PSC';
+        buyBtn.textContent = (owned ? 'Beli lagi (' : 'Beli (') + q + 'x) · ' + total + ' PSC';
       };
       minusBtn.onclick = function () { updateQtyUi((Number(qtyEl.textContent) || 1) - 1); };
       plusBtn.onclick = function () { updateQtyUi((Number(qtyEl.textContent) || 1) + 1); };

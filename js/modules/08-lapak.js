@@ -31,23 +31,12 @@
       ? L.extractInvMap()
       : { map: {}, order: [], totalCount: 0 };
 
-    var header =
-      '<div class="card" style="background:linear-gradient(135deg,rgba(23,107,255,.22),rgba(15,23,42,.92));border:1px solid rgba(143,199,255,.28)">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
-          '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
-            C.renderAvatar(u, 'mini') +
-            '<div style="min-width:0">' +
-              '<div style="font-weight:800;font-size:14px">LAPAK RONGSOK</div>' +
-              '<div style="font-size:11px;opacity:.85">Saldo Lu: <b style="color:#FFD633">' + (u.psc || 0) + ' PSC</b> · Koleksi: <b>' + invInfo.totalCount + '</b></div>' +
-            '</div>' +
-          '</div>' +
-          '<button class="pill" style="background:#2563EB;color:#fff;font-weight:800;flex-shrink:0" data-act="lp-collab-sheet">+ Collab</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="tabs" style="margin:12px 0">' +
-        '<button class="tab' + (tab === 'katalog' ? ' on' : '') + '" data-act="lp-tab" data-tab="katalog">🏪 Katalog Resmi (' + activeCatalog.length + ')</button>' +
-        '<button class="tab' + (tab === 'lemari' ? ' on' : '') + '" data-act="lp-tab" data-tab="lemari">🎒 Lemari Gue (' + invInfo.totalCount + ')</button>' +
-      '</div>';
+    var header = '<section class="lp-head">' +
+      '<div><span class="lp-muted">Dompet PSC</span><strong>' + C.esc(Number(u.psc || 0).toLocaleString('id-ID')) + ' PSC</strong></div>' +
+      '<button type="button" class="lp-collab" data-act="lp-collab-sheet">+ Collab</button></section>' +
+      '<div class="lp-tabs">' +
+      '<button aria-pressed="' + (tab === 'katalog') + '" data-act="lp-tab" data-tab="katalog">Katalog (' + activeCatalog.length + ')</button>' +
+      '<button aria-pressed="' + (tab === 'lemari') + '" data-act="lp-tab" data-tab="lemari">Lemari (' + invInfo.totalCount + ')</button></div>';
 
     var list = tab === 'lemari'
       ? invInfo.order.map(function (id) {
@@ -56,15 +45,10 @@
         })
       : activeCatalog.filter(function (it) { return catFilter === 'all' || it.type === catFilter; });
 
-    var filterBar = tab === 'katalog'
-      ? '<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">' +
-          '<button class="pill" style="' + (catFilter === 'all' ? 'background:#2563EB;color:#fff' : '') + '" data-act="lp-type" data-type="all">Semua</button>' +
-          '<button class="pill" style="' + (catFilter === 'theme' ? 'background:#2563EB;color:#fff' : '') + '" data-act="lp-type" data-type="theme">🎨 Tema OS</button>' +
-          '<button class="pill" style="' + (catFilter === 'border' ? 'background:#2563EB;color:#fff' : '') + '" data-act="lp-type" data-type="border">🖼️ Border</button>' +
-          '<button class="pill" style="' + (catFilter === 'skin' ? 'background:#2563EB;color:#fff' : '') + '" data-act="lp-type" data-type="skin">🪪 Skin</button>' +
-          '<button class="pill" style="' + (catFilter === 'gift' ? 'background:#2563EB;color:#fff' : '') + '" data-act="lp-type" data-type="gift">🎁 Gift</button>' +
-        '</div>'
-      : '';
+    var filterBar = tab === 'katalog' ? '<div class="lp-filters">' +
+      [['all','Semua'], ['theme','Tema'], ['border','Border'], ['skin','Skin'], ['gift','Gift']].map(function (pair) {
+        return '<button aria-pressed="' + (catFilter === pair[0]) + '" data-act="lp-type" data-type="' + pair[0] + '">' + pair[1] + '</button>';
+      }).join('') + '</div>' : '';
 
     var cards = list.map(function (it) {
       var ownedEntry = invInfo.map[String(it.id)];
@@ -75,35 +59,23 @@
       var stockNum = it.isArchived ? 0 : L.getStockNum(it);
       var isOut = stockNum === 0;
 
-      var topBadge = limited
-        ? '<span class="lim-tag">✦ LIMITED</span>'
-        : (isOut
-            ? '<span style="font-size:9px;color:#FCA5A5;font-weight:700">HABIS</span>'
-            : (stockNum > 0 ? '<span style="font-size:9px;color:#93C5FD;font-weight:700">Stok ' + stockNum + '</span>' : ''));
-
-      var badge = eq
-        ? '<span class="pill" style="background:#34C75933;color:#6df0a0;font-size:9px">DIPAKAI' + (ownedQty > 1 ? ' (' + ownedQty + 'x)' : '') + '</span>'
-        : (owned
-            ? '<span class="pill" style="background:#38BDF833;color:#7DD3FC;font-size:9px">PUNYA ' + ownedQty + 'x</span>'
-            : '<span style="color:#FFD633;font-weight:800;font-size:12px">' + it.price + ' PSC</span>');
-
-      var typeText = it.type === 'theme' ? 'TEMA OS' : (it.type || '').toUpperCase();
+      var status = it.isArchived ? 'Arsip' : (isOut ? 'Habis' : (limited ? 'Limited' : (stockNum > 0 ? 'Stok ' + stockNum : '')));
+      var ownedLabel = eq ? 'Dipakai' : (owned ? 'Punya ' + ownedQty + 'x' : '');
+      var typeText = {theme:'Tema OS',border:'Border',skin:'Skin',gift:'Gift'}[it.type] || it.type || 'Item';
       var creatorText = formatCreatorsLabel(it);
 
-      return '<div class="card" data-act="lp-detail" data-id="' + C.esc(it.id) + '" style="padding:12px;text-align:center;cursor:pointer;position:relative">' +
-        (topBadge ? '<div style="position:absolute;top:8px;right:8px">' + topBadge + '</div>' : '') +
-        '<div style="display:grid;place-items:center;height:78px">' + C.renderItemVisual(it, 68, false) + '</div>' +
-        '<div style="font-weight:700;font-size:13px;margin-top:6px;line-height:1.25">' + C.esc(it.name) + '</div>' +
-        '<small style="display:block;opacity:.7;font-size:10px;margin:2px 0 ' + (creatorText ? '2px' : '6px') + '">' + C.esc(typeText) + ' · ' + C.esc(it.rarity || 'Rare') + '</small>' +
-        (creatorText ? '<small style="display:block;color:#7DD3FC;font-size:9.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(creatorText) + '</small>' : '') +
-        badge +
-      '</div>';
+      return '<button type="button" class="lp-product" data-act="lp-detail" data-id="' + C.esc(it.id) + '">' +
+        '<div class="lp-visual">' + C.renderItemVisual(it, 76, false) +
+        (status ? '<span class="lp-stock">' + C.esc(status) + '</span>' : '') + '</div>' +
+        '<div class="lp-name">' + C.esc(it.name) + '</div>' +
+        '<div class="lp-muted">' + C.esc(typeText + ' · ' + (it.rarity || 'Rare')) + '</div>' +
+        '<div class="lp-creator">' + C.esc(creatorText || 'Koleksi resmi') + '</div>' +
+        '<div class="lp-price">' + (it.isArchived ? 'Tidak dijual' : C.esc(Number(it.price || 0).toLocaleString('id-ID')) + ' PSC') + '</div>' +
+        (ownedLabel ? '<div class="lp-owned">' + C.esc(ownedLabel) + '</div>' : '') + '</button>';
     }).join('');
 
-    return header + filterBar +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-        (cards || '<div class="card" style="grid-column:1/-1"><p class="sub">' + (tab === 'lemari' ? 'Lemari lu masih kosong. Belanja dulu di Katalog!' : 'Belum ada item di kategori ini.') + '</p></div>') +
-      '</div>';
+    return '<section class="lp-shop">' + header + filterBar + '<div class="lp-grid">' +
+      (cards || '<p class="lp-empty">Belum ada item di sini.</p>') + '</div></section>';
   }
 
   C.Views.lapak = (typeof L.renderLapak === 'function') ? L.renderLapak : defaultRenderLapak;
@@ -321,18 +293,29 @@
       try {
         if (eqItem.type === 'theme') {
           var nextThemeId = currentlyEquipped ? '' : eqItem.id;
-          try {
-            if (S.user && S.user.id) {
-              if (nextThemeId) localStorage.setItem('punk_os_theme_' + String(S.user.id), nextThemeId);
-              else localStorage.removeItem('punk_os_theme_' + String(S.user.id));
-            }
-          } catch (e) {}
-          try {
-            var thRes = await API.post('/api/profile/equip', { type: 'theme', itemId: nextThemeId || null });
-            if (thRes && thRes.user) S.user = thRes.user;
-          } catch (_) {
-            if (S.user) S.user.equippedThemeId = nextThemeId;
+          var thRes = await API.post('/api/profile/equip', {
+            type: 'theme',
+            itemId: nextThemeId || null
+          });
+
+          if (!thRes || !thRes.user) {
+            throw new Error('Tema belum terkonfirmasi oleh server.');
           }
+
+          S.user = thRes.user;
+
+          try {
+            if (S.user.id) {
+              var key = 'punk_os_theme_' + String(S.user.id);
+
+              if (nextThemeId) {
+                localStorage.setItem(key, nextThemeId);
+              } else {
+                localStorage.removeItem(key);
+              }
+            }
+          } catch (_) {}
+
           L.applyActiveOsTheme();
           C.shut();
           C.refresh();
