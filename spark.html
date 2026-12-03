@@ -4,13 +4,137 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07070b">
 <title>PUNKSHIT Spark Buddies</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/spark.css?v=37">
+<link rel="stylesheet" href="css/spark.css?v=65">
+
+<style>
+.sd-open {
+  display:block;
+  width:100%;
+  margin:8px 0 0;
+  padding:10px 12px;
+  border:0;
+  border-radius:12px;
+  background:rgba(255,255,255,.09);
+  color:inherit;
+  font:600 14px system-ui,sans-serif;
+  cursor:pointer;
+}
+.sd-dialog {
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:min(94vw,420px);
+  max-height:85vh;
+  padding:18px;
+  margin:auto;
+  border:0;
+  border-radius:22px;
+  background:#17171e;
+  color:#f4f4f5;
+  overflow-y:auto;
+  scrollbar-width:none;
+  font:400 15px/1.5 system-ui,sans-serif;
+}
+.sd-dialog::-webkit-scrollbar {
+  display:none;
+}
+.sd-dialog::backdrop {
+  background:rgba(0,0,0,.72);
+}
+.sd-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.sd-header h2 {
+  font-size:24px;
+  margin:0;
+}
+.sd-header button {
+  min-width:40px;
+  font-size:24px;
+}
+.sd-dialog small {
+  font-size:12px;
+  color:#e5b27d;
+  letter-spacing:.5px;
+}
+.sd-muted {
+  font-size:13px;
+  color:#bbb8c4;
+}
+.sd-panel {
+  padding:14px;
+  margin-top:12px;
+  background:#24242d;
+  border-radius:16px;
+}
+.sd-panel h3 {
+  margin:4px 0 8px;
+  font-size:16px;
+}
+.sd-panel p {
+  margin:8px 0 12px;
+}
+.sd-dialog button {
+  min-height:42px;
+  border:0;
+  padding:8px 12px;
+  border-radius:10px;
+  background:#373740;
+  color:#fff;
+  font-weight:600;
+}
+.sd-panel button {
+  width:100%;
+}
+.sd-dialog textarea {
+  box-sizing:border-box;
+  width:100%;
+  resize:vertical;
+  margin-bottom:8px;
+  padding:10px;
+  border:0;
+  border-radius:10px;
+  background:#17171e;
+  color:#fff;
+  font:inherit;
+}
+.sd-dialog progress {
+  display:block;
+  width:100%;
+  height:8px;
+  margin:12px 0;
+  accent-color:#f7ab62;
+}
+.sd-ms-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 0;
+  font-size:13px;
+  color:#bbb8c4;
+}
+.sd-ms-row.reached {
+  color:#a7e3bd;
+}
+#sdFeedback {
+  font-size:13px;
+  color:#a7e3bd;
+}
+.sd-dialog button:focus-visible {
+  outline:2px solid #f7ab62;
+}
+</style>
+
 </head><body>
 
 <div class="boot-loader" id="bootLoader">
   <div class="boot-flame">🔥</div>
   <div class="boot-txt">Spark Buddies</div>
-  <div class="boot-sub">Menyiapkan 7 slot api...</div>
+  <div class="boot-sub">Menyiapkan Spark...</div>
 </div>
 
 <!-- LAYAR PERTAMA: LOBBY 7 SLOT & AJAK TEMAN -->
@@ -18,7 +142,7 @@
   <div class="pg-hero">
     <div class="pg-fire">🔥</div>
     <h2>Spark Buddies (4/7 Slot)</h2>
-    <p>Pilih partner aktif untuk lihat karakter api, atau ajak teman baru ke slot kosong.</p>
+    <p>Rawat api bareng partner lu.</p>
     <div class="pg-my-usn" id="myUsnBadge">🆔 Mendeteksi @username...</div>
   </div>
 
@@ -30,10 +154,10 @@
 
   <!-- Form Ajak Teman Baru -->
   <div id="inviteFormWrap">
-    <div class="pg-label">Ajak Teman ke Slot Kosong (Wajib @username)</div>
+    <div class="pg-label">Ajak partner</div>
     <div class="pg-input-row">
-      <input type="text" class="pg-input" id="partnerInput" placeholder="@username_partner" maxlength="33" autocapitalize="none" autocorrect="off">
-      <button class="pg-btn" id="partnerConnectBtn">Kirim Ajakan</button>
+      <input type="text" class="pg-input" id="partnerInput" placeholder="@username" maxlength="33" autocapitalize="none" autocorrect="off">
+      <button class="pg-btn" id="partnerConnectBtn">Kirim ajakan</button>
     </div>
     <div class="pg-rules">
       <div>⚡ <b>Target Harian:</b> Capai <b>5 GAP & 2 pesan valid</b> di grup markas untuk menyalakan semua slot aktifmu sekaligus.</div>
@@ -42,6 +166,52 @@
     <div class="pg-list" id="wargaList"></div>
   </div>
 </section>
+
+
+<dialog id="sparkDailyDialog" class="sd-dialog">
+  <div class="sd-header">
+    <div>
+      <small>SPARK BUDDIES</small>
+      <h2>Spark Daily</h2>
+    </div>
+    <button type="button" id="sparkDailyClose" aria-label="Tutup">×</button>
+  </div>
+
+  <p id="sdPair" class="sd-muted"></p>
+
+  <section class="sd-panel">
+    <small id="sdDate"></small>
+    <h3 id="sdTitle"></h3>
+    <p id="sdQuestion"></p>
+    <button type="button" id="sdCopyQuestion">Salin pertanyaan</button>
+  </section>
+
+  <section class="sd-panel">
+    <small>DUO CHALLENGE</small>
+    <p id="sdChallenge"></p>
+    <button type="button" id="sdCopyChallenge">Salin challenge</button>
+  </section>
+
+  <section class="sd-panel">
+    <h3>Milestones</h3>
+    <p id="sdProgress" class="sd-muted"></p>
+    <progress id="sdBar" value="0" max="3"></progress>
+    <div id="sdMilestones"></div>
+  </section>
+
+  <section class="sd-panel">
+    <h3>Spark Caption</h3>
+    <textarea id="sdCaption" rows="3" readonly aria-label="Caption Spark"></textarea>
+    <button type="button" id="sdCopyCaption">Salin caption</button>
+  </section>
+
+  <p class="sd-muted">
+    Aktivitas dilakukan bersama partner di grup.
+    Tidak menambah XP secara otomatis.
+  </p>
+
+  <p id="sdFeedback" role="status" aria-live="polite"></p>
+</dialog>
 
 <!-- MODAL SCREENSHOT -->
 <div class="shot-modal" id="shotModal" hidden>
@@ -69,7 +239,7 @@
 <section class="stage" id="stage">
 <div class="streak">
   <div class="num" id="num">0</div>
-  <div class="lab">Hari nyala 🔥</div>
+  <div class="lab">Hari bersama</div>
   <span class="badge" id="sb">🔒 Belum Nyala</span>
   <div class="pair"><span id="p1Name">@gue</span><i>×</i><span id="p2Name">@partner</span></div>
   <div class="gap-box">
@@ -77,26 +247,180 @@
     <div class="gap-row"><span id="g2Lbl">@partner</span><b id="g2Val">0/5 GAP · 0/2</b></div>
   </div>
   <button class="ci" id="ci">Setor Aktivitas Gue</button>
+  <button type="button" class="sd-open" id="sparkDailyOpen">Spark Daily</button>
 </div>
 <div class="tilt" id="tilt"><svg id="svg" viewBox="0 0 300 372"></svg></div>
 </section>
-<section class="plate"><div class="nm" id="nm" contenteditable="true" spellcheck="false">BARA</div><span class="chip" id="lvc">Lv 1 · Baby Spark</span></section>
+<section class="plate"><div class="nm" id="nm" contenteditable="true" spellcheck="false">Spark</div><span class="chip" id="lvc">Lv 1 · Lowkey Spark</span></section>
 <section class="xp"><div class="bar"><i id="fill"></i></div><div class="xpl"><span id="bt">0 / 100 XP</span><span id="bh">100 XP lagi naik level</span></div></section>
 <section class="sheet" id="sheet">
-  <div class="grab" id="grab" role="button" aria-label="Tarik panel"><span class="grab-hint">Tarik ke atas untuk atur tampilan</span></div>
+  <div class="grab" id="grab" role="button" aria-label="Tarik panel"><span class="grab-hint">Tarik untuk personalisasi</span></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="seg" id="gf"></div>
   <div class="sc" id="sc"><div id="body"></div></div>
-  <div class="foot"><button class="rand" id="rnd">🎲 Acak penampilan</button><button class="shot" id="shot" aria-label="Simpan gambar">📸</button><button class="shot" id="undo" aria-label="Urungkan" disabled>↩︎</button></div>
+  <div class="foot"><button class="rand" id="rnd">Acak outfit</button><button class="shot" id="shot" aria-label="Simpan gambar">📸</button><button class="shot" id="undo" aria-label="Urungkan" disabled>↩︎</button></div>
 </section>
 <div class="toast" id="toast"></div></main>
 
-<script>
-  // Failsafe anti-stuck jika module lambat dimuat
-  setTimeout(function () {
-    var bl = document.getElementById('bootLoader');
-    if (bl) { bl.classList.add('hide'); setTimeout(function () { bl.remove(); }, 250); }
-  }, 1500);
+
+<script type="module">
+  import {
+    SPARK_DAILY,
+    SPARK_MILESTONES
+  } from "./js/spark/config.js?v=65";
+
+  const $ = id => document.getElementById(id);
+  const dialog = $("sparkDailyDialog");
+
+  function dailyIndex() {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    }).formatToParts(new Date());
+
+    const date = Object.fromEntries(
+      parts.map(p => [p.type, p.value])
+    );
+
+    return Math.floor(Date.UTC(
+      Number(date.year),
+      Number(date.month) - 1,
+      Number(date.day)
+    ) / 86400000);
+  }
+
+  function renderDaily() {
+    const index = dailyIndex();
+
+    const activity = SPARK_DAILY[
+      index % SPARK_DAILY.length
+    ];
+
+    const days = Math.max(
+      0,
+      parseInt($("num").textContent, 10) || 0
+    );
+
+    const partner = $("p2Name").textContent;
+    const pet = $("nm").textContent.trim();
+
+    $("sdPair").textContent =
+      $("p1Name").textContent + " × " + partner;
+
+    $("sdDate").textContent =
+      new Intl.DateTimeFormat("id-ID", {
+        dateStyle: "long",
+        timeZone: "Asia/Jakarta"
+      }).format(new Date());
+
+    $("sdTitle").textContent = activity[0];
+    $("sdQuestion").textContent = activity[1];
+    $("sdChallenge").textContent = activity[2];
+
+    const next = SPARK_MILESTONES.find(
+      item => item.days > days
+    );
+
+    $("sdBar").max = next ? next.days : 100;
+    $("sdBar").value = Math.min(
+      days, $("sdBar").max
+    );
+
+    $("sdProgress").textContent = next
+      ? (next.days - days) + " hari lagi menuju " + next.name
+      : "Semua milestone tercapai.";
+
+    const list = $("sdMilestones");
+    list.replaceChildren();
+
+    SPARK_MILESTONES.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "sd-ms-row";
+
+      if (days >= item.days) {
+        row.classList.add("reached");
+      }
+
+      const label = document.createElement("span");
+      const status = document.createElement("span");
+
+      label.textContent = item.name;
+      status.textContent = days >= item.days
+        ? item.days + " hari · tercapai"
+        : item.days + " hari";
+
+      row.append(label, status);
+      list.appendChild(row);
+    });
+
+    $("sdCaption").value =
+      pet + " — " + days + " hari bareng " +
+      partner + ". Masih satu frekuensi.\n" +
+      "PUNKSHIT.OS / Spark Buddies";
+
+    $("sdFeedback").textContent = "";
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      $("sdFeedback").textContent = "Berhasil disalin.";
+    } catch (_) {
+      const input = document.createElement("textarea");
+      input.value = text;
+      dialog.appendChild(input);
+      input.select();
+
+      let copied = false;
+
+      try {
+        copied = document.execCommand("copy");
+      } catch (_) {}
+
+      if (copied) {
+        input.remove();
+        $("sdFeedback").textContent = "Berhasil disalin.";
+      } else {
+        input.readOnly = true;
+        $("sdFeedback").textContent =
+          "Pilih teks dan salin secara manual.";
+      }
+    }
+  }
+
+  $("sparkDailyOpen").onclick = () => {
+    if (!$("pairGate").hidden) return;
+    renderDaily();
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+  };
+
+  $("sparkDailyClose").onclick = () => dialog.close();
+
+  $("sdCopyQuestion").onclick = () =>
+    copyText($("sdQuestion").textContent);
+
+  $("sdCopyChallenge").onclick = () =>
+    copyText($("sdChallenge").textContent);
+
+  $("sdCopyCaption").onclick = () =>
+    copyText($("sdCaption").value);
 </script>
-<script type="module" src="./js/spark/main.js?v=37"></script>
+
+<script type="module">
+  import("./js/spark/main.js?v=65").catch(() => {
+    const loader = document.getElementById("bootLoader");
+    if (!loader) return;
+
+    loader.querySelector(".boot-txt").textContent =
+      "Spark gagal dimuat";
+
+    loader.querySelector(".boot-sub").textContent =
+      "Tutup dan buka ulang Mini App.";
+  });
+</script>
 </body></html>

@@ -1,4 +1,4 @@
-import { FREE_SLOTS, MAX_SLOTS, TH, TABS, XP, U, UD } from "./config.js";
+import { FREE_SLOTS, MAX_SLOTS, TH, TABS, XP, U, UD } from "./config.js?v=65";
 
 export const $ = id => document.getElementById(id);
 export const hap = () => { try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} };
@@ -54,8 +54,8 @@ export function toast(m, dur = 3200) {
 }
 
 export function isMeQualified() {
-  const { S, LOCAL_SETOR_DAY } = store;
-  return (S.g1.gap >= 5 && S.g1.msg >= 2) || Boolean(S.hasSetorToday) || LOCAL_SETOR_DAY === day();
+  const { S } = store;
+  return (S.g1.gap >= 5 && S.g1.msg >= 2) || Boolean(S.hasSetorToday);
 }
 
 export function isPartnerQualified() {

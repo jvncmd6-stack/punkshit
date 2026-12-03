@@ -26,13 +26,13 @@ export const GN = {
 export const gen = v => GN[v] || "Unisex";
 
 export const TABS = [
-  ["Baju", "outfit", ["Polos", "Hoodie", "Jaket Punk", "Singlet", "Dress Tartan", "Kaos Petir", "Rompi Jeans", "Flanel", "Tengkorak", "Jersey", "Kaos Garis"]],
-  ["Kepala", "head", ["Polos", "Beanie", "Snapback", "Ikat Kepala", "Pita Besar", "Jambul Petir", "Bucket", "Mohawk", "Telinga Kucing", "Mahkota", "Headphone"]],
-  ["Muka", "face", ["Normal", "Kacamata", "Bandana", "Bulu Mata", "Kumis", "Masker", "Bintik", "Pipi Merah", "Parut Petir"]],
-  ["Gear", "extra", ["Gitar", "Rantai", "Gelang", "Peniti", "Choker", "Syal", "Pin Petir", "Stiker"]],
-  ["Warna", "theme", Object.keys(TH)],
+  ["Outfit", "outfit", ["Polos", "Hoodie", "Jaket Punk", "Singlet", "Dress Tartan", "Kaos Petir", "Rompi Jeans", "Flanel", "Tengkorak", "Jersey", "Kaos Garis"]],
+  ["Headwear", "head", ["Polos", "Beanie", "Snapback", "Ikat Kepala", "Pita Besar", "Jambul Petir", "Bucket", "Mohawk", "Telinga Kucing", "Mahkota", "Headphone"]],
+  ["Face", "face", ["Normal", "Kacamata", "Bandana", "Bulu Mata", "Kumis", "Masker", "Bintik", "Pipi Merah", "Parut Petir"]],
+  ["Aksesori", "extra", ["Gitar", "Rantai", "Gelang", "Peniti", "Choker", "Syal", "Pin Petir", "Stiker"]],
+  ["Warna Api", "theme", Object.keys(TH)],
   ["Reaksi", "emo", ["Happy", "Excited", "Waiting", "Worried", "Dancing", "Crying", "Celebrating", "Sleepy", "Love", "Angry", "Surprised", "Wink"]],
-  ["Misi Duo", "missions", []]
+  ["Misi", "missions", []]
 ];
 
 export const DUO_MISSIONS = [
@@ -104,3 +104,33 @@ export const VB = {
   extra: "20 200 260 180",
   emo: "20 60 260 300"
 };
+
+
+/* Batch 18 - Spark Daily */
+
+export const SPARK_DAILY = [
+  ["First Impression", "Apa kesan pertama lu waktu kenal partner?", "Saling ceritain kesan pertama di grup."],
+  ["Soundtrack Duo", "Lagu apa yang paling menggambarkan kalian?", "Pilih satu lagu masing-masing dan tukeran."],
+  ["Plot Twist", "Hal paling random yang pernah partner lu lakukan?", "Ceritain satu kejadian absurd kalian."],
+  ["Duo Casting", "Kalau kalian masuk film, perannya jadi apa?", "Bikin judul film versi kalian."],
+  ["Mood Check", "Gimana hari lu dalam tiga kata?", "Saling kasih semangat tanpa template."],
+  ["One Braincell", "Siapa yang paling sering punya ide aneh?", "Bikin satu meme tentang duo kalian."],
+  ["Two Truths", "Apa fakta tentang lu yang partner belum tahu?", "Main dua fakta dan satu kebohongan."],
+  ["Alternative Universe", "Kalau ketemu di universe lain, kalian jadi apa?", "Tulis mini plot RP tiga kalimat."],
+  ["Photo Dump", "Momen apa yang paling cocok masuk album duo?", "Bikin satu kolase atau photobooth bersama."],
+  ["Random Awards", "Penghargaan absurd apa yang cocok buat partner?", "Bikin gelar kehormatan versi kalian."],
+  ["Memory Lane", "Apa momen paling memorable sejak kenal?", "Ceritain ulang satu kenangan favorit."],
+  ["Duo Playlist", "Lagu apa yang wajib masuk playlist kalian?", "Kumpulin tiga lagu pilihan berdua."],
+  ["Character Swap", "Kalau tukeran karakter sehari, bakal gimana?", "Tiru gaya chat partner selama satu ronde."],
+  ["Unpopular Opinion", "Pendapat random apa yang kalian sepakati?", "Cari satu kesamaan yang nggak terduga."],
+  ["Next Chapter", "Aktivitas apa yang pengen kalian coba bareng?", "Pilih satu rencana sederhana buat besok."]
+];
+
+export const SPARK_MILESTONES = [
+  { days: 3, name: "First Flame" },
+  { days: 7, name: "One Week Strong" },
+  { days: 14, name: "Same Frequency" },
+  { days: 30, name: "Still Burning" },
+  { days: 60, name: "Unbreakable" },
+  { days: 100, name: "Eternal Spark" }
+];

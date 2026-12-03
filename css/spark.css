@@ -147,3 +147,234 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .shot-tip b{color:#fff}
 .shot-actions{display:flex;gap:10px;width:100%;max-width:320px}
 .shot-actions button{flex:1;height:44px;border-radius:12px;font:700 14px var(--sans)}
+
+
+/* Batch 19 */
+
+.pair-gate,
+.sc,
+.tabs {
+  scrollbar-width: none;
+}
+
+.pair-gate::-webkit-scrollbar,
+.sc::-webkit-scrollbar,
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pair-gate {
+  padding-top: max(18px, var(--sat));
+  background: #101014;
+}
+
+.pg-hero {
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.pg-hero h2 {
+  font-size: 24px;
+  letter-spacing: -.5px;
+}
+
+.pg-hero p,
+.pg-rules,
+.pg-box p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pg-my-usn {
+  font-size: 13px;
+  border: 0;
+  padding: 7px 12px;
+}
+
+.slot-card {
+  min-height: 74px;
+  border: 0;
+  background: #1c1c23;
+  border-radius: 16px;
+}
+
+.slot-card.active {
+  background: rgba(255,138,31,.12);
+}
+
+.slot-card.pending {
+  background: rgba(255,210,74,.08);
+}
+
+.sc-info b {
+  font-size: 15px;
+}
+
+.sc-info small {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sc-act,
+.pg-invite {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.pg-input {
+  min-width: 0;
+  font-size: 16px;
+}
+
+.pg-label {
+  font-size: 13px;
+  text-transform: none;
+}
+
+.pg-user-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg-user-info b {
+  font-size: 14px;
+}
+
+.pg-user-info small {
+  font-size: 13px;
+}
+
+.streak {
+  max-width: 52%;
+}
+
+.streak .sd-open,
+.streak .badge,
+.streak .gap-box {
+  pointer-events: auto;
+}
+
+.sd-open {
+  touch-action: manipulation;
+}
+
+.sd-dialog textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.gap-box {
+  font-size: 12px;
+}
+
+.gap-row {
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.ci {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.nm {
+  font-size: 25px;
+  text-overflow: ellipsis;
+}
+
+.nm:focus {
+  outline: none;
+  box-shadow: 0 2px 0 var(--ac);
+}
+
+.xpl {
+  font-size: 13px;
+}
+
+.it {
+  min-height: 94px;
+  font-size: 13px;
+  border-radius: 14px;
+}
+
+.it small {
+  font-size: 12px;
+}
+
+.ms-card b {
+  font-size: 15px;
+}
+
+.ms-card small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tabs button {
+  min-height: 40px;
+}
+
+.seg button {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.toast {
+  max-width: calc(100% - 32px);
+  white-space: normal;
+  text-align: center;
+  border-radius: 14px;
+  line-height: 1.45;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+
+@media (max-width:360px) {
+  .pair-gate {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .grid {
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .streak {
+    left: 10px;
+    max-width: 54%;
+  }
+
+  .chip {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

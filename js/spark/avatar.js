@@ -1,16 +1,11 @@
-import { OL, TH, SC, LG, VB } from "./config.js";
-
-export const mix = (h, m, t) => {
-  const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = p(h), B = p(m);
-  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
-};
-
+/* Batch 16-17 */
+import { mix, mouth } from "./avatar-geometry.js?v=65";
+export { mix };
+import { OL, TH, SC, LG, VB } from "./config.js?v=65";
 export let CR = 1, CRt = 1, SPD = 1;
 export const setCR = v => { CR = v; };
 export const setSPD = v => { SPD = v; };
-
 const Y = v => v < 150 ? 150 - (150 - v) * CR : v;
-
 // Siluet api luar yang organik
 export const bodyD = (t = 0) => {
   const a = Math.sin(t * 2.1) * 4;
@@ -20,7 +15,6 @@ export const bodyD = (t = 0) => {
   const y = Math.sin(t * 3.2) * 2.5;
   return `M150 334C88 334 54 294 56 238C58 198 76 176 80 148C80 ${Y(130)} ${66 + a * 0.45} ${Y(114)} ${72 + a} ${Y(90 + y)}C${90 + a * 0.5} ${Y(102)} 100 ${Y(114)} 106 ${Y(125)}C104 ${Y(96)} ${116 + b * 0.45} ${Y(62)} ${134 + b} ${Y(38 - y)}C${142 + b * 0.45} ${Y(64)} 145 ${Y(80)} 150 ${Y(94)}C${160 + c * 0.4} ${Y(64)} ${178 + c * 0.5} ${Y(46)} ${196 + c} ${Y(34 + y)}C${194 + c * 0.45} ${Y(62)} 198 ${Y(82)} 203 ${Y(98)}C214 ${Y(80)} ${228 + d * 0.45} ${Y(72)} ${240 + d} ${Y(76 - y)}C${235 + d * 0.45} ${Y(96)} 234 ${Y(112)} 232 ${Y(128)}C246 154 246 194 244 238C246 294 212 334 150 334Z`;
 };
-
 // Siluet inti api dalam (bergerak beda fase)
 export const coreD = (t = 0) => {
   const f1 = Math.sin(t * 2.8 + 0.8) * 3.5;
@@ -29,44 +23,14 @@ export const coreD = (t = 0) => {
   const wy = Math.cos(t * 3.4) * 2.5;
   return `M150 322C104 322 80 288 82 244C84 210 102 190 ${116 + f1 * 0.5} ${Y(164 + wy)}C${124 + f1 * 0.4} ${Y(182)} 132 ${Y(188)} ${138 + f2 * 0.5} ${Y(166 - wy)}C${146 + f2 * 0.4} ${Y(140)} ${156 + f2 * 0.7} ${Y(122)} ${166 + f2} ${Y(106 + wy)}C${166 + f2 * 0.4} ${Y(134)} 172 ${Y(152)} ${182 + f3 * 0.5} ${Y(164)}C${192 + f3 * 0.5} ${Y(150)} ${202 + f3 * 0.7} ${Y(146)} ${208 + f3} ${Y(152 - wy)}C204 176 216 204 218 244C220 288 196 322 150 322Z`;
 };
-
 const BODY = bodyD(0);
 const CORE = coreD(0);
 const st3 = (w = 3.6) => `stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-
-function mouth(e, st = 2) {
-  const R = "#7a1622", T = "#ff7a8a";
-  const fg = (x, y, s = 1) => st < 1 ? "" : `<path d="M${x} ${y}l${9 * s} 0l${-4.5 * s} ${10 * s}z" fill="#fff" ${st3(1.5)}/>`;
-  if (["Excited", "Celebrating", "Dancing"].includes(e)) {
-    return `<path d="M114 256Q150 248 186 256Q181 300 150 300Q119 300 114 256Z" fill="${R}" ${st3(3.4)}/><ellipse cx="150" cy="289" rx="15" ry="7.5" fill="${T}"/>${fg(122, 257)}${fg(169, 257, .85)}`;
-  }
-  if (e === "Surprised") {
-    return `<ellipse cx="150" cy="281" rx="13" ry="17" fill="${R}" ${st3(3.4)}/><ellipse cx="150" cy="289" rx="7.5" ry="5.5" fill="${T}"/>`;
-  }
-  if (e === "Angry") {
-    return `<path d="M118 283Q150 265 182 283Q150 301 118 283Z" fill="#fff" ${st3(3.6)}/><path d="M133 276v14M150 273v20M167 276v14" ${st3(2)}/>`;
-  }
-  if (e === "Waiting") {
-    return `<path d="M130 273Q150 270 170 269" ${st3(5.2)} fill="none"/>`;
-  }
-  if (e === "Worried") {
-    return `<path d="M124 275q6.5-7 13 0t13 0t13 0t13 0" fill="none" ${st3(4.2)}/>`;
-  }
-  if (e === "Crying") {
-    return `<path d="M124 286Q150 260 176 286" fill="none" ${st3(5.2)}/>`;
-  }
-  if (e === "Sleepy") {
-    return `<path d="M126 268Q150 284 174 266" fill="none" ${st3(4.5)}/>`;
-  }
-  return `<path d="M124 259Q150 254 176 258Q171 287 150 287Q129 287 124 259Z" fill="${R}" ${st3(3.4)}/><ellipse cx="150" cy="279" rx="11" ry="5.5" fill="${T}"/>${fg(130, 259, .9)}${fg(161, 258, .75)}`;
-}
-
 export function renderPetSVG(S, lv) {
   const [L, M, D, bo] = TH[S.theme] || TH.Api;
   const e = S.emo, st = Math.ceil(lv / 2) - 1, s = SC[st], Ls = LG[st], O = S.outfit, H = S.head, X = S.extra, G = X.has("Gitar");
   const coreLight = mix(L, "#ffffff", 0.58);
   const rimCol = mix(L, "#ffffff", 0.38);
-
   let h = `<defs>
   <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L}"/><stop offset=".52" stop-color="${M}"/><stop offset="1" stop-color="${D}"/></linearGradient>
   <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${coreLight}" stop-opacity=".95"/><stop offset=".65" stop-color="${L}" stop-opacity=".55"/><stop offset="1" stop-color="${M}" stop-opacity="0"/></linearGradient>
@@ -86,17 +50,14 @@ export function renderPetSVG(S, lv) {
   <pattern id="pl" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#a81024"/><rect y="6" width="16" height="4" fill="#181820" opacity=".78"/><rect x="6" width="4" height="16" fill="#181820" opacity=".78"/><rect y="12" width="16" height="1.2" fill="#facc15" opacity=".65"/><rect x="12" width="1.2" height="16" fill="#facc15" opacity=".65"/></pattern>
   <clipPath id="cp"><path class="bp" d="${BODY}"/></clipPath>
   </defs>`;
-
   // Bayangan & pantulan cahaya lantai dinamis
   h += `<g class="gsh" data-s="${s}">
     <ellipse cx="150" cy="356" rx="${114 * s}" ry="14" fill="${M}" opacity=".24"/>
     <ellipse cx="150" cy="356" rx="${104 * s}" ry="11.5" fill="#000" opacity=".52"/>
     <ellipse cx="150" cy="356" rx="${104 * s}" ry="11.5" fill="none" stroke="${M}" stroke-width="2.4" opacity=".8"/>
   </g>`;
-
   CRt = [.52, .76, 1, 1.16, 1.28][st] * ({ Worried: .62, Crying: .58, Sleepy: .72, Excited: 1.12, Celebrating: 1.15, Angry: 1.28, Surprised: 1.18, Love: 1.05 }[e] || 1);
   SPD = { Excited: 2.2, Celebrating: 2.5, Worried: 3.1, Sleepy: .5, Dancing: 1.8 }[e] || 1;
-
   if (st >= 3) h += `<circle class="aura" cx="150" cy="204" r="${st === 4 ? 170 : 144}" fill="url(#au)"/>`;
   if (st === 4) {
     h += `<g class="orb">${[0, 120, 240].map(a => `<g transform="rotate(${a} 150 200)"><polygon points="0,0 14,0 8,18 20,18 -3,46 3,24 -7,24" transform="translate(143 24)" fill="url(#bg2)" ${st3(2.4)}/></g>`).join("")}</g>`;
@@ -105,9 +66,7 @@ export function renderPetSVG(S, lv) {
     h += [["28,94 52,94 42,126 64,126 26,180 35,142 16,142", 0], ["262,54 286,54 276,86 296,86 258,138 266,102 248,102", .9]]
       .map(([p, d]) => `<polygon class="bolt" style="animation-delay:${d}s" points="${p}" fill="url(#bg2)" ${st3(2.8)}/>`).join("");
   }
-
   h += `<g transform="translate(150 350) scale(${s}) translate(-150 -350)"><g transform="translate(0 ${-Ls})"><g class="pet">`;
-
   // Kaki & Sepatu dengan sol & highlight
   const leg = (x, idx) => {
     const sx = x + (x < 150 ? -7 : 7);
@@ -121,32 +80,27 @@ export function renderPetSVG(S, lv) {
     </g>`;
   };
   h += leg(124, 0) + leg(176, 1);
-
   // Badan Api + Inner Core 3D + Rim Highlight
   h += `<path class="bp" d="${BODY}" fill="url(#bd)" ${st3(4.6)}/>`;
   h += `<path class="bp" d="${BODY}" fill="url(#sh)"/>`;
   h += `<path class="cp" d="${CORE}" fill="url(#core)"/>`;
   h += `<ellipse cx="96" cy="182" rx="9" ry="26" transform="rotate(-14 96 182)" fill="url(#hl)"/>`;
   h += `<path d="M234 178Q242 214 236 254" fill="none" stroke="${rimCol}" stroke-width="3.5" stroke-linecap="round" opacity=".58"/>`;
-
   // Tanda petir kecil di dahi
   const hideForeheadMark = ["Beanie", "Snapback", "Ikat Kepala", "Bucket"].includes(H);
   if (!hideForeheadMark) {
     h += `<polygon points="155,118 146,118 150,129 143,129 154,147 151,134 159,134" fill="${bo}" ${st3(1.8)}/>`;
   }
-
   if (st >= 3) {
     h += `<path d="M86 282l12-12-6 14 14-10M214 282l-12-12 6 14-14-10M96 318l10-8-4 12 12-8M204 318l-10-8 4 12-12-8" fill="none" stroke="${bo}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
   if (st === 4) {
     h += `<ellipse cx="150" cy="12" rx="44" ry="8.5" fill="none" stroke="#ffd21f" stroke-width="4.5"/>`;
   }
-
   // Bayangan kontak di bawah kerah baju
   if (O !== "Polos") {
     h += `<path d="M60 282Q150 315 240 282" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" opacity=".26"/>`;
   }
-
   // KOSTUM / BAJU REALISTIS (Jahitan, Kerah, Kancing, Ritsleting, Lipatan Kain)
   if (O === "Hoodie") {
     h += `<g clip-path="url(#cp)">
@@ -241,7 +195,6 @@ export function renderPetSVG(S, lv) {
       <path d="M106 292Q150 320 194 292" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round"/>
     </g>`;
   }
-
   // GEAR LEHER & DADA (Tali rantai berulir, Choker ring metal, Syal berlipat)
   if (X.has("Rantai")) {
     h += `<path d="M96 290Q150 342 204 290" fill="none" stroke="${OL}" stroke-width="10.5" stroke-linecap="round"/>
@@ -274,12 +227,10 @@ export function renderPetSVG(S, lv) {
       <polygon points="0,-9 2.6,-2.8 9,-2.8 3.9,1.5 5.7,7.8 0,4.1 -5.7,7.8 -3.9,1.5 -9,-2.8 -2.6,-2.8" fill="${c}"/>
     </g>`).join("");
   }
-
   // LENGAN + CUFF + GITAR KONTOUR
   const sl = O === "Hoodie" ? "#8b5cf6" : O === "Jaket Punk" ? "#262730" : O === "Dress Tartan" ? "#f4f1ea" : O === "Kaos Petir" ? "#f2f2f7" : O === "Flanel" ? "#d94e1f" : O === "Tengkorak" ? "#181820" : O === "Jersey" ? "#dc2f0c" : O === "Kaos Garis" ? "#f6f3ec" : M;
   const hasSleeve = !["Polos", "Singlet", "Rompi Jeans"].includes(O);
   const base = st === 0;
-
   const arm = m => {
     const Xx = x => m ? 300 - x : x;
     let p, hx, hy;
@@ -300,7 +251,6 @@ export function renderPetSVG(S, lv) {
       ${X.has("Gelang") ? `<rect x="${hx - 9.5}" y="${hy - 15}" width="19" height="7.5" rx="3" fill="#181820" ${st3(2.2)}/><circle cx="${hx - 4}" cy="${hy - 11.2}" r="1.8" fill="url(#st)"/><circle cx="${hx + 4}" cy="${hy - 11.2}" r="1.8" fill="url(#st)"/>` : ""}
     </g>`;
   };
-
   const guitar = `<g transform="translate(222 336) rotate(24)">
     <rect x="-4.5" y="-122" width="9" height="96" fill="#4a3226" ${st3(2.8)}/>
     <path d="M-4 -106h8M-4 -90h8M-4 -74h8M-4 -58h8M-4 -42h8" stroke="#d4a373" stroke-width="1.2"/>
@@ -313,9 +263,7 @@ export function renderPetSVG(S, lv) {
     <path d="M-2.5 -126v154M0 -126v154M2.5 -126v154" stroke="#f3f4f6" stroke-width="1" opacity=".88"/>
     <rect x="-11" y="26" width="22" height="6" rx="2" fill="#1e1e26"/>
   </g>`;
-
   h += arm(0) + (G ? guitar : "") + arm(1);
-
   // GRUP WAJAH DENGAN 2.5D PARALLAX (.face-grp)
   h += `<g class="face-grp">`;
   const g = e === "Waiting" ? 9 : 0;
@@ -332,7 +280,6 @@ export function renderPetSVG(S, lv) {
           ${e === "Love" ? `<path d="M${x + d * 3.5} 244C${x + d * 3.5 - 32} 221 ${x + d * 3.5 - 20} 195 ${x + d * 3.5} 212C${x + d * 3.5 + 20} 195 ${x + d * 3.5 + 32} 221 ${x + d * 3.5} 244Z" fill="#ff2f6e" ${st3(2.8)}/>` : ""}
         </g>
       </g>`;
-
   const brow = {
     Worried: ["M80 184L134 174", "M220 184L166 174"],
     Excited: ["M80 178Q108 162 136 176", "M220 178Q192 162 164 176"],
@@ -341,9 +288,7 @@ export function renderPetSVG(S, lv) {
     Surprised: ["M84 168Q108 154 134 166", "M216 168Q192 154 166 166"],
     Love: ["M84 184Q108 173 134 182", "M216 184Q192 173 166 182"]
   }[e] || (st === 0 ? ["M84 182Q108 171 134 182", "M216 182Q192 171 166 182"] : ["M80 178L136 194", "M164 190Q190 170 220 180"]);
-
   h += `<ellipse cx="88" cy="254" rx="15" ry="9.5" fill="url(#ck)"/><ellipse cx="212" cy="254" rx="15" ry="9.5" fill="url(#ck)"/>`;
-
   if (S.face === "Kacamata") {
     h += `<path d="${brow[0]}M${brow[1].slice(1)}" fill="none" ${st3(8.5)}/>`;
     h += `<g>
@@ -367,7 +312,6 @@ export function renderPetSVG(S, lv) {
     }
     h += `<path d="${brow[0]}M${brow[1].slice(1)}" fill="none" ${st3(9)}/>`;
   }
-
   if (S.face === "Bandana") {
     h += `<path d="M62 246L84 256M238 246L216 256" stroke="#7a0d1d" stroke-width="4" stroke-linecap="round"/>`;
     h += `<path d="M82 252Q150 278 218 252L210 296Q150 326 90 296Z" fill="url(#rd)" ${st3(3.4)}/>`;
@@ -381,7 +325,6 @@ export function renderPetSVG(S, lv) {
   } else {
     h += mouth(e, st);
   }
-
   if (S.face === "Kumis") {
     h += `<path d="M150 258C138 247 114 249 106 264C121 262 136 264 150 264C164 264 179 262 194 264C186 249 162 247 150 258Z" fill="#181820" ${st3(2.4)}/>`;
     h += `<path d="M120 256Q134 252 146 259M180 256Q166 252 154 259" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -395,14 +338,12 @@ export function renderPetSVG(S, lv) {
   if (S.face === "Parut Petir") {
     h += `<polygon points="86,168 99,168 92,184 102,184 84,206 88,191 79,191" fill="#ff5a4a" ${st3(1.8)}/>`;
   }
-
   if (e === "Crying") {
     h += `<path class="tear" d="M86 248q-7 15 0 22q7-7 0-22z" fill="#6fd2ff" ${st3(1.5)}/><path class="tear" style="animation-delay:.5s" d="M214 248q-7 15 0 22q7-7 0-22z" fill="#6fd2ff" ${st3(1.5)}/>`;
   }
   if (e === "Worried") {
     h += `<path class="tear" style="animation-duration:1.8s" d="M230 132q-9 16 0 22q9-6 0-22z" fill="#6fd2ff" ${st3(1.5)}/>`;
   }
-
   if (X.has("Peniti")) {
     h += `<g transform="translate(56 236) rotate(-18)">
       <rect x="-4" y="-11" width="8" height="22" rx="4" fill="none" stroke="${OL}" stroke-width="4.5"/>
@@ -411,11 +352,9 @@ export function renderPetSVG(S, lv) {
     </g>`;
   }
   h += `</g>`; // Tutup .face-grp
-
   // GRUP KEPALA / TOPI REALISTIS (.head-grp)
   h += `<g class="head-grp">`;
   const bolt = (x, y, k, r) => `<polygon points="0,0 20,0 12,26 28,26 -4,66 4,34 -10,34" transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="url(#bg2)" ${st3(2.8)}/>`;
-
   if (H === "Beanie") {
     h += `<path d="M62 146Q150 176 238 146" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" opacity=".28"/>`;
     h += `<path d="M64 134C58 58 118 36 162 40C212 45 242 90 236 134Z" fill="url(#bk)" ${st3(3.8)}/>`;
@@ -489,7 +428,6 @@ export function renderPetSVG(S, lv) {
     h += `<rect x="232" y="182" width="28" height="58" rx="14" fill="#272733" ${st3(3.6)}/><rect x="242" y="192" width="12" height="38" rx="6" fill="#3f3f52"/><rect x="230" y="188" width="8" height="46" rx="4" fill="#52526b"/>`;
   }
   h += `</g>`; // Tutup .head-grp
-
   // Simbol Reaksi Melayang
   if (e === "Love") {
     h += [[220, 120, 0], [238, 100, .8], [200, 98, 1.6]].map(([x, y, d]) => `<text class="zz" style="animation-delay:${d}s" x="${x}" y="${y}" font-size="22" fill="#ff3d78">♥</text>`).join("");
@@ -503,22 +441,15 @@ export function renderPetSVG(S, lv) {
   if (e === "Celebrating") {
     h += [[40, 70, "#ff3b6b"], [256, 60, "#39d0ff"], [90, 18, "#ffd21f"], [220, 10, "#7dea2b"]].map(([x, y, k], i) => `<g class="cf" style="animation-delay:${i * .35}s"><rect x="${x}" y="${y}" width="10" height="10" rx="3" fill="${k}"/></g>`).join("");
   }
-
   h += `</g></g>`;
-
   if (st >= 3 || e === "Excited" || e === "Wink") {
     h += [[30, 60], [266, 130], [44, 280], [250, 24]].map(([x, y], i) => `<path class="sp" style="animation-delay:${i * .4}s" d="M${x} ${y - 11}Q${x} ${y} ${x + 11} ${y}Q${x} ${y} ${x} ${y + 11}Q${x} ${y} ${x - 11} ${y}Q${x} ${y} ${x} ${y - 11}Z" fill="#fff" ${st3(1.5)}/>`).join("");
   }
   h += `</g>`;
   return { html: h, st };
 }
-
-const PV_CACHE = {};
 let pvn = 0;
-
 export function getPreviewSVG(S, lv, k, v) {
-  const ck = k + ":" + v;
-  if (PV_CACHE[ck]) return PV_CACHE[ck];
   const clone = { ...S, extra: new Set(S.extra) };
   if (k === "extra") clone.extra.add(v);
   else clone[k] = v;
@@ -532,7 +463,6 @@ export function getPreviewSVG(S, lv, k, v) {
     SPD = sp;
   }
   const p = "t" + (pvn++) + "_";
-  return PV_CACHE[ck] = h.replace(/(id="|url\(#)(\w+)/g, `$1${p}$2`);
+  return h.replace(/(id="|url\(#)(\w+)/g, `$1${p}$2`);
 }
-
 export { VB };

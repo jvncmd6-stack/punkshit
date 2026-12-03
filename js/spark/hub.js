@@ -1,5 +1,13 @@
-import { FREE_SLOTS, MAX_SLOTS, SLOT_PRICES } from "./config.js";
-import { $, hap, normUsn, day, store, toast } from "./state.js";
+import { FREE_SLOTS, MAX_SLOTS, SLOT_PRICES } from "./config.js?v=65";
+import { $, hap, normUsn, day, store, toast } from "./state.js?v=65";
+
+const esc = value => String(value ?? "").replace(
+  /[&<>"']/g,
+  char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]
+);
 
 export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
   const { MY_USN, PAIRS, INCOMING, OUTGOING, UNLOCKED_SLOTS, WARGA_MEMBERS, LOCAL_SETOR_DAY } = store;
@@ -22,22 +30,22 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
     if (i < UNLOCKED_SLOTS) {
       if (i < PAIRS.length) {
         const p = PAIRS[i];
-        const q1 = ((p.g1?.gap || 0) >= 5 && (p.g1?.msg || 0) >= 2) || Boolean(p.hasSetorToday || p.litToday) || LOCAL_SETOR_DAY === day();
+        const q1 = ((p.g1?.gap || 0) >= 5 && (p.g1?.msg || 0) >= 2) || Boolean(p.hasSetorToday || p.litToday);
         const q2 = (p.g2?.gap || 0) >= 5 && (p.g2?.msg || 0) >= 2;
         const stTxt = (q1 && q2)
-          ? "🔥 Nyala Hari Ini"
+          ? "Aktif hari ini"
           : (q1 && !q2
-              ? "⏳ Nunggu Partner Setor"
-              : (!q1 && q2 ? "⏳ Giliran Kamu Setor!" : "⏳ Belum Setor Hari Ini"));
+              ? "Menunggu partner"
+              : (!q1 && q2 ? "Giliran lu" : "Belum aktif"));
         cardsHtml += `<div class="slot-card active" data-open-slot="${i}">
           <div class="sc-left">
             <div class="sc-ico">${(q1 && q2) ? "🔥" : "⏳"}</div>
             <div class="sc-info">
-              <b>Slot ${slotNum}: @${p.partnerUsername}</b>
-              <small>${p.streak || 0} Hari Nyala • ${stTxt}</small>
+              <b>Slot ${slotNum}: @${esc(p.partnerUsername)}</b>
+              <small>${esc(p.streak || 0)} Hari Nyala • ${stTxt}</small>
             </div>
           </div>
-          <span class="sc-act">Lihat Api ›</span>
+          <span class="sc-act">Buka</span>
         </div>`;
       } else if (i < PAIRS.length + OUTGOING.length) {
         const out = OUTGOING[i - PAIRS.length];
@@ -45,11 +53,11 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
           <div class="sc-left">
             <div class="sc-ico">⏳</div>
             <div class="sc-info">
-              <b>Slot ${slotNum}: @${out.targetUsername}</b>
-              <small>Menunggu dia klik Terima / ACC</small>
+              <b>Slot ${slotNum}: @${esc(out.targetUsername)}</b>
+              <small>Menunggu konfirmasi</small>
             </div>
           </div>
-          <button class="sc-act danger" data-cancel-to="${out.targetUsername}">Batal</button>
+          <button class="sc-act danger" data-cancel-to="${esc(out.targetUsername)}">Batal</button>
         </div>`;
       } else {
         cardsHtml += `<div class="slot-card empty" data-focus-input="1">
@@ -70,7 +78,7 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
         <div class="sc-left">
           <div class="sc-ico">🔒</div>
           <div class="sc-info">
-            <b>Slot ${slotNum}: Slot Tambahan VIP</b>
+            <b>Slot ${slotNum}: Slot tambahan</b>
             <small>${isNextUnlockable ? `Buka permanen seharga ${price} PSC` : `Buka Slot ${slotNum - 1} terlebih dahulu`}</small>
           </div>
         </div>
@@ -89,10 +97,17 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
     btn.onclick = async e => {
       e.stopPropagation();
       const target = btn.dataset.cancelTo;
-      store.OUTGOING = store.OUTGOING.filter(x => normUsn(x.targetUsername) !== target);
-      renderHub({ onOpenSlot, onSendAction, onSendInvite });
-      await onSendAction({ type: "SPARK_INVITE_CANCEL", targetUsername: target });
-      toast("Ajakan dibatalkan");
+      btn.disabled = true;
+      const res = await onSendAction({
+        type: "SPARK_INVITE_CANCEL",
+        targetUsername: target
+      });
+
+      if (res?.ok === true) {
+        toast("Ajakan dibatalkan.");
+      } else {
+        btn.disabled = false;
+      }
     };
   });
   grid.querySelectorAll("[data-focus-input]").forEach(el => {
@@ -115,11 +130,11 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
   incWrap.innerHTML = INCOMING.map(inv => {
     const u = normUsn(inv.fromUsername);
     return `<div class="pg-box">
-      <h3>📩 Ajakan Spark dari @${u}</h3>
+      <h3>📩 Ajakan Spark dari @${esc(u)}</h3>
       <p>Terima ajakan untuk menyalakan api bersama di slot kosongmu.</p>
       <div class="pg-box-act">
-        <button class="pg-btn" data-acc-from="${u}">Terima & Nyalakan 🔥</button>
-        <button class="pg-btn danger" data-dec-from="${u}">Tolak</button>
+        <button class="pg-btn" data-acc-from="${esc(u)}">Terima</button>
+        <button class="pg-btn danger" data-dec-from="${esc(u)}">Tolak</button>
       </div>
     </div>`;
   }).join("");
@@ -130,22 +145,35 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
       if (store.PAIRS.length >= store.UNLOCKED_SLOTS) {
         return toast(`Slot penuh! Maksimal ${store.UNLOCKED_SLOTS} partner.`);
       }
-      store.INCOMING = store.INCOMING.filter(x => normUsn(x.fromUsername) !== from);
-      if (!store.PAIRS.some(x => normUsn(x.partnerUsername) === from)) {
-        store.PAIRS.push({ partnerUsername: from, streak: 0, xp: 0, g1: { gap: 0, msg: 0 }, g2: { gap: 0, msg: 0 } });
+      btn.disabled = true;
+      const res = await onSendAction({
+        type: "SPARK_INVITE_ACCEPT",
+        fromUsername: from,
+        byUsername: store.MY_USN
+      });
+
+      if (res?.ok === true) {
+        toast(`Terhubung dengan @${from}!`);
+      } else {
+        btn.disabled = false;
       }
-      await onSendAction({ type: "SPARK_INVITE_ACCEPT", fromUsername: from, byUsername: store.MY_USN });
-      renderHub({ onOpenSlot, onSendAction, onSendInvite });
-      toast(`🔥 Sah! Terhubung dengan @${from}!`);
     };
   });
   incWrap.querySelectorAll("[data-dec-from]").forEach(btn => {
     btn.onclick = async () => {
       const from = btn.dataset.decFrom;
-      store.INCOMING = store.INCOMING.filter(x => normUsn(x.fromUsername) !== from);
-      renderHub({ onOpenSlot, onSendAction, onSendInvite });
-      await onSendAction({ type: "SPARK_INVITE_DECLINE", fromUsername: from, byUsername: store.MY_USN });
-      toast(`Ajakan dari @${from} ditolak`);
+      btn.disabled = true;
+      const res = await onSendAction({
+        type: "SPARK_INVITE_DECLINE",
+        fromUsername: from,
+        byUsername: store.MY_USN
+      });
+
+      if (res?.ok === true) {
+        toast(`Ajakan dari @${from} ditolak.`);
+      } else {
+        btn.disabled = false;
+      }
     };
   });
 
@@ -174,7 +202,7 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
     const usn = normUsn(m.username || m.usn);
     const dispName = m.name ? ` (${m.name})` : "";
     const rank = m.rank || m.title || "Warga Punk";
-    return `<div class="pg-user"><div class="pg-user-info"><b>@${usn}${dispName}</b><small>${rank}</small></div><button class="pg-invite" data-usn="${usn}">Ajak @${usn}</button></div>`;
+    return `<div class="pg-user"><div class="pg-user-info"><b>@${esc(usn)}${esc(dispName)}</b><small>${esc(rank)}</small></div><button class="pg-invite" data-usn="${esc(usn)}">Ajak @${esc(usn)}</button></div>`;
   }).join("");
   wrap.querySelectorAll("[data-usn]").forEach(btn => {
     btn.onclick = () => onSendInvite(btn.dataset.usn);

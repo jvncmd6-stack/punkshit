@@ -1,5 +1,5 @@
-import { E } from "./config.js";
-import { bodyD, coreD, CR, CRt, setCR, setSPD } from "./avatar.js";
+import { E } from "./config.js?v=65";
+import { bodyD, coreD, CR, CRt, setCR, setSPD } from "./avatar.js?v=65";
 
 const $ = id => document.getElementById(id);
 const hap = () => { try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} };
@@ -123,6 +123,7 @@ export function applyPetFrame(doMorph = true) {
 }
 
 export function bumpPet(height = 22, qForce = .6) {
+  if (RM) return;
   if (y === 0 && cr <= 0) {
     vy = Math.sqrt(2 * G * height);
     qv -= qForce;
@@ -165,12 +166,20 @@ function spawnAmbientEmber() {
   e.classList.add("go");
 }
 
+let loopStarted = false;
+
 export function startAnimationLoop(getState) {
+  if (loopStarted) return;
+  loopStarted = true;
   function step(ms) {
     const { viewMode, emo } = getState();
     if (document.hidden || viewMode !== "stage") {
       last = ms;
-      requestAnimationFrame(step);
+
+      setTimeout(() => {
+        requestAnimationFrame(step);
+      }, 250);
+
       return;
     }
     const dt = Math.min((ms - last) / 1000 || .016, .05);
@@ -280,6 +289,9 @@ export function initInteractions(toastFn) {
   stg.addEventListener("pointercancel", off);
   stg.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") off(); });
   stg.addEventListener("pointerdown", e => {
+    if (e.target.closest("button, input, textarea, .streak")) return;
+    if (RM) return;
+
     pm(e);
     if (y === 0 && cr <= 0) {
       vy = Math.sqrt(2 * G * 30);
@@ -331,6 +343,7 @@ export function initInteractions(toastFn) {
   $("shot").onclick = async () => {
     try {
       const SV = $("svg");
+      const petName = $("nm").textContent.trim() || "Spark";
       const cs = getComputedStyle(document.documentElement);
       const ac = cs.getPropertyValue("--ac").trim() || "#ff8a1f";
       const gl = cs.getPropertyValue("--gl").trim() || ac;
@@ -366,13 +379,39 @@ export function initInteractions(toastFn) {
         c2.setAttribute("height", 793);
         c2.removeAttribute("style");
         const i = new Image();
-        i.onload = () => ok(i);
-        i.onerror = no;
-        i.src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c2)], { type: "image/svg+xml" }));
+        c2.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+        const url = URL.createObjectURL(
+          new Blob(
+            [new XMLSerializer().serializeToString(c2)],
+            { type: "image/svg+xml" }
+          )
+        );
+
+        i.onload = () => {
+          URL.revokeObjectURL(url);
+          ok(i);
+        };
+
+        i.onerror = err => {
+          URL.revokeObjectURL(url);
+          no(err);
+        };
+
+        i.src = url;
       });
       x.drawImage(img, 220, 410, 640, 793);
 
-      t($("nm").textContent, 60, 1230, 78, 700, "#fff");
+      x.save();
+      x.font = `700 78px ${F}`;
+
+      const nameWidth = x.measureText(petName).width;
+      const nameSize = Math.min(
+        78, 78 * 520 / Math.max(1, nameWidth)
+      );
+
+      t(petName, 60, 1230, nameSize, 700, "#fff");
+      x.restore();
       const lc = $("lvc").textContent;
       x.font = `600 30px ${F}`;
       const lw = x.measureText(lc).width + 44;
@@ -387,7 +426,9 @@ export function initInteractions(toastFn) {
 
       const dataUrl = c.toDataURL("image/png");
       lastShotBlob = await new Promise(r => c.toBlob(r, "image/png"));
-      lastShotName = "spark-" + ($("nm").textContent.replace(/\W+/g, "") || "buddy") + ".png";
+      lastShotName = "spark-" +
+        (petName.replace(/[^\p{L}\p{N}_-]+/gu, "-") || "buddy") +
+        ".png";
       $("shotImg").src = dataUrl;
       $("shotModal").hidden = false;
       hap();
@@ -403,16 +444,22 @@ export function initInteractions(toastFn) {
     if (navigator.canShare && navigator.canShare({ files: [fl] })) {
       try {
         await navigator.share({ files: [fl], title: "Spark Buddies" });
-        toastFn("Tersimpan ✓");
+        toastFn("Gambar berhasil dibagikan.");
         return;
       } catch (e) {
         if (e.name == "AbortError") return;
       }
     }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(lastShotBlob);
+    const url = URL.createObjectURL(lastShotBlob);
+    a.href = url;
     a.download = lastShotName;
+
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
     toastFn("Tahan gambar lalu Simpan Foto");
   };
 }
