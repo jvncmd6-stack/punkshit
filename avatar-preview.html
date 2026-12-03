@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio V4 Preview</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:#171b23;
+  color:#eee;
+  font-family:system-ui,sans-serif
+}
+main{max-width:760px;margin:auto}
+small{color:#a5aabb}
+h1{font-size:24px;margin:8px 0}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;margin-top:20px
+}
+.card{
+  padding:14px 8px;
+  background:#252b36;
+  border-radius:16px;text-align:center
+}
+.stage{
+  position:relative;
+  background:radial-gradient(#485268,#242a36);
+  border-radius:12px;padding:10px 0
+}
+img{
+  width:100%;
+  max-width:288px;
+  image-rendering:pixelated;
+  position:relative;z-index:1
+}
+.shadow{
+  position:absolute;bottom:12px;
+  left:22%;right:22%;height:12px;
+  background:#171c26aa;border-radius:50%
+}
+p{font-size:12px;color:#a5aabb;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<small>PUNKSHIT.OS / ART DEVELOPMENT</small>
+<h1>Avatar Master V4</h1>
+<p>Master character · 96 × 128 px · Same scale</p>
+<div class="grid">
+  <div class="card">
+    <div class="stage">
+      <div class="shadow"></div>
+      <img src="./assets/studio-v4/male.png">
+    </div>
+    <h3>Male</h3>
+    <p>Streetwear / Male base</p>
+  </div>
+  <div class="card">
+    <div class="stage">
+      <div class="shadow"></div>
+      <img src="./assets/studio-v4/female.png">
+    </div>
+    <h3>Female</h3>
+    <p>Streetwear / Female base</p>
+  </div>
+</div>
+</main>
+</body>
+</html>
