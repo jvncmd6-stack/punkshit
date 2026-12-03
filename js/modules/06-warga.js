@@ -183,19 +183,14 @@
   }
 
   // 5. Halaman Radio Gang (Request Lagu & Dedikasi)
+
   function renderRadio() {
-    return (
-      '<div class="grp" style="margin-bottom:16px">' +
-        '<div class="rw"><div><b>🎧 Request Lagu & Salam Tongkrongan</b><small>Mas Raka bakal langsung umumin request lagu lo ke Grup Punkshit!</small></div></div>' +
-      '</div>' +
-      '<label>JUDUL LAGU & ARTIS</label>' +
-      '<input id="rd-song" maxlength="80" placeholder="mis. Hindia - Evaluasi">' +
-      '<label>LINK SPOTIFY / YOUTUBE (OPSIONAL)</label>' +
-      '<input id="rd-link" placeholder="https://open.spotify.com/...">' +
-      '<label>SALAM / DEDIKASI BUAT WARGA</label>' +
-      '<input id="rd-msg" maxlength="100" placeholder="Buat yang masih semangat jam segini...">' +
-      '<button class="btn" data-act="wg-radio-send">KIRIM REQUEST KE MAS RAKA</button>'
-    );
+    return '<div class="grp" style="padding:20px">' +
+      '<small>LISTENING CLUB</small>' +
+      '<h2>Radio Punkshit</h2>' +
+      '<p class="sub">Dengerin musik langsung dari YouTube.</p>' +
+      '<a class="btn" style="display:block;text-align:center" href="./radio.html?v=253">Buka Music Player</a>' +
+      '</div>';
   }
 
   C.Views.warga = renderWarga;
