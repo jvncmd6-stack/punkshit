@@ -25,7 +25,6 @@
   P.mountWardrobe=function(root,state,changed){
     const c=state.catalog;
     let tab='hair';
-    let masterPreview=false;
 
     const undo=[];
     const redo=[];
@@ -42,7 +41,6 @@
       redo.length=0;
 
       fn();
-      masterPreview=false;
 
       changed();
       render();
@@ -130,29 +128,11 @@
         </style>
 
 
-        <div class="wd-version">
-          <button type="button" data-wd-version="outfit"
-            data-active="${!masterPreview?1:0}">
-            My Outfit
-          </button>
-
-          <button type="button" data-wd-version="master"
-            data-active="${masterPreview?1:0}">
-            Master V4
-          </button>
-        </div>
-
         <div class="wd-stage">
           <div class="wd-platform"></div>
-          ${masterPreview?P.renderMasterPreview(a.base):P.renderAvatar(a)}
+          ${P.renderAvatar(a)}
         </div>
 
-
-        ${masterPreview?`
-          <p class="wd-master-note">
-            Master V4 — preview desain dasar.
-            Outfit tersimpan tidak berubah.
-          </p>`:''}
 
         <div class="ps-p-actions"
           style="justify-content:space-between">
@@ -217,14 +197,6 @@
 
     root.onclick=e=>{
       const t=e.target;
-
-      const version=t.closest('[data-wd-version]');
-
-      if(version){
-        masterPreview=version.dataset.wdVersion==='master';
-        return render();
-      }
-
 
       const category=t.closest('[data-wd-tab]');
 
