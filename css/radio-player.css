@@ -70,3 +70,257 @@ button:disabled {opacity:.4;cursor:not-allowed}
 #status {font-size:13px;color:var(--muted)}
 a {display:block;color:var(--accent);margin-top:12px;font-size:13px}
 [hidden] {display:none!important}
+
+
+/* RADIO_UI_258 */
+
+:root {
+  --bg:#101114;
+  --card:#1a1c21;
+  --accent:#ffd633;
+  --muted:#a3a6ae;
+  --text:#f4f4f5;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif;
+  overscroll-behavior-y:none;
+}
+
+main {
+  max-width:640px;
+  padding:22px 16px
+    calc(110px + env(safe-area-inset-bottom));
+}
+
+header {
+  margin-bottom:24px;
+  gap:12px;
+}
+
+header h1 {
+  font-size:clamp(25px,7vw,34px);
+  font-weight:800;
+  letter-spacing:-1.5px;
+  line-height:1.2;
+  margin:5px 0;
+}
+
+header small {
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.5px;
+}
+
+header p {
+  font-size:13px;
+  letter-spacing:.3px;
+}
+
+main .card {
+  padding:16px;
+  border-radius:20px;
+  background:var(--card);
+  margin-bottom:14px;
+}
+
+main .card h2 {
+  font-size:19px;
+  letter-spacing:-.5px;
+  line-height:1.3;
+}
+
+main small {
+  line-height:1.5;
+}
+
+main .notice {
+  line-height:1.65;
+  font-size:13px;
+}
+
+main input:not([type="range"]) {
+  width:100%;
+  min-width:0;
+  background:#111216;
+  border:1px solid #303239;
+  color:var(--text);
+  font-size:16px;
+  padding:13px;
+  border-radius:12px;
+  outline:none;
+}
+
+main input:not([type="range"]):focus {
+  border-color:var(--accent);
+}
+
+main button {
+  min-height:44px;
+  font-weight:600;
+  transition:background .15s,transform .15s;
+}
+
+main button:active:not(:disabled) {
+  transform:scale(.97);
+}
+
+main button:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+main .primary {
+  background:var(--accent);
+  color:#101114;
+  min-height:48px;
+  font-weight:750;
+}
+
+#player-shell {
+  border-radius:14px;
+  min-height:200px;
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+}
+
+#player-shell iframe {
+  min-height:200px;
+}
+
+#status {
+  padding:4px 0;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+#play {
+  background:var(--accent);
+  color:#101114;
+}
+
+#room-title {
+  font-size:16px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+#room-admin {
+  margin-top:18px;
+  padding:14px;
+  border-radius:14px;
+  background:#111216;
+}
+
+#room-admin > small {
+  color:var(--accent);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+
+main .queue-track,
+main .library-row {
+  padding:13px;
+  border-radius:14px;
+  background:#121317;
+  align-items:center;
+}
+
+main .queue-track img,
+main .library-row img {
+  width:88px;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+main .queue-info strong,
+main .library-info strong {
+  font-size:14px;
+  line-height:1.4;
+}
+
+main .queue-actions button,
+main .library-actions button {
+  min-height:36px;
+  border-radius:9px;
+}
+
+main .radio-tabs {
+  position:fixed;
+  z-index:50;
+  left:50%;
+  bottom:0;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:640px;
+  margin:0;
+  padding:10px 12px
+    calc(10px + env(safe-area-inset-bottom));
+  background:#1b1d22;
+  box-shadow:0 -8px 32px rgba(0,0,0,.25);
+  border-radius:20px 20px 0 0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+}
+
+main .radio-tabs button {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#a3a6ae;
+  background:transparent;
+  padding:7px 3px;
+  font-size:11px;
+  border-radius:13px;
+  min-height:58px;
+}
+
+main .radio-tabs button span {
+  font-size:24px;
+  line-height:1;
+}
+
+main .radio-tabs button.active {
+  color:var(--accent);
+  background:#ffd63312;
+}
+
+@media(min-width:700px) {
+  main {
+    padding-top:32px;
+  }
+}
+
+@media(max-width:360px) {
+  main {
+    padding-left:10px;
+    padding-right:10px;
+  }
+
+  main .card {
+    padding:12px;
+  }
+
+  main .queue-track img,
+  main .library-row img {
+    width:65px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  main button {
+    transition:none;
+  }
+
+  main button:active {
+    transform:none;
+  }
+}

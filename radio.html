@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Radio Punkshit</title>
-<link rel="stylesheet" href="css/radio-player.css?v=253">
+<link rel="stylesheet" href="css/radio-player.css?v=258">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <main>
 <header>
   <div>
-    <small>PUNKSHIT.OS / MUSIC</small>
+    <small>PUNKSHIT® — MUSIC CLUB</small>
     <h1>Radio Punkshit</h1>
     <p>Listening Club</p>
   </div>
   <button id="back">Kembali</button>
 </header>
+
+
+
 
 
 <section class="card">
@@ -83,7 +86,363 @@
 </section>
 
 
+
+
+<section class="card" id="presence-panel" hidden>
+  <div class="presence-heading">
+    <div>
+      <small>LISTENING TOGETHER</small>
+      <h2>In the Room</h2>
+    </div>
+    <span id="listener-count">0 online</span>
+  </div>
+
+  <div id="listener-list"></div>
+
+  <div class="reaction-buttons">
+    <button data-reaction="❤️" aria-label="Love">❤️</button>
+    <button data-reaction="🔥" aria-label="Fire">🔥</button>
+    <button data-reaction="🎧" aria-label="Music">🎧</button>
+    <button data-reaction="😭" aria-label="Sad">😭</button>
+    <button data-reaction="🤘" aria-label="Rock">🤘</button>
+  </div>
+
+  <div id="reaction-feed" aria-live="polite"></div>
+  <p class="notice" id="presence-status"></p>
+</section>
+
+<style>
+.presence-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+#listener-count {
+  background:#22392e;
+  color:#91e2ae;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:12px;
+  white-space:nowrap;
+}
+#listener-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:16px 0;
+  max-height:180px;
+  overflow:auto;
+}
+.listener-chip {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  max-width:100%;
+  padding:7px 10px;
+  background:#292c33;
+  border-radius:20px;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+.listener-dot {
+  width:7px;
+  height:7px;
+  flex-shrink:0;
+  background:#777;
+  border-radius:50%;
+}
+.listener-dot.active {
+  background:#69d89e;
+}
+.reaction-buttons {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:7px;
+}
+.reaction-buttons button {
+  font-size:22px;
+  padding:10px 0;
+  transition:transform .15s;
+}
+.reaction-buttons button:active {
+  transform:scale(.88);
+}
+#reaction-feed {
+  min-height:32px;
+  margin-top:12px;
+  font-size:12px;
+}
+.radio-reaction {
+  padding:5px 0;
+  overflow-wrap:anywhere;
+  animation:reaction-in .25s ease-out;
+}
+@keyframes reaction-in {
+  from {opacity:0;transform:translateY(6px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .radio-reaction {
+    animation:none;
+  }
+  .reaction-buttons button {
+    transition:none;
+  }
+}
+</style>
+
+<section class="card" id="queue-panel">
+  <small>COMMUNITY PLAYLIST</small>
+  <h2 style="margin:6px 0">Music Queue</h2>
+  <p id="queue-status" class="notice">
+    Join Radio untuk melihat antrean.
+  </p>
+
+  <div id="queue-content" hidden>
+    <form id="queue-form">
+      <input id="queue-title" maxlength="100"
+        placeholder="Judul lagu dan artis" required>
+
+      <input id="queue-url" type="url"
+        maxlength="500"
+        placeholder="Link YouTube" required>
+
+      <input id="queue-message" maxlength="100"
+        placeholder="Dedikasi / pesan (opsional)">
+
+      <button class="primary" type="submit">
+        + Add to Queue
+      </button>
+    </form>
+
+    <div style="display:flex;align-items:center;
+      justify-content:space-between;margin:20px 0 12px">
+      <h2>Up Next <small id="queue-count">0</small></h2>
+      <button id="queue-refresh">Refresh</button>
+    </div>
+
+    <button id="queue-next" class="primary"
+      style="margin-bottom:12px" hidden>
+      Play Next Track
+    </button>
+
+    <div id="queue-list"></div>
+  </div>
+</section>
+
+<style>
+#queue-form input {
+  display:block;
+  width:100%;
+  min-width:0;
+  background:#101114;
+  color:#f5f5f7;
+  border:1px solid #373940;
+  border-radius:12px;
+  padding:12px;
+  margin:10px 0;
+  font-size:16px;
+}
+.queue-track {
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  background:#101114;
+  padding:12px;
+  border-radius:14px;
+  margin-bottom:8px;
+}
+.queue-track img {
+  width:90px;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:8px;
+  flex-shrink:0;
+}
+.queue-info {
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.queue-info strong {
+  font-size:14px;
+  display:block;
+}
+.queue-info small {
+  display:block;
+  margin:4px 0;
+}
+.queue-actions {
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.queue-actions button {
+  font-size:12px;
+  padding:8px 12px;
+  min-height:36px;
+}
+.queue-actions .voted {
+  background:#ffd633;
+  color:#111;
+}
+.queue-empty {
+  text-align:center;
+  padding:24px 8px;
+  color:#989ba4;
+  font-size:13px;
+}
+</style>
+
+
+<section class="card" id="library-panel" hidden>
+  <small>YOUR MUSIC COLLECTION</small>
+  <h2>Music Library</h2>
+  <p id="library-status" class="notice"></p>
+
+  <form id="favorite-form" class="library-form">
+    <input id="favorite-title" maxlength="100"
+      placeholder="Judul lagu dan artis" required>
+    <input id="favorite-url" type="url"
+      placeholder="Link YouTube" required>
+    <button class="primary" type="submit">
+      + Save Favorite
+    </button>
+  </form>
+
+  <button id="save-current" style="width:100%;margin:10px 0">
+    ♡ Save Current Song
+  </button>
+
+  <h2 class="library-heading">Liked Songs</h2>
+  <div id="favorite-list"></div>
+
+  <h2 class="library-heading">My Playlists</h2>
+  <form id="playlist-form" class="library-form">
+    <input id="playlist-name" maxlength="50"
+      placeholder="Nama playlist baru" required>
+    <button type="submit">+ Create Playlist</button>
+  </form>
+
+  <div id="playlist-list"></div>
+  <div id="playlist-detail"></div>
+</section>
+
+<section class="card" id="music-profile-panel" hidden>
+  <small>YOUR MUSIC ACTIVITY</small>
+  <h2>Music Profile</h2>
+  <div id="music-stats"></div>
+  <h2 class="library-heading">Request History</h2>
+  <div id="music-history"></div>
+</section>
+
+<style>
+.radio-tabs {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  margin-bottom:16px;
+}
+.radio-tabs button {
+  padding:10px 4px;
+  font-size:13px;
+}
+.radio-tabs .active {
+  background:#ffd633;
+  color:#111;
+  font-weight:700;
+}
+main:not([data-view="radio"]) [data-radio-home],
+main:not([data-view="radio"]) #presence-panel,
+main:not([data-view="queue"]) #queue-panel {
+  display:none!important;
+}
+.library-form input {
+  display:block;
+  width:100%;
+  min-width:0;
+  background:#101114;
+  color:white;
+  border:1px solid #373940;
+  padding:12px;
+  border-radius:12px;
+  margin:10px 0;
+  font-size:16px;
+}
+.library-heading {
+  margin:22px 0 12px;
+}
+.library-row {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px;
+  background:#101114;
+  border-radius:12px;
+  margin-bottom:8px;
+}
+.library-row img {
+  width:72px;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:6px;
+}
+.library-info {
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.library-actions {
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.library-actions button {
+  min-height:34px;
+  font-size:12px;
+  padding:6px 10px;
+}
+#music-stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:16px 0;
+}
+.music-stat {
+  background:#101114;
+  padding:14px;
+  border-radius:12px;
+}
+.music-stat strong {
+  display:block;
+  font-size:25px;
+  color:#ffd633;
+}
+</style>
+
+
+<nav class="radio-tabs" aria-label="Radio navigation">
+  <button data-radio-tab="radio" class="active">
+    <span aria-hidden="true">◉</span>Radio
+  </button>
+  <button data-radio-tab="queue">
+    <span aria-hidden="true">☷</span>Queue
+  </button>
+  <button data-radio-tab="library">
+    <span aria-hidden="true">♡</span>Library
+  </button>
+  <button data-radio-tab="profile">
+    <span aria-hidden="true">◎</span>Profile
+  </button>
+</nav>
+
 </main>
-<script src="js/radio-player.js?v=254"></script>
+<script src="js/radio-player.js?v=258"></script>
+<script src="js/radio-queue-ui.js?v=258"></script>
+<script src="js/radio-presence-ui.js?v=258"></script>
+<script src="js/radio-library-ui.js?v=258"></script>
 </body>
 </html>

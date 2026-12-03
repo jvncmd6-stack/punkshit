@@ -1,3 +1,6 @@
+import { initRadioLibrary, registerRadioLibrary } from './radioLibrary.js';
+import { registerRadioPresence } from './radioPresence.js';
+import { initYoutubeQueue, registerYoutubeQueue } from './radioYoutubeQueue.js';
 
 import { Router } from 'express';
 import { db } from '../database/db.js';
@@ -7,6 +10,8 @@ import { requireUser } from '../middlewares/authTma.js';
 export const radioRoomRouter = Router();
 
 export function initRadioRoom(database=db) {
+  initRadioLibrary(database);
+  initYoutubeQueue(database);
   database.exec(`
     CREATE TABLE IF NOT EXISTS radio_room (
       id INTEGER PRIMARY KEY CHECK(id=1),
@@ -253,4 +258,23 @@ radioRoomRouter.post(
       });
     }
   }
+);
+
+registerYoutubeQueue(radioRoomRouter,{
+  parseVideoId,
+  canControl,
+  createRoomEngine,
+  readRoom
+});
+
+
+registerRadioPresence(
+  radioRoomRouter,
+  readRoom
+);
+
+
+registerRadioLibrary(
+  radioRoomRouter,
+  parseVideoId
 );
