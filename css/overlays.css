@@ -1,0 +1,187 @@
+/* Modal Bottom Sheet & Live Banner */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: rgba(3, 6, 12, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.scrim.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 110;
+  background: var(--os-sheet-bg);
+  border-radius: 32px 32px 0 0;
+  padding: 10px 20px calc(30px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(105%);
+  transition: transform 0.42s var(--ease), background 0.35s;
+  max-height: 90%;
+  overflow-y: auto;
+  border-top: 0.5px solid var(--gb-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 -16px 44px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+.sh.open {
+  transform: none;
+}
+.grab {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.32);
+  margin: 0 auto 14px;
+}
+.sh h1 {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.sh h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+.sub {
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 8px 0 12px;
+}
+.sub i {
+  color: var(--yel);
+  font-style: normal;
+}
+
+.ban {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 120;
+  border-radius: 26px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 11px;
+  transform: translateY(-145%);
+  transition: transform 0.45s var(--spring), background 0.35s;
+  background: var(--os-ban-bg);
+  border: 0.5px solid var(--gb-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 36px rgba(0, 0, 0, 0.48);
+  text-align: left;
+}
+.ban.on {
+  transform: none;
+}
+.ban .ic {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.ban .ic svg {
+  width: 20px;
+  height: 20px;
+}
+.ban b {
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ban b em {
+  font-style: normal;
+  color: var(--yel);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ban span {
+  font-size: 12.5px;
+  color: #e6edfc;
+  line-height: 1.35;
+  display: block;
+  margin-top: 2px;
+}
+
+
+
+/* Penyempurnaan modal dan notifikasi */
+
+.sh {
+  max-height: 88%;
+  border-radius: 24px 24px 0 0;
+  border-top: 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .22);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 320ms var(--ease),
+    visibility 320ms;
+}
+
+.sh:not(.open) {
+  visibility: hidden;
+}
+
+.sh.open {
+  visibility: visible;
+}
+
+.sh h1, .sh h2 {
+  font-weight: 700;
+}
+
+.sh .sub {
+  line-height: 1.5;
+}
+
+.ban {
+  top: calc(10px + var(--safe-top, 0px));
+  align-items: flex-start;
+  border-radius: 18px;
+  border: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 240ms var(--ease),
+    opacity 200ms ease;
+}
+
+.ban.on {
+  opacity: 1;
+}
+
+.ban > div:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ban b {
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.ban b em {
+  font-weight: 500;
+}
+
+.ban span {
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh, .ban, .scrim {
+    transition: none;
+  }
+}

@@ -13,8 +13,8 @@
   background:
     radial-gradient(70% 45% at 50% 25%, rgba(29, 116, 255, 0.28), transparent 70%),
     linear-gradient(180deg, rgba(8, 13, 26, 0.94) 0%, rgba(5, 8, 16, 0.98) 100%);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
   transition: opacity 0.48s var(--ease), transform 0.52s var(--ease), visibility 0.52s;
 }
 
@@ -57,7 +57,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     0 16px 36px rgba(0, 0, 0, 0.55),
     0 0 32px rgba(29, 116, 255, 0.35);
-  animation: bootPulse 2.2s ease-in-out infinite;
+  animation: bootPulse 1.8s ease-in-out 1;
 }
 
 .boot-logo::before {
@@ -135,4 +135,53 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   color: rgba(255, 255, 255, 0.36);
+}
+
+
+/* Batch 06 - Loading */
+
+.boot-logo {
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+.boot-title {
+  font-weight: 700;
+  letter-spacing: .02em;
+  background: none;
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+}
+
+.boot-sub {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.boot-bar {
+  height: 4px;
+  box-shadow: none;
+}
+
+.boot-bar > i {
+  background: var(--os-accent-txt);
+  box-shadow: none;
+}
+
+.boot-ver {
+  bottom: calc(24px + var(--safe-bottom, 0px));
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-scr, .boot-bar > i {
+    transition: none;
+  }
+
+  .boot-logo {
+    animation: none;
+  }
 }

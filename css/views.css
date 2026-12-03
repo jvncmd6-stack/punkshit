@@ -4,7 +4,7 @@
   inset: 0;
   z-index: 60;
   background: var(--os-app-bg);
-  transform: scale(0.88) translateY(24px);
+  transform: scale(.96) translateY(12px);
   opacity: 0;
   pointer-events: none;
   border-radius: 44px;
@@ -22,9 +22,9 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 94px;
+  height: calc(94px + var(--safe-top, 0px));
   z-index: 15;
-  padding: 52px 14px 0;
+  padding: calc(50px + var(--safe-top, 0px)) 14px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,8 +33,8 @@
 }
 .nav.s {
   background: var(--os-nav-bg);
-  backdrop-filter: blur(24px) saturate(1.75);
-  -webkit-backdrop-filter: blur(24px) saturate(1.75);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom-color: var(--gb);
 }
 
@@ -81,7 +81,7 @@
   inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 98px 18px 48px;
+  padding: calc(98px + var(--safe-top, 0px)) 18px calc(40px + var(--safe-bottom, 0px));
   scrollbar-width: none;
 }
 .sc::-webkit-scrollbar {
@@ -225,120 +225,6 @@ input:focus, textarea:focus, select:focus {
   box-shadow: none;
 }
 
-/* Modal Bottom Sheet & Live Banner */
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  background: rgba(3, 6, 12, 0.62);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s;
-}
-.scrim.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.sh {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 110;
-  background: var(--os-sheet-bg);
-  border-radius: 32px 32px 0 0;
-  padding: 10px 20px calc(30px + env(safe-area-inset-bottom, 0px));
-  transform: translateY(105%);
-  transition: transform 0.42s var(--ease), background 0.35s;
-  max-height: 90%;
-  overflow-y: auto;
-  border-top: 0.5px solid var(--gb-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 -16px 44px rgba(0, 0, 0, 0.55);
-  text-align: center;
-}
-.sh.open {
-  transform: none;
-}
-.grab {
-  width: 40px;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.32);
-  margin: 0 auto 14px;
-}
-.sh h1 {
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-.sh h2 {
-  font-size: 20px;
-  font-weight: 800;
-  margin-top: 2px;
-}
-.sub {
-  color: var(--mut);
-  font-size: 14px;
-  line-height: 1.45;
-  margin: 8px 0 12px;
-}
-.sub i {
-  color: var(--yel);
-  font-style: normal;
-}
-
-.ban {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  z-index: 120;
-  border-radius: 26px;
-  padding: 12px 14px;
-  display: flex;
-  gap: 11px;
-  transform: translateY(-145%);
-  transition: transform 0.45s var(--spring), background 0.35s;
-  background: var(--os-ban-bg);
-  border: 0.5px solid var(--gb-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 36px rgba(0, 0, 0, 0.48);
-  text-align: left;
-}
-.ban.on {
-  transform: none;
-}
-.ban .ic {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-.ban .ic svg {
-  width: 20px;
-  height: 20px;
-}
-.ban b {
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.ban b em {
-  font-style: normal;
-  color: var(--yel);
-  font-size: 11px;
-  font-weight: 700;
-}
-.ban span {
-  font-size: 12.5px;
-  color: #e6edfc;
-  line-height: 1.35;
-  display: block;
-  margin-top: 2px;
-}
-
 /* Efek Visual Gelar Kasta Atas */
 .title-mythic {
   display: inline-block;
@@ -347,7 +233,7 @@ input:focus, textarea:focus, select:focus {
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: titleShimmer 3.2s linear infinite;
+  animation: none;
 }
 
 @keyframes titleShimmer {
@@ -366,4 +252,128 @@ input:focus, textarea:focus, select:focus {
     backdrop-filter: none;
     background: #1c2740;
   }
+}
+
+
+/* Batch 06 - Navigasi dan komponen */
+
+.av {
+  transition: transform 300ms var(--ease),
+    opacity 220ms ease,
+    visibility 300ms;
+}
+
+.av:not(.open) {
+  visibility: hidden;
+}
+
+.av.open {
+  visibility: visible;
+}
+
+.sc {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-padding-bottom: 40px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav .bk {
+  min-height: 44px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.nav .nt {
+  left: 100px;
+  right: 100px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nav.s {
+  border-bottom-color: transparent;
+}
+
+.lt {
+  font-size: var(--text-display, 26px);
+  font-weight: 700;
+  line-height: 1.2;
+  background: none;
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  overflow-wrap: anywhere;
+}
+
+.grp {
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 16px;
+}
+
+.rw {
+  min-width: 0;
+}
+
+.rw + .rw {
+  border-top: 0;
+}
+
+.rw small {
+  line-height: 1.4;
+}
+
+.gh {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 20px 4px 10px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+input, textarea, select {
+  font-size: 16px;
+  border: 1px solid var(--border-subtle);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.btn, .pill {
+  min-height: 44px;
+  font-weight: 600;
+  box-shadow: none;
+  white-space: normal;
+}
+
+.btn {
+  height: auto;
+  padding: 12px 16px;
+  background: var(--yel);
+}
+
+.b2 {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: none;
+}
+
+.b-danger {
+  background: rgba(255, 69, 58, .16);
+  color: var(--color-danger, #fb7185);
 }

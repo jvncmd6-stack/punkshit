@@ -2,21 +2,23 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#0a0f1c">
-  <title>PUNKSHIT.OS — The Underground Digital Hangout</title>
+  <title>PUNKSHIT.OS</title>
   <link rel="manifest" href="./manifest.json?v=51">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/theme.css?v=51">
-  <link rel="stylesheet" href="./css/animations.css?v=51">
-  <link rel="stylesheet" href="./css/components.css?v=51">
+  <link rel="stylesheet" href="./css/theme.css?v=58">
+  <link rel="stylesheet" href="./css/animations.css?v=53">
+  <link rel="stylesheet" href="./css/components.css?v=54">
   <link rel="stylesheet" href="./css/arena-liquid.css?v=51">
+
+
 </head>
 <body>
   <div class="phone" id="ph">
@@ -87,22 +89,24 @@
     <main class="home" id="home">
       <div class="wd">
         <div class="w glass" data-act="app" data-id="kas" role="button" tabindex="0">
-          <small>DOMPET PSC</small>
+          <small>Dompet PSC</small>
           <b id="wp">0</b>
           <p id="ws">Streak 0 hari</p>
         </div>
         <div class="w glass" data-act="app" data-id="warga" role="button" tabindex="0">
-          <small>MASIH HIDUP</small>
+          <small>Lagi online</small>
           <div class="faces" id="wf"></div>
           <p id="wc">Memuat warga...</p>
         </div>
       </div>
 
       <!-- App Icons Grid -->
-      <div class="grid" id="grid"></div>
+      <div id="launcher" class="launcher" aria-label="Halaman aplikasi">
+        <div class="grid" id="grid"></div>
+      </div>
 
-      <button class="srch glass" data-act="search">⌕ Cari Warga atau Fitur...</button>
-      <div class="dots"><i></i><i></i></div>
+      <button class="srch glass" data-act="search">Cari member</button>
+      <div class="dots" id="page-dots" aria-label="Pilih halaman"></div>
 
       <!-- Bottom Dock -->
       <nav class="dock glass" id="dock"></nav>
@@ -113,7 +117,7 @@
       <div class="nav" id="nav">
         <button class="bk" data-act="close">
           <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#4d9bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>
-          Home
+          Beranda
         </button>
         <span class="nt" id="nt"></span>
         <div id="nav-extra"></div>
@@ -133,14 +137,14 @@
   </div>
 
   <!-- Core & Config (Modular) -->
-  <script src="./js/config.js?v=51"></script>
+  <script src="./js/config.js?v=56"></script>
   <script>
     window.PUNK_CONFIG = window.PUNK_CONFIG || { API_URL: '', SPARK_API_URL: '', ICONS: {}, BASE_GRID: [], DOCK: [] };
   </script>
-  <script src="./js/api.js?v=51"></script>
+  <script src="./js/api.js?v=56"></script>
   <script src="./js/core/state.js?v=51"></script>
   <script src="./js/core/fallback-views.js?v=51"></script>
-  <script src="./js/core.js?v=51"></script>
+  <script src="./js/core.js?v=52"></script>
   <script src="./js/core/onboarding-tour.js?v=51"></script>
 
   <!-- 11 Modul Utama + Ruang Dalang -->
