@@ -57,76 +57,19 @@
   }
 
   function renderWarga() {
-    var meId = S.user ? String(S.user.id) : '';
-    var list = (S.onlineUsers || []).filter(function (w) {
-      if (searchQuery) {
-        var q = searchQuery.toLowerCase();
-        var matchName = (w.name || '').toLowerCase().indexOf(q) !== -1;
-        var matchUsn = (w.username || '').toLowerCase().indexOf(q) !== -1;
-        if (!matchName && !matchUsn) return false;
-      }
-      if (moodFilter === 'NONGKI') {
-        return /nongki|fire|karya/i.test(w.presence || '');
-      }
-      if (moodFilter === 'MABAR') {
-        return /arena|mabar|rusuh/i.test(w.presence || '');
-      }
-      return true;
-    });
-
     var bdayBanner = typeof window.renderBirthdayBannerSlot === 'function'
       ? window.renderBirthdayBannerSlot()
       : '';
 
-    var filterBar =
-      '<div style="display:flex;gap:6px;margin-bottom:12px">' +
-        '<button class="pill" style="background:' + (moodFilter === 'ALL' ? '#FFD633' : 'rgba(255,255,255,.08)') + ';color:' + (moodFilter === 'ALL' ? '#000' : '#fff') + '" data-act="wg-mood-filter" data-val="ALL">Semua</button>' +
-        '<button class="pill" style="background:' + (moodFilter === 'NONGKI' ? '#FFD633' : 'rgba(255,255,255,.08)') + ';color:' + (moodFilter === 'NONGKI' ? '#000' : '#fff') + '" data-act="wg-mood-filter" data-val="NONGKI">☕ Lagi Nongki</button>' +
-        '<button class="pill" style="background:' + (moodFilter === 'MABAR' ? '#FFD633' : 'rgba(255,255,255,.08)') + ';color:' + (moodFilter === 'MABAR' ? '#000' : '#fff') + '" data-act="wg-mood-filter" data-val="MABAR">🎮 Siap Mabar</button>' +
-      '</div>';
-
-    return (
-      bdayBanner + renderIcebreaker() +
-      '<input id="wg-search" placeholder="🔍 Cari nama atau @username warga..." value="' + C.esc(searchQuery) + '" style="margin-bottom:10px">' +
-      filterBar +
-
+    return bdayBanner + renderIcebreaker() +
       '<div class="chips" style="margin-bottom:14px">' +
-        '<button class="chip" data-act="app" data-id="wanted">🔎 Wanted Board</button>' +
-        '<button class="chip" data-act="app" data-id="kotak">📮 Kotak Rahasia</button>' +
-        '<button class="chip" data-act="app" data-id="sidang">🗳️ Sidang Warga</button>' +
-        '<button class="chip" data-act="app" data-id="radio">🎧 Radio Gang</button>' +
-        '<button class="chip" data-act="app" data-id="fame">🏆 Hall of Fame</button>' +
+        '<button class="chip" data-act="app" data-id="wanted">Wanted</button>' +
+        '<button class="chip" data-act="app" data-id="kotak">Kotak Rahasia</button>' +
+        '<button class="chip" data-act="app" data-id="sidang">Sidang</button>' +
+        '<button class="chip" data-act="app" data-id="radio">Radio</button>' +
+        '<button class="chip" data-act="app" data-id="fame">Hall of Fame</button>' +
       '</div>' +
-
-      '<h3 class="gh">WARGA YANG AKTIF DI MARKAS (' + list.length + ')</h3>' +
-      '<div class="grp">' +
-        (list.length
-          ? list.map(function (w) {
-              var isMe = meId && String(w.id) === meId;
-              var roleTag = (w.role && w.role !== 'member') ? ' <span class="role-tag">' + C.esc(w.role) + '</span>' : '';
-              var sparkBtn = (!isMe && w.username)
-                ? '<button class="pill" style="background:rgba(255,107,0,.22);color:#FFB36B" data-act="wg-spark-invite" data-usn="' + C.esc(w.username) + '" title="Ajak Spark Buddies">🔥</button>'
-                : '';
-              var sapaBtn = !isMe
-                ? '<button class="pill" data-act="wg-sapa" data-uid="' + C.esc(w.id) + '" data-name="' + C.esc(w.name) + '">👋 Sapa</button>'
-                : '<span class="pill" style="opacity:.65">Kamu</span>';
-
-              return (
-                '<div class="rw">' +
-                  '<div data-act="wg-view" data-uid="' + C.esc(w.id) + '" style="display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;min-width:0">' +
-                    C.renderAvatar(w, 'mini') +
-                    '<div style="min-width:0">' +
-                      '<b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(w.name) + roleTag + '</b>' +
-                      '<small style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(w.presence || '☕ Nongki Santai') + ' · ' + getTierTitle(w) + '</small>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div style="display:flex;gap:6px;flex-shrink:0">' + sparkBtn + sapaBtn + '</div>' +
-                '</div>'
-              );
-            }).join('')
-          : '<div class="rw"><small>Belum ada warga yang cocok sama filter ini cuy. Coba pilih tab Semua!</small></div>') +
-      '</div>'
-    );
+      window.PunkMemberDirectory.render();
   }
 
   // 2. Halaman Wanted Board (Cari Komplotan -> Auto-Post ke Grup, Auto-Expired 24 Jam)

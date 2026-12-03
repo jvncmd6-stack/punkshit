@@ -1,3 +1,4 @@
+import {memberDirectoryRouter} from './src/api/memberDirectoryRoutes.js';
 import {livePresenceRouter} from './src/api/livePresenceRoutes.js';
 import {
   communityActivityRouter
@@ -351,6 +352,7 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
+app.use('/api', memberDirectoryRouter);
 app.use('/api', livePresenceRouter);
 app.use('/api', communityActivityRouter);
 app.use('/api', personalizationRouter);

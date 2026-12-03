@@ -83,7 +83,10 @@
   }
 
   function resolveMembersList() {
-    var raw = S.onlineUsers || S.members || S.warga || S.users || [];
+    var directory = window.PunkMemberDirectory;
+    var raw = directory?.loaded
+      ? directory.items
+      : (S.onlineUsers || []);
     return (Array.isArray(raw) ? raw : Object.values(raw || []))
       .map(function (m) {
         return {
