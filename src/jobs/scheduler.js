@@ -10,7 +10,7 @@ import { broadcastToTelegram, escHtml, todayWib } from '../services/syncEngine.j
 export function startScheduler(bot) {
   // 0. Setiap pukul 03.00 WIB -> Auto-Backup Database ke Owner
   cron.schedule('0 3 * * *', async () => {
-    const ownerId = ENV.OWNER_ID || process.env.OWNER_ID || process.env.ADMIN_ID;
+    const ownerId = ENV.OWNER_IDS?.[0] || process.env.OWNER_ID || process.env.ADMIN_ID;
     if (!bot || !ownerId) return;
 
     const stamp = new Date(Date.now() + 7 * 3600 * 1000)
