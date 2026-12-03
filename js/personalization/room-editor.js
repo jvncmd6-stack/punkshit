@@ -68,6 +68,29 @@
     let build=false;
     let drag=null;
 
+    const undo=[];
+    const redo=[];
+    let lastAdd=0;
+    let lastType='';
+
+    function snapshot(){
+      return JSON.parse(JSON.stringify(state.room));
+    }
+
+    function remember(previous){
+      undo.push(previous);
+      if(undo.length>40)undo.shift();
+      redo.length=0;
+    }
+
+    function restore(room){
+      state.room=room;
+      selected='';
+      changed();
+      render();
+    }
+
+
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
       '&':'&amp;','<':'&lt;','>':'&gt;',
       '"':'&quot;',"'":'&#39;'
@@ -109,6 +132,32 @@
         </div>
 
         <div data-room-preview></div>
+
+        ${build?`
+          <div class="ps-p-actions">
+            <button data-room-history="undo"
+              ${undo.length?'':'disabled'}>↶ Undo</button>
+
+            <button data-room-history="redo"
+              ${redo.length?'':'disabled'}>↷ Redo</button>
+          </div>
+
+          <div data-room-trash
+            style="padding:12px;margin:8px 0;
+              text-align:center;border-radius:10px;
+              background:#8d354326;color:#ef9ca5;
+              border:1px dashed #a45c66">
+            🗑 Drag furniture here to remove
+          </div>
+
+          ${item?`
+            <button data-room-action="remove"
+              style="width:100%;color:#ff9ba5">
+              Remove selected furniture
+            </button>
+          `:''}
+        `:''}
+
 
         <small class="ps-p-note">
           ${build?'Grid snapping aktif':
@@ -178,6 +227,7 @@
       if(key==='selected'){
         selected=e.target.value;
       }else if(['wall','floor','lighting'].includes(key)){
+        remember(snapshot());
         state.room[key]=e.target.value;
         changed();
       }
@@ -194,6 +244,21 @@
         return render();
       }
 
+
+
+      const history=e.target.closest('[data-room-history]');
+
+      if(history && build){
+        const backward=history.dataset.roomHistory==='undo';
+        const from=backward?undo:redo;
+        const to=backward?redo:undo;
+
+        if(!from.length)return;
+
+        to.push(snapshot());
+        return restore(from.pop());
+      }
+
       const add=e.target.closest('[data-room-add]');
       if(add){
         if(state.room.items.length>=30){
@@ -201,6 +266,14 @@
         }
 
         const type=add.dataset.roomAdd;
+
+        const now=Date.now();
+
+        if(type===lastType && now-lastAdd<650)return;
+
+        lastType=type;
+        lastAdd=now;
+
 
         selected='f-'+Date.now()+'-'+
           Math.random().toString(36).slice(2,9);
@@ -216,6 +289,7 @@
         }
 
         build=true;
+        remember(snapshot());
         state.room.items.push(candidate);
 
         changed();
@@ -227,6 +301,7 @@
 
       if(!target || !item || !build)return;
 
+      const before=snapshot();
       const previous={...item};
 
       switch(target.dataset.roomAction){
@@ -255,6 +330,7 @@
         return render();
       }
 
+      remember(before);
       changed();
       render();
     };
@@ -277,7 +353,8 @@
         x:e.clientX,y:e.clientY,
         ox:model.x,oy:model.y,
         w:box.width,h:box.height,
-        element:item
+        element:item,
+        before:snapshot()
       };
 
       root.setPointerCapture(e.pointerId);
@@ -308,6 +385,15 @@
       drag.element.style.top=g.y/320*100+'%';
       drag.element.style.zIndex=g.depth;
 
+
+
+      const trash=root.querySelector('[data-room-trash]');
+
+      if(trash){
+        trash.style.background=overTrash(e)
+          ?'#a84554':'#8d354326';
+      }
+
       drag.element.style.outline=
         P.roomCollision(state.room,model)
           ?'2px solid #f56d78'
@@ -315,16 +401,42 @@
 
     };
 
+
+
+    function overTrash(e){
+      const zone=root.querySelector('[data-room-trash]');
+
+      if(!zone)return false;
+
+      const b=zone.getBoundingClientRect();
+
+      return e.clientX>=b.left &&
+        e.clientX<=b.right &&
+        e.clientY>=b.top &&
+        e.clientY<=b.bottom;
+    }
+
     function finish(e){
       if(!drag || drag.id!==e.pointerId)return;
       const model=current();
 
       if(model){
-        if(e.type==='pointercancel' ||
+        if(e.type==='pointerup' && overTrash(e)){
+          remember(drag.before);
+
+          state.room.items=state.room.items.filter(
+            i=>i.id!==model.id
+          );
+
+          selected='';
+          changed();
+
+        }else if(e.type==='pointercancel' ||
            P.roomCollision(state.room,model)){
           model.x=drag.ox;
           model.y=drag.oy;
         }else if(model.x!==drag.ox || model.y!==drag.oy){
+          remember(drag.before);
           changed();
         }
       }
