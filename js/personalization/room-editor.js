@@ -115,8 +115,9 @@
             'Preview kamar lu'}
         </small>
 
+        <div ${build?'':'hidden'}>
         <p class="ps-p-note">
-          Pilih furnitur, lalu geser ke posisi yang lu mau.
+          Pilih furnitur untuk mengatur posisi.
         </p>
 
         <div class="ps-p-grid">
@@ -140,7 +141,7 @@
             <strong>${esc(c.furniture.find(
               f=>f.id===item.type)?.name||item.type)}</strong>
             <div class="ps-p-actions">
-              ${btn('Rotate','rotate')}
+              ${btn('Flip','rotate')}
               ${btn('Bigger','bigger')}
               ${btn('Smaller','smaller')}
               ${btn('Front','front')}
@@ -164,7 +165,8 @@
               <span>+ Add</span>
             </button>`).join('')}
         </div>
-        <p class="ps-p-note">${r.items.length}/30 furniture</p>`;
+        <p class="ps-p-note">${r.items.length}/30 furniture</p>
+        </div>`;
 
       drawScene();
     }

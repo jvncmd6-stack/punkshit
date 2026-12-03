@@ -164,7 +164,7 @@
     shell.innerHTML=`
       <div class="ps-p-content">
         <div class="ps-p-header">
-          <h2>Personal Studio 3.0</h2>
+          <h2>Personal Studio 4.0</h2>
           <button type="button" data-studio-close>Close</button>
         </div>
         <p data-studio-status>Loading studio...</p>
@@ -214,7 +214,7 @@
               <small style="color:#bdd96a">
                 PUNKSHIT.OS
               </small>
-              <h2>Personal Studio 3.0</h2>
+              <h2>Personal Studio 4.0</h2>
             </div>
             <button type="button" data-studio-close>Close</button>
           </div>

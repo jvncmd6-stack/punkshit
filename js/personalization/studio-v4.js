@@ -12,9 +12,11 @@
         const crops={
           hair:[.12,0,.76,.48],
           expression:[.18,.12,.64,.38],
-          accessory:[.08,0,.84,.55],
+          accessory:avatar.accessory==='chain'
+            ?[.25,.35,.5,.23]
+            :[.08,0,.84,.55],
           top:[.10,.40,.80,.38],
-          bottom:[.15,.63,.70,.31],
+          bottom:[.16,.63,.68,.32],
           shoes:[.16,.82,.68,.18]
         };
 
@@ -111,6 +113,38 @@
       background:#20232b;
       padding:12px 14px
         calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .ps-p-shell [data-room-preview]{
+      margin:10px 0 14px;
+    }
+
+    .ps-p-shell [data-room-stage]{
+      border-radius:12px;
+    }
+
+    .ps-p-shell .ps-p-furniture{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:8px;
+    }
+
+    .ps-p-shell .ps-p-furniture button{
+      min-width:0;
+      border-radius:12px;
+      background:#292e38;
+    }
+
+    .ps-p-shell .ps-p-furniture button div{
+      height:80px;
+    }
+
+    .ps-p-shell .ps-p-grid{
+      gap:12px;
+    }
+
+    .ps-p-shell [hidden]{
+      display:none!important;
     }
 
     .wd-version{

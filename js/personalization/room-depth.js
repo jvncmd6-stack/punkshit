@@ -110,16 +110,16 @@
   };
 
   function backdrop(wall,floor,build){
-    let lines='';
+    let tiles='';
 
-    for(let y=163;y<320;y+=19){
-      lines+=`<path d="M0 ${y}H480"
-        stroke="#00000018"/>`;
-    }
-
-    for(let x=-240;x<=720;x+=48){
-      lines+=`<path d="M${240+(x-240)*.36} 144
-        L${x} 320" stroke="#00000016"/>`;
+    // Parallel axonometric floor lines.
+    for(let x=-640;x<1120;x+=64){
+      tiles+=`
+        <path d="M${x} 144 L${x+352} 320"
+          stroke="#211b2426" stroke-width="1"/>
+        <path d="M${x} 144 L${x-352} 320"
+          stroke="#211b2426" stroke-width="1"/>
+      `;
     }
 
     return `<svg viewBox="0 0 480 320"
@@ -127,22 +127,45 @@
       style="position:absolute;inset:0;width:100%;
         height:100%;pointer-events:none">
 
-      <rect width="480" height="320" fill="${esc(wall)}"/>
+      <defs>
+        <linearGradient id="room-wall-light"
+          x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"
+            stop-opacity=".14"/>
+          <stop offset="1" stop-color="#000000"
+            stop-opacity=".12"/>
+        </linearGradient>
+      </defs>
 
-      <path d="M0 0H72V144L0 195Z"
-        fill="#00000012"/>
+      <rect width="480" height="144"
+        fill="${esc(wall)}"/>
+
+      <rect width="480" height="144"
+        fill="url(#room-wall-light)"/>
+
+      <path d="M0 0H18V144H0Z"
+        fill="#00000018"/>
+
+      <path d="M0 137H480V144H0Z"
+        fill="#55483d"/>
+
+      <path d="M0 137H480"
+        stroke="#ffffff44" stroke-width="2"/>
 
       <rect y="144" width="480" height="176"
         fill="${esc(floor)}"/>
 
-      <path d="M0 144H480V151H0Z"
-        fill="#50413c" opacity=".65"/>
+      ${tiles}
 
-      ${lines}
+      <path d="M0 144H480V154H0Z"
+        fill="#00000014"/>
+
+      <path d="M0 314H480V320H0Z"
+        fill="#00000020"/>
 
       ${build?`
-        <rect x="1" y="151" width="478" height="168"
-          fill="none" stroke="#ffffff55"
+        <rect x="2" y="152" width="476" height="164"
+          fill="none" stroke="#ffffff66"
           stroke-dasharray="5 5"/>
       `:''}
     </svg>`;
@@ -187,7 +210,18 @@
           outline:${active?'2px solid #bdd96a':'none'};
           outline-offset:2px">
 
+          ${!g.wall && item.type!=='rug'?`
+            <div style="
+              position:absolute;
+              left:12%;right:12%;bottom:-1%;
+              height:13%;
+              border-radius:50%;
+              background:#241c2630;
+              pointer-events:none">
+            </div>`:''}
+
           <div style="width:100%;height:100%;
+            position:relative;
             transform:scaleX(${mirror})">
             ${P.renderFurniture(item.type)}
           </div>
@@ -218,13 +252,13 @@
         position:absolute;
         left:${ax/480*100}%;
         top:${ay/320*100}%;
-        width:14%;height:28%;
+        width:18%;height:36%;
         transform:translate(-50%,-100%);
         pointer-events:none;
         z-index:${Math.round(ay)+10}">
 
         <div style="position:absolute;
-          left:18%;right:18%;bottom:0;
+          left:24%;right:24%;bottom:1%;
           height:7%;background:#0003;
           border-radius:50%"></div>
 
@@ -236,7 +270,9 @@
       html+=`<div style="
         position:absolute;inset:0;
         pointer-events:none;z-index:1000;
-        background:#18264e55"></div>`;
+        background:radial-gradient(
+          ellipse at 40% 35%,
+          #263b6522,#101b4688)"></div>`;
     }
 
     return html+'</div>';
