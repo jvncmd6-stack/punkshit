@@ -1,167 +1,398 @@
-(function () {
-  var C = window.PunkCore;
-  var API = window.PunkAPI;
-  var S = C.S;
+(function(){
+  'use strict';
 
-  var archiveState = {
-    loaded: false,
-    loading: false,
-    items: []
+  var C=window.PunkCore;
+  var API=window.PunkAPI;
+  var S=C.S;
+
+  var state={
+    tab:'timeline',
+    category:'ALL',
+    query:'',
+    items:[],
+    posts:[],
+    replies:[],
+    pending:[],
+    loaded:false,
+    busy:false,
+    error:'',
+    identity:''
   };
 
-  function isStaffUser() {
-    return Boolean(S.user && S.user.role && S.user.role !== 'member');
+  function esc(v){
+    return C.esc(String(v==null?'':v));
   }
 
-  async function fetchMenfessArchive() {
-    if (archiveState.loading) return;
-    archiveState.loading = true;
-    try {
-      var res = await API.get('/api/menfess/archive');
-      archiveState.items = res.items || [];
-      archiveState.loaded = true;
-      var box = document.getElementById('mf-archive-box');
-      if (box) box.innerHTML = renderArchiveListHtml();
-    } catch (_) {
-    } finally {
-      archiveState.loading = false;
+  function staff(){
+    return ['owner','admin'].includes(S.user?.role);
+  }
+
+  function date(v){
+    var d=new Date(Number(v));
+
+    return Number.isFinite(d.getTime())
+      ?d.toLocaleString('id-ID',{
+        timeZone:'Asia/Jakarta',
+        day:'numeric',
+        month:'short',
+        hour:'2-digit',
+        minute:'2-digit'
+      }):'';
+  }
+
+  function notice(text){
+    return '<p class="sub" style="padding:12px">'+
+      esc(text)+'</p>';
+  }
+
+  function btn(label,act,id,extra){
+    return '<button class="pill" data-act="'+
+      esc(act)+'" data-mid="'+esc(id||'')+'" '+
+      (extra||'')+'>'+esc(label)+'</button>';
+  }
+
+  function redraw(){
+    var root=document.getElementById('mf-archive-box');
+
+    if(root) root.innerHTML=renderContent();
+  }
+
+  async function refresh(){
+    if(state.busy) return;
+
+    state.busy=true;
+    state.error='';
+
+    var identity=state.identity;
+    var tab=state.tab;
+
+    try{
+      if(tab==='timeline'){
+        var r=await API.get('/api/menfess/archive');
+
+        if(identity!==state.identity) return;
+
+        state.items=r.items||[];
+
+      }else if(tab==='mine'){
+        var r=await API.get('/api/menfess/my');
+
+        if(identity!==state.identity) return;
+
+        state.posts=r.posts||[];
+        state.replies=r.replies||[];
+
+      }else if(tab==='moderation' && staff()){
+        var r=await API.get('/api/admin/menfess/replies');
+
+        if(identity!==state.identity) return;
+
+        state.pending=r.pending||[];
+      }
+
+      state.loaded=true;
+
+    }catch(err){
+      state.error=err.message;
+
+    }finally{
+      state.busy=false;
+      redraw();
+
+      if(tab!==state.tab) refresh();
     }
   }
 
-  function renderArchiveListHtml() {
-    if (!archiveState.loaded && archiveState.loading) {
-      return '<div class="grp"><div class="rw"><small>Memuat arsip Kotak Rahasia...</small></div></div>';
-    }
-    if (!archiveState.items.length) {
-      return '<div class="grp"><div class="rw"><small>Belum ada Menfess aktif (arsip otomatis bersih tiap 7 hari).</small></div></div>';
-    }
+  function replyCard(r){
+    return '<div style="padding:10px 12px;'+
+      'background:rgba(127,127,127,.08);'+
+      'border-radius:10px;margin-top:7px">'+
+      '<small>Anonim · '+esc(date(r.created_at))+'</small>'+
+      '<div style="line-height:1.6;margin-top:4px">'+
+      esc(r.reply_text)+'</div></div>';
+  }
 
-    var canDelete = isStaffUser();
+  function timeline(){
+    var categories=['ALL'];
 
-    return archiveState.items.map(function (m) {
-      var replies = Array.isArray(m.replies) ? m.replies : [];
-      var repliesHtml = replies.map(function (r) {
-        return (
-          '<div style="padding:6px 10px;background:rgba(255,255,255,.04);border-left:2px solid var(--gblue);border-radius:6px;margin-top:6px;font-size:12.5px">' +
-            '<small style="color:var(--mut);font-weight:700">Anonim</small>' +
-            '<div style="margin-top:2px">' + C.esc(r.reply_text) + '</div>' +
-          '</div>'
+    state.items.forEach(function(m){
+      if(!categories.includes(m.category)){
+        categories.push(m.category);
+      }
+    });
+
+    var list=state.items.filter(function(m){
+      var categoryOk=state.category==='ALL' ||
+        m.category===state.category;
+
+      var q=state.query.toLowerCase();
+
+      var textOk=(m.text||'').toLowerCase().includes(q);
+
+      return categoryOk && textOk;
+    });
+
+    var filters='<div style="display:flex;gap:6px;'+
+      'overflow-x:auto;padding:8px 0 14px">'+
+      categories.map(function(cat){
+        return btn(
+          cat==='ALL'?'Semua':cat,
+          'mf-filter',cat,
+          cat===state.category
+            ?'style="background:var(--yel);color:#111;flex-shrink:0"'
+            :'style="flex-shrink:0"'
         );
-      }).join('');
+      }).join('')+'</div>';
 
-      var delBtn = canDelete
-        ? '<button class="pill" style="background:#ef444426;color:#f87171;padding:2px 8px;font-size:11px" data-act="mf-del" data-mid="' + C.esc(m.id) + '">🗑️ Hapus</button>'
-        : '';
+    return '<input id="mf-search" placeholder="Cari menfess..." value="'+
+      esc(state.query)+'" maxlength="80">'+filters+
+      (list.length?list.map(postCard).join(''):
+        notice('Belum ada menfess yang sesuai.'));
+  }
 
-      return (
-        '<div class="grp" style="margin-bottom:12px">' +
-          '<div class="rw" style="flex-direction:column;align-items:flex-start">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:4px">' +
-              '<b style="color:var(--yel);font-size:12.5px">📮 ' + C.esc(m.category) + '</b>' +
-              '<div style="display:flex;align-items:center;gap:8px">' +
-                '<small>' + replies.length + ' balasan</small>' +
-                delBtn +
-              '</div>' +
-            '</div>' +
-            '<div style="font-size:14px;line-height:1.45;margin-bottom:8px">"' + C.esc(m.text) + '"</div>' +
-            '<div id="mf-replies-' + C.esc(m.id) + '" style="width:100%">' + repliesHtml + '</div>' +
-            '<div style="display:flex;gap:6px;width:100%;margin-top:10px">' +
-              '<input id="mf-rep-inp-' + C.esc(m.id) + '" maxlength="160" placeholder="Balas anonim..." style="margin:0;flex:1;padding:8px 10px;font-size:12.5px">' +
-              '<button class="pill" data-act="mf-rep-send" data-mid="' + C.esc(m.id) + '">Balas</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
+  function postCard(m){
+    var replies=m.replies||[];
+
+    return '<div class="grp" style="padding:16px;margin-bottom:12px">'+
+      '<div style="display:flex;justify-content:space-between;gap:8px">'+
+      '<b style="font-size:12px;color:var(--yel)">'+
+      esc(m.category)+'</b>'+
+      '<small>'+esc(date(m.createdAt))+'</small></div>'+
+      '<small style="display:block;margin-top:10px">Anonymous</small>'+
+      '<p style="font-size:15px;line-height:1.65;'+
+      'white-space:pre-wrap;overflow-wrap:anywhere">'+
+      esc(m.text)+'</p>'+
+      '<div style="display:flex;gap:8px;align-items:center">'+
+      '<small>'+replies.length+' balasan</small>'+
+      (staff()?btn('Hapus','mf-del',m.id):'')+
+      '</div>'+
+      '<div>'+replies.map(replyCard).join('')+'</div>'+
+      '<textarea id="mf-rep-inp-'+esc(m.id)+'" maxlength="160" '+
+      'placeholder="Tulis balasan anonim..." '+
+      'style="margin-top:12px;min-height:65px"></textarea>'+
+      btn('Kirim Balasan','mf-rep-send',m.id)+
+      '<small style="display:block;margin-top:8px">'+
+      'Balasan tayang setelah disetujui pengurus.</small>'+
+      '</div>';
+  }
+
+  function statusLabel(status){
+    return {
+      pending:'Menunggu moderasi',
+      approved:'Disetujui',
+      rejected:'Ditolak'
+    }[status]||status;
+  }
+
+  function submissionCard(m,type){
+    var color={
+      pending:'#e8b849',
+      approved:'#65d69a',
+      rejected:'#f87171'
+    }[m.status]||'var(--mut)';
+
+    return '<div class="grp" style="padding:14px;margin-bottom:8px">'+
+      '<div style="display:flex;justify-content:space-between;gap:8px">'+
+      '<small>'+esc(type)+'</small>'+
+      '<small style="color:'+color+'">'+
+      esc(statusLabel(m.status))+'</small></div>'+
+      '<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+
+      esc(m.text)+'</p>'+
+      '<small>'+esc(date(m.createdAt))+'</small></div>';
+  }
+
+  function mine(){
+    return '<h3 class="gh">Menfess Saya</h3>'+
+      (state.posts.length
+        ?state.posts.map(function(m){
+          return submissionCard(m,m.category);
+        }).join('')
+        :notice('Belum ada pengajuan menfess.'))+
+      '<h3 class="gh">Balasan Saya</h3>'+
+      (state.replies.length
+        ?state.replies.map(function(m){
+          return submissionCard(m,'Balasan anonim');
+        }).join('')
+        :notice('Belum ada pengajuan balasan.'));
+  }
+
+  function moderation(){
+    if(!staff()) return notice('Akses terbatas.');
+
+    if(!state.pending.length){
+      return notice('Tidak ada balasan menunggu moderasi.');
+    }
+
+    return state.pending.map(function(r){
+      return '<div class="grp" style="padding:14px;margin-bottom:10px">'+
+        '<small>'+esc(r.category)+' · '+esc(date(r.createdAt))+'</small>'+
+        '<p style="opacity:.65;line-height:1.6">'+
+        esc(r.parentText)+'</p>'+
+        '<small>BALASAN BARU</small>'+
+        '<p style="line-height:1.6">'+esc(r.text)+'</p>'+
+        '<div style="display:flex;gap:8px">'+
+        btn('Approve','mf-review-approve',r.id,
+          'style="background:#276749;color:white"')+
+        btn('Reject','mf-review-reject',r.id,
+          'style="background:#8b3030;color:white"')+
+        '</div></div>';
     }).join('');
   }
 
-  window.renderKotakArchiveSection = function () {
-    if (!archiveState.loaded && !archiveState.loading) {
-      fetchMenfessArchive();
+  function renderContent(){
+    if(state.error){
+      return notice(state.error)+btn('Coba Lagi','mf-refresh');
     }
 
-    var clearAllBtn = isStaffUser()
-      ? '<button class="pill" style="background:#ef444426;color:#f87171;font-size:11px" data-act="mf-clear-all">🧹 Bersihkan</button>'
-      : '';
+    if(state.busy && !state.loaded){
+      return notice('Memuat Kotak Rahasia...');
+    }
 
-    return (
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;margin-bottom:8px">' +
-        '<h3 class="gh" style="margin:0">🗂️ ARSIP MENFESS (EXPIRED 7 HARI)</h3>' +
-        clearAllBtn +
-      '</div>' +
-      '<div id="mf-archive-box">' + renderArchiveListHtml() + '</div>'
-    );
+    if(state.tab==='mine') return mine();
+
+    if(state.tab==='moderation') return moderation();
+
+    return timeline();
+  }
+
+  window.renderKotakArchiveSection=function(){
+    var uid=String(S.user?.id||'');
+
+    if(uid!==state.identity){
+      state.identity=uid;
+      state.loaded=false;
+      state.items=[];
+      state.posts=[];
+      state.replies=[];
+      state.pending=[];
+      state.error='';
+      state.tab='timeline';
+      state.category='ALL';
+      state.query='';
+    }
+
+    if(!state.loaded && !state.busy){
+      refresh();
+    }
+
+    return '<div style="margin-top:22px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+
+      '<h3 class="gh">Kotak Rahasia</h3>'+
+      btn('Refresh','mf-refresh')+'</div>'+
+      '<div style="display:flex;gap:6px;overflow-x:auto;margin:10px 0">'+
+      btn('Timeline','mf-tab','timeline')+
+      btn('My Submission','mf-tab','mine')+
+      (staff()?btn('Moderation','mf-tab','moderation'):'')+
+      '</div>'+
+      '<div id="mf-archive-box">'+renderContent()+'</div>'+
+      (window.renderSocialHub ? window.renderSocialHub() : '')+
+      '</div>';
   };
 
-  document.addEventListener('click', async function (e) {
-    var t = e.target.closest('[data-act]');
-    if (!t) return;
-    var act = t.getAttribute('data-act');
+  document.addEventListener('input',function(e){
+    if(e.target?.id!=='mf-search') return;
 
-    if (act === 'mf-clear-all') {
-      t.disabled = true;
-      try {
-        var cRes = await API.post('/api/menfess/clear', {});
-        archiveState.items = [];
-        var box = document.getElementById('mf-archive-box');
-        if (box) box.innerHTML = renderArchiveListHtml();
-        C.notify('Mas Raka', 'Arsip Bersih', cRes.message || 'Semua arsip Menfess dibersihkan.');
-      } catch (err) {
-        C.notify('Mas Raka', 'Gagal', err.message);
-      } finally {
-        t.disabled = false;
-      }
+    state.query=e.target.value;
+
+    var position=e.target.selectionStart;
+
+    redraw();
+
+    var input=document.getElementById('mf-search');
+
+    if(input){
+      input.focus();
+      input.setSelectionRange(position,position);
+    }
+  });
+
+  document.addEventListener('click',async function(e){
+    var t=e.target.closest('[data-act]');
+
+    if(!t || t.disabled) return;
+
+    var act=t.getAttribute('data-act');
+    var id=t.getAttribute('data-mid');
+
+    if(!act.startsWith('mf-')) return;
+
+    if(act==='mf-tab'){
+      if(id==='moderation' && !staff()) return;
+
+      state.tab=id;
+      state.loaded=false;
+      state.error='';
+      refresh();
+      redraw();
       return;
     }
 
-    if (act === 'mf-del') {
-      var delMid = t.getAttribute('data-mid');
-      t.disabled = true;
-      try {
-        await API.post('/api/menfess/delete', { menfessId: delMid });
-        archiveState.items = archiveState.items.filter(function (x) { return String(x.id) !== String(delMid); });
-        var box = document.getElementById('mf-archive-box');
-        if (box) box.innerHTML = renderArchiveListHtml();
-        C.notify('Mas Raka', 'Arsip Dihapus', 'Menfess berhasil dihapus dari arsip.');
-      } catch (err) {
-        t.disabled = false;
-        C.notify('Mas Raka', 'Gagal Hapus', err.message);
-      }
+    if(act==='mf-filter'){
+      state.category=id;
+      redraw();
       return;
     }
 
-    if (act === 'mf-rep-send') {
-      var mid = t.getAttribute('data-mid');
-      var inp = document.getElementById('mf-rep-inp-' + mid);
-      var txt = inp ? inp.value.trim() : '';
-      if (txt.length < 2) {
-        C.notify('Mas Raka', 'Validasi', 'Balasan minimal 2 huruf.');
-        return;
-      }
+    if(act==='mf-refresh'){
+      refresh();
+      return;
+    }
 
-      t.disabled = true;
-      try {
-        var res = await API.post('/api/menfess/reply', { menfessId: mid, text: txt });
-        if (inp) inp.value = '';
-        var targetItem = archiveState.items.find(function (x) { return String(x.id) === String(mid); });
-        if (targetItem && res.replies) targetItem.replies = res.replies;
-        var repContainer = document.getElementById('mf-replies-' + mid);
-        if (repContainer) {
-          repContainer.innerHTML = (res.replies || []).map(function (r) {
-            return (
-              '<div style="padding:6px 10px;background:rgba(255,255,255,.04);border-left:2px solid var(--gblue);border-radius:6px;margin-top:6px;font-size:12.5px">' +
-                '<small style="color:var(--mut);font-weight:700">Anonim</small>' +
-                '<div style="margin-top:2px">' + C.esc(r.reply_text) + '</div>' +
-              '</div>'
-            );
-          }).join('');
+    if(state.busy) return;
+
+    var actions=[
+      'mf-rep-send','mf-del',
+      'mf-review-approve','mf-review-reject'
+    ];
+
+    if(!actions.includes(act)) return;
+
+    t.disabled=true;
+    state.busy=true;
+
+    try{
+      if(act==='mf-rep-send'){
+        var input=document.getElementById('mf-rep-inp-'+id);
+        var text=input?.value.trim()||'';
+
+        if(text.length<2 || text.length>160){
+          throw new Error('Balasan harus 2–160 karakter.');
         }
-        C.notify('Mas Raka', 'Balasan Terkirim', 'Balasan anonim kamu sudah masuk.');
-      } catch (err) {
-        C.notify('Mas Raka', 'Gagal Balas', err.message);
-      } finally {
-        t.disabled = false;
+
+        await API.post('/api/menfess/reply',{
+          menfessId:id,text:text
+        });
+
+        if(input) input.value='';
+
+        C.notify('Kotak Rahasia','Balasan diterima',
+          'Balasan lu masuk antrean moderasi.');
+
+      }else if(act==='mf-del'){
+        if(!staff()) return;
+        if(!confirm('Hapus menfess ini dari arsip?')) return;
+
+        await API.post('/api/menfess/delete',{
+          menfessId:id
+        });
+
+      }else{
+        if(!staff()) return;
+
+        await API.post('/api/admin/menfess/replies/review',{
+          id:Number(id),
+          decision:act==='mf-review-approve'
+            ?'approve':'reject'
+        });
       }
+
+    }catch(err){
+      C.notify('Kotak Rahasia','Info',err.message);
+
+    }finally{
+      state.busy=false;
+      t.disabled=false;
+      refresh();
     }
   });
 })();

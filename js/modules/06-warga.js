@@ -16,6 +16,46 @@
   }
 
   // 1. Halaman Utama Warga ("Siapa yang Masih Hidup?")
+
+  var wantedFilter='ALL';
+
+  function renderIcebreaker(){
+    var questions=[
+      'Kalau hidup lu punya soundtrack, lagunya apa?',
+      'Siapa yang paling cocok jadi ketua geng di film?',
+      'Apa unpopular opinion lu yang sebenarnya masuk akal?',
+      'Kalau dikasih libur seminggu, lu mau ngapain?',
+      'Apa skill random yang ternyata lu kuasai?',
+      'Lagu apa yang nggak pernah lu skip?',
+      'Kalau tongkrongan kita jadi film, judulnya apa?',
+      'Apa hal kecil yang bikin mood lu balik?',
+      'Karakter fiksi mana yang paling mirip lu?',
+      'Apa pembelian terbaik lu tahun ini?',
+      'Kalau bisa teleport sekarang, mau ke mana?',
+      'Apa makanan yang sanggup lu makan tiap hari?',
+      'Apa kebiasaan absurd yang masih lu pertahankan?',
+      'Siapa yang paling susah diajak serius di markas?',
+      'Kalau punya band, apa nama band lu?',
+      'Apa game yang bikin lu lupa waktu?',
+      'Apa nasihat terbaik yang pernah lu dapet?',
+      'Kalau punya satu superpower, pilih apa?',
+      'Apa hal yang lagi pengen lu pelajari?',
+      'Kalau hari ini jadi judul novel, judulnya apa?'
+    ];
+
+    var day=Math.floor(
+      (Date.now()+7*3600000)/86400000
+    );
+
+    return '<div class="grp" style="padding:16px;margin-bottom:14px">'+
+      '<small style="color:var(--yel);font-weight:700">DAILY ICEBREAKER</small>'+
+      '<h3 style="line-height:1.5;margin:10px 0">'+
+      C.esc(questions[day%questions.length])+'</h3>'+
+      '<small>Topik tongkrongan hari ini. Ganti setiap jam 00.00 WIB.</small>'+
+      '<button class="btn b2" data-act="app" data-id="kotak">Jawab di Kotak Rahasia</button>'+
+      '</div>';
+  }
+
   function renderWarga() {
     var meId = S.user ? String(S.user.id) : '';
     var list = (S.onlineUsers || []).filter(function (w) {
@@ -46,7 +86,7 @@
       '</div>';
 
     return (
-      bdayBanner +
+      bdayBanner + renderIcebreaker() +
       '<input id="wg-search" placeholder="🔍 Cari nama atau @username warga..." value="' + C.esc(searchQuery) + '" style="margin-bottom:10px">' +
       filterBar +
 
@@ -91,7 +131,26 @@
 
   // 2. Halaman Wanted Board (Cari Komplotan -> Auto-Post ke Grup, Auto-Expired 24 Jam)
   function renderWanted() {
-    var posts = S.wanted || [];
+
+    var allPosts=S.wanted||[];
+
+    var posts=allPosts.filter(function(p){
+      return wantedFilter==='ALL' ||
+        p.category===wantedFilter;
+    });
+
+    var categories=['ALL'].concat(
+      Array.from(new Set(allPosts.map(p=>p.category)))
+    );
+
+    var wantedFilters='<div style="display:flex;gap:6px;overflow-x:auto;margin:12px 0">'+
+      categories.map(function(cat){
+        return '<button class="pill" data-act="wg-wanted-filter" data-val="'+
+          C.esc(cat)+'" style="flex-shrink:0;'+
+          (cat===wantedFilter?'background:var(--yel);color:#111':'')+
+          '">'+C.esc(cat==='ALL'?'Semua':cat)+'</button>';
+      }).join('')+'</div>';
+
     var myId = S.user ? String(S.user.id) : '';
     var isStaff = Boolean(S.user && S.user.role && S.user.role !== 'member');
 
@@ -101,7 +160,7 @@
 
     return (
       '<button class="btn" style="margin-top:0;margin-bottom:10px" data-act="wg-wanted-new">+ Pasang Wanted Board (Kirim ke Grup)</button>' +
-      clearBtn +
+      clearBtn + wantedFilters +
       '<p class="bal" style="margin-bottom:12px">Papan cari partner mabar, voice, atau karya (aktif 24 jam)</p>' +
       '<div class="grp">' +
         (posts.length
@@ -122,7 +181,11 @@
                     '<small>Oleh: ' + C.esc(p.authorName) + '</small>' +
                     '<div style="display:flex;gap:6px">' +
                       delBtn +
-                      '<button class="pill" data-act="wg-wanted-join" data-id="' + C.esc(p.id) + '">Gas Bareng</button>' +
+                      '<button class="pill" data-act="wg-wanted-join" data-id="' +
+C.esc(p.id) + '"' +
+(Number(p.joined||1)>=Number(p.slots) ? ' disabled' : '') +
+'>' + (Number(p.joined||1)>=Number(p.slots) ? 'Penuh' : 'Gas Bareng') +
+'</button>' +
                     '</div>' +
                   '</div>' +
                 '</div>'
@@ -141,7 +204,7 @@
 
     return (
       '<div class="grp" style="margin-bottom:16px">' +
-        '<div class="rw"><div><b>📮 Kirim Menfess / Pesan Anonim</b><small>Identitas pengirim aman dan bakal dicek pengurus dulu sebelum tayang di Channel.</small></div></div>' +
+        '<div class="rw"><div><b>📮 Kirim Menfess / Pesan Anonim</b><small>Identitas disembunyikan dari member lain. Pesan diperiksa pengurus sebelum tayang.</small></div></div>' +
       '</div>' +
       '<label>KATEGORI PESAN</label>' +
       '<select id="mf-cat">' +
@@ -158,28 +221,36 @@
   }
 
   // 4. Halaman Sidang Warga (Polling Komunitas)
-  function renderSidang() {
-    var polls = S.polls || [];
-    return (
-      '<p class="bal">Suara warga tongkrongan · Pilihan lo tercatat otomatis</p>' +
-      (polls.length
-        ? polls.map(function (pl) {
-            return (
-              '<div class="grp" style="margin-bottom:14px">' +
-                '<div class="rw"><div><b>📢 ' + C.esc(pl.question) + '</b><small>Total suara masuk: ' + (pl.totalVotes || 0) + '</small></div></div>' +
-                (pl.options || []).map(function (opt, idx) {
-                  return (
-                    '<div class="rw">' +
-                      '<span>' + C.esc(opt.label) + ' <small style="display:inline">(' + (opt.votes || 0) + ')</small></span>' +
-                      '<button class="pill" data-act="wg-vote" data-pid="' + C.esc(pl.id) + '" data-idx="' + idx + '">Pilih</button>' +
-                    '</div>'
-                  );
-                }).join('') +
-              '</div>'
-            );
-          }).join('')
-        : '<div class="grp"><div class="rw"><small>Belum ada polling baru yang dibuka pengurus nih cuy.</small></div></div>')
-    );
+
+  function renderSidang(){
+    var polls=S.polls||[];
+
+    return '<p class="bal">COMMUNITY POLL · Suara lu berarti.</p>'+
+      (polls.length?polls.map(function(pl){
+        var total=Number(pl.totalVotes)||0;
+
+        return '<div class="grp" style="padding:16px;margin-bottom:12px">'+
+          '<small style="color:var(--yel)">SIDANG WARGA</small>'+
+          '<h3 style="line-height:1.5">'+C.esc(pl.question)+'</h3>'+
+          (pl.options||[]).map(function(opt,idx){
+            var votes=Number(opt.votes)||0;
+            var pct=total?Math.min(100,Math.round(votes/total*100)):0;
+
+            return '<div style="margin:12px 0">'+
+              '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">'+
+              '<b>'+C.esc(opt.label)+'</b>'+
+              '<small>'+pct+'%</small></div>'+
+              '<div style="height:7px;background:rgba(127,127,127,.15);border-radius:8px;overflow:hidden">'+
+              '<div style="height:100%;width:'+pct+'%;background:var(--yel);border-radius:8px"></div></div>'+
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'+
+              '<small>'+votes+' suara</small>'+
+              '<button class="pill" data-act="wg-vote" data-pid="'+
+              C.esc(pl.id)+'" data-idx="'+idx+'">Pilih</button>'+
+              '</div></div>';
+          }).join('')+
+          '<small>Total '+total+' suara</small></div>';
+      }).join(''):
+        '<div class="grp"><div class="rw"><small>Belum ada polling komunitas.</small></div></div>');
   }
 
   // 5. Halaman Radio Gang (Request Lagu & Dedikasi)
@@ -189,7 +260,7 @@
       '<small>LISTENING CLUB</small>' +
       '<h2>Radio Punkshit</h2>' +
       '<p class="sub">Dengerin musik langsung dari YouTube.</p>' +
-      '<a class="btn" style="display:block;text-align:center" href="./radio.html?v=253">Buka Music Player</a>' +
+      '<a class="btn" style="display:block;text-align:center" href="./radio.html?v=258">Buka Music Player</a>' +
       '</div>';
   }
 
@@ -217,7 +288,10 @@
     if (!t || t.disabled) return;
     var act = t.getAttribute('data-act');
 
-    if (act === 'wg-mood-filter') {
+    if (act === 'wg-wanted-filter') {
+      wantedFilter=t.getAttribute('data-val')||'ALL';
+      C.refresh();
+    } else if (act === 'wg-mood-filter') {
       moodFilter = t.getAttribute('data-val') || 'ALL';
       C.refresh();
     } else if (act === 'wg-view') {
@@ -291,6 +365,7 @@
         C.notify('Mas Raka', 'Info', err.message);
       }
     } else if (act === 'wg-wanted-del') {
+      if(!confirm('Hapus Wanted Board ini?')) return;
       var delWid = t.getAttribute('data-id');
       t.disabled = true;
       try {
@@ -303,6 +378,7 @@
         C.notify('Mas Raka', 'Info', err.message);
       }
     } else if (act === 'wg-wanted-clear') {
+      if(!confirm('Hapus seluruh Wanted Board?')) return;
       t.disabled = true;
       try {
         var cRes = await API.post('/api/wanted/clear', {});

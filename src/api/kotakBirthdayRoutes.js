@@ -1,3 +1,5 @@
+import { registerKotakSocial } from './kotakSocial.js';
+import { initKotakEngine, registerKotakEngine } from './kotakEngine.js';
 import { Router } from 'express';
 import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
@@ -36,70 +38,10 @@ function isStaffMember(u) {
   return Boolean((u.role && u.role !== 'member') || ownerIds.includes(String(u.id)));
 }
 
-// 1. GET /api/menfess/archive -> Ambil Menfess aktif (< 7 hari) beserta balasan anonimnya
-kotakBirthdayRouter.get('/menfess/archive', (req, res) => {
-  try {
-    const sevenDaysAgo = Date.now() - 7 * 24 * 3600 * 1000;
-    let approved = [];
-    try {
-      approved = db.prepare(`
-        SELECT id, category, text, created_at
-        FROM menfess
-        WHERE status = 'approved' AND created_at >= ?
-        ORDER BY created_at DESC
-        LIMIT 15
-      `).all(sevenDaysAgo);
-    } catch (_) {}
 
-    const repliesStmt = db.prepare(`
-      SELECT id, menfess_id, reply_text, created_at
-      FROM menfess_replies
-      WHERE menfess_id = ?
-      ORDER BY id ASC
-      LIMIT 10
-    `);
-
-    const items = approved.map((m) => ({
-      id: m.id,
-      category: m.category || 'Confession',
-      text: m.text || '',
-      createdAt: m.created_at || 0,
-      replies: repliesStmt.all(String(m.id))
-    }));
-
-    res.json({ items });
-  } catch (err) {
-    res.status(500).json({ error: 'Gagal memuat arsip Kotak Rahasia: ' + err.message });
-  }
-});
-
-// 2. POST /api/menfess/reply -> Kirim balasan anonim pendek ke Menfess yang sudah tayang
-kotakBirthdayRouter.post('/menfess/reply', requireUser, (req, res) => {
-  const menfessId = String(req.body?.menfessId || '').trim();
-  const replyText = String(req.body?.text || '').trim().slice(0, 160);
-
-  if (!menfessId) {
-    return res.status(400).json({ error: 'ID Menfess tidak valid.' });
-  }
-  if (replyText.length < 2) {
-    return res.status(400).json({ error: 'Balasan minimal 2 karakter.' });
-  }
-
-  db.prepare(`
-    INSERT INTO menfess_replies (menfess_id, reply_text, created_at)
-    VALUES (?, ?, ?)
-  `).run(menfessId, replyText, Date.now());
-
-  const replies = db.prepare(`
-    SELECT id, menfess_id, reply_text, created_at
-    FROM menfess_replies
-    WHERE menfess_id = ?
-    ORDER BY id ASC
-    LIMIT 10
-  `).all(menfessId);
-
-  res.json({ ok: true, replies });
-});
+initKotakEngine();
+registerKotakEngine(kotakBirthdayRouter);
+registerKotakSocial(kotakBirthdayRouter);
 
 // 3. POST /api/menfess/delete -> Hapus 1 arsip Menfess (Khusus Pengurus/Owner)
 kotakBirthdayRouter.post('/menfess/delete', requireUser, (req, res) => {
@@ -110,6 +52,17 @@ kotakBirthdayRouter.post('/menfess/delete', requireUser, (req, res) => {
   const menfessId = String(req.body?.menfessId || '').trim();
   if (!menfessId) {
     return res.status(400).json({ error: 'ID Menfess tidak valid.' });
+  }
+
+
+  const item = db.prepare(
+    "SELECT id FROM menfess WHERE id=? AND status='approved'"
+  ).get(menfessId);
+
+  if (!item) {
+    return res.status(404).json({
+      error:'Arsip Menfess tidak ditemukan.'
+    });
   }
 
   const tx = db.transaction(() => {
@@ -128,7 +81,12 @@ kotakBirthdayRouter.post('/menfess/clear', requireUser, (req, res) => {
   }
 
   const tx = db.transaction(() => {
-    db.prepare('DELETE FROM menfess_replies').run();
+    db.prepare(`
+      DELETE FROM menfess_replies
+      WHERE menfess_id IN (
+        SELECT id FROM menfess WHERE status='approved'
+      )
+    `).run();
     db.prepare("DELETE FROM menfess WHERE status = 'approved'").run();
   });
   tx();
