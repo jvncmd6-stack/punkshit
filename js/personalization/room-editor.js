@@ -65,6 +65,7 @@
 
   P.mountRoom=function(root,state,changed){
     let selected='';
+    let build=false;
     let drag=null;
 
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
@@ -82,7 +83,7 @@
     function drawScene(){
       const preview=root.querySelector('[data-room-preview]');
       if(preview)preview.innerHTML=P.roomScene(
-        state.room,state.catalog,state.avatar,selected
+        state.room,state.catalog,state.avatar,selected,build
       );
     }
 
@@ -100,7 +101,19 @@
       const item=current();
 
       root.innerHTML=`
+        <div class="ps-p-actions">
+          <button data-room-mode="view"
+            data-active="${!build?1:0}">View Mode</button>
+          <button data-room-mode="build"
+            data-active="${build?1:0}">Build Mode</button>
+        </div>
+
         <div data-room-preview></div>
+
+        <small class="ps-p-note">
+          ${build?'Grid snapping aktif':
+            'Preview kamar lu'}
+        </small>
 
         <p class="ps-p-note">
           Pilih furnitur, lalu geser ke posisi yang lu mau.
@@ -122,7 +135,7 @@
           </label>
         </div>
 
-        ${item?`
+        ${item && build?`
           <div class="ps-p-panel">
             <strong>${esc(c.furniture.find(
               f=>f.id===item.type)?.name||item.type)}</strong>
@@ -171,6 +184,14 @@
     };
 
     root.onclick=e=>{
+      const mode=e.target.closest('[data-room-mode]');
+
+      if(mode){
+        build=mode.dataset.roomMode==='build';
+        selected='';
+        return render();
+      }
+
       const add=e.target.closest('[data-room-add]');
       if(add){
         if(state.room.items.length>=30){
@@ -182,10 +203,18 @@
         selected='f-'+Date.now()+'-'+
           Math.random().toString(36).slice(2,9);
 
-        state.room.items.push({
+        const candidate=P.findFurniturePosition(state.room,{
           id:selected,type,x:240,y:200,
           scale:1,rotation:0,z:3
         });
+
+        if(!candidate){
+          selected='';
+          return alert('Tidak ada ruang kosong untuk furnitur ini.');
+        }
+
+        build=true;
+        state.room.items.push(candidate);
 
         changed();
         return render();
@@ -194,7 +223,9 @@
       const target=e.target.closest('[data-room-action]');
       const item=current();
 
-      if(!target || !item)return;
+      if(!target || !item || !build)return;
+
+      const previous={...item};
 
       switch(target.dataset.roomAction){
         case 'rotate':item.rotation=(item.rotation+90)%360;break;
@@ -202,8 +233,8 @@
           Number((item.scale+.1).toFixed(1)),.5,1.5);break;
         case 'smaller':item.scale=clamp(
           Number((item.scale-.1).toFixed(1)),.5,1.5);break;
-        case 'front':item.z=clamp(item.z+1,0,30);break;
-        case 'back':item.z=clamp(item.z-1,0,30);break;
+        case 'front':item.y=clamp(item.y+10,0,320);break;
+        case 'back':item.y=clamp(item.y-10,0,320);break;
         case 'up':item.y=clamp(item.y-5,0,320);break;
         case 'down':item.y=clamp(item.y+5,0,320);break;
         case 'left':item.x=clamp(item.x-5,0,480);break;
@@ -216,13 +247,19 @@
         default:return;
       }
 
+      if(target.dataset.roomAction!=='remove' &&
+         P.roomCollision(state.room,item)){
+        Object.assign(item,previous);
+        return render();
+      }
+
       changed();
       render();
     };
 
     root.onpointerdown=e=>{
       const item=e.target.closest('[data-room-item]');
-      if(!item || drag)return;
+      if(!build || !item || drag)return;
 
       const stage=root.querySelector('[data-room-stage]');
       selected=item.dataset.roomItem;
@@ -251,22 +288,45 @@
       const model=current();
       if(!model)return;
 
-      model.x=clamp(Math.round(
-        drag.ox+(e.clientX-drag.x)*480/drag.w
-      ),0,480);
+      const snap=n=>Math.round(n/5)*5;
 
-      model.y=clamp(Math.round(
-        drag.oy+(e.clientY-drag.y)*320/drag.h
-      ),0,320);
+      model.x=clamp(
+        snap(drag.ox+(e.clientX-drag.x)*480/drag.w),
+        0,480
+      );
 
-      drag.element.style.left=model.x/480*100+'%';
-      drag.element.style.top=model.y/320*100+'%';
+      model.y=clamp(
+        snap(drag.oy+(e.clientY-drag.y)*320/drag.h),
+        0,320
+      );
 
-      changed();
+      const g=P.roomGeometry(model);
+
+      drag.element.style.left=g.x/480*100+'%';
+      drag.element.style.top=g.y/320*100+'%';
+      drag.element.style.zIndex=g.depth;
+
+      drag.element.style.outline=
+        P.roomCollision(state.room,model)
+          ?'2px solid #f56d78'
+          :'2px solid #bdd96a';
+
     };
 
     function finish(e){
       if(!drag || drag.id!==e.pointerId)return;
+      const model=current();
+
+      if(model){
+        if(e.type==='pointercancel' ||
+           P.roomCollision(state.room,model)){
+          model.x=drag.ox;
+          model.y=drag.oy;
+        }else if(model.x!==drag.ox || model.y!==drag.oy){
+          changed();
+        }
+      }
+
       drag=null;
       if(root.hasPointerCapture(e.pointerId)){
         root.releasePointerCapture(e.pointerId);

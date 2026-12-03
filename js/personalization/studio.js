@@ -128,120 +128,6 @@
     document.head.appendChild(style);
   }
 
-  function avatarEditor(root,state,changed){
-    const catalog=state.catalog;
-    const avatar=state.avatar;
-
-    function render(){
-      root.innerHTML=`
-        <div class="ps-p-preview">
-          ${P.renderAvatar(avatar)}
-        </div>
-
-        <div class="ps-p-panel">
-          <small>CHARACTER BASE</small>
-          <div class="ps-p-actions">
-            <button data-character-base="male"
-              data-active="${avatar.base!=='female'?1:0}">
-              Male
-            </button>
-            <button data-character-base="female"
-              data-active="${avatar.base==='female'?1:0}">
-              Female
-            </button>
-          </div>
-        </div>
-
-        <h4>Wardrobe</h4>
-        <div class="ps-p-grid">
-          ${Object.entries(catalog.options).filter(([key])=>key!=='base').map(([key,opts])=>`
-            <label>${esc(labels[key]||key)}
-              <select data-avatar-field="${key}">
-                ${opts.filter(v=>P.canUse(catalog,key,v)).map(v=>`
-                  <option value="${esc(v)}"
-                    ${avatar[key]===v?'selected':''}>
-                    ${esc(v)}
-                  </option>`).join('')}
-              </select>
-            </label>`).join('')}
-        </div>
-
-        <h4>Color Palette</h4>
-        ${Object.entries(catalog.palette).map(([key,colors])=>`
-          <div class="ps-p-panel">
-            <small>${esc(labels[key]||key)}</small>
-            <div class="ps-p-colors">
-              ${colors.filter(c=>P.canUse(catalog,key,c)).map(c=>`
-                <button type="button"
-                  aria-label="${esc(labels[key]||key)} ${esc(c)}"
-                  data-avatar-color="${key}"
-                  data-color="${c}"
-                  style="background:${c};
-                    outline:${avatar[key]===c?
-                      '2px solid #fff':'none'};
-                    outline-offset:2px">
-                </button>`).join('')}
-            </div>
-          </div>`).join('')}
-
-        <button type="button" data-avatar-random>
-          Random Outfit
-        </button>`;
-    }
-
-    root.onchange=e=>{
-      const key=e.target.dataset.avatarField;
-      if(!catalog.options[key])return;
-      if(!catalog.options[key].includes(e.target.value))return;
-
-      avatar[key]=e.target.value;
-      changed();
-      render();
-    };
-
-    root.onclick=e=>{
-      const base=e.target.closest('[data-character-base]');
-
-      if(base){
-        avatar.base=base.dataset.characterBase;
-        changed();
-        render();
-        return;
-      }
-
-      const color=e.target.closest('[data-avatar-color]');
-
-      if(color){
-        const key=color.dataset.avatarColor;
-        const value=color.dataset.color;
-
-        if(!catalog.palette[key]?.includes(value))return;
-
-        avatar[key]=value;
-        changed();
-        render();
-        return;
-      }
-
-      if(e.target.closest('[data-avatar-random]')){
-        const opts={...catalog.options,...catalog.palette};
-
-        Object.entries(opts).forEach(([key,values])=>{
-          if(key==='base')return;
-          values=values.filter(v=>P.canUse(catalog,key,v));
-          avatar[key]=values[
-            Math.floor(Math.random()*values.length)
-          ];
-        });
-
-        changed();
-        render();
-      }
-    };
-
-    render();
-  }
-
   P.openStudio=async function(initialTab='avatar'){
     if(workspace)return;
 
@@ -278,7 +164,7 @@
     shell.innerHTML=`
       <div class="ps-p-content">
         <div class="ps-p-header">
-          <h2>Personal Studio</h2>
+          <h2>Personal Studio 3.0</h2>
           <button type="button" data-studio-close>Close</button>
         </div>
         <p data-studio-status>Loading studio...</p>
@@ -328,7 +214,7 @@
               <small style="color:#bdd96a">
                 PUNKSHIT.OS
               </small>
-              <h2>Personal Studio</h2>
+              <h2>Personal Studio 3.0</h2>
             </div>
             <button type="button" data-studio-close>Close</button>
           </div>
@@ -344,8 +230,12 @@
             </button>
           </div>
 
+          <button type="button" data-studio-tools
+            style="width:100%;margin-bottom:10px">
+            Studio Shop & Presets
+          </button>
+          <div data-studio-body></div>
           <div data-studio-extras></div>
-<div data-studio-body></div>
 
           <div class="ps-p-footer">
             <span data-save-status>
@@ -369,7 +259,7 @@
 
 
       if(tab==='avatar'){
-        avatarEditor(body,state,changed);
+        P.mountWardrobe(body,state,changed);
       }else{
         P.mountRoom(body,state,changed);
       }
@@ -380,6 +270,12 @@
 
       if(t.closest('[data-studio-close]'))return close();
       if(busy)return;
+
+      if(t.closest('[data-studio-tools]')){
+        shell.querySelector('[data-studio-extras]')
+          .scrollIntoView({behavior:'smooth'});
+        return;
+      }
 
       const switcher=t.closest('[data-studio-tab]');
 
