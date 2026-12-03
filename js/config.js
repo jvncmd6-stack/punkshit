@@ -39,7 +39,10 @@
   } catch (e) {}
 
   var env = window.__ENV__ || {};
-  var finalApi = (savedApi || env.API_URL || '').replace(/\/$/, '');
+  var finalApi = 'https://punkshit-os.eastasia.cloudapp.azure.com';
+try {
+  localStorage.setItem('psk_api_url', finalApi);
+} catch (e) {}
 
   window.PUNK_CONFIG = {
     API_URL: finalApi,

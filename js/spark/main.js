@@ -571,14 +571,14 @@ async function sendActionToServer(actionObj, silent = false) {
         applyServerPayload(data);
         if (!silent) syncUIState();
       }
-      window.parent && window.parent.postMessage(Object.assign({}, fullPayload, { _directHandled: true }), "*");
+      window.parent && window.parent.postMessage(Object.assign({}, fullPayload, { _directHandled: true }), window.location.origin);
       return data;
     } catch (err) {
       if (!silent) toast("⚠️ Gagal konek server");
       return null;
     }
   } else {
-    window.parent && window.parent.postMessage(fullPayload, "*");
+    window.parent && window.parent.postMessage(fullPayload, window.location.origin);
     return null;
   }
 }
@@ -649,9 +649,11 @@ requestAnimationFrame(() => {
 
 let syncDone = false;
 window.addEventListener("message", ev => {
+  if (ev.origin !== window.location.origin) return;
+  if (ev.source !== window.parent) return;
   if (!ev.data || ev.data.type !== "PUNK_SYNC") return;
   syncDone = true;
-  if (ev.data.apiBase) store.DIRECT_API = String(ev.data.apiBase).replace(/\/+$/, "");
+  store.DIRECT_API = "https://punkshit-os.eastasia.cloudapp.azure.com";
   if (ev.data.initData) store.DIRECT_TMA = String(ev.data.initData);
   if (ev.data.user && !store.SETOR_LOCK) applyServerPayload(ev.data.user);
   if (Array.isArray(ev.data.members)) store.WARGA_MEMBERS = ev.data.members;
@@ -664,6 +666,6 @@ let syncTries = 0;
 const syncTimer = setInterval(() => {
   if (syncDone || syncTries >= 10) { clearInterval(syncTimer); return; }
   syncTries++;
-  window.parent && window.parent.postMessage({ type: "SPARK_REQUEST_SYNC" }, "*");
+  window.parent && window.parent.postMessage({ type: "SPARK_REQUEST_SYNC" }, window.location.origin);
 }, 600);
-window.parent && window.parent.postMessage({ type: "SPARK_REQUEST_SYNC" }, "*");
+window.parent && window.parent.postMessage({ type: "SPARK_REQUEST_SYNC" }, window.location.origin);

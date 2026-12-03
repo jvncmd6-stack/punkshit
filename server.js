@@ -253,7 +253,7 @@ app.use((err, req, res, next) => {
 
 const PORT = Number(process.env.PORT) || ENV.PORT || 3000;
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`[PUNKSHIT.OS] API berjalan di port ${PORT}`);
   const runBot = botMod.startBot || botMod.initBot || botMod.launchBot || botMod.default;
   if (typeof runBot === 'function') {

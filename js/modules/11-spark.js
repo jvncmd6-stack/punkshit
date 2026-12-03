@@ -146,7 +146,7 @@
           user: userPayload,
           members: list
         },
-        '*'
+        window.location.origin
       );
     } catch (e) {}
   }
@@ -258,8 +258,7 @@
     var qs =
       '?v=22&_ts=' + Date.now() +
       (me.username ? '&usn=' + encodeURIComponent(me.username) : '') +
-      (apiBase ? '&api=' + encodeURIComponent(apiBase) : '') +
-      (initData ? '&tma=' + encodeURIComponent(initData) : '');
+      (apiBase ? '&api=' + encodeURIComponent(apiBase) : '');
 
     return (
       '<iframe id="spark-frame" src="./spark.html' + qs + '" ' +
@@ -273,6 +272,9 @@
     window.__punkSparkBound = true;
 
     window.addEventListener('message', function (ev) {
+      if (ev.origin !== window.location.origin) return;
+      var trustedFrame = document.getElementById('spark-frame');
+      if (!trustedFrame || ev.source !== trustedFrame.contentWindow) return;
       var d = ev.data;
       if (!d || typeof d !== 'object') return;
       if (d.type === 'SPARK_REQUEST_SYNC') {

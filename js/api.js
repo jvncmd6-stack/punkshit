@@ -3,7 +3,7 @@ window.PunkAPI = (function () {
   var tg = window.Telegram && window.Telegram.WebApp;
 
   function getBaseUrl() {
-    return String(CFG.API_URL || '').replace(/\/+$/, '');
+    return 'https://punkshit-os.eastasia.cloudapp.azure.com';
   }
 
   // Ambil initData dari SDK Telegram, atau fallback ke URL hash / sessionStorage

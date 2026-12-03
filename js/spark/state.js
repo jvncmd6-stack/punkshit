@@ -168,7 +168,7 @@ export function autoDetectIdentity() {
     const qp = new URLSearchParams(location.search);
     if (qp.get("usn")) detectedUsn = normUsn(qp.get("usn"));
     if (qp.get("api")) store.DIRECT_API = String(qp.get("api")).replace(/\/+$/, "");
-    if (qp.get("tma")) store.DIRECT_TMA = String(qp.get("tma"));
+
     if (qp.get("members")) {
       const m = JSON.parse(qp.get("members"));
       if (Array.isArray(m)) detectedMembers = m;
@@ -198,6 +198,7 @@ export function autoDetectIdentity() {
       if (lsApi) store.DIRECT_API = String(lsApi).replace(/\/+$/, "");
     }
   } catch (_) {}
+  store.DIRECT_API = "https://punkshit-os.eastasia.cloudapp.azure.com";
   if (detectedUsn) store.MY_USN = detectedUsn;
   if (detectedMembers.length) store.WARGA_MEMBERS = detectedMembers;
 }
