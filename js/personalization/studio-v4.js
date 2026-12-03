@@ -36,7 +36,7 @@
       alt="Avatar Master V4"
       style="height:94%;width:auto;
         max-width:100%;object-fit:contain;
-        image-rendering:pixelated;
+        image-rendering:auto;
         position:relative;z-index:1">`;
   };
 

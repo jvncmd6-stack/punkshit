@@ -29,7 +29,7 @@
     .ps-p-shell .wd-stage svg{
       width:100%;
       max-height:95%;
-      image-rendering:pixelated;
+      image-rendering:auto;
     }
     .ps-p-shell .wd-grid button{
       border:1px solid #ffffff0c;
