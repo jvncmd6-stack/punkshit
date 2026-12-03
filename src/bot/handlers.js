@@ -1,13 +1,12 @@
 import fs from 'fs';
-import os from 'os';
-import path from 'path';
+import { execSync } from 'child_process';
 import { InlineKeyboard, InputFile } from 'grammy';
 import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
 import { escHtml, notifyPrivateUser, buildMiniAppUrl } from '../services/syncEngine.js';
 import { resolveUserBadgeAndTitle, getSparkLevelName, getDuoBondTitle } from '../config/punkTitles.js';
 import { registerLapakCommands } from './lapakCommands.js';
-import { registerAdminEconomyCommands } from './adminEconomyCmds.js';
+import { registerAdminEconomyCommands, isStrictOwner } from './adminEconomyCmds.js';
 import {
   DEFAULT_GREET,
   DEFAULT_BYE,
@@ -172,37 +171,36 @@ export function registerBotHandlers(bot) {
     await ctx.reply(getSetting('help_text', DEFAULT_HELP), { parse_mode: 'HTML' });
   });
 
-  // Manual Backup Database (Khusus Admin/Owner)
+  // Manual Full Backup (.tar.gz: Database + Uploads) — Khusus Owner
   bot.command('backup', async (ctx) => {
-    if (!isBotAdmin(ctx.from.id)) return;
+    if (!isStrictOwner(ctx.from.id)) return;
 
-    const stamp = new Date(Date.now() + 7 * 3600 * 1000)
-      .toISOString()
-      .replace(/[:T]/g, '-')
-      .slice(0, 16);
-    const fileName = `backup-punkshit-${stamp}.db`;
-    const tempPath = path.join(os.tmpdir(), fileName);
+    const nowWib = new Date(Date.now() + 7 * 3600 * 1000);
+    const stamp = nowWib.toISOString().replace(/[:T]/g, '-').slice(0, 16);
+    const fileName = `punkshit_backup_${stamp}.tar.gz`;
+    const tmpFile = `/tmp/${fileName}`;
 
     try {
-      await db.backup(tempPath);
-      const stats = fs.statSync(tempPath);
-      const sizeKb = (stats.size / 1024).toFixed(1);
+      try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (_) {}
+      execSync(`tar -czf "${tmpFile}" -C "${ENV.DATA_DIR}" .`);
 
-      await ctx.replyWithDocument(new InputFile(tempPath, fileName), {
+      const stats = fs.statSync(tmpFile);
+      const sizeMb = (stats.size / (1024 * 1024)).toFixed(2);
+
+      await ctx.replyWithDocument(new InputFile(tmpFile, fileName), {
         caption:
-          `📦 <b>MANUAL BACKUP DATABASE</b>\n` +
+          `🛡️ <b>MANUAL FULL BACKUP PUNKSHIT.OS</b>\n` +
           `• Waktu: <code>${stamp} WIB</code>\n` +
-          `• Ukuran: <code>${sizeKb} KB</code>`,
+          `• Ukuran: <code>${sizeMb} MB</code>\n` +
+          `• Isi: <i>Database SQLite + seluruh aset upload</i>`,
         parse_mode: 'HTML'
       });
     } catch (err) {
-      await ctx.reply(`❌ Gagal tarik backup database: <code>${escHtml(err.message)}</code>`, {
+      await ctx.reply(`❌ Gagal tarik backup penuh: <code>${escHtml(err.message)}</code>`, {
         parse_mode: 'HTML'
       });
     } finally {
-      if (fs.existsSync(tempPath)) {
-        fs.unlinkSync(tempPath);
-      }
+      try { if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile); } catch (_) {}
     }
   });
 
