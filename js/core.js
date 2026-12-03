@@ -148,15 +148,15 @@ window.PunkCore = (function () {
       $('ws').textContent = 'Streak ' + (S.user.streak || 0) + ' hari';
     }
 
-    var online = S.onlineUsers || [];
-    $('wc').textContent = online.length + ' member lagi online';
+    var online = S.liveOnlineUsers || [];
+    $('wc').textContent = online.length + ' member online di OS';
     var colors = ['#FFD633', '#8FC7FF', '#34C759', '#FF9ad5', '#c8b6ff'];
     $('wf').innerHTML = online.slice(0, 5).map(function (w, idx) {
       var pUrl = w.photoUrl || w.avatar || '';
       return pUrl
         ? '<img src="' + esc(API.assetUrl(pUrl)) + '" alt="">'
         : '<i style="background:' + colors[idx % colors.length] + '">' + esc((w.name || '?')[0].toUpperCase()) + '</i>';
-    }).join('') || '<i style="background:#FFD633">P</i>';
+    }).join('');
   }
 
   function openApp(id, el) {

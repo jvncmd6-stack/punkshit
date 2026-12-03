@@ -37,7 +37,7 @@
   function updateDynamicIsland() {
     var txtEl = document.getElementById('isl-txt');
     if (!txtEl) return;
-    var onlineCount = (S.onlineUsers && S.onlineUsers.length) || 0;
+    var onlineCount = (S.liveOnlineUsers && S.liveOnlineUsers.length) || 0;
     var latest = (S.feed && S.feed[0] && (S.feed[0].text || S.feed[0].x)) || '';
     if (latest) {
       txtEl.textContent = '📢 ' + latest;
@@ -54,7 +54,7 @@
     var done = Boolean(u.absenToday);
     var curMood = u.presence || '☕ Nongki Santai';
     var hasShield = Number(u.streakShield || u.streak_shield || 0) > 0;
-    var onlineList = S.onlineUsers || [];
+    var onlineList = S.liveOnlineUsers || [];
 
     var totalOnlineCred = onlineList.reduce(function (acc, w) {
       return acc + (Number(w.cred) || 0);
