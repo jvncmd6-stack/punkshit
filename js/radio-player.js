@@ -7,6 +7,7 @@ const tg = window.Telegram?.WebApp;
 let player = null;
 let apiPromise = null;
 let generation = 0;
+let playerReady = false;
 
 tg?.ready();
 tg?.expand();
@@ -87,6 +88,7 @@ function loadApi() {
 }
 
 function destroyPlayer() {
+  playerReady = false;
   generation++;
   controls(false);
 
@@ -148,6 +150,7 @@ async function loadVideo() {
         onReady(event) {
           if (token !== generation) return;
           controls(true);
+          playerReady = true;
           event.target.unMute();
           event.target.setVolume(80);
           $('volume').value = 80;
@@ -245,3 +248,249 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 window.addEventListener('pagehide',destroyPlayer);
+
+
+// Batch 25.4B - Shared Listening Room
+
+const RADIO_API =
+  'https://punkshit-os.eastasia.cloudapp.azure.com';
+
+let joined = false;
+let roomState = null;
+let roomVideo = null;
+let roomTimer = null;
+let roomBusy = false;
+let roomEpoch = 0;
+
+function sessionData() {
+  const data = tg?.initData;
+
+  if (data) {
+    try {
+      sessionStorage.setItem('psk_tma_init',data);
+    } catch (_) {}
+    return data;
+  }
+
+  try {
+    return sessionStorage.getItem('psk_tma_init') || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+async function radioRequest(path,body) {
+  const data = sessionData();
+
+  if (!data) {
+    throw new Error('Buka Radio lewat Telegram.');
+  }
+
+  const options = {
+    method:body ? 'POST':'GET',
+    headers:{Authorization:'tma '+data},
+    cache:'no-store',
+    credentials:'omit',
+    redirect:'error',
+    signal:AbortSignal.timeout(10000)
+  };
+
+  if (body) {
+    options.headers['Content-Type']='application/json';
+    options.body=JSON.stringify(body);
+  }
+
+  const res = await fetch(RADIO_API+path,options);
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error(result.error || 'Radio belum tersedia.');
+  }
+
+  return result;
+}
+
+function roomStatus(text) {
+  $('room-status').textContent=text;
+}
+
+function updateMode() {
+  $('join-room').disabled=joined;
+  $('leave-room').disabled=!joined;
+  $('load').disabled=joined;
+  $('url').disabled=joined;
+  $('room-admin').hidden=
+    !joined || !roomState?.canControl;
+}
+
+async function applyRoom(state) {
+  roomState=state;
+  updateMode();
+
+  $('room-title').textContent=state.title || '';
+
+  if (!state.videoId || state.status==='idle') {
+    if (roomVideo) destroyPlayer();
+    roomVideo=null;
+    roomStatus('Radio sedang kosong.');
+    return;
+  }
+
+  roomStatus(
+    state.status==='playing'
+      ? 'Live Radio · Tekan Play untuk mengaktifkan suara.'
+      : 'Radio sedang dijeda.'
+  );
+
+  if (roomVideo!==state.videoId) {
+    roomVideo=state.videoId;
+
+    $('url').value=
+      'https://www.youtube.com/watch?v='+state.videoId;
+
+    await loadVideo();
+    updateMode();
+    return;
+  }
+
+  if (!playerReady || !player) return;
+
+  const localState=player.getPlayerState();
+  const localTime=player.getCurrentTime();
+  const duration=player.getDuration();
+  const target=state.position;
+
+  if (duration>0 && target>=duration) {
+    player.pauseVideo();
+    roomStatus('Lagu selesai. Menunggu lagu berikutnya.');
+    return;
+  }
+
+  if (state.status==='paused') {
+    if (localState===1) player.pauseVideo();
+
+    if (localState!==3 &&
+        Math.abs(localTime-target)>2) {
+      player.seekTo(target,true);
+    }
+
+    return;
+  }
+
+  if (state.status==='playing') {
+    if (localState===1 &&
+        Math.abs(localTime-target)>4) {
+      player.seekTo(target,true);
+    }
+
+    if (localState!==1 && localState!==3) {
+      if (Math.abs(localTime-target)>4) {
+        player.seekTo(target,true);
+      }
+
+      player.playVideo();
+    }
+  }
+}
+
+async function syncRoom() {
+  if (!joined || roomBusy || document.hidden) return;
+
+  const epoch=roomEpoch;
+  roomBusy=true;
+
+  try {
+    const state=await radioRequest('/api/radio/room');
+
+    if (joined && epoch===roomEpoch) {
+      await applyRoom(state);
+    }
+
+  } catch (err) {
+    if (joined && epoch===roomEpoch) {
+      roomStatus(err.message);
+    }
+  } finally {
+    roomBusy=false;
+  }
+}
+
+$('join-room').onclick=()=>{
+  if (joined) return;
+  joined=true;
+  roomEpoch++;
+  roomVideo=null;
+  roomState=null;
+  destroyPlayer();
+  updateMode();
+  roomStatus('Menghubungkan ke radio...');
+  syncRoom();
+  roomTimer=setInterval(syncRoom,3000);
+};
+
+$('leave-room').onclick=()=>{
+  joined=false;
+  roomEpoch++;
+  clearInterval(roomTimer);
+  roomState=null;
+  roomVideo=null;
+  destroyPlayer();
+  $('room-title').textContent='';
+  roomStatus('Personal Listening Mode');
+  updateMode();
+};
+
+async function roomControl(action,extra={}) {
+  if (!joined || !roomState?.canControl || roomBusy) return;
+
+  const epoch=roomEpoch;
+  roomBusy=true;
+
+  try {
+    const state=await radioRequest(
+      '/api/radio/room/control',{
+        action,
+        revision:roomState.revision,
+        ...extra
+      }
+    );
+
+    if (joined && epoch===roomEpoch) {
+      await applyRoom(state);
+    }
+
+  } catch (err) {
+    roomStatus(err.message);
+  } finally {
+    roomBusy=false;
+  }
+}
+
+$('room-load').onclick=()=>{
+  const url=$('room-url').value.trim();
+
+  if (!videoId(url)) {
+    return roomStatus('Link YouTube tidak valid.');
+  }
+
+  roomControl('load',{url});
+};
+
+$('room-play').onclick=()=>roomControl('play');
+$('room-pause').onclick=()=>roomControl('pause');
+
+$('room-stop').onclick=()=>{
+  if (confirm('Hentikan radio untuk semua member?')) {
+    roomControl('stop');
+  }
+};
+
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) syncRoom();
+});
+
+window.addEventListener('pagehide',()=>{
+  joined=false;
+  roomEpoch++;
+  clearInterval(roomTimer);
+});

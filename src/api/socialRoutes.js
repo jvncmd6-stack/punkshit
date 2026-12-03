@@ -1,3 +1,4 @@
+import { initRadioQueue, radioQueueRouter, getRadioState } from './radioQueue.js';
 import { Router } from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -32,6 +33,10 @@ db.exec(`
 
 try { db.exec("ALTER TABLE radio_queue ADD COLUMN source_type TEXT DEFAULT 'spotify'"); } catch (e) {}
 try { db.exec("ALTER TABLE radio_queue ADD COLUMN file_id TEXT DEFAULT ''"); } catch (e) {}
+
+initRadioQueue();
+socialRouter.use(radioQueueRouter);
+
 
 // GET /api/rules-help -> Ambil teks Pasal & Help dinamis dari setting bot untuk WebApp
 socialRouter.get('/rules-help', (req, res) => {
@@ -245,15 +250,11 @@ socialRouter.post('/polls/vote', requireUser, (req, res) => {
 });
 
 // GET /api/radio/queue -> Ambil daftar antrean request lagu untuk WebApp
-socialRouter.get('/radio/queue', (req, res) => {
-  const list = db.prepare(`
-    SELECT id, user_name AS userName, source_type AS sourceType, song, link, message, created_at AS createdAt
-    FROM radio_queue
-    WHERE status = 'waiting'
-    ORDER BY id ASC
-    LIMIT 25
-  `).all();
-  res.json({ list });
+
+socialRouter.get('/radio/queue', requireUser, (req,res)=>{
+  const state = getRadioState();
+  res.set('Cache-Control','private, no-store');
+  res.json(state);
 });
 
 // POST /api/radio -> Request lagu wajib link Spotify -> Masuk Channel Gudang & Antrean OS
@@ -294,7 +295,9 @@ socialRouter.post('/radio', requireUser, async (req, res) => {
     }
   }
 
-  await broadcastToTelegram({
+  let broadcasted = true;
+  try {
+    await broadcastToTelegram({
     target: 'group',
     text:
       `<b>RADIO GANG — REQUEST #${reqId}</b>\n` +
@@ -308,7 +311,17 @@ socialRouter.post('/radio', requireUser, async (req, res) => {
     feedText: `${req.dbUser.name} request lagu "${song}" (Antrean #${reqId}).`
   });
 
-  res.json({ ok: true, id: reqId, queueCount: waitingCount });
+  } catch (err) {
+    broadcasted = false;
+    console.error('[Radio Broadcast]',err.name);
+  }
+
+  res.json({
+    ok:true,
+    id:reqId,
+    queueCount:waitingCount,
+    broadcasted
+  });
 });
 
 // POST /api/events/rsvp -> Ikut Rusuh (RSVP Event)
