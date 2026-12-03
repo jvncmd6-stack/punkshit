@@ -1,0 +1,282 @@
+(function(){
+  const P=window.PunkPersonalization;
+
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+  P.roomScene=function(room,catalog,avatar,selected){
+    const wall=catalog.walls[room.wall]||'#b7b5ac';
+    const floor=catalog.floors[room.floor]||'#ae8863';
+
+    let html=`<div data-room-stage style="
+      position:relative;width:100%;aspect-ratio:3/2;
+      overflow:hidden;border-radius:16px;
+      background:${wall};isolation:isolate;
+      touch-action:none">
+
+      <div style="position:absolute;top:43%;bottom:0;
+        left:0;right:0;background:${floor};
+        background-image:repeating-linear-gradient(
+        0deg,transparent 0px,transparent 22px,#0002 23px);
+        border-top:5px solid #584c43"></div>
+
+      <div style="position:absolute;left:0;top:0;
+        bottom:57%;width:16%;background:#00000010">
+      </div>`;
+
+    const items=[...room.items].sort((a,b)=>a.z-b.z);
+
+    for(const item of items){
+      const meta=catalog.furniture.find(f=>f.id===item.type);
+      if(!meta)continue;
+
+      const active=item.id===selected;
+
+      html+=`<div data-room-item="${item.id}" style="
+        position:absolute;
+        left:${item.x/480*100}%;
+        top:${item.y/320*100}%;
+        width:${meta.w*item.scale/480*100}%;
+        height:${meta.h*item.scale/320*100}%;
+        transform:translate(-50%,-50%) rotate(${item.rotation}deg);
+        z-index:${item.z+1};
+        cursor:grab;touch-action:none;
+        outline:${active?'2px dashed #57d6ff':'none'};
+        outline-offset:3px">
+        ${P.renderFurniture(item.type)}
+      </div>`;
+    }
+
+    if(avatar){
+      html+=`<div style="position:absolute;left:45%;
+        top:52%;width:15%;height:36%;
+        pointer-events:none;z-index:18">
+        ${P.renderAvatar(avatar)}
+      </div>`;
+    }
+
+    if(room.lighting==='night'){
+      html+=`<div style="position:absolute;inset:0;
+        background:#14234e55;pointer-events:none;
+        z-index:40"></div>`;
+    }
+
+    return html+'</div>';
+  };
+
+  P.mountRoom=function(root,state,changed){
+    let selected='';
+    let drag=null;
+
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
+      '&':'&amp;','<':'&lt;','>':'&gt;',
+      '"':'&quot;',"'":'&#39;'
+    })[c]);
+
+    const btn=(name,act)=>`<button type="button"
+      data-room-action="${act}">${name}</button>`;
+
+    function current(){
+      return state.room.items.find(i=>i.id===selected);
+    }
+
+    function drawScene(){
+      const preview=root.querySelector('[data-room-preview]');
+      if(preview)preview.innerHTML=P.roomScene(
+        state.room,state.catalog,state.avatar,selected
+      );
+    }
+
+    function select(field,values,active){
+      return `<select data-room-field="${field}">
+        ${values.map(v=>`<option value="${esc(v)}"
+          ${v===active?'selected':''}>${esc(v)}</option>`
+        ).join('')}
+      </select>`;
+    }
+
+    function render(){
+      const r=state.room;
+      const c=state.catalog;
+      const item=current();
+
+      root.innerHTML=`
+        <div data-room-preview></div>
+
+        <p class="ps-p-note">
+          Pilih furnitur, lalu geser ke posisi yang lu mau.
+        </p>
+
+        <div class="ps-p-grid">
+          <label>Wallpaper
+            ${select('wall',Object.keys(c.walls).filter(v=>P.canUse(c,'wall',v)),r.wall)}
+          </label>
+          <label>Floor
+            ${select('floor',Object.keys(c.floors).filter(v=>P.canUse(c,'floor',v)),r.floor)}
+          </label>
+          <label>Lighting
+            ${select('lighting',['day','night'],r.lighting)}
+          </label>
+          <label>Furniture
+            ${select('selected',[''].concat(r.items.map(i=>i.id)),
+              selected)}
+          </label>
+        </div>
+
+        ${item?`
+          <div class="ps-p-panel">
+            <strong>${esc(c.furniture.find(
+              f=>f.id===item.type)?.name||item.type)}</strong>
+            <div class="ps-p-actions">
+              ${btn('Rotate','rotate')}
+              ${btn('Bigger','bigger')}
+              ${btn('Smaller','smaller')}
+              ${btn('Front','front')}
+              ${btn('Back','back')}
+              ${btn('Remove','remove')}
+            </div>
+            <div class="ps-p-actions">
+              ${btn('↑','up')}
+              ${btn('↓','down')}
+              ${btn('←','left')}
+              ${btn('→','right')}
+            </div>
+          </div>`:''}
+
+        <h4>Furniture Collection</h4>
+        <div class="ps-p-furniture">
+          ${c.furniture.filter(f=>P.canUse(c,'furniture',f.id)).map(f=>`
+            <button type="button" data-room-add="${f.id}">
+              <div>${P.renderFurniture(f.id)}</div>
+              <small>${esc(f.name)}</small>
+              <span>+ Add</span>
+            </button>`).join('')}
+        </div>
+        <p class="ps-p-note">${r.items.length}/30 furniture</p>`;
+
+      drawScene();
+    }
+
+    root.onchange=e=>{
+      const key=e.target.dataset.roomField;
+      if(!key)return;
+
+      if(key==='selected'){
+        selected=e.target.value;
+      }else if(['wall','floor','lighting'].includes(key)){
+        state.room[key]=e.target.value;
+        changed();
+      }
+
+      render();
+    };
+
+    root.onclick=e=>{
+      const add=e.target.closest('[data-room-add]');
+      if(add){
+        if(state.room.items.length>=30){
+          return alert('Kamar sudah penuh, maksimal 30 item.');
+        }
+
+        const type=add.dataset.roomAdd;
+
+        selected='f-'+Date.now()+'-'+
+          Math.random().toString(36).slice(2,9);
+
+        state.room.items.push({
+          id:selected,type,x:240,y:200,
+          scale:1,rotation:0,z:3
+        });
+
+        changed();
+        return render();
+      }
+
+      const target=e.target.closest('[data-room-action]');
+      const item=current();
+
+      if(!target || !item)return;
+
+      switch(target.dataset.roomAction){
+        case 'rotate':item.rotation=(item.rotation+90)%360;break;
+        case 'bigger':item.scale=clamp(
+          Number((item.scale+.1).toFixed(1)),.5,1.5);break;
+        case 'smaller':item.scale=clamp(
+          Number((item.scale-.1).toFixed(1)),.5,1.5);break;
+        case 'front':item.z=clamp(item.z+1,0,30);break;
+        case 'back':item.z=clamp(item.z-1,0,30);break;
+        case 'up':item.y=clamp(item.y-5,0,320);break;
+        case 'down':item.y=clamp(item.y+5,0,320);break;
+        case 'left':item.x=clamp(item.x-5,0,480);break;
+        case 'right':item.x=clamp(item.x+5,0,480);break;
+        case 'remove':
+          state.room.items=state.room.items.filter(
+            i=>i.id!==selected);
+          selected='';
+          break;
+        default:return;
+      }
+
+      changed();
+      render();
+    };
+
+    root.onpointerdown=e=>{
+      const item=e.target.closest('[data-room-item]');
+      if(!item || drag)return;
+
+      const stage=root.querySelector('[data-room-stage]');
+      selected=item.dataset.roomItem;
+
+      const model=current();
+      if(!model)return;
+
+      const box=stage.getBoundingClientRect();
+      if(!box.width || !box.height)return;
+
+      drag={
+        id:e.pointerId,
+        x:e.clientX,y:e.clientY,
+        ox:model.x,oy:model.y,
+        w:box.width,h:box.height,
+        element:item
+      };
+
+      root.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    };
+
+    root.onpointermove=e=>{
+      if(!drag || drag.id!==e.pointerId)return;
+
+      const model=current();
+      if(!model)return;
+
+      model.x=clamp(Math.round(
+        drag.ox+(e.clientX-drag.x)*480/drag.w
+      ),0,480);
+
+      model.y=clamp(Math.round(
+        drag.oy+(e.clientY-drag.y)*320/drag.h
+      ),0,320);
+
+      drag.element.style.left=model.x/480*100+'%';
+      drag.element.style.top=model.y/320*100+'%';
+
+      changed();
+    };
+
+    function finish(e){
+      if(!drag || drag.id!==e.pointerId)return;
+      drag=null;
+      if(root.hasPointerCapture(e.pointerId)){
+        root.releasePointerCapture(e.pointerId);
+      }
+      render();
+    }
+
+    root.onpointerup=finish;
+    root.onpointercancel=finish;
+
+    render();
+  };
+})();
