@@ -1,0 +1,463 @@
+(function(){
+  const C=window.PunkCore;
+  const API=window.PunkAPI;
+  const L=window.PunkLapak;
+  const U=window.PunkMarketV2UI;
+
+  if(!C||!L||!U)return;
+
+  const S=C.S;
+  const esc=C.esc;
+  const previous=C.Views.lapakwarga;
+
+  const base='/api/warga-market';
+
+  let data=null;
+  let saved=new Set();
+  let products=new Map();
+  let page='explore';
+  let selectedStore='';
+  let query='';
+  let category='all';
+  let owner='';
+  let request=0;
+  let busy=false;
+  let loadedAt=0;
+
+  function root(){
+    return document.querySelector('[data-market-v2]');
+  }
+
+  function body(){
+    return root()?.querySelector('[data-mv-content]');
+  }
+
+  function notice(message){
+    C.notify('Lapak Warga','Marketplace',message);
+  }
+
+  function remember(items){
+    for(const item of items||[]){
+      products.set(String(item.id),item);
+    }
+  }
+
+  function identity(){
+    const id=String(S.user?.id||'');
+
+    if(owner===id)return;
+
+    owner=id;
+    request++;
+    data=null;
+    products.clear();
+    saved.clear();
+    page='explore';
+    selectedStore='';
+    query='';
+    category='all';
+    loadedAt=0;
+    busy=false;
+  }
+
+  function button(label,action,value=''){
+    return `<button type="button"
+      class="mv-button"
+      data-mv="${action}" data-value="${esc(value)}">
+      ${esc(label)}
+    </button>`;
+  }
+
+  function nav(){
+    return `<nav class="mv-nav">
+      ${[
+        ['explore','compass','Explore'],
+        ['saved','heart','Saved'],
+        ['orders','bag','Orders'],
+        ['mine','store','My Store']
+      ].map(([id,ico,label])=>`
+        <button type="button"
+          data-mv-page="${id}"
+          aria-current="${
+            page===id ||
+            (id==='explore'&&page==='store')
+              ?'page':'false'}">
+          ${U.icon(ico,21)}
+          <span>${label}</span>
+        </button>
+      `).join('')}
+    </nav>`;
+  }
+
+  function updateNav(){
+    const n=root()?.querySelector('[data-mv-nav]');
+    if(n)n.innerHTML=nav();
+  }
+
+  const V=window.PunkMarketV2Views;
+  const heading=V.heading;
+  const section=V.section;
+
+  function explore(){
+    return V.explore({
+      data,query,category,saved
+    });
+  }
+
+  async function discover(force=false){
+    if(data&&!force&&Date.now()-loadedAt<30000)return;
+
+    const account=owner;
+    const result=await API.get(base+'/discover');
+
+    if(account!==owner)return;
+
+    data=result;
+    saved=new Set(result.saved.map(String));
+    remember(result.items);
+    loadedAt=Date.now();
+  }
+
+  async function load(next=page,value=''){
+    identity();
+
+    const token=++request;
+    const account=owner;
+
+    page=next;
+
+    if(next==='store')selectedStore=value||selectedStore;
+
+    updateNav();
+
+    if(!body())return;
+
+    body().innerHTML=`
+      <div class="mv-loading">
+        <i></i><i></i><i></i>
+      </div>`;
+
+    try{
+      let html='';
+
+      if(next==='explore'||next==='all-stores'){
+        await discover();
+
+        html=next==='explore'?explore():`
+          ${heading('All stores','Independent creators')}
+          ${button('Back to Explore','explore')}
+          <div class="mv-store-grid">
+            ${data.stores.map(s=>U.store(s)).join('')}
+          </div>`;
+
+      }else if(next==='store'){
+        const result=await API.get(
+          base+'/stores/'+encodeURIComponent(selectedStore)
+        );
+
+        if(token!==request||account!==owner)return;
+
+        remember(result.items);
+
+        const store=result.store;
+        const colors=U.themes[store.theme]||U.themes.street;
+
+        html=`
+          ${button('Back to Explore','explore')}
+
+          <div class="mv-storefront"
+            style="--mv-c1:${colors[0]};--mv-c2:${colors[1]}">
+
+            <div class="mv-store-logo">
+              ${esc(store.name.slice(0,1).toUpperCase())}
+            </div>
+
+            <small>INDEPENDENT STORE</small>
+            <h2>${esc(store.name)}</h2>
+            <p>by ${esc(store.owner_name)}</p>
+            <p>${esc(store.bio)}</p>
+          </div>
+
+          ${section(
+            'Collection',
+            U.grid(result.items,saved),
+            result.items.length+' produk tersedia'
+          )}`;
+
+      }else if(next==='saved'){
+        const result=await API.get(base+'/wishlist');
+
+        if(token!==request||account!==owner)return;
+
+        remember(result.items);
+        saved=new Set(result.items.map(i=>String(i.id)));
+
+        html=heading('Saved.','Koleksi yang lu suka.')+
+          U.grid(result.items,saved);
+
+      }else if(next==='mine'){
+        const result=await API.get(base+'/me');
+
+        if(token!==request||account!==owner)return;
+
+        const store=result.store||{};
+        remember(result.items);
+
+        html=`
+          ${heading('Seller Studio','Build your own brand.')}
+
+          <div class="mv-stats">
+            <div>
+              <small>Total orders</small>
+              <strong>${U.price(result.stats.orders)}</strong>
+            </div>
+            <div>
+              <small>Estimated net</small>
+              <strong>${U.price(result.stats.net)}
+                <small>PSC</small>
+              </strong>
+            </div>
+          </div>
+
+          <form class="mv-form" data-mv-store-form>
+            <h3>Store identity</h3>
+
+            <label>Nama toko
+              <input name="name" required minlength="3"
+                maxlength="40" value="${esc(store.name)}">
+            </label>
+
+            <label>Deskripsi toko
+              <textarea name="bio" maxlength="160">${
+                esc(store.bio)}</textarea>
+            </label>
+
+            <label>Store theme
+              <select name="theme">
+                ${result.themes.map(t=>`
+                  <option value="${esc(t)}"
+                    ${t===store.theme?'selected':''}>
+                    ${esc(t)}
+                  </option>
+                `).join('')}
+              </select>
+            </label>
+
+            <button class="mv-button primary" type="submit">
+              Save store
+            </button>
+          </form>
+
+          <div class="mv-section-head">
+            <h3>My products</h3>
+            ${button('Add product','add-product')}
+          </div>
+
+          ${U.grid(result.items,saved)}
+
+          ${button('Manage existing listings','legacy')}`;
+
+      }else if(next==='orders'){
+        html=`
+          ${heading('Orders','Riwayat transaksi Lapak Warga.')}
+
+          <div class="mv-empty">
+            ${U.icon('bag',32)}
+            <strong>Order management</strong>
+            <p>Lihat transaksi dan pesanan melalui
+              panel transaksi yang sudah tersedia.</p>
+            ${button('Open order management','legacy')}
+          </div>`;
+      }
+
+      if(token===request && account===owner && body()){
+        body().innerHTML=html;
+      }
+
+    }catch(e){
+      if(token===request && body()){
+        body().innerHTML=`
+          <div class="mv-empty">
+            <strong>Marketplace belum tersedia</strong>
+            <p>${esc(e.message)}</p>
+            ${button('Coba lagi','retry')}
+          </div>`;
+      }
+    }
+  }
+
+  C.Views.lapakwarga=function(){
+    identity();
+
+    if(page==='legacy'){
+      return `<button type="button"
+        class="mv-button" data-mv="return-market">
+        Back to Marketplace
+      </button>`+previous.apply(this,arguments);
+    }
+
+    setTimeout(()=>{
+      if(S.curApp==='lapakwarga'&&root()){
+        load(page,selectedStore);
+      }
+    },0);
+
+    return `<div data-market-v2>
+      <div data-mv-content></div>
+      <div data-mv-nav>${nav()}</div>
+    </div>`;
+  };
+
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest(
+      '[data-mv],[data-mv-page],[data-mv-store],'+
+      '[data-mv-product],[data-mv-save],[data-mv-category]'
+    );
+
+    if(!b||busy||S.curApp!=='lapakwarga')return;
+
+    const action=b.dataset.mv;
+
+    if(b.dataset.mvPage)return load(b.dataset.mvPage);
+
+    if(b.dataset.mvStore){
+      return load('store',b.dataset.mvStore);
+    }
+
+    if(b.dataset.mvProduct){
+      const item=products.get(b.dataset.mvProduct);
+
+      if(!item)return;
+
+      const account=owner;
+      let existing=(S.market||[]).find(
+        i=>String(i.id)===String(item.id)
+      );
+
+      if(!existing){
+        busy=true;
+        try{
+          const latest=await API.get('/api/shop');
+
+          if(account!==String(S.user?.id||'')
+            ||S.curApp!=='lapakwarga')return;
+
+          S.market=latest.items||[];
+          S.marketOrders=latest.orders||[];
+
+          existing=S.market.find(
+            i=>String(i.id)===String(item.id)
+          );
+        }catch(err){
+          notice(err.message||'Katalog belum tersedia.');
+          return;
+        }finally{
+          busy=false;
+        }
+      }
+
+      if(!existing){
+        notice('Produk sudah tidak tersedia.');
+        return;
+      }
+
+      return L.openShopItemDetail(existing);
+    }
+
+    if(b.dataset.mvCategory){
+      category=b.dataset.mvCategory;
+      if(body())body().innerHTML=explore();
+      return;
+    }
+
+    if(b.dataset.mvSave){
+      const id=b.dataset.mvSave;
+      const removing=saved.has(id);
+
+      busy=true;
+      b.disabled=true;
+
+      try{
+        const result=await API.post(base+'/wishlist',{
+          itemId:id,
+          action:removing?'remove':'add'
+        });
+
+        if(result.saved)saved.add(id);
+        else saved.delete(id);
+
+        notice(result.saved?'Disimpan.':'Dihapus dari wishlist.');
+        await load(page,selectedStore);
+      }catch(err){
+        notice(err.message);
+      }finally{
+        busy=false;
+        b.disabled=false;
+      }
+
+      return;
+    }
+
+    if(action==='add-product'){
+      return L.openNewShopItemSheet();
+    }
+
+    if(action==='legacy'){
+      page='legacy';
+      request++;
+      return C.refresh();
+    }
+
+    if(action==='return-market'){
+      page='explore';
+      loadedAt=0;
+      return C.refresh();
+    }
+
+    if(action==='explore'){
+      query='';
+      category='all';
+      return load('explore');
+    }
+
+    if(action==='all-stores')return load('all-stores');
+    if(action==='retry')return load(page,selectedStore);
+  });
+
+  document.addEventListener('submit',async e=>{
+    if(e.target.matches('[data-mv-search]')){
+      e.preventDefault();
+
+      query=String(new FormData(e.target).get('q')||'');
+      category='all';
+
+      if(body())body().innerHTML=explore();
+      return;
+    }
+
+    if(!e.target.matches('[data-mv-store-form]'))return;
+
+    e.preventDefault();
+    if(busy)return;
+    busy=true;
+
+    const form=e.target;
+    const submit=form.querySelector('[type="submit"]');
+    submit.disabled=true;
+
+    try{
+      await API.post(base+'/profile',
+        Object.fromEntries(new FormData(form))
+      );
+
+      loadedAt=0;
+      await load('mine');
+      notice('Store identity updated.');
+    }catch(err){
+      notice(err.message);
+    }finally{
+      busy=false;
+      submit.disabled=false;
+    }
+  });
+})();

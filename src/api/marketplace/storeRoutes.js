@@ -233,3 +233,58 @@ wargaStoreRouter.post('/warga-market/wishlist',(req,res)=>{
   const {status,...body}=result;
   res.status(status).json(body);
 });
+
+wargaStoreRouter.get('/warga-market/discover',(req,res)=>{
+  const items=db.prepare(`
+    SELECT i.id,i.seller_id,i.seller_name,
+      i.seller_username,i.category,i.title,
+      i.price,i.stock,i.sold_count,i.description,
+      i.image_url,i.status,i.created_at,i.boosted_until,
+      COALESCE(p.name,u.name||' Store') AS store_name
+    FROM warga_shop_items i
+    JOIN users u ON u.id=i.seller_id
+    LEFT JOIN warga_store_profiles p ON p.user_id=u.id
+    WHERE i.status='open' AND i.stock<>0
+      AND COALESCE(u.is_frozen,0)=0
+    ORDER BY i.created_at DESC
+    LIMIT 300
+  `).all();
+
+  const stores=db.prepare(`
+    SELECT u.id,u.name AS owner_name,
+      COALESCE(p.name,u.name||' Store') AS name,
+      COALESCE(p.bio,'') AS bio,
+      COALESCE(p.theme,'street') AS theme,
+      COUNT(i.id) AS products,
+      COALESCE(SUM(i.sold_count),0) AS sales
+    FROM users u
+    LEFT JOIN warga_store_profiles p ON p.user_id=u.id
+    LEFT JOIN warga_shop_items i ON i.seller_id=u.id
+      AND i.status='open' AND i.stock<>0
+    WHERE COALESCE(u.is_frozen,0)=0
+      AND (p.user_id IS NOT NULL OR i.id IS NOT NULL)
+    GROUP BY u.id
+    ORDER BY sales DESC,products DESC,u.name
+    LIMIT 100
+  `).all();
+
+  const popular=items
+    .filter(i=>Number(i.sold_count)>0)
+    .sort((a,b)=>b.sold_count-a.sold_count)
+    .slice(0,12);
+
+  const saved=db.prepare(`
+    SELECT item_id FROM warga_store_wishlist
+    WHERE user_id=?
+  `).all(req.dbUser.id).map(x=>String(x.item_id));
+
+  res.json({
+    items,
+    stores,
+    popular,
+    saved,
+    categories:[...new Set(
+      items.map(i=>i.category).filter(Boolean)
+    )]
+  });
+});
