@@ -1,3 +1,4 @@
+import {initMissionTracking} from './src/services/activity/missionTracking.js';
 import {competitionRouter} from './src/api/competitionRoutes.js';
 import {sparkDuoActivityRouter} from './src/api/sparkDuoActivityRoutes.js';
 import {missionRouter} from './src/api/missionRoutes.js';
@@ -50,6 +51,7 @@ fs.mkdirSync(ENV.DATA_DIR, { recursive: true });
 fs.mkdirSync(ENV.UPLOAD_DIR, { recursive: true });
 
 initDb();
+initMissionTracking(db);
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS bot_settings (

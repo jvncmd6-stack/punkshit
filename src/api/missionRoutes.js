@@ -1,3 +1,4 @@
+import {missionProgress} from '../services/activity/missionTracking.js';
 import {Router} from 'express';
 import {db} from '../database/db.js';
 import {requireUser} from '../middlewares/authTma.js';
@@ -45,6 +46,8 @@ function missions(uid,p=periods()){
     LIMIT 1
   `).get(uid,p.weekStart,p.weekEnd));
 
+  const progress=missionProgress(db,uid);
+
   const list=[
     {
       id:'d_absen',
@@ -54,6 +57,39 @@ function missions(uid,p=periods()){
       rewardCred:0,
       done:user.last_absen===p.daily,
       claimed:user.last_absen===p.daily
+    },
+    {
+      id:'d_game',
+      period:'daily',
+      title:'Daily Arcade',
+      rewardPsc:10,
+      rewardCred:0,
+      progress:progress.arcadeToday?1:0,
+      target:1,
+      done:progress.arcadeToday,
+      claimed:false
+    },
+    {
+      id:'w_absen5',
+      period:'weekly',
+      title:'Regular Attendance',
+      rewardPsc:25,
+      rewardCred:0,
+      progress:Math.min(5,progress.attendanceDays),
+      target:5,
+      done:progress.attendanceDays>=5,
+      claimed:false
+    },
+    {
+      id:'w_game3',
+      period:'weekly',
+      title:'Arcade Regular',
+      rewardPsc:25,
+      rewardCred:0,
+      progress:Math.min(3,progress.arcadeDays),
+      target:3,
+      done:progress.arcadeDays>=3,
+      claimed:false
     },
     {
       id:'w_social',
@@ -106,7 +142,12 @@ missionRouter.post('/missions/claim',requireUser,(req,res)=>{
 
   const id=String(req.body?.missionId||'');
 
-  if(id!=='w_social'){
+  if(![
+    'd_game',
+    'w_absen5',
+    'w_game3',
+    'w_social'
+  ].includes(id)){
     return res.status(400).json({
       error:'Misi ini belum tersedia untuk klaim.'
     });
@@ -115,6 +156,10 @@ missionRouter.post('/missions/claim',requireUser,(req,res)=>{
   const result=db.transaction(()=>{
     const p=periods();
     const m=missions(uid,p).find(x=>x.id===id);
+
+    if(m?.claimed){
+      return {error:'Hadiah sudah diklaim.'};
+    }
 
     if(!m?.done){
       return {error:'Selesaikan misi terlebih dahulu.'};
@@ -126,15 +171,19 @@ missionRouter.post('/missions/claim',requireUser,(req,res)=>{
       VALUES(?,?,?,?)
     `).run(uid,id,p[m.period],Date.now());
 
-    if(m.claimed || !inserted.changes){
+    if(!inserted.changes){
       return {error:'Hadiah sudah diklaim.'};
     }
 
-    db.prepare(`
+    const updated=db.prepare(`
       UPDATE users
       SET psc=psc+?,cred=cred+?
-      WHERE id=?
+      WHERE id=? AND COALESCE(is_frozen,0)=0
     `).run(m.rewardPsc,m.rewardCred,uid);
+
+    if(updated.changes!==1){
+      throw new Error('Mission reward update failed');
+    }
 
     db.prepare(`
       INSERT INTO transactions
@@ -167,5 +216,79 @@ missionRouter.post('/missions/claim',requireUser,(req,res)=>{
     message:'Hadiah misi berhasil masuk.'
   });
 });
+
+missionRouter.get(
+  '/community/goals',
+  requireUser,
+  (req,res)=>{
+    res.set('Cache-Control','private, no-store');
+
+    if(Number(req.dbUser.is_frozen)){
+      return res.status(403).json({
+        error:'Akun dibatasi.'
+      });
+    }
+
+    const p=periods();
+
+    const count=db.prepare(`
+      SELECT COUNT(DISTINCT a.user_id) AS n
+      FROM mission_activity_days a
+      JOIN users u ON u.id=a.user_id
+      WHERE a.kind=?
+        AND a.day BETWEEN ? AND ?
+        AND COALESCE(u.is_frozen,0)=0
+    `);
+
+    const attendance=count.get(
+      'attendance',p.daily,p.daily
+    ).n;
+
+    const arcade=count.get(
+      'arcade',p.weekly,p.daily
+    ).n;
+
+    const active=db.prepare(`
+      SELECT COUNT(DISTINCT a.user_id) AS n
+      FROM community_activity_events a
+      JOIN users u ON u.id=a.user_id
+      WHERE a.day=?
+        AND COALESCE(u.is_frozen,0)=0
+    `).get(p.daily).n;
+
+    const goals=[
+      {
+        id:'attendance',
+        title:'Markas Penuh',
+        period:'daily',
+        progress:attendance,
+        target:10
+      },
+      {
+        id:'arcade',
+        title:'Arcade Together',
+        period:'weekly',
+        progress:arcade,
+        target:15
+      },
+      {
+        id:'activity',
+        title:'Hidupin Tongkrongan',
+        period:'daily',
+        progress:active,
+        target:10
+      }
+    ];
+
+    res.json({
+      day:p.daily,
+      week:p.weekly,
+      goals:goals.map(g=>({
+        ...g,
+        completed:g.progress>=g.target
+      }))
+    });
+  }
+);
 
 export {missions};
