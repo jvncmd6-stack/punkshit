@@ -50,3 +50,44 @@
 [data-living-avatar] {
   cursor:default;
 }
+
+.ps-p-shell
+[data-room-pose="sleeping"]
+[data-living-avatar],
+
+.ps-p-shell
+[data-room-pose="sleeping"]
+[data-avatar-part="upper-body"],
+
+.ps-p-shell
+[data-room-pose="working"]
+[data-avatar-part="upper-body"] {
+  animation:none!important;
+}
+
+.ps-p-shell
+[data-room-pose="sleeping"]
+[data-avatar-eye] {
+  animation:none!important;
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scaleY(.12);
+}
+
+.ps-p-shell
+[data-room-pose="working"]
+[data-work-notebook] {
+  animation:roomNotebookIdle 3.6s ease-in-out infinite;
+  transform-origin:48px 82px;
+}
+
+@keyframes roomNotebookIdle {
+  0%,100% { opacity:1; }
+  50% { opacity:.96; }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ps-p-shell [data-work-notebook] {
+    animation:none!important;
+  }
+}
