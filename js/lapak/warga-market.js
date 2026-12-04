@@ -94,6 +94,12 @@
         <p data-wm-status style="font-size:12px"></p>
       </div>`;
 
+
+    root.classList.add('ps-p-shell','wm-dialog');
+    root.setAttribute('role','dialog');
+    root.setAttribute('aria-modal','true');
+    root.setAttribute('aria-label','Lapak Warga');
+
     document.body.appendChild(root);
 
     const body=root.querySelector('[data-wm-body]');

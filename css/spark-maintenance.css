@@ -1,0 +1,64 @@
+.spark-maintenance-view {
+  display:grid;
+  gap:14px;
+  padding:20px 4px 12px;
+  font-family:var(--font-ui);
+  text-align:left;
+}
+
+.spark-maintenance-icon {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:72px;
+  height:72px;
+  border-radius:20px;
+  background:#d9ab7920;
+  color:#d9ab79;
+  margin-bottom:8px;
+}
+
+.spark-maintenance-view>small {
+  font-size:12px;
+  letter-spacing:1px;
+  color:var(--text-muted);
+}
+
+.spark-maintenance-view h2 {
+  margin:0;
+  font-size:24px;
+  font-weight:600;
+  letter-spacing:-.6px;
+  line-height:1.2;
+}
+
+.spark-maintenance-view p {
+  margin:0;
+  font-size:14px;
+  line-height:1.65;
+  color:var(--text-secondary);
+}
+
+.spark-maintenance-detail {
+  display:grid;
+  gap:6px;
+  padding:14px;
+  background:var(--surface-card);
+  border-radius:12px;
+}
+
+.spark-maintenance-detail strong {
+  font-size:14px;
+  font-weight:600;
+}
+
+.spark-maintenance-detail span {
+  font-size:13px;
+  line-height:1.5;
+  color:var(--text-secondary);
+}
+
+.spark-maintenance-view .btn {
+  min-height:46px;
+  margin-top:8px;
+}

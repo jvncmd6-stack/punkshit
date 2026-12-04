@@ -203,6 +203,12 @@
       }
     };
 
+
+    root.classList.add('ps-p-shell','lp-dialog');
+    root.setAttribute('role','dialog');
+    root.setAttribute('aria-modal','true');
+    root.setAttribute('aria-label','Live Presence');
+
     document.body.appendChild(root);
 
     render();

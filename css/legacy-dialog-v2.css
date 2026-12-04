@@ -1,0 +1,58 @@
+:is(
+  .com-dialog,.wm-dialog,.ec-dialog,
+  .fest-dialog,.lp-dialog
+) {
+  overflow-y:auto;
+  overflow-x:hidden;
+  font-family:var(--font-ui);
+  overflow-wrap:anywhere;
+}
+
+:is(.com-wrap,.wm-wrap,.ec-panel,.fest-content) {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+
+:is(.com-wrap,.wm-wrap,.ec-panel,.fest-content) button {
+  min-height:44px;
+  font-size:13px;
+  line-height:1.4;
+}
+
+:is(.com-wrap,.wm-wrap,.ec-panel,.fest-content)
+:is(input,textarea,select) {
+  font-size:16px;
+  min-width:0;
+}
+
+:is(
+  .com-dialog,.wm-dialog,.ec-dialog,
+  .fest-dialog,.lp-dialog
+) .ps-nav-fallback {
+  background:#171b23;
+  padding:8px 16px;
+}
+
+:is(.com-wrap,.wm-wrap,.ec-panel,.fest-content)
+h2 {
+  font-size:23px;
+  font-weight:600;
+  letter-spacing:-.4px;
+  line-height:1.3;
+}
+
+:is(.com-card,.wm-card,.ec-card,.fest-card) {
+  line-height:1.5;
+}
+
+:is(.com-row,.wm-actions,.ec-actions) {
+  gap:8px;
+}
+
+:is(
+  [data-com-status],[data-wm-status],
+  [data-ec-status],[data-fest-status]
+):empty {
+  display:none;
+}

@@ -57,7 +57,9 @@
 
         <h2>${esc(title)}</h2>
 
-        <button data-fest-back>Explore</button>
+        ${current!==null
+          ?'<button data-fest-back>Kembali</button>'
+          :''}
         <button data-fest-close>Close</button>
 
         <p class="fest-muted" data-fest-status></p>
@@ -162,6 +164,12 @@
     root.style.cssText=`
       position:fixed;inset:0;z-index:100005;
       overflow:auto;background:#171b23;color:#f5f5f5`;
+
+
+    root.classList.add('ps-p-shell','fest-dialog');
+    root.setAttribute('role','dialog');
+    root.setAttribute('aria-modal','true');
+    root.setAttribute('aria-label','Festival');
 
     document.body.appendChild(root);
 

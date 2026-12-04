@@ -14,14 +14,9 @@
     }
 
     if(kind==='spark'){
-      const res=await API.get('/api/spark/evolution');
-
-      return res.items
-        .filter(i=>i.identity==='verified')
-        .map(i=>({
-          key:String(i.pairId),
-          name:i.partner.name
-        }));
+      throw new Error(
+        'Template Spark sedang dalam pemeliharaan.'
+      );
     }
 
     return [];
@@ -55,22 +50,9 @@
     }
 
     if(kind==='spark'){
-      const res=await API.get('/api/spark/evolution');
-
-      const item=res.items.find(i=>
-        String(i.pairId)===String(key)&&
-        i.identity==='verified'
+      throw new Error(
+        'Template Spark sedang dalam pemeliharaan.'
       );
-
-      if(!item){
-        throw new Error('Spark tidak tersedia.');
-      }
-
-      return {
-        partner:item.partner.name,
-        detail:item.streak+' DAYS',
-        caption:item.evolution?.name||'Spark Chronicle'
-      };
     }
 
     return null;

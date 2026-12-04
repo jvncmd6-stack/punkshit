@@ -86,6 +86,12 @@
         <p data-com-status></p>
       </div>`;
 
+
+    el.classList.add('ps-p-shell','com-dialog');
+    el.setAttribute('role','dialog');
+    el.setAttribute('aria-modal','true');
+    el.setAttribute('aria-label','Commission Center');
+
     document.body.appendChild(el);
 
     const body=el.querySelector('[data-com-body]');

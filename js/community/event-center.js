@@ -11,6 +11,7 @@
   let history=false;
   let data={events:[],staff:false};
   let owner='';
+  let generation=0;
 
   const labels={
     hangout:'Nongkrong',
@@ -182,14 +183,17 @@
   async function load(){
     if(!root)return;
 
+    const version=++generation;
+    const target=root;
+
     try{
-      const target=root;
 
       const result=await API.get(
         base+(history?'/history':'')
       );
 
-      if(root!==target ||
+      if(root!==target||
+         version!==generation||
          owner!==String(S.user?.id||''))return;
 
       data={...data,...result};
@@ -197,7 +201,9 @@
       render();
 
     }catch(e){
-      message(e.message||'Gagal memuat event.');
+      if(root===target&&version===generation){
+        message(e.message||'Gagal memuat event.');
+      }
     }
   }
 
@@ -239,6 +245,7 @@
   }
 
   function close(){
+    generation++;
     root?.remove();
     root=null;
   }
@@ -257,12 +264,37 @@
       overflow:auto;background:#141920;
       color:#f5f5f5;color-scheme:dark`;
 
+
+    root.classList.add('ps-p-shell','ec-dialog');
+    root.setAttribute('role','dialog');
+    root.setAttribute('aria-modal','true');
+    root.setAttribute('aria-label','Event Center');
+
     document.body.appendChild(root);
 
     root.onclick=async e=>{
       const t=e.target.closest('button');
 
       if(!t || busy)return;
+
+      const leaving=
+        t.hasAttribute('data-ec-close')||
+        t.hasAttribute('data-ec-refresh')||
+        Boolean(t.dataset.ecTab)||
+        t.hasAttribute('data-ec-create');
+
+      const draft=root.querySelector('.ec-form');
+
+      if(leaving&&draft){
+        const values=new FormData(draft);
+
+        const changed=['title','description','start','end']
+          .some(key=>String(values.get(key)||'').trim());
+
+        if(changed&&!confirm(
+          'Draft event belum disimpan. Tinggalkan?'
+        ))return;
+      }
 
       if(t.hasAttribute('data-ec-close')){
         return close();
