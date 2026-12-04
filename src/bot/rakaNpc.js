@@ -1,3 +1,4 @@
+import {createConversation} from '../services/raka/conversation.js';
 import {
   recognizeMember,
   attendanceResponse
@@ -22,6 +23,7 @@ import {
 } from '../services/raka/dialogue.js';
 
 const context=createRakaContext();
+const livingConversation=createConversation();
 
 const users=new Map();
 const chats=new Map();
@@ -169,7 +171,21 @@ async function respond(ctx,text){
 
   let answer;
 
-  if(intent==='attendance'){
+  if(ctx.chat.type==='private' &&
+     !['attendance','wallet'].includes(intent)){
+    const result=livingConversation.answer(
+      'telegram-private',
+      uid,text,{}
+    );
+
+    answer={
+      id:'living:'+result.intent,
+      text:result.text
+    };
+
+    intent=result.intent;
+
+  }else if(intent==='attendance'){
     answer={
       id:'attendance',
       text:ctx.chat.type==='private'
@@ -234,6 +250,7 @@ export function registerRakaNpc(bot){
     if(!allowed(ctx)||ctx.chat.type!=='private')return;
 
     context.clear(ctx.chat.id,ctx.from.id);
+    livingConversation.clear('telegram-private',String(ctx.from.id));
 
     for(const [key,value] of replyIds){
       if(key.startsWith(String(ctx.chat.id)+':')&&

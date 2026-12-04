@@ -327,6 +327,11 @@
   }
 
   function raka(){
+    if(window.PunkRakaLiving){
+      window.PunkRakaLiving.open();
+      return;
+    }
+
     const t=time();
 
     C.sheet(`

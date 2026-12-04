@@ -1,3 +1,4 @@
+import {rakaLivingRouter} from './src/api/rakaLivingRoutes.js';
 import {memoryRouter} from './src/api/memory/routes.js';
 import {postOfficeRouter} from './src/api/postoffice/routes.js';
 import {giftStudioRouter} from './src/api/gifts/giftRoutes.js';
@@ -365,6 +366,7 @@ app.use('/api', authTma);
 app.use('/api', giftStudioRouter);
 app.use('/api', postOfficeRouter);
 app.use('/api', memoryRouter);
+app.use('/api', rakaLivingRouter);
 app.use('/api', feedbackRouter);
 app.use('/api', competitionRouter);
 app.use('/api', sparkDuoActivityRouter);

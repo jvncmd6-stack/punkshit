@@ -3,7 +3,7 @@ import {db} from '../../database/db.js';
 import {requireUser} from '../../middlewares/authTma.js';
 
 import {createMemoryBox} from './engine.js';
-import {rakaState} from '../../services/raka/personality.js';
+import {lifeState as rakaState} from '../../services/raka/life.js';
 
 export const memoryRouter=Router();
 
