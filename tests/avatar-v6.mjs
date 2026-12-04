@@ -19,6 +19,8 @@ const ctx=vm.createContext({
 for(const file of [
   'avatar-face-v6.js',
   'avatar-motion-rig.js',
+  'fashion-shapes-v7.js',
+  'fashion-art-v7.js',
   'avatar-v4-layers.js',
   'pixel-engine.js'
 ]){

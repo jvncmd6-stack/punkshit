@@ -1,0 +1,56 @@
+(function(){
+  const shapes={
+    tee:{
+      body:'M38 54Q48 59 58 54L66 60L62 69L63 84Q48 87 33 84L34 69L30 60Z',
+      sleeve:'M37 55Q27 55 23 61L18 71L29 77L36 68Z',
+      hem:84
+    },
+    oversized:{
+      body:'M37 54Q48 60 59 54L72 61L67 75L70 93Q48 96 26 93L29 75L24 61Z',
+      sleeve:'M37 54L24 57Q19 60 17 67L15 79Q22 84 32 82L39 66Z',
+      hem:93
+    },
+    hoodie:{
+      body:'M36 53Q48 60 60 53Q68 57 69 66L65 76Q69 90 63 91H33Q27 90 31 76L27 66Q28 58 36 53Z',
+      sleeve:'M37 54Q26 52 22 62Q17 74 19 84L21 87H31L34 73L39 63Z',
+      hem:91
+    },
+    jacket:{
+      body:'M37 53L48 56L59 53L67 58L63 70L65 87L31 87L33 70L29 58Z',
+      sleeve:'M37 53L26 56Q21 61 21 70L20 85L32 86L34 69L39 58Z',
+      hem:87
+    },
+    sweater:{
+      body:'M38 54Q48 58 58 54Q67 56 68 66Q63 73 66 83Q66 89 59 90H37Q30 89 30 83Q33 73 28 66Q29 56 38 54Z',
+      sleeve:'M37 55Q26 53 22 61Q17 72 19 81L22 86H32L35 75L39 63Z',
+      hem:90
+    },
+    varsity:{
+      body:'M38 53L48 57L58 53L67 59L65 75L64 88Q48 90 32 88L31 75L29 59Z',
+      sleeve:'M38 53Q25 51 21 61L18 77Q18 83 22 86H32L35 73L40 60Z',
+      hem:88
+    },
+    cardigan:{
+      body:'M37 53L48 68L59 53L66 59L62 72L65 94Q57 96 49 92Q39 96 31 94L34 72L30 59Z',
+      sleeve:'M37 54Q26 54 24 61L20 83L22 88H32L35 71L39 60Z',
+      hem:94
+    },
+    striped:{
+      body:'M38 54Q48 59 58 54L64 60L61 70L64 86Q48 88 32 86L35 70L32 60Z',
+      sleeve:'M37 55L26 57L20 65L18 73L30 77L36 68Z',
+      hem:86
+    },
+    crop_jacket:{
+      body:'M37 53L48 58L59 53L66 59L62 67L64 76L32 76L34 67L30 59Z',
+      sleeve:'M37 53L27 55L22 62L20 84L31 86L35 66L39 58Z',
+      hem:76
+    },
+    flannel:{
+      body:'M37 53L48 57L59 53L67 60L63 72L66 91Q57 95 48 91Q39 95 30 91L33 72L29 60Z',
+      sleeve:'M37 54L26 57L23 63L20 84L31 87L35 69L39 60Z',
+      hem:92
+    }
+  };
+
+  window.PunkFashionShapesV7=shapes;
+})();

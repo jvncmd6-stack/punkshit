@@ -229,95 +229,11 @@
     return s;
   }
   function top(a,c,skin,female){
-    const l=shade(c,26);
-    const d=shade(c,-28);
-    const short=['tee','striped'].includes(a.top);
-    const hem=a.top==='crop_jacket'?77:87;
-    const wide=a.top==='oversized'?3:0;
-    const shoulder=female?29:27;
-    const rightShoulder=96-shoulder;
-    const waist=female?4:0;
-    let s=p('42,47 54,47 54,58 42,58',skin);
-    s+=r(43,49,10,3,shade(skin,-30));
-    if(a.top==='crop_jacket'){
-      s+=p(
-        '37,58 59,58 61,85 35,85',
-        '#e3e0da'
-      );
-    }
-    const arms=window.PunkAvatarMotionRig.arms(
-      a,c,skin,{
-        p,r,path,line,shade
-      }
+    return window.PunkFashionArtV7.render(
+      a,c,skin,{p,r,path,line,shade},prefix
     );
-
-    s+=arms;
-
-    // Overlapping shoulder seams keep sleeves attached.
-    s+=p(
-      `38,54 58,54 ${rightShoulder+wide},59 65,66 61,70 ${63-waist},${hem} ${33+waist},${hem} 35,70 31,66 ${shoulder-wide},59`,
-      c
-    );
-    s+=line('M35 62Q37 68 35 73',l,1.3,.75);
-    s+=line('M61 62Q59 68 61 73',d,1.3,.75);
-    s+=r(36,hem-4,24,3,d);
-    if(a.top==='hoodie'){
-      s+=p('37,54 42,52 48,59 54,52 59,54 54,63 42,63',d);
-      s+=r(41,63,2,10,l);
-      s+=r(53,63,2,10,l);
-      s+=p('39,75 57,75 55,82 41,82',d);
-      s+=r(42,76,12,3,c);
-    }else if(['jacket','varsity','cardigan','crop_jacket','flannel'].includes(a.top)){
-      s+=p(`40,54 48,60 56,54 54,${hem} 42,${hem}`,l);
-      s+=r(47,60,2,hem-60,d);
-      for(let y=64;y<hem-2;y+=6){
-        s+=r(48,y,2,2,'#d7d1c6');
-      }
-      if(a.top==='flannel'){
-        for(let y=65;y<hem-3;y+=6){
-          s+=r(35,y,8,2,d);
-          s+=r(53,y,8,2,d);
-        }
-      }
-      if(a.top==='cardigan'){
-        s+=r(37,65,2,hem-68,l);
-        s+=r(57,65,2,hem-68,l);
-      }
-    }else{
-      s+=p('40,54 48,59 56,54 53,61 43,61',d);
-      if(a.top==='striped'){
-        for(let y=64;y<84;y+=6){
-          s+=r(36,y,24,3,l);
-        }
-      }
-      if(a.top==='sweater'){
-        for(let x=37;x<61;x+=5){
-          s+=r(x,65,1,16,l);
-        }
-      }
-    }
-    s+=line(
-      `M36 66Q38 73 37 ${hem-5}`,
-      d,.8,.65
-    );
-    s+=line(
-      `M59 66Q57 73 59 ${hem-5}`,
-      d,.8,.65
-    );
-    s+=line(
-      `M39 ${hem-3}Q48 ${hem-1} 57 ${hem-3}`,
-      l,.85,.7
-    );
-    s+=line(
-      'M29 62Q33 61 36 58',
-      l,1.1,.7
-    );
-    s+=line(
-      'M60 58Q65 61 69 62',
-      d,.85,.6
-    );
-    return s;
   }
+
   function shoes(a,c){
     let s='';
     const l=shade(c,32);
