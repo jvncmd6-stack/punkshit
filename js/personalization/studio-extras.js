@@ -7,78 +7,38 @@
     '"':'&quot;',"'":'&#39;'
   })[c]);
 
-  function inner(svg){
-    return svg.replace(/^<svg[^>]*>/,'')
-      .replace(/<\/svg>\s*$/,'');
-  }
-
   function picture(state,kind){
     if(kind==='avatar'){
       return P.renderAvatar(state.avatar);
     }
 
-    const r=state.room;
-    const c=state.catalog;
-
-    let art=`
-      <rect width="480" height="320"
-        fill="${c.walls[r.wall]}"/>
-      <rect y="138" width="480" height="182"
-        fill="${c.floors[r.floor]}"/>
-      <rect y="138" width="480" height="5"
-        fill="#584c43"/>`;
-
-    for(let y=162;y<320;y+=24){
-      art+=`<path d="M0 ${y}H480"
-        stroke="#000" opacity=".12"/>`;
-    }
-
-    const items=[...r.items].sort((a,b)=>a.z-b.z);
-
-    const avatar={
-      type:'avatar',x:252,y:224,z:17,
-      scale:1,rotation:0
-    };
-
-    items.push(avatar);
-    items.sort((a,b)=>a.z-b.z);
-
-    for(const i of items){
-      if(i.type==='avatar'){
-        art+=`<g transform="translate(217 165)
-          scale(1.16)">
-          ${inner(P.renderAvatar(state.avatar))}
-        </g>`;
-        continue;
-      }
-
-      const f=c.furniture.find(x=>x.id===i.type);
-      if(!f)continue;
-
-      const scale=Math.min(
-        f.w/120,f.h/100
-      )*i.scale;
-
-      art+=`<g transform="translate(${i.x} ${i.y})
-        rotate(${i.rotation})
-        scale(${scale})
-        translate(-60 -50)">
-        ${inner(P.renderFurniture(i.type))}
-      </g>`;
-    }
-
-    if(r.lighting==='night'){
-      art+=`<rect width="480" height="320"
-        fill="#14234e" opacity=".33"/>`;
-    }
-
-    return `<svg xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 480 320">
-      ${art}</svg>`;
+    return P.roomPicture(
+      state.room,state.catalog,state.avatar
+    );
   }
 
   async function makePNG(state,kind){
-    const svg=picture(state,kind);
+    const width=kind==='room'?1440:768;
+    const height=kind==='room'?960:1152;
+
+    const parser=new DOMParser();
+
+    const doc=parser.parseFromString(
+      picture(state,kind),'image/svg+xml'
+    );
+
+    if(doc.querySelector('parsererror')){
+      throw new Error('Invalid scene SVG');
+    }
+
+    const graphic=doc.documentElement;
+
+    graphic.removeAttribute('style');
+    graphic.setAttribute('width',width);
+    graphic.setAttribute('height',height);
+
+    const svg=new XMLSerializer()
+      .serializeToString(graphic);
 
     const url=URL.createObjectURL(
       new Blob([svg],{type:'image/svg+xml'})
@@ -91,11 +51,12 @@
 
       const canvas=document.createElement('canvas');
 
-      canvas.width=kind==='room'?1440:768;
-      canvas.height=kind==='room'?960:1152;
+      canvas.width=width;
+      canvas.height=height;
 
       const ctx=canvas.getContext('2d');
-      ctx.imageSmoothingEnabled=false;
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
 
       ctx.drawImage(
         img,0,0,canvas.width,canvas.height
@@ -122,6 +83,8 @@
       <div class="ps-p-content">
         <div class="ps-p-header">
           <h2>Photo Mode</h2>
+          <small>${kind==='room'
+            ?'1440 × 960 px':'768 × 1152 px'} · PNG</small>
           <button data-photo-close>Close</button>
         </div>
         <div style="margin:24px 0;text-align:center"
