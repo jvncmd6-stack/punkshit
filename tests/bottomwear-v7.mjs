@@ -19,6 +19,8 @@ for(const file of [
   'fashion-art-v7.js',
   'bottomwear-v7.js',
   'footwear-v7.js',
+  'hair-art-v7.js',
+  'accessory-art-v7.js',
   'avatar-v4-layers.js',
   'pixel-engine.js'
 ]){
