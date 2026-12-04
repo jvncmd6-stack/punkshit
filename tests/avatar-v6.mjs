@@ -21,6 +21,8 @@ for(const file of [
   'avatar-motion-rig.js',
   'fashion-shapes-v7.js',
   'fashion-art-v7.js',
+  'bottomwear-v7.js',
+  'footwear-v7.js',
   'avatar-v4-layers.js',
   'pixel-engine.js'
 ]){

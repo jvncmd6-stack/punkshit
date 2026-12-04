@@ -161,73 +161,11 @@
   }
 
   function bottom(a,c,skin){
-    const d=shade(c,-26);
-    const l=shade(c,22);
-    const h=a.bottom;
-    // Shared leg anatomy.
-    let s=p(
-      '33,82 63,82 63,100 62,119 51,119 48,99 45,119 34,119 33,100',
-      skin
+    return window.PunkBottomwearV7.render(
+      a,c,skin,{path,line,r,p,shade}
     );
-    if(h==='skirt'){
-      s+=p('34,83 62,83 66,94 69,104 27,104 30,94',c);
-      s+=r(35,84,26,3,d);
-      s+=p('34,89 39,89 35,101 31,101',l,false);
-      s+=r(30,101,36,2,d);
-      return s;
-    }
-    if(h==='pleated'){
-      s+=p('34,83 62,83 73,103 23,103',c);
-      s+=r(35,84,26,3,d);
-      for(const x of [34,42,50,58]){
-        s+=p(
-          `${x},88 ${x+2},88 ${x+4},101 ${x-2},101`,
-          d,false
-        );
-      }
-      s+=r(28,100,40,2,l);
-      return s;
-    }
-    const silhouettes={
-      jeans:'32,84 64,84 65,100 64,119 51,119 48,98 45,119 32,119 31,100',
-      cargo:'31,84 65,84 67,100 66,119 51,119 48,98 45,119 30,119 29,100',
-      shorts:'32,84 64,84 65,103 50,103 48,96 46,103 31,103',
-      baggy:'31,84 65,84 69,96 68,110 64,119 51,119 48,98 45,119 32,119 28,110 27,96',
-      wide_leg:'32,84 64,84 67,98 72,119 51,119 48,98 45,119 24,119 29,98'
-    };
-    s+=p(silhouettes[h]||silhouettes.jeans,c);
-    s+=r(34,85,28,3,d);
-    s+=r(47,85,2,9,d);
-    for(const x of [35,53]){
-      s+=r(x,89,8,2,l);
-      if(h!=='shorts'){
-        s+=r(x,96,2,15,l);
-        s+=r(x-1,115,11,2,d);
-      }else{
-        s+=r(x-2,100,12,2,l);
-      }
-    }
-    if(h==='cargo'){
-      for(const x of [29,56]){
-        s+=p(
-          `${x},96 ${x+11},96 ${x+11},108 ${x},108`,
-          d
-        );
-        s+=r(x+2,97,7,2,l);
-      }
-    }
-    if(h==='baggy'){
-      s+=r(30,108,12,2,d);
-      s+=r(54,108,12,2,d);
-      s+=r(33,116,11,2,l);
-      s+=r(52,116,11,2,l);
-    }
-    if(h==='wide_leg'){
-      s+=p('31,94 34,94 29,116 26,116',l,false);
-      s+=p('62,94 65,94 70,116 67,116',d,false);
-    }
-    return s;
   }
+
   function top(a,c,skin,female){
     return window.PunkFashionArtV7.render(
       a,c,skin,{p,r,path,line,shade},prefix
@@ -235,57 +173,11 @@
   }
 
   function shoes(a,c){
-    let s='';
-    const l=shade(c,32);
-    const d=shade(c,-27);
-    for(const x of [28,50]){
-      if(a.shoes==='boots'){
-        s+=p(
-          `${x+3},109 ${x+15},109 ${x+16},118 ${x+19},120 ${x+19},125 ${x},125 ${x},120`,
-          c
-        );
-        s+=r(x+4,110,10,3,d);
-        s+=r(x+5,115,9,2,l);
-        s+=r(x+2,122,15,3,d);
-        s+=r(x+6,115,2,2,'#c8b39a');
-      }else if(a.shoes==='high_top'){
-        s+=p(
-          `${x+3},112 ${x+15},112 ${x+16},119 ${x+19},121 ${x+19},125 ${x},125 ${x},120`,
-          c
-        );
-        s+=r(x+4,113,10,2,l);
-        for(const y of [116,118,120]){
-          s+=r(x+6,y,7,1,'#e9e6df');
-        }
-        s+=r(x+2,123,15,2,'#d4d1cb');
-      }else if(a.shoes==='platform'){
-        s+=p(
-          `${x+3},115 ${x+15},115 ${x+19},119 ${x+19},125 ${x},125 ${x},119`,
-          c
-        );
-        s+=r(x+3,117,12,2,l);
-        s+=r(x+1,121,17,4,'#d0ccc6');
-        s+=r(x+1,124,17,1,d);
-      }else if(a.shoes==='loafers'){
-        s+=p(
-          `${x+3},117 ${x+15},117 ${x+19},121 ${x+19},125 ${x},125 ${x},121`,
-          c
-        );
-        s+=r(x+4,118,11,3,l);
-        s+=r(x+5,119,9,2,d);
-        s+=r(x+2,123,15,2,d);
-      }else{
-        s+=p(
-          `${x+3},116 ${x+15},116 ${x+19},121 ${x+19},125 ${x},125 ${x},121`,
-          c
-        );
-        s+=r(x+3,118,12,2,l);
-        s+=r(x+6,120,7,1,'#e0ddd7');
-        s+=r(x+1,123,17,2,'#d0cdc6');
-      }
-    }
-    return s;
+    return window.PunkFootwearV7.render(
+      a,c,{path,line,r,shade}
+    );
   }
+
   function accessory(a){
     let s='';
     switch(a.accessory){
@@ -351,16 +243,8 @@
 
       const layers=[
         group('hair-back',hairBack(a,hair)),
-        group('lower-body',
-          window.PunkAvatarMotionRig.lowerBody(
-            bottom(a,pants,skin),prefix
-          )
-        ),
-        group('footwear',
-          window.PunkAvatarMotionRig.footwear(
-            shoes(a,shoe),prefix
-          )
-        ),
+        group('lower-body',bottom(a,pants,skin)),
+        group('footwear',shoes(a,shoe)),
         group('upper-body',top(a,shirt,skin,female)),
         group('face',face(a,skin,hair,female)),
         group('hair-front',hairFront(a,hair)),
