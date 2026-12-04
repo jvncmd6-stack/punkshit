@@ -1,0 +1,100 @@
+.wd2-shell .wd-thumb {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  padding:6px;
+  background:
+    radial-gradient(
+      ellipse at 50% 24%,
+      #ffffff15,
+      transparent 72%
+    ),
+    var(--surface-raised,#30363c);
+  border-radius:11px;
+  overflow:hidden;
+}
+
+.wd2-shell .wd-thumb svg {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  filter:drop-shadow(0 3px 3px #0002);
+}
+
+.wd2-shell [data-item-preview],
+.wd2-shell [data-item-preview] * {
+  animation:none!important;
+  transition:none!important;
+}
+
+.wd2-shell .wd-grid button {
+  padding:7px;
+  border-radius:14px;
+}
+
+.wd2-shell .wd-grid strong {
+  font-size:12px;
+  line-height:1.4;
+  font-weight:600;
+}
+
+.wd2-shell .wd-grid small {
+  font-size:11px;
+  line-height:1.4;
+  color:var(--mut);
+}
+
+.wd2-shell .wd-grid button[data-active="1"] {
+  box-shadow:inset 0 0 0 1.5px
+    var(--gblue,#a7c9bf);
+}
+
+.wd2-shell .wd2-premium {
+  width:20px;
+  height:20px;
+  font-size:10px;
+}
+
+.wd2-shell .wd-stage {
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      #ffffff19,
+      transparent 65%
+    ),
+    var(--surface-raised,#30363c);
+}
+
+.wd2-shell .wd-stage>svg {
+  width:178px!important;
+  height:226px!important;
+  filter:drop-shadow(0 5px 4px #0002);
+}
+
+.wd2-shell .wd2-look-preview {
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      #ffffff12,transparent 70%
+    ),
+    var(--surface-raised,#30363c);
+}
+
+.wd2-shell .wd2-look small {
+  font-size:12px;
+}
+
+@media(max-width:350px){
+  .wd2-shell .wd-stage>svg {
+    width:160px!important;
+    height:210px!important;
+  }
+
+  .wd2-shell .wd-thumb {
+    padding:3px;
+  }
+}
