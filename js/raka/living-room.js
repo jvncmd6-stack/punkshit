@@ -47,6 +47,13 @@
           <button data-rk-say="Gua gabut">Lagi gabut</button>
           <button data-rk-say="Jokes dong">Bercanda</button>
           <button data-rk-say="Ngopi yuk">Ngopi</button>
+          <button data-rk-say="Ada event apa?">Agenda</button>
+          <button data-rk-say="Cek misi gua">Misi</button>
+          <button data-rk-say="Ada surat baru?">Surat</button>
+          <button data-rk-say="Ada hadiah baru?">Hadiah</button>
+          <button data-rk-say="Ada undangan?">Undangan</button>
+          <button data-rk-say="Siapa yang online?">Warga aktif</button>
+
         </div>
 
         <form class="rk-compose" data-rk-form>
@@ -69,7 +76,7 @@
           <p>
             Mas Raka adalah karakter virtual dengan respons berbasis aturan.
             Konteks topik berlaku 15 menit.
-            Isi pesan tidak disimpan oleh engine percakapan ini.
+            Isi pesan tidak disimpan oleh engine percakapan ini. Informasi akun diambil dari data terverifikasi saat diperlukan.
           </p>
           <button data-rk-reset>Reset percakapan</button>
         </details>
@@ -120,6 +127,10 @@
       if(!alive())return;
 
       $('[data-rk-scene]').innerHTML=A.render(state.scene);
+
+      window.PunkRakaAvatar?.mount(
+        $('[data-rk-scene]'),state.scene
+      );
 
       $('[data-rk-place]').textContent=
         state.place+' · '+state.routine;
@@ -172,6 +183,15 @@
 
         life(result.life);
         bubble(result.text);
+
+        const action=window.PunkRakaActions?.button(
+          result.action
+        );
+
+        if(action){
+          chat.appendChild(action);
+          chat.scrollTop=chat.scrollHeight;
+        }
         status('');
 
       }catch(err){
@@ -201,7 +221,12 @@
 
       if(!alive()||busy)return;
 
-      if(b.dataset.rkSay){
+      if(b.dataset.rkAction){
+        const id=b.dataset.rkAction;
+        close();
+        window.PunkRakaActions?.navigate(id);
+
+      }else if(b.dataset.rkSay){
         await send(b.dataset.rkSay);
 
       }else if(b.hasAttribute('data-rk-reset')){

@@ -1,3 +1,4 @@
+import {knowledgeAnswer} from '../services/raka/knowledge.js';
 import {Router} from 'express';
 import {db} from '../database/db.js';
 import {requireUser} from '../middlewares/authTma.js';
@@ -92,10 +93,11 @@ rakaLivingRouter.post('/raka/living/chat',(req,res)=>{
   }
 
   res.json({
-    ...conversation.answer(
-      'web-private',
-      uid,text.trim(),req.rakaAccount
-    ),
+    ...(knowledgeAnswer(uid,text.trim(),'web-private') ||
+      conversation.answer(
+        'web-private',
+        uid,text.trim(),req.rakaAccount
+      )),
     life:lifeState()
   });
 });

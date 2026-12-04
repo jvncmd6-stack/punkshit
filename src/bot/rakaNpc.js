@@ -1,3 +1,4 @@
+import {knowledgeAnswer} from '../services/raka/knowledge.js';
 import {createConversation} from '../services/raka/conversation.js';
 import {
   recognizeMember,
@@ -152,7 +153,7 @@ async function respond(ctx,text){
   const member=recognizeMember(ctx.from);
   const account=memberData(ctx);
 
-  if(!member||Number(account?.is_frozen)===1)return;
+  if(!member||!account||Number(account.is_frozen)!==0)return;
 
   const uid=String(ctx.from.id);
   const cid=String(ctx.chat.id);
@@ -171,7 +172,21 @@ async function respond(ctx,text){
 
   let answer;
 
-  if(ctx.chat.type==='private' &&
+  const knowledge=knowledgeAnswer(
+    uid,text,
+    ctx.chat.type==='private'
+      ?'telegram-private':'telegram-group'
+  );
+
+  if(knowledge){
+    answer={
+      id:'knowledge:'+knowledge.intent,
+      text:knowledge.text
+    };
+
+    intent=knowledge.intent;
+
+  }else if(ctx.chat.type==='private' &&
      !['attendance','wallet'].includes(intent)){
     const result=livingConversation.answer(
       'telegram-private',
