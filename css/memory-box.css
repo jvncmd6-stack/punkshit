@@ -1,0 +1,272 @@
+.mb-shell {
+  background:#191f1c;
+  color:#eeeae1;
+  overflow-y:auto;
+}
+
+.mb-wrap {
+  max-width:580px;
+  margin:auto;
+  padding:28px 20px 100px;
+  box-sizing:border-box;
+}
+
+.mb-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.mb-header h2 {
+  font:400 34px/1.15 Georgia,serif;
+  letter-spacing:-1.2px;
+  margin:0;
+}
+
+.mb-header button {
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:50%;
+  background:#29322c;
+}
+
+.mb-intro {
+  margin:24px 0;
+}
+
+.mb-intro p {
+  font:400 19px/1.5 Georgia,serif;
+  margin:0 0 8px;
+}
+
+.mb-intro span {
+  color:#b6ad94;
+  font-size:12px;
+}
+
+.mb-search {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.mb-search input,
+.mb-wrap select {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  border:0;
+  border-radius:9px;
+  background:#29322c;
+  color:inherit;
+  padding:12px;
+  font:inherit;
+  font-size:14px;
+}
+
+.mb-search button {
+  min-height:44px;
+}
+
+.mb-filters {
+  display:flex;
+  gap:6px;
+  margin:16px 0;
+}
+
+.mb-filters button {
+  flex:1;
+  min-width:0;
+  min-height:42px;
+  padding:6px;
+  border:0;
+  border-radius:8px;
+  font-size:12px;
+  background:#242d27;
+}
+
+.mb-filters button[data-active="true"] {
+  background:#bdb091;
+  color:#28342b;
+}
+
+.mb-month {
+  margin-top:28px;
+}
+
+.mb-month h3 {
+  font:400 21px/1.35 Georgia,serif;
+  margin:0 0 16px;
+}
+
+.mb-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px 12px;
+}
+
+.mb-item {
+  position:relative;
+  min-width:0;
+}
+
+.mb-object {
+  display:grid;
+  place-items:center;
+  width:100%;
+  aspect-ratio:1.1;
+  background:radial-gradient(
+    ellipse at 40% 25%,#58645a,#29352d 75%
+  );
+  border:0;
+  border-radius:9px;
+  padding:14px;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+
+.mb-object img,
+.mb-object svg {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 7px 5px #0003);
+}
+
+.mb-favorite {
+  position:absolute;
+  right:7px;
+  top:7px;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  background:#171e1ac9;
+  color:#e1dbce;
+}
+
+.mb-favorite[aria-pressed="true"] svg,
+.mb-detail-nav [aria-pressed="true"] svg {
+  fill:#c8b995;
+  stroke:#c8b995;
+}
+
+.mb-item-copy {
+  display:grid;
+  gap:5px;
+  text-align:left;
+  padding:10px 2px;
+  width:100%;
+  border:0;
+  background:transparent;
+  overflow-wrap:anywhere;
+}
+
+.mb-item-copy small {
+  font-size:10px;
+  color:#aab2a7;
+}
+
+.mb-item-copy strong {
+  font:400 17px/1.35 Georgia,serif;
+}
+
+.mb-item-copy span {
+  font-size:12px;
+  color:#bfc6bc;
+}
+
+.mb-detail-nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin:24px 0 16px;
+}
+
+.mb-detail-nav button {
+  min-height:42px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.mb-display {
+  min-height:290px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:radial-gradient(
+    ellipse,#526258,#222d26 75%
+  );
+}
+
+.mb-display img {
+  width:65%;
+  max-width:220px;
+  filter:drop-shadow(0 12px 8px #0004);
+}
+
+.mb-gift-detail {
+  text-align:center;
+}
+
+.mb-gift-detail h2 {
+  font:400 30px/1.3 Georgia,serif;
+  margin:24px 0 8px;
+}
+
+.mb-gift-detail p,
+.mb-gift-detail small {
+  color:#b9c1b6;
+  font-size:13px;
+}
+
+.mb-gift-detail blockquote {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:italic 17px/1.9 Georgia,serif;
+  margin:24px 0;
+  padding:16px;
+}
+
+.mb-empty,
+[data-mb-status] {
+  font-size:13px;
+  color:#aeb8ae;
+  line-height:1.7;
+  margin:20px 0;
+}
+
+.mb-more {
+  width:100%;
+  margin-top:24px;
+  min-height:44px;
+}
+
+.mb-footnote {
+  display:flex;
+  gap:8px;
+  margin:30px 0 0;
+}
+
+.mb-footnote button {
+  flex:1;
+  min-height:44px;
+}
+
+@media(max-width:360px){
+  .mb-wrap {
+    padding-left:14px;
+    padding-right:14px;
+  }
+
+  .mb-object {
+    padding:10px;
+  }
+}

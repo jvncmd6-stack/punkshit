@@ -1,335 +1,263 @@
 import {
   recognizeMember,
-  rememberInteraction,
-  greeting,
   attendanceResponse
 } from './rakaMember.js';
 
-import { ENV } from '../config/env.js';
-import { db } from '../database/db.js';
+import {ENV} from '../config/env.js';
+import {db} from '../database/db.js';
 
-const USER_COOLDOWN = 25000;
-const CHAT_COOLDOWN = 8000;
+import {
+  classifyIntent,
+  normalizeRaka,
+  rakaState
+} from '../services/raka/personality.js';
 
-const cooldowns = new Map();
-const chatCooldowns = new Map();
-const lastReplies = new Map();
+import {
+  createRakaContext
+} from '../services/raka/context.js';
 
-let registered = false;
+import {
+  chooseDialogue,
+  activityDialogue
+} from '../services/raka/dialogue.js';
 
-const dialogues = {
-  greeting: [
-    'Yo, ada perlu apa cuy?',
-    'Hadir. Tumben nyariin gua.',
-    'Kenapa? Markas masih utuh kan?',
-    'Gua di sini. Belum pensiun.',
-    'Iya, bos. Ada perkara apa?',
-    'Santai, gua lagi nongkrong.'
-  ],
+const context=createRakaContext();
 
-  morning: [
-    'Pagi. Udah sarapan atau masih modal niat?',
-    'Selamat pagi, penghuni markas.',
-    'Kopi dulu. Dunia bisa nunggu sebentar.'
-  ],
+const users=new Map();
+const chats=new Map();
+const replyIds=new Map();
 
-  afternoon: [
-    'Siang cuy. Jangan lupa makan.',
-    'Produktif boleh, istirahat juga boleh.',
-    'Gimana hari ini? Masih terkendali?'
-  ],
+let registered=false;
 
-  night: [
-    'Malam cuy. Ada cerita apa?',
-    'Jam segini biasanya ide absurd mulai bermunculan.',
-    'Markas masih buka. Silakan nongkrong.'
-  ],
+const USER_PRIVATE=1800;
+const USER_GROUP=4500;
+const GROUP_INTERVAL=2000;
 
-  late: [
-    'Belum tidur? Besok jangan nyalahin alarm.',
-    'Shift malam rupanya masih ramai.',
-    'Istirahat juga bagian dari produktivitas.'
-  ],
+export const classifyRaka=classifyIntent;
 
-  bored: [
-    'Coba lempar satu pertanyaan absurd ke grup.',
-    'Ajak yang online main tebak-tebakan.',
-    'Bikin photobooth bareng teman. Jangan cuma mantengin profil.',
-    'Tukar rekomendasi lagu. Siapa tahu selera kalian nyambung.',
-    'Bikin challenge kecil. Pemenangnya dapat kehormatan sementara.'
-  ],
-
-  coffee: [
-    'Kopi dulu, keputusan hidup belakangan.',
-    'Ngopi boleh. Jangan sampai dompet ikut diseduh.',
-    'Gua tim kopi santai. Hidup udah cukup pahit.',
-    'Satu kopi, seribu bahan obrolan.'
-  ],
-
-  jokes: [
-    'Gua mau jadi orang sukses. Tapi orang suksesnya belum mau jadi gua.',
-    'Dompet gua punya prinsip: jangan terlalu terikat sama uang.',
-    'Kenapa kalender sering stres? Soalnya hari-harinya terhitung.',
-    'Bakat gua multitasking. Bisa gabut sambil mikirin kerjaan.',
-    'Gua bukan malas. Gua sedang menghemat potensi.'
-  ],
-
-  support: [
-    'Pelan-pelan aja cuy. Kerjain yang bisa lu kerjain hari ini.',
-    'Kalau capek, istirahat dulu. Markas nggak ke mana-mana.',
-    'Nggak semua hal harus selesai sekarang.',
-    'Kalau butuh teman ngobrol, coba ajak anak markas yang lu percaya.'
-  ],
-
-  thanks: [
-    'Aman cuy.',
-    'Santai. Sama-sama.',
-    'Sip. Jangan sungkan.'
-  ],
-
-  unknown: [
-    'Gua belum nangkep maksud lu. Coba panggil gua buat jokes, agenda, atau ide nongkrong.',
-    'Waduh, pertanyaan itu belum masuk kamus gua.',
-    'Gua NPC markas, bukan cenayang cuy.'
-  ]
-};
-
-const dailyActivities = [
-  'Weekend Recap — cerita momen paling berkesan minggu ini.',
-  'Mystery Question — satu pertanyaan random buat semua.',
-  'Music Exchange — saling tukar rekomendasi lagu.',
-  'Photobooth Day — bikin foto bareng teman markas.',
-  'Creative Challenge — edit profil atau bikin karya.',
-  'Game Night — voting game buat dimainkan bareng.',
-  'Late Night Talks — ngobrol santai tanpa topik berat.'
-];
-
-function nowWib() {
-  return new Date(Date.now() + 7*3600000);
+function setting(key,fallback){
+  return db.prepare(`
+    SELECT value FROM bot_settings WHERE key=?
+  `).get(key)?.value??fallback;
 }
 
-function mood() {
-  const hour = nowWib().getUTCHours();
-
-  if (hour < 5) return 'late';
-  if (hour < 11) return 'morning';
-  if (hour < 18) return 'afternoon';
-
-  return 'night';
-}
-
-function clean(text) {
-  return String(text || '')
-    .normalize('NFKC')
-    .trim()
-    .toLowerCase();
-}
-
-function pick(key,chatId) {
-  const list = dialogues[key] || dialogues.unknown;
-  const mapKey = chatId+':'+key;
-  const previous = lastReplies.get(mapKey);
-
-  const choices = list.filter(v => v !== previous);
-
-  const answer = choices[
-    Math.floor(Math.random()*choices.length)
-  ] || list[0];
-
-  lastReplies.set(mapKey,answer);
-
-  return answer;
-}
-
-export function classifyRaka(text) {
-  const value = clean(text);
-
-  if (/\b(streak absen gua|streak gua|absen gua|absen saya)\b/.test(value)) {
-    return 'attendance';
+function allowed(ctx){
+  if(!ctx.from||ctx.from.is_bot||
+     ctx.message?.sender_chat||
+     ctx.message?.forward_origin){
+    return false;
   }
 
-  if (/\b(makasih|terima kasih|thanks|thank you)\b/.test(value)) {
-    return 'thanks';
-  }
-
-  if (/\b(capek|sedih|semangat|lelah|stres)\b/.test(value)) {
-    return 'support';
-  }
-
-  if (/\b(jokes?|lawak|lucu|tebakan)\b/.test(value)) {
-    return 'jokes';
-  }
-
-  if (/\b(agenda|kegiatan|event|aktivitas)\b/.test(value)) {
-    return 'agenda';
-  }
-
-  if (/\b(gabut|bosan|bosen)\b/.test(value)) {
-    return 'bored';
-  }
-
-  if (/\b(kopi|ngopi)\b/.test(value)) {
-    return 'coffee';
-  }
-
-  if (/\b(pagi|siang|sore|malam|halo|hai)\b/.test(value)) {
-    return 'time';
-  }
-
-  if (!value || /^(mas\s*raka|raka)[!?., ]*$/.test(value)) {
-    return 'greeting';
-  }
-
-  return 'unknown';
-}
-
-function allowedChat(ctx) {
-  if (!ctx.from || ctx.from.is_bot) return false;
-
-  if (ctx.chat?.type === 'private') return true;
+  if(ctx.chat?.type==='private')return true;
 
   return Boolean(
-    ENV.GROUP_ID &&
-    ['group','supergroup'].includes(ctx.chat?.type) &&
-    String(ctx.chat.id) === String(ENV.GROUP_ID)
+    ENV.GROUP_ID&&
+    ['group','supergroup'].includes(ctx.chat?.type)&&
+    String(ctx.chat.id)===String(ENV.GROUP_ID)
   );
 }
 
-function enabled() {
-  const row = db.prepare(`
-    SELECT value FROM bot_settings
-    WHERE key='raka_npc_enabled'
-  `).get();
-
-  return !row || row.value !== '0';
+function enabled(){
+  return setting('raka_npc_enabled','1')!=='0';
 }
 
-function reserveCooldown(ctx) {
-  const now = Date.now();
+function reserve(ctx){
+  const now=Date.now();
 
-  const userKey =
-    String(ctx.chat.id)+':'+String(ctx.from.id);
+  const privateChat=ctx.chat.type==='private';
 
-  const chatKey = String(ctx.chat.id);
+  const uid=String(ctx.chat.id)+':'+ctx.from.id;
+  const cid=String(ctx.chat.id);
 
-  for (const [key,time] of cooldowns) {
-    if (now-time >= USER_COOLDOWN) {
-      cooldowns.delete(key);
+  for(const map of [users,chats,replyIds]){
+    for(const [key,value] of map){
+      const at=typeof value==='number'?value:value.at;
+
+      if(now-at>15*60000)map.delete(key);
+    }
+
+    while(map.size>1000){
+      map.delete(map.keys().next().value);
     }
   }
 
-  for (const [key,time] of chatCooldowns) {
-    if (now-time >= CHAT_COOLDOWN) {
-      chatCooldowns.delete(key);
-    }
-  }
-
-  if (now-(cooldowns.get(userKey)||0) < USER_COOLDOWN) {
+  if(now-(users.get(uid)||0)<
+     (privateChat?USER_PRIVATE:USER_GROUP)){
     return false;
   }
 
-  if (now-(chatCooldowns.get(chatKey)||0) < CHAT_COOLDOWN) {
+  if(!privateChat&&
+     now-(chats.get(cid)||0)<GROUP_INTERVAL){
     return false;
   }
 
-  cooldowns.set(userKey,now);
-  chatCooldowns.set(chatKey,now);
-
-  if (lastReplies.size > 1000) lastReplies.clear();
+  users.set(uid,now);
+  chats.set(cid,now);
 
   return true;
 }
 
-async function respond(ctx,text) {
-  if (!allowedChat(ctx) || !enabled()) return;
-  if (!reserveCooldown(ctx)) return;
+function isAddressed(ctx,text){
+  if(/(?:^|\s)mas[\s._-]*raka+(?=$|[\s!?.,])/i.test(text)){
+    return true;
+  }
 
+  if(/^(raka+|mas\s+rak|bang\s+rak)(?=$|[\s!?.,])/i.test(text)){
+    return true;
+  }
 
-  const kind = classifyRaka(text);
+  const replied=ctx.message?.reply_to_message;
 
-  const member = recognizeMember(ctx.from);
+  if(replied?.from?.id!==ctx.me?.id)return false;
 
-  if (!member) return;
-
-  const memory = rememberInteraction(
-    member,ctx.chat.id
+  // Only continue conversations started by this NPC.
+  // Other bot messages may contain financial or admin UI.
+  const old=replyIds.get(
+    String(ctx.chat.id)+':'+replied.message_id
   );
+
+  return Boolean(old&&old.uid===String(ctx.from.id));
+}
+
+function memberData(ctx){
+  return db.prepare(`
+    SELECT id,psc,is_frozen FROM users WHERE id=?
+  `).get(String(ctx.from.id));
+}
+
+function agenda(){
+  const day=new Date(Date.now()+7*3600000).getUTCDay();
+
+  const ideas=[
+    'Weekend recap. Ceritain satu hal menarik minggu ini.',
+    'Music exchange. Tuker rekomendasi satu lagu.',
+    'Mabar Arena atau challenge bareng.',
+    'Photobooth bareng teman markas.',
+    'Bikin karya atau moodboard random.',
+    'Game night. Pilih game yang disepakati bareng.',
+    'Nongkrong santai sambil tebak-tebakan.'
+  ];
+
+  return {
+    id:'agenda:'+day,
+    text:'Kalau belum ada rencana, gua punya ide. '+ideas[day]
+  };
+}
+
+async function respond(ctx,text){
+  if(!allowed(ctx)||!enabled()||!reserve(ctx))return;
+
+  const member=recognizeMember(ctx.from);
+  const account=memberData(ctx);
+
+  if(!member||Number(account?.is_frozen)===1)return;
+
+  const uid=String(ctx.from.id);
+  const cid=String(ctx.chat.id);
+
+  const previous=context.get(cid,uid);
+
+  let intent=classifyIntent(text);
+
+  if(intent==='followup'){
+    intent=previous?.intent||'greeting';
+
+    if(['attendance','wallet','identity'].includes(intent)){
+      intent='greeting';
+    }
+  }
 
   let answer;
 
-  if (kind === 'attendance') {
-    answer = ctx.chat.type === 'private'
-      ? attendanceResponse(member)
-      : 'Cek streak absen lewat chat pribadi gua ya cuy.';
+  if(intent==='attendance'){
+    answer={
+      id:'attendance',
+      text:ctx.chat.type==='private'
+        ?attendanceResponse(member)
+        :'Cek streak absen lewat chat pribadi gua ya.'
+    };
 
-  } else if (kind === 'greeting' || kind === 'time') {
-    const choices = greeting(
-      member,memory,nowWib().getUTCHours()
-    );
+  }else if(intent==='wallet'){
+    answer={
+      id:'wallet',
+      text:ctx.chat.type!=='private'
+        ?'Saldo lu cuma gua kasih lewat chat pribadi.'
+        :account
+          ?'Saldo lu sekarang '+account.psc+' PSC.'
+          :'PunkID lu belum terdaftar.'
+    };
 
-    answer = choices[
-      Math.floor(Math.random()*choices.length)
-    ];
+  }else if(intent==='agenda'){
+    answer=agenda();
 
-  } else if (kind === 'agenda') {
-    answer = 'Ide nongkrong hari ini:\n\n'+
-      dailyActivities[nowWib().getUTCDay()];
+  }else if(intent==='activity'||intent==='time'){
+    answer=activityDialogue();
 
-  } else {
-    answer = pick(kind,String(ctx.chat.id));
+  }else{
+    answer=chooseDialogue(intent,previous);
   }
 
-  await ctx.reply(answer,{
+  const message=await ctx.reply(answer.text,{
     reply_parameters:{
       message_id:ctx.message.message_id,
       allow_sending_without_reply:true
     }
   });
+
+  context.remember(cid,uid,intent,answer.id);
+
+  if(message?.message_id){
+    replyIds.set(cid+':'+message.message_id,{
+      uid,at:Date.now()
+    });
+  }
 }
 
-export function registerRakaNpc(bot) {
-  if (registered) return;
-  registered = true;
+export function registerRakaNpc(bot){
+  if(registered)return;
+  registered=true;
 
-  bot.command('raka',async ctx => {
-    if (!allowedChat(ctx) || !enabled()) return;
-    if (!reserveCooldown(ctx)) return;
+  bot.command('raka',async ctx=>{
+    if(!allowed(ctx)||!enabled())return;
 
-    await ctx.reply(
-      'Mas Raka hadir.\n\n'+
-      'Panggil gua kalau butuh teman nongkrong:\n'+
-      '• Mas Raka gabut\n'+
-      '• Mas Raka jokes\n'+
-      '• Mas Raka agenda\n'+
-      '• Mas Raka ngopi\n'+
-      '• Mas Raka semangat\n'+
-      '• Mas Raka streak absen gua (chat pribadi)'
-    );
+    const text=String(ctx.match||'').trim();
+
+    if(text){
+      await respond(ctx,text);
+      return;
+    }
+
+    await respond(ctx,'mas raka');
   });
 
-  bot.on('message:text',async (ctx,next) => {
-    const text = clean(ctx.message.text);
+  bot.command('rakaforget',async ctx=>{
+    if(!allowed(ctx)||ctx.chat.type!=='private')return;
 
-    if (!allowedChat(ctx) || text.startsWith('/')) {
+    context.clear(ctx.chat.id,ctx.from.id);
+
+    for(const [key,value] of replyIds){
+      if(key.startsWith(String(ctx.chat.id)+':')&&
+         value.uid===String(ctx.from.id)){
+        replyIds.delete(key);
+      }
+    }
+
+    await ctx.reply('Konteks percakapan pribadi kita udah gua bersihin.');
+  });
+
+  bot.on('message:text',async(ctx,next)=>{
+    if(!allowed(ctx)||!enabled())return next();
+
+    const text=String(ctx.message.text||'').trim();
+
+    if(!text||text.startsWith('/')||
+       !isAddressed(ctx,text)){
       return next();
     }
 
-    const addressed =
-      /\bmas\s*raka\b/.test(text);
-
-    const repliedToRaka =
-      ctx.message.reply_to_message?.from?.id === ctx.me.id;
-
-    if (!addressed && !repliedToRaka) {
-      return next();
-    }
-
-    // Tidak menjalankan perintah admin atau transaksi.
-    // NPC hanya memberikan respons percakapan.
-
-    try {
+    try{
       await respond(ctx,text);
-    } catch (err) {
+    }catch(err){
       console.error('[Raka NPC]',err.name);
     }
 

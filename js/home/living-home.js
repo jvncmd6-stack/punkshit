@@ -148,6 +148,12 @@
   }
 
   function routine(h){
+    const remote=window.PunkRakaState?.current();
+
+    if(remote){
+      return remote.enabled?remote.routine:'Sedang offline';
+    }
+
     if(h>=5 && h<10)return 'Kopi pagi';
     if(h>=10 && h<16)return 'Lagi santai';
     if(h>=16 && h<23)return 'Jam nongkrong';
@@ -155,6 +161,14 @@
   }
 
   function dialog(h){
+    const remote=window.PunkRakaState?.current();
+
+    if(remote){
+      return remote.enabled
+        ?remote.dialogue
+        :'Mas Raka lagi nggak aktif.';
+    }
+
     if(!S.user)return 'Masuk dulu, cuy.';
 
     if(!S.user.absenToday){
@@ -211,6 +225,9 @@
         :'PUNKSHIT.OS';
     }
   }
+
+
+  document.addEventListener('punk-raka-state',update);
 
   function available(f){
     return typeof C.Views[f.id]==='function'
@@ -332,6 +349,15 @@
 
         <button class="btn b2" data-lh-launch="arena">
           Main dulu
+        </button>
+
+
+        <button class="btn b2" data-open-memory-box>
+          Buka Memory Box
+        </button>
+
+        <button class="btn b2" data-open-post-office>
+          Tulis surat
         </button>
 
         <button class="btn b2" data-lh-open="updates">

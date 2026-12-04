@@ -91,7 +91,20 @@
         ${U.icon('arrow',18)}
       </button>
 
-${!q&&category==='all'?`
+
+      <button type="button" class="ic2-entry"
+        data-open-memory-box>
+        <span class="ic2-entry-art">
+          ${U.icon('heart',27)}
+        </span>
+        <span class="ic2-entry-copy">
+          <strong>Memory Box</strong>
+          <span>Surat dan hadiah yang lu simpan.</span>
+        </span>
+        ${U.icon('arrow',18)}
+      </button>
+
+      ${!q&&category==='all'?`
         ${section(
           'Jelajahi toko',
           stores.length
