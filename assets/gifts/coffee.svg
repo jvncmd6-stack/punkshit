@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    width="320" height="320" viewBox="0 0 160 160">
+    <defs>
+      <linearGradient id="cream" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f1e6d5"/>
+        <stop offset="100%" stop-color="#bda78e"/>
+      </linearGradient>
+      <linearGradient id="metal" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e1e5e5"/>
+        <stop offset="45%" stop-color="#818a90"/>
+        <stop offset="75%" stop-color="#c5ccce"/>
+        <stop offset="100%" stop-color="#747e84"/>
+      </linearGradient>
+    </defs>
+
+    <ellipse cx="80" cy="130" rx="54" ry="12" fill="#a79b88"/>
+    <ellipse cx="80" cy="126" rx="49" ry="10" fill="#e2d7c4"/>
+    <path d="M116 65Q148 51 145 82Q143 104 117 105"
+      fill="none" stroke="#c7beb1" stroke-width="10"/>
+    <path d="M32 61L41 115Q80 137 119 115L128 61Z"
+      fill="url(#cream)"/>
+    <ellipse cx="80" cy="61" rx="48" ry="16" fill="#f2e8d8"/>
+    <ellipse cx="80" cy="61" rx="42" ry="11" fill="#78543d"/>
+    <path d="M80 68Q49 55 68 53Q79 51 80 59Q91 51 103 57Q111 62 80 68Z"
+      fill="#d7b897"/>
+    <g data-effect="steam" fill="none" stroke="#deded4"
+      stroke-width="3" stroke-linecap="round">
+      <path d="M65 40Q52 28 65 17"/>
+      <path d="M91 38Q103 24 91 11"/>
+    </g>
+  </svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    width="320" height="320" viewBox="0 0 160 160">
+    <defs>
+      <linearGradient id="cream" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f1e6d5"/>
+        <stop offset="100%" stop-color="#bda78e"/>
+      </linearGradient>
+      <linearGradient id="metal" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e1e5e5"/>
+        <stop offset="45%" stop-color="#818a90"/>
+        <stop offset="75%" stop-color="#c5ccce"/>
+        <stop offset="100%" stop-color="#747e84"/>
+      </linearGradient>
+    </defs>
+
+    <g transform="rotate(-8 80 80)">
+      <rect x="23" y="42" width="114" height="83"
+        rx="7" fill="url(#cream)" stroke="#b3a18d"/>
+      <path d="M25 123L80 79L135 123"
+        fill="#d4bea4" stroke="#b3a18d"/>
+      <g data-effect="letter">
+        <path d="M24 44L80 94L136 44Z"
+          fill="#eee0cb" stroke="#b9a58e"/>
+        <circle cx="80" cy="91" r="14" fill="#a84f61"/>
+        <path d="M80 100L71 90Q70 82 80 87Q90 82 89 90Z"
+          fill="#e9acb5"/>
+      </g>
+    </g>
+  </svg>

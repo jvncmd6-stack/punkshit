@@ -62,6 +62,19 @@
         ${U.icon('arrow',18)}
       </button>
 
+
+      <button type="button" class="ic2-entry"
+        data-open-gift-studio>
+        <span class="ic2-entry-art">
+          ${U.icon('box',29)}
+        </span>
+        <span class="ic2-entry-copy">
+          <strong>Gift Studio</strong>
+          <span>Kirim hadiah, buka kejutan.</span>
+        </span>
+        ${U.icon('arrow',18)}
+      </button>
+
       ${!q&&category==='all'?`
         ${section(
           'Jelajahi toko',

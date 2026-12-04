@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    width="320" height="320" viewBox="0 0 160 160">
+    <defs>
+      <linearGradient id="cream" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f1e6d5"/>
+        <stop offset="100%" stop-color="#bda78e"/>
+      </linearGradient>
+      <linearGradient id="metal" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e1e5e5"/>
+        <stop offset="45%" stop-color="#818a90"/>
+        <stop offset="75%" stop-color="#c5ccce"/>
+        <stop offset="100%" stop-color="#747e84"/>
+      </linearGradient>
+    </defs>
+
+    <g data-effect="sparkle">
+      <path d="M80 12L100 55L148 61L112 94L121 142L80 118L39 142L48 94L12 61L60 55Z"
+        fill="#87a5bc" stroke="#d3e3e8" stroke-width="2"/>
+      <path d="M80 12V82L60 55Z" fill="#e4eef1"/>
+      <path d="M12 61L80 82L48 94Z" fill="#b9d0dd"/>
+      <path d="M148 61L80 82L100 55Z" fill="#d8e6ed"/>
+      <path d="M80 82L121 142L80 118Z" fill="#526e8a"/>
+      <path d="M80 82L39 142L48 94Z" fill="#b1c8d7"/>
+      <path d="M80 82V118L39 142Z" fill="#789bb4"/>
+    </g>
+  </svg>

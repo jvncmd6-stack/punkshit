@@ -1,0 +1,478 @@
+(function(){
+  const C=window.PunkCore;
+  const API=window.PunkAPI;
+  const A=window.PunkGiftArt;
+
+  const esc=C.esc;
+  const base='/api/gift-studio';
+
+  let overlay=null;
+
+  function requestId(){
+    const bytes=crypto.getRandomValues(
+      new Uint8Array(18)
+    );
+
+    return [...bytes].map(
+      v=>v.toString(16).padStart(2,'0')
+    ).join('');
+  }
+
+  async function open(initialPeer=''){
+    if(overlay)return;
+
+    const owner=String(C.S.user?.id||'');
+    if(!owner)return;
+
+    const root=document.createElement('div');
+
+    root.className='ps-p-shell gs-shell';
+    root.style.zIndex='100060';
+
+    root.setAttribute('role','dialog');
+    root.setAttribute('aria-modal','true');
+    root.setAttribute('aria-label','Gift Studio');
+
+    root.innerHTML=`
+      <div class="gs-wrap">
+        <header class="gs-header">
+          <h2>Gift Studio</h2>
+          <button data-gs-close aria-label="Tutup">✕</button>
+        </header>
+        <nav class="gs-tabs" aria-label="Gift Studio">
+          <button data-gs-tab="shop">Katalog</button>
+          <button data-gs-tab="inbox">Hadiah masuk</button>
+          <button data-gs-tab="history">Riwayat</button>
+          <button data-gs-tab="privacy">Privasi</button>
+        </nav>
+        <main data-gs-body></main>
+        <p data-gs-status role="status"></p>
+      </div>`;
+
+    overlay=root;
+    document.body.appendChild(root);
+
+    const $=s=>root.querySelector(s);
+    const body=$('[data-gs-body]');
+
+    let tab='shop';
+    let catalog=null;
+    let inbox=null;
+    let members=[];
+    let chosen=null;
+    let pending=null;
+    let busy=false;
+    let closing=false;
+    let animationTimer=null;
+
+    const active=()=>root.isConnected&&
+      !closing&&
+      owner===String(C.S.user?.id||'');
+
+    function status(message){
+      if(active()){
+        $('[data-gs-status]').textContent=message;
+      }
+    }
+
+    function close(){
+      closing=true;
+      clearTimeout(animationTimer);
+      root.remove();
+      if(overlay===root)overlay=null;
+    }
+
+    function shop(){
+      body.innerHTML=`
+        <div class="gs-balance">
+          <span>Saldo tersedia</span>
+          <strong>${catalog.balance} PSC</strong>
+        </div>
+
+        <div class="gs-grid">
+          ${catalog.items.map(item=>`
+            <button data-gs-item="${esc(item.id)}"
+              class="gs-product">
+              <div class="gs-product-art">
+                ${A.visual(item)}
+              </div>
+              <strong>${esc(item.name)}</strong>
+              <span>${item.price} PSC</span>
+            </button>
+          `).join('')}
+        </div>`;
+    }
+
+    function compose(item){
+      chosen=item;
+      pending=null;
+
+      body.innerHTML=`
+        <button data-gs-back>Kembali</button>
+
+        <div class="gs-compose-art">
+          ${A.visual(item)}
+        </div>
+
+        <h2>${esc(item.name)}</h2>
+
+        <label>Penerima
+          <select data-gs-peer>
+            <option value="">Pilih member</option>
+            ${members.filter(u=>String(u.id)!==owner)
+              .map(u=>`
+                <option value="${esc(u.id)}"
+                  ${String(u.id)===initialPeer?'selected':''}>
+                  ${esc(u.name)}
+                </option>
+              `).join('')}
+          </select>
+        </label>
+
+        <label>Kemasan</label>
+
+        <div class="gs-wrap-options">
+          ${catalog.wraps.map((wrap,i)=>`
+            <button data-gs-wrap="${esc(wrap.id)}"
+              aria-pressed="${i===0}"
+              data-active="${i===0?'1':'0'}">
+              ${A.packageArt(wrap)}
+              <strong>${esc(wrap.name)}</strong>
+              <small>${wrap.price?'+'+wrap.price+' PSC':'Gratis'}</small>
+            </button>
+          `).join('')}
+        </div>
+
+        <label>Pesan pribadi
+          <textarea data-gs-message maxlength="240"
+            rows="3"
+            placeholder="Tulis sesuatu buat dia..."></textarea>
+        </label>
+
+        <div class="gs-total">
+          <span>Total pembayaran</span>
+          <strong data-gs-total>${item.price} PSC</strong>
+        </div>
+
+        <button class="gs-primary" data-gs-send>
+          Kirim hadiah
+        </button>`;
+    }
+
+    function history(incoming){
+      const items=inbox.items.filter(item=>
+        incoming?item.direction==='incoming':
+          item.direction==='outgoing'
+      );
+
+      body.innerHTML=`
+        ${incoming?`
+          <p class="gs-note">
+            ${inbox.unopened} hadiah belum dibuka.
+          </p>
+        `:''}
+
+        <div class="gs-list">
+          ${items.map(item=>`
+            <article class="gs-delivery">
+              <div class="gs-delivery-art">
+                ${item.item?A.visual(item.item):
+                  A.packageArt(item.wrap)}
+              </div>
+              <div>
+                <strong>${esc(item.item?.name||'Hadiah baru')}</strong>
+                <p>${incoming?'Dari':'Untuk'} ${esc(item.peer.name)}</p>
+                <small>${item.openedAt?'Sudah dibuka':'Masih terbungkus'}</small>
+              </div>
+              ${incoming?`
+                <button data-gs-open="${esc(item.id)}">
+                  ${item.openedAt?'Lihat':'Buka'}
+                </button>
+              `:''}
+            </article>
+          `).join('')||`
+            <p class="gs-note">Belum ada hadiah.</p>
+          `}
+        </div>`;
+    }
+
+    function privacy(){
+      body.innerHTML=`
+        <label class="gs-toggle">
+          <span>Terima hadiah dari member</span>
+          <input type="checkbox"
+            data-gs-receiving
+            ${inbox.receiving?'checked':''}>
+        </label>
+
+        <p class="gs-note">
+          Pengaturan ini berlaku untuk Gift Studio.
+          Hadiah yang sudah dikirim tetap menjadi milik penerima.
+        </p>
+
+        <label>Blokir pengirim
+          <select data-gs-block-peer>
+            <option value="">Pilih member</option>
+            ${members.filter(u=>
+              String(u.id)!==owner&&
+              !inbox.blocks.includes(String(u.id))
+            ).map(u=>`
+              <option value="${esc(u.id)}">
+                ${esc(u.name)}
+              </option>
+            `).join('')}
+          </select>
+        </label>
+
+        <button data-gs-block>Blokir</button>
+
+        ${inbox.blocks.map(id=>`
+          <div class="gs-block-row">
+            <span>${esc(
+              members.find(u=>
+                String(u.id)===String(id)
+              )?.name||'Member'
+            )}</span>
+            <button data-gs-unblock="${esc(id)}">
+              Buka blokir
+            </button>
+          </div>
+        `).join('')}`;
+    }
+
+    function paint(){
+      pending=null;
+
+      root.querySelectorAll('[data-gs-tab]')
+        .forEach(b=>{
+          b.dataset.active=b.dataset.gsTab===tab?'1':'0';
+        });
+
+      if(tab==='shop')shop();
+      if(tab==='inbox')history(true);
+      if(tab==='history')history(false);
+      if(tab==='privacy')privacy();
+    }
+
+    async function load(){
+      const data=await Promise.all([
+        API.get(base+'/catalog'),
+        API.get(base+'/inbox'),
+        API.get('/api/members/directory')
+      ]);
+
+      if(!active())return;
+
+      [catalog,inbox]=data;
+      members=data[2].items||[];
+
+      paint();
+    }
+
+    root.addEventListener('change',async e=>{
+      if(!active()||busy)return;
+
+      if(e.target.matches('[data-gs-receiving]')){
+        busy=true;
+
+        try{
+          await API.post(base+'/settings',{
+            receiving:e.target.checked
+          });
+
+          await load();
+        }catch(err){
+          e.target.checked=!e.target.checked;
+          status(err.message);
+        }finally{
+          busy=false;
+        }
+      }else{
+        pending=null;
+      }
+    });
+
+    root.addEventListener('input',()=>{
+      if(!busy)pending=null;
+    });
+
+    root.onclick=async e=>{
+      const b=e.target.closest('button');
+
+      if(!b)return;
+
+      if(b.hasAttribute('data-gs-close')){
+        close();
+        return;
+      }
+
+      if(!active()||busy)return;
+
+      clearTimeout(animationTimer);
+      busy=true;
+
+      status('');
+
+      try{
+        if(b.dataset.gsTab){
+          tab=b.dataset.gsTab;
+          await load();
+
+        }else if(b.dataset.gsItem){
+          compose(
+            catalog.items.find(i=>i.id===b.dataset.gsItem)
+          );
+
+        }else if(b.hasAttribute('data-gs-back')){
+          paint();
+
+        }else if(b.dataset.gsWrap){
+          pending=null;
+
+          root.querySelectorAll('[data-gs-wrap]')
+            .forEach(el=>{
+              const selected=el===b;
+
+              el.dataset.active=selected?'1':'0';
+              el.setAttribute(
+                'aria-pressed',String(selected)
+              );
+            });
+
+          const wrap=catalog.wraps.find(
+            w=>w.id===b.dataset.gsWrap
+          );
+
+          $('[data-gs-total]').textContent=
+            chosen.price+wrap.price+' PSC';
+
+        }else if(b.hasAttribute('data-gs-send')){
+          if(!pending){
+            const peer=$('[data-gs-peer]').value;
+
+            if(!peer)throw new Error('Pilih penerima dulu.');
+
+            pending={
+              peerId:peer,
+              itemId:chosen.id,
+              wrapId:$('[data-gs-wrap][data-active="1"]')
+                .dataset.gsWrap,
+              message:$('[data-gs-message]').value,
+              requestId:requestId()
+            };
+          }
+
+          b.disabled=true;
+
+          try{
+            const result=await API.post(
+              base+'/send',pending
+            );
+
+            if(!active())return;
+
+            C.S.user.psc=result.balance;
+            pending=null;
+
+            tab='history';
+
+            await load();
+
+            status('Hadiah berhasil dikirim.');
+          }finally{
+            b.disabled=false;
+          }
+
+        }else if(b.dataset.gsOpen){
+          const id=b.dataset.gsOpen;
+          const delivery=inbox.items.find(i=>i.id===id);
+
+          body.innerHTML=`
+            <button data-gs-back>Kembali</button>
+            <div class="gs-unboxing" data-gs-unboxing>
+              ${A.packageArt(delivery.wrap)}
+            </div>
+            <div class="gs-reveal-copy">
+              <h2>Hadiah dari ${esc(delivery.peer.name)}</h2>
+              <button class="gs-primary"
+                data-gs-reveal="${esc(id)}">
+                ${delivery.openedAt?'Lihat hadiah':'Buka hadiah'}
+              </button>
+            </div>`;
+
+        }else if(b.dataset.gsReveal){
+          const result=await API.post(base+'/open',{
+            id:b.dataset.gsReveal
+          });
+
+          if(!active())return;
+
+          b.disabled=true;
+
+          const stage=$('[data-gs-unboxing]');
+
+          stage.classList.add('is-opening');
+
+          const duration=matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches?0:650;
+
+          animationTimer=setTimeout(()=>{
+            if(!active()||!stage.isConnected)return;
+
+            body.innerHTML='<button data-gs-back>Kembali</button>';
+
+            const reveal=document.createElement('div');
+
+            reveal.className='gs-reveal';
+            body.appendChild(reveal);
+
+            A.reveal(reveal,result.item);
+
+            busy=false;
+          },duration);
+
+          return;
+
+        }else if(b.hasAttribute('data-gs-block')||
+                 b.dataset.gsUnblock){
+          const peer=b.dataset.gsUnblock||
+            $('[data-gs-block-peer]').value;
+
+          if(!peer)throw new Error('Pilih member dulu.');
+
+          await API.post(base+'/block',{
+            peerId:peer,
+            action:b.dataset.gsUnblock?'unblock':'block'
+          });
+
+          await load();
+        }
+      }catch(err){
+        status(err.message||'Permintaan gagal.');
+      }finally{
+        busy=false;
+      }
+    };
+
+    root.addEventListener('keydown',e=>{
+      if(e.key==='Escape')close();
+    });
+
+    try{
+      body.textContent='Memuat koleksi...';
+
+      await load();
+    }catch(err){
+      status(err.message||'Gift Studio belum tersedia.');
+    }
+  }
+
+  window.PunkGiftStudio={open};
+
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-open-gift-studio]');
+
+    if(b)open(b.dataset.peer||'');
+  });
+})();

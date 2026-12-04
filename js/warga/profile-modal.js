@@ -181,6 +181,7 @@
   }
 
   function openSendGiftSheet(targetUid, targetName) {
+    // Legacy inventory gift transfer remains available.
     var inv = S.inv || [];
     if (!inv.length) {
       return C.sheet(

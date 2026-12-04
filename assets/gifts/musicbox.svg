@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    width="320" height="320" viewBox="0 0 160 160">
+    <defs>
+      <linearGradient id="cream" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f1e6d5"/>
+        <stop offset="100%" stop-color="#bda78e"/>
+      </linearGradient>
+      <linearGradient id="metal" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e1e5e5"/>
+        <stop offset="45%" stop-color="#818a90"/>
+        <stop offset="75%" stop-color="#c5ccce"/>
+        <stop offset="100%" stop-color="#747e84"/>
+      </linearGradient>
+    </defs>
+
+    <path d="M31 90L80 65L130 90L80 115Z" fill="#c2a37a"/>
+    <path d="M31 90V126L80 149V115Z" fill="#957453"/>
+    <path d="M80 115L130 90V126L80 149Z" fill="#70533c"/>
+    <path d="M30 85L28 41L80 12L130 41V85L80 60Z"
+      fill="#937352" stroke="#d2b48c" stroke-width="2"/>
+    <ellipse cx="80" cy="88" rx="32" ry="14" fill="#e2cb98"/>
+    <g data-effect="notes" fill="#e6cc96">
+      <path d="M76 89V48L101 39V77H96V48L81 54V89Z"/>
+      <ellipse cx="73" cy="90" rx="9" ry="6"/>
+      <ellipse cx="93" cy="78" rx="9" ry="6"/>
+    </g>
+    <rect x="74" y="123" width="12" height="13"
+      rx="3" fill="#dbc194"/>
+  </svg>
