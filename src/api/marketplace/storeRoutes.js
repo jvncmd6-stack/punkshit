@@ -1,3 +1,7 @@
+import {
+  withAppearance,mountAppearance
+} from './storeAppearance.js';
+
 import {Router} from 'express';
 import {db} from '../../database/db.js';
 import {requireUser} from '../../middlewares/authTma.js';
@@ -41,7 +45,7 @@ wargaStoreRouter.use('/warga-market',requireUser,(req,res,next)=>{
 });
 
 function profile(uid){
-  return db.prepare(`
+  return withAppearance(db.prepare(`
     SELECT u.id,u.name AS owner_name,
       COALESCE(p.name,u.name||' Store') AS name,
       COALESCE(p.bio,'') AS bio,
@@ -49,7 +53,7 @@ function profile(uid){
     FROM users u
     LEFT JOIN warga_store_profiles p ON p.user_id=u.id
     WHERE u.id=? AND COALESCE(u.is_frozen,0)=0
-  `).get(uid);
+  `).get(uid));
 }
 
 function products(uid){
@@ -88,7 +92,7 @@ wargaStoreRouter.get('/warga-market/stores',(req,res)=>{
     LIMIT 50
   `).all(q,q,q);
 
-  res.json({items:rows});
+  res.json({items:rows.map(withAppearance)});
 });
 
 wargaStoreRouter.get('/warga-market/stores/:id',(req,res)=>{
@@ -280,7 +284,7 @@ wargaStoreRouter.get('/warga-market/discover',(req,res)=>{
 
   res.json({
     items,
-    stores,
+    stores:stores.map(withAppearance),
     popular,
     saved,
     categories:[...new Set(
@@ -288,3 +292,5 @@ wargaStoreRouter.get('/warga-market/discover',(req,res)=>{
     )]
   });
 });
+
+mountAppearance(wargaStoreRouter);

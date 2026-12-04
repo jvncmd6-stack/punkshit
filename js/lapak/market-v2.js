@@ -165,24 +165,34 @@
         html=`
           ${button('Back to Explore','explore')}
 
-          <div class="mv-storefront"
-            style="--mv-c1:${colors[0]};--mv-c2:${colors[1]}">
+          <div class="sa-public-store">
+            ${window.PunkStoreAppearance.background(store)}
+            ${window.PunkStoreAppearance.storefront(store)}
 
-            <div class="mv-store-logo">
-              ${esc(store.name.slice(0,1).toUpperCase())}
-            </div>
+            ${window.PunkStoreAppearance.featured(
+              store,result.items
+            ).length?section(
+              'Produk unggulan',
+              U.grid(
+                window.PunkStoreAppearance.featured(
+                  store,result.items
+                ),saved
+              )
+            ):''}
 
-            <small>INDEPENDENT STORE</small>
-            <h2>${esc(store.name)}</h2>
-            <p>by ${esc(store.owner_name)}</p>
-            <p>${esc(store.bio)}</p>
-          </div>
+            ${section(
+              'Koleksi produk',
+              U.grid(
+                result.items.filter(i=>
+                  !window.PunkStoreAppearance.featured(
+                    store,result.items
+                  ).some(f=>String(f.id)===String(i.id))
+                ),saved
+              )
+            )}
 
-          ${section(
-            'Collection',
-            U.grid(result.items,saved),
-            result.items.length+' produk tersedia'
-          )}`;
+            ${window.PunkStoreAppearance.notes(store)}
+          </div>`;
 
       }else if(next==='saved'){
         const result=await API.get(base+'/wishlist');
@@ -218,6 +228,13 @@
               </strong>
             </div>
           </div>
+
+          ${window.PunkStoreAppearance.storefront(store)}
+
+          <button class="mv-button"
+            type="button" data-open-store-customizer>
+            Edit tampilan toko
+          </button>
 
           <form class="mv-form" data-mv-store-form>
             <h3>Store identity</h3>
@@ -423,6 +440,14 @@
     if(action==='all-stores')return load('all-stores');
     if(action==='retry')return load(page,selectedStore);
   });
+
+  document.addEventListener(
+    'punk-store-appearance-saved',()=>{
+      loadedAt=0;
+      data=null;
+      if(S.curApp==='lapakwarga')load('mine');
+    }
+  );
 
   document.addEventListener('submit',async e=>{
     if(e.target.matches('[data-mv-search]')){

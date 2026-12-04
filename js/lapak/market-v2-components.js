@@ -113,20 +113,12 @@
       class="mv-store ${large?'mv-store-large':''}"
       data-mv-store="${esc(s.id)}">
 
-      <div class="mv-store-cover"
-        style="--mv-c1:${colors[0]};--mv-c2:${colors[1]}">
-
-        <div class="mv-store-logo">
-          ${esc((s.name||'S').slice(0,1).toUpperCase())}
-        </div>
-
-        <span>INDEPENDENT STORE</span>
-      </div>
+      ${window.PunkStoreAppearance.cover(s,true)}
 
       <div class="mv-store-copy">
         <strong>${esc(s.name)}</strong>
         <small>by ${esc(s.owner_name)}</small>
-        <p>${esc(s.bio||'Koleksi karya member Punkshit.')}</p>
+        <p>${esc(s.appearance?.tagline||s.bio||'Koleksi member.')}</p>
         <span>${Number(s.products)||0} produk</span>
       </div>
     </button>`;
