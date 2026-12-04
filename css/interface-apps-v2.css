@@ -1,0 +1,256 @@
+/* Creative Studio */
+
+.cr-cover {
+  padding:20px 16px;
+  margin-bottom:24px;
+}
+
+.cr-cover>span {
+  font-size:11px;
+  letter-spacing:.8px;
+}
+
+.cr-cover h3 {
+  font-size:28px;
+  line-height:1.15;
+}
+
+.cr-cover p {
+  font-size:13px;
+  line-height:1.5;
+}
+
+.cr-tool-grid {
+  gap:20px 12px;
+}
+
+.cr-tool {
+  gap:8px;
+  overflow-wrap:anywhere;
+}
+
+.cr-tool-art {
+  border-radius:12px;
+}
+
+.cr-template-grid small {
+  font-size:12px;
+  line-height:1.45;
+}
+
+.cr-wrap label,
+.ct-wrap label,
+.sw-wrap label {
+  font-size:14px;
+  font-weight:500;
+  line-height:1.45;
+  margin:18px 0 8px;
+}
+
+/* Content Creator */
+
+.ct-preview {
+  min-height:160px;
+  padding:12px;
+  margin-bottom:16px;
+}
+
+.ct-preview canvas {
+  max-height:min(
+    48dvh,
+    calc(var(--ps-viewport-height,100dvh)*.48)
+  );
+}
+
+.ct-gallery {
+  grid-auto-columns:120px;
+  gap:10px;
+}
+
+.ct-gallery strong {
+  font-size:13px;
+}
+
+.ct-gallery small,
+.ct-label-row small,
+.ct-slots small {
+  font-size:12px;
+  line-height:1.45;
+}
+
+.ct-slots {
+  gap:8px;
+}
+
+.ct-slots button {
+  min-width:0;
+  min-height:44px;
+  overflow-wrap:anywhere;
+}
+
+.ct-actions {
+  flex-wrap:wrap;
+}
+
+.ct-actions button {
+  min-height:44px;
+  font-size:13px;
+}
+
+/* Showcase */
+
+.sw-tabs {
+  gap:16px;
+}
+
+.sw-tabs button {
+  min-height:44px;
+  font-size:14px;
+}
+
+.sw-grid {
+  gap:24px 12px;
+}
+
+.sw-category {
+  font-size:11px;
+  letter-spacing:.3px;
+}
+
+.sw-card-body {
+  padding-top:10px;
+}
+
+.sw-card h3 {
+  font-size:15px;
+  line-height:1.4;
+}
+
+.sw-author {
+  min-height:44px;
+  font-size:12px;
+  line-height:1.4;
+}
+
+.sw-card small {
+  font-size:12px;
+}
+
+.sw-card p {
+  font-size:13px;
+  line-height:1.5;
+}
+
+.sw-featured {
+  font-size:11px;
+  max-width:calc(100% - 16px);
+}
+
+.sw-card-actions button,
+.sw-review-actions button {
+  min-height:44px;
+  font-size:12px;
+}
+
+.sw-wrap .sw-consent {
+  font-size:13px;
+}
+
+.sw-upload-preview {
+  min-height:160px;
+}
+
+/* District */
+
+.district-shell .district-meta {
+  font-size:12px;
+  line-height:1.4;
+}
+
+.district-shell .district-location-list {
+  gap:8px;
+}
+
+.district-shell .district-location-list button {
+  font-size:13px;
+  min-height:44px;
+  overflow-wrap:anywhere;
+}
+
+.district-shell .district-info p {
+  font-size:13px;
+  line-height:1.5;
+}
+
+.district-social-panel {
+  padding:12px;
+  margin-bottom:12px;
+}
+
+.ds-heading small,
+.ds-person-heading small {
+  font-size:12px;
+}
+
+.ds-members button,
+.ds-actions button {
+  min-height:44px;
+  font-size:13px;
+}
+
+.ds-members small {
+  font-size:11px;
+}
+
+.ds-member-count {
+  font-size:12px;
+}
+
+.district-home-copy small {
+  font-size:11px;
+}
+
+.district-home-copy span {
+  font-size:12px;
+}
+
+/* Narrow Telegram windows */
+
+@media(max-width:360px) {
+  :root {
+    --refine-padding:12px;
+    --refine-title:21px;
+  }
+
+  .cn-person {
+    flex-wrap:wrap;
+  }
+
+  .cn-person>button {
+    margin-left:auto;
+  }
+
+  .ct-slots {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .cr-tool-grid,
+  .sw-grid {
+    gap:16px 10px;
+  }
+}
+
+@media(max-width:300px) {
+  .sw-grid,
+  .cr-tool-grid,
+  .district-location-list,
+  .ds-actions {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .ps-nav-managed {
+    scroll-behavior:auto;
+  }
+}

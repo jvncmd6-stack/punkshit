@@ -42,6 +42,7 @@
 
   const backSelectors=[
     '[data-cn-back]',
+    '[data-fest-back]',
     '[data-gs-back]',
     '[data-mb-back]',
     '[data-explore-back]',
@@ -84,12 +85,14 @@
 
   function closeButton(root){
     return [...root.querySelectorAll(closeSelectors)]
-      .find(b=>visible(b)&&!b.disabled);
+      .find(b=>visible(b)&&!b.disabled&&
+        b.closest(selector)===root);
   }
 
   function internalBack(root){
     return [...root.querySelectorAll(backSelectors)]
-      .find(b=>visible(b)&&!b.disabled);
+      .find(b=>visible(b)&&!b.disabled&&
+        b.closest(selector)===root);
   }
 
   function viewport(){
@@ -256,6 +259,7 @@
   }
 
   function back(){
+    scan();
     const root=top();
 
     if(root){

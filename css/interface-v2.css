@@ -1,0 +1,273 @@
+/* PUNKSHIT.OS — Interface refinement 2.0 */
+
+:root {
+  --refine-title:24px;
+  --refine-section:18px;
+  --refine-content:15px;
+  --refine-body:14px;
+  --refine-caption:12px;
+  --refine-touch:44px;
+  --refine-radius:12px;
+  --refine-padding:16px;
+}
+
+/* Content containers */
+
+:is(
+  .cn-wrap,.cr-wrap,.ct-wrap,.sw-wrap,
+  .district-wrap,.rk-wrap
+) {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding-inline:var(--refine-padding);
+  padding-bottom:calc(
+    32px + env(safe-area-inset-bottom,0px)
+  );
+  font-family:var(--font-ui);
+  overflow-wrap:anywhere;
+}
+
+/* Page headers */
+
+:is(
+  .cn-header,.cr-header,.ct-header,
+  .sw-header,.district-header,.rk-header
+) {
+  gap:12px;
+  min-height:60px;
+  margin-bottom:16px;
+}
+
+:is(
+  .cn-header,.cr-header,.ct-header,
+  .sw-header,.district-header,.rk-header
+) h2 {
+  font-size:var(--refine-title);
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:-.5px;
+  margin:0;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+:is(
+  .cn-header,.cr-header,.ct-header,
+  .sw-header,.district-header,.rk-header
+)>button {
+  flex-shrink:0;
+  min-width:44px;
+  min-height:44px;
+}
+
+.ps-nav-sticky {
+  isolation:isolate;
+}
+
+.ps-nav-sticky .ps-nav-back {
+  border-radius:50%;
+}
+
+.ps-nav-managed :is(
+  button,input,textarea,select,
+  [role="button"],a
+):focus-visible {
+  outline:2px solid #c2d5bf;
+  outline-offset:2px;
+}
+
+.ps-nav-managed button:disabled {
+  cursor:not-allowed;
+  opacity:.48;
+}
+
+.ps-nav-managed button {
+  font-family:var(--font-ui);
+}
+
+.ps-nav-managed :is(input,textarea,select) {
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+
+.ps-nav-managed :is(
+  input:not([type="checkbox"])
+       :not([type="radio"])
+       :not([type="range"])
+       :not([type="color"])
+       :not([type="hidden"])
+       :not([type="file"]),
+  textarea,select
+) {
+  font-size:16px;
+}
+
+/* Buttons */
+
+:is(
+  .cn-primary,.cn-secondary,
+  .cr-primary,.ct-primary,
+  .sw-primary,.sw-secondary,
+  .district-actions button
+) {
+  min-height:46px;
+  font-size:14px;
+  line-height:1.4;
+  font-weight:600;
+  border-radius:10px;
+  padding:12px 16px;
+  white-space:normal;
+}
+
+:is(
+  .cn-note,.ct-note,.sw-note,
+  .district-note,.ds-privacy,.ds-empty
+) {
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+:is(
+  [data-sw-status],[data-pub-status],
+  [data-cn-status],[data-district-status],
+  [data-ds-greeting]
+):empty {
+  display:none;
+}
+
+/* Marketplace */
+
+#ph .mv-heading h2 {
+  font-size:24px;
+  letter-spacing:-.5px;
+}
+
+#ph .mv-store-cover>span {
+  font-size:11px;
+  letter-spacing:.3px;
+}
+
+#ph .mv-store-copy strong,
+#ph .mv-product-info strong {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:14px;
+  line-height:1.4;
+}
+
+#ph .mv-store-copy small,
+#ph .mv-store-copy>span,
+#ph .mv-product-info>small,
+#ph .mv-product-meta,
+#ph .mv-price small {
+  font-size:12px;
+}
+
+#ph .mv-store-copy p {
+  font-size:13px;
+  line-height:1.5;
+}
+
+#ph .mv-product-info {
+  padding:10px 2px 8px;
+  gap:6px;
+}
+
+#ph .mv-price {
+  font-size:17px;
+  line-height:1.35;
+}
+
+#ph .mv-save {
+  width:44px;
+  height:44px;
+}
+
+#ph .mv-categories button {
+  min-height:44px;
+  font-size:13px;
+}
+
+#ph .mv-products,
+#ph .mv-store-grid {
+  gap:16px 12px;
+}
+
+#ph .mv-product-media,
+#ph .mv-store {
+  border-radius:var(--refine-radius);
+}
+
+/* Member Directory */
+
+#ph .md-header h3 {
+  font-size:18px;
+  font-weight:600;
+}
+
+#ph .md-info strong {
+  font-size:15px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+#ph .md-info small {
+  font-size:12px;
+  line-height:1.4;
+}
+
+#ph .md-filters button {
+  min-height:44px;
+}
+
+#ph .md-card {
+  border-radius:12px;
+}
+
+/* Connections */
+
+.cn-person {
+  gap:12px;
+  padding-block:12px;
+}
+
+.cn-person strong {
+  font-size:15px;
+  line-height:1.4;
+}
+
+.cn-person small {
+  font-size:13px;
+}
+
+.cn-request {
+  padding:4px 12px 12px;
+  margin-bottom:12px;
+}
+
+.cn-quick {
+  flex-wrap:wrap;
+}
+
+.cn-quick button {
+  flex:1 1 100px;
+  min-height:44px;
+}
+
+.cn-list-header button,
+.cn-discover button,
+.cn-person>button {
+  min-height:44px;
+  font-size:12px;
+}
+
+.cn-setting small {
+  font-size:13px;
+}
+
+.cn-section {
+  margin:24px 0;
+}
