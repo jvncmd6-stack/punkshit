@@ -1,0 +1,29 @@
+.ps-p-shell [data-room-stage] .room-speech {
+  position:absolute;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:10;
+  max-width:85%;
+  width:max-content;
+  padding:9px 13px;
+  border-radius:13px;
+  background:#eef1eb;
+  color:#293830;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.4;
+  pointer-events:none;
+  box-shadow:0 4px 12px #0002;
+}
+
+.ps-p-shell [data-interactive-room]
+[data-room-object],
+.ps-p-shell [data-interactive-room]
+[data-living-avatar] {
+  cursor:pointer;
+}
+
+.ps-p-shell [data-room-lamp-on="1"] {
+  filter:drop-shadow(0 -6px 9px #ffdc8c99);
+}

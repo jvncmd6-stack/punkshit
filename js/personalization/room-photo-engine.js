@@ -165,6 +165,12 @@
 
           group.setAttribute('data-room-object',item.type);
 
+          group.setAttribute('data-room-object-id',item.id);
+          group.setAttribute('data-room-geometry',JSON.stringify(geo));
+          group.setAttribute('data-room-mirror',
+            [90,270].includes(item.rotation)?'-1':'1'
+          );
+
           group.setAttribute(
             'data-room-depth',geo.depth
           );
@@ -219,7 +225,9 @@
 
       svg.appendChild(node('rect',{
         width:480,height:320,
-        fill:'url(#roomNight)'
+        fill:'url(#roomNight)',
+        'pointer-events':'none',
+        'data-room-night':'1'
       }));
     }
 

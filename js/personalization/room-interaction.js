@@ -57,62 +57,11 @@
     );
   }
 
-  function clear(x,y,blocks){
-    if(x<24 || x>456 || y<158 || y>310){
-      return false;
-    }
+  const navigation=window.PunkRoomNavigation;
+  const clear=navigation.clear;
+  const route=navigation.route;
 
-    return !blocks.some(([bx,by,w,d])=>
-      Math.abs(x-bx)<w/2+11 &&
-      Math.abs(y-by)<d/2+7
-    );
-  }
-
-  function segment(a,b,blocks){
-    const n=Math.max(1,Math.ceil(
-      Math.hypot(b.x-a.x,b.y-a.y)/5
-    ));
-
-    for(let i=1;i<=n;i++){
-      const x=a.x+(b.x-a.x)*i/n;
-      const y=a.y+(b.y-a.y)*i/n;
-
-      if(!clear(x,y,blocks))return false;
-    }
-
-    return true;
-  }
-
-  function route(a,b,blocks){
-    if(segment(a,b,blocks))return [b];
-
-    // Try simple unobstructed detours.
-    for(const y of [300,280,260,240,220,200,180]){
-      const m={x:a.x,y};
-      const n={x:b.x,y};
-
-      if(segment(a,m,blocks) &&
-         segment(m,n,blocks) &&
-         segment(n,b,blocks)){
-        return [m,n,b];
-      }
-    }
-
-    for(const x of [40,120,200,280,360,440]){
-      const m={x,y:a.y};
-      const n={x,y:b.y};
-
-      if(segment(a,m,blocks) &&
-         segment(m,n,blocks) &&
-         segment(n,b,blocks)){
-        return [m,n,b];
-      }
-    }
-
-    return null;
-  }
-
-  function move(stage,svg,target){
+  function move(stage,svg,target,options={}){
     const actor=svg.querySelector('[data-room-actor]');
 
     if(!actor)return;
@@ -129,7 +78,7 @@
     const current=old?.position||origin;
     const blocks=obstacles(svg);
 
-    const path=route(current,target,blocks);
+    const path=options.path||route(current,target,blocks);
 
     if(!path){
       status(stage,'Jalur terhalang furnitur.');
@@ -140,6 +89,11 @@
     if(old)cancelAnimationFrame(old.frame);
 
     P.motion?.reset(actor);
+    P.roomActivities?.clear(actor,stage);
+
+    if(options.message){
+      P.roomActivities?.say(stage,options.message);
+    }
 
     const motion={
       position:{...current},
@@ -183,8 +137,17 @@
       );
     }
 
+    function finish(){
+      if(active.get(actor)!==motion)return;
+
+      P.motion?.reset(actor);
+      motion.frame=0;
+      options.onArrival?.(actor);
+    }
+
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
       paint(target);
+      finish();
       return;
     }
 
@@ -237,7 +200,7 @@
         index++;
 
         if(index>=path.length){
-          P.motion?.reset(actor);
+          finish();
           return;
         }
 
@@ -273,11 +236,48 @@
 
     if(furniture){
       const type=furniture.dataset.roomObject;
+      const service=P.roomActivities;
+      const activity=service.activities[type];
+      const actor=svg.querySelector('[data-room-actor]');
 
-      status(
-        stage,
-        names[type]||type
+      if(!actor||!activity)return;
+
+      let geometry;
+
+      try{
+        geometry=JSON.parse(
+          furniture.dataset.roomGeometry
+        );
+      }catch{
+        return;
+      }
+
+      const current=active.get(actor)?.position||{
+        x:Number(actor.dataset.originX),
+        y:Number(actor.dataset.originY)
+      };
+
+      const destination=navigation.approach(
+        current,geometry,obstacles(svg)
       );
+
+      if(!destination){
+        service.say(
+          stage,'Jalannya ketutup furnitur nih.'
+        );
+        return;
+      }
+
+      move(stage,svg,destination.target,{
+        path:destination.path,
+        message:activity.moving,
+
+        onArrival(currentActor){
+          service.arrive(
+            stage,currentActor,furniture,activity
+          );
+        }
+      });
 
       return;
     }
