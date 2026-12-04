@@ -1,0 +1,276 @@
+/* Punkshit OS navigation hotfix 01 */
+
+:root {
+  --ps-viewport-height:100dvh;
+  --ps-viewport-width:100vw;
+  --ps-viewport-top:0px;
+  --ps-viewport-left:0px;
+  --ps-navigation-bg:#1b2420;
+}
+
+.ps-nav-managed {
+  z-index:var(--ps-layer,100200)!important;
+  box-sizing:border-box;
+  overscroll-behavior:contain;
+}
+
+body > .ps-nav-managed.ps-p-shell {
+  position:fixed!important;
+  inset:auto!important;
+  top:var(--ps-viewport-top)!important;
+  left:var(--ps-viewport-left)!important;
+  width:var(--ps-viewport-width)!important;
+  max-width:none!important;
+  height:var(--ps-viewport-height)!important;
+  max-height:var(--ps-viewport-height)!important;
+  margin:0!important;
+  border-radius:0!important;
+}
+
+.ps-nav-managed[inert] {
+  pointer-events:none!important;
+}
+
+body.ps-overlay-active {
+  overflow:hidden;
+}
+
+.ps-nav-sticky {
+  position:sticky!important;
+  top:0;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:60px;
+  flex-shrink:0;
+  box-sizing:border-box;
+  background:var(--ps-navigation-bg);
+}
+
+.ps-nav-sticky > h1,
+.ps-nav-sticky > h2,
+.ps-nav-sticky > div:first-of-type {
+  flex:1;
+  min-width:0;
+}
+
+.ps-nav-managed .ps-nav-back {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:44px;
+  min-height:44px;
+  width:44px;
+  height:44px;
+  padding:0;
+  flex-shrink:0;
+  border:0;
+  border-radius:10px;
+  background:#a7b8aa16;
+  color:inherit;
+}
+
+.ps-nav-back:focus-visible {
+  outline:2px solid #c2d5bf;
+  outline-offset:2px;
+}
+
+.ps-nav-fallback {
+  position:sticky;
+  top:0;
+  z-index:30;
+  padding:6px 12px;
+  background:var(--ps-navigation-bg);
+}
+
+.district-shell,
+.raka-living {
+  display:block!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:thin;
+}
+
+.district-shell .district-wrap,
+.raka-living .rk-wrap {
+  width:100%;
+  max-width:620px;
+  margin:0 auto;
+  padding:0 16px
+    calc(32px + env(safe-area-inset-bottom,0px));
+  box-sizing:border-box;
+}
+
+.district-shell .district-header,
+.raka-living .rk-header {
+  position:sticky!important;
+  top:0;
+  z-index:30;
+  padding:12px 0;
+  min-height:68px;
+  margin:0 0 12px;
+  background:#1b2420;
+}
+
+.district-header h2,
+.rk-header h2 {
+  margin:0;
+  font-size:23px!important;
+  line-height:1.2;
+  font-weight:600;
+  letter-spacing:-.5px;
+}
+
+.district-header small,
+.rk-header small {
+  font-size:9px!important;
+  letter-spacing:.6px;
+}
+
+.district-header > button,
+.rk-header > button {
+  flex-shrink:0;
+}
+
+.district-map-wrap {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  background:#b7c6a5;
+}
+
+.district-map-wrap [data-district-map] {
+  width:100%;
+  height:auto;
+  max-height:min(52dvh,570px);
+}
+
+.district-shell .district-meta {
+  margin:4px 0 12px;
+}
+
+.district-shell .district-info {
+  padding:14px 0 8px;
+}
+
+.district-shell .district-location-list {
+  margin-top:8px;
+}
+
+.district-shell .district-actions button,
+.district-shell .district-location-list button {
+  min-height:44px;
+}
+
+.raka-living .rk-scene {
+  max-height:36dvh;
+  overflow:hidden;
+}
+
+.raka-living .rk-conversation {
+  min-height:100px;
+  max-height:32dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+.raka-living .rk-compose {
+  position:sticky;
+  bottom:0;
+  z-index:20;
+  background:#1b2420;
+  padding:10px 0;
+}
+
+.raka-living .rk-compose input {
+  min-width:0;
+  font-size:16px;
+}
+
+.ps-nav-managed input,
+.ps-nav-managed select,
+.ps-nav-managed textarea {
+  scroll-margin-top:80px;
+  scroll-margin-bottom:80px;
+}
+
+.ps-nav-managed button {
+  touch-action:manipulation;
+}
+
+@media(max-height:500px) {
+  .district-map-wrap [data-district-map] {
+    max-height:48dvh;
+  }
+
+  .raka-living .rk-scene {
+    max-height:180px;
+  }
+
+  .raka-living .rk-header,
+  .district-shell .district-header {
+    min-height:52px;
+    padding:6px 0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .ps-nav-managed {
+    scroll-behavior:auto;
+  }
+}
+
+/* Keep desktop overlays aligned with the OS shell. */
+
+@media(min-width:650px) {
+  body > .ps-nav-managed.ps-p-shell {
+    width:min(620px,var(--ps-viewport-width))!important;
+    left:calc(
+      var(--ps-viewport-left) +
+      (var(--ps-viewport-width) -
+      min(620px,var(--ps-viewport-width)))/2
+    )!important;
+  }
+}
+
+.ps-sheet-nav {
+  display:flex;
+  justify-content:flex-end;
+  position:sticky;
+  top:0;
+  z-index:15;
+  pointer-events:none;
+  margin-bottom:4px;
+}
+
+.ps-sheet-nav button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  border:0;
+  border-radius:50%;
+  color:inherit;
+  background:rgba(128,128,128,.16);
+  pointer-events:auto;
+}
+
+.ps-nav-sticky {
+  scroll-margin-top:0;
+}
+
+.ps-nav-managed {
+  -webkit-overflow-scrolling:touch;
+}
+
+.district-shell .district-map-wrap {
+  flex-shrink:0;
+}
+
+.district-shell .district-header {
+  padding-top:max(12px,env(safe-area-inset-top,0px));
+}

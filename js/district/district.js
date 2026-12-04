@@ -348,7 +348,10 @@
 
         close();
 
-        D.enter(place,id);
+        window.PunkNavigation.navigate(
+          ()=>D.enter(place,id),
+          ()=>open()
+        );
       }
     };
 
@@ -379,7 +382,11 @@
       environment=window.PunkDistrictEnvironment.mount(
         svg,alive,()=>{
           close();
-          window.PunkRakaLiving.open();
+
+          window.PunkNavigation.navigate(
+            ()=>window.PunkRakaLiving.open(),
+            ()=>open()
+          );
         }
       );
 

@@ -25,7 +25,8 @@ window.PunkCore = (function () {
   }
 
   function sheet(html) {
-    $('sh').innerHTML = '<div class="grab"></div>' + html;
+    $('sh').innerHTML = '<div class="grab"></div>' +
+      '<div class="ps-sheet-nav"><button type="button" data-act="shut" aria-label="Tutup panel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' + html;
     $('sh').classList.add('open');
     $('scr').classList.add('open');
     bindDrag($('sh'));
@@ -178,6 +179,7 @@ window.PunkCore = (function () {
       return openWelcomeSheet();
     }
 
+    window.PunkNavigation?.beforeApp(id);
     S.curApp = id;
     document.documentElement.classList.toggle('lg', id === 'arena');
     var av = $('av');
@@ -318,6 +320,7 @@ window.PunkCore = (function () {
       $('home').classList.remove('bk');
       document.documentElement.classList.remove('lg');
       S.curApp = '';
+      window.PunkNavigation?.closeApp();
     }
     else if (act === 'shut') shut();
     else if (act === 'search') openApp('warga');

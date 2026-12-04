@@ -224,7 +224,11 @@
       if(b.dataset.rkAction){
         const id=b.dataset.rkAction;
         close();
-        window.PunkRakaActions?.navigate(id);
+
+        window.PunkNavigation.navigate(
+          ()=>window.PunkRakaActions?.navigate(id),
+          ()=>open()
+        );
 
       }else if(b.dataset.rkSay){
         await send(b.dataset.rkSay);

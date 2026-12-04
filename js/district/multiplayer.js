@@ -220,7 +220,11 @@
       if(!calls[kind])return;
 
       closeDistrict();
-      calls[kind]();
+
+      window.PunkNavigation.navigate(
+        calls[kind],
+        ()=>window.PunkDistrict.open()
+      );
     }
 
     const panel=window.PunkDistrictSocialPanel.mount(
