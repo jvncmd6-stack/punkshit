@@ -1,0 +1,122 @@
+/* Scene and actor share a stable coordinate space. */
+
+.raka-living .rk-scene {
+  position:relative;
+  isolation:isolate;
+  aspect-ratio:7/4;
+  width:100%;
+  height:auto;
+  max-height:none;
+  overflow:hidden;
+  border-radius:14px;
+  background:#37443f;
+}
+
+.raka-living .rk-scene > svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.raka-living .rk-character {
+  position:absolute;
+  left:44%;
+  bottom:7.5%;
+  width:25%;
+  height:58.33%;
+  transform:translateX(-50%);
+  transform-origin:center bottom;
+  filter:drop-shadow(0 3px 2px #0002);
+}
+
+.raka-living .rk-character[data-scene="window"] {
+  left:46%;
+}
+
+.raka-living .rk-character[data-scene="lounge"] {
+  left:45%;
+}
+
+.raka-living .rk-character[data-scene="desk"] {
+  left:46%;
+}
+
+.raka-living .rk-character[data-scene="coffee"] {
+  left:46%;
+}
+
+.raka-living .rk-character[data-scene="night"] {
+  left:44%;
+  filter:brightness(.83)
+    drop-shadow(0 3px 2px #0003);
+}
+
+.raka-living .rk-character svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.raka-living .rk-character::after {
+  bottom:1%;
+  left:25%;
+  width:50%;
+  height:5%;
+  opacity:.3;
+}
+
+.raka-living .rk-meta {
+  gap:8px;
+  flex-wrap:wrap;
+  margin-block:12px;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.raka-living .rk-bubble {
+  max-width:88%;
+  padding:12px 14px;
+  font-size:14px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+
+.raka-living .rk-suggestions {
+  gap:8px;
+  padding-bottom:8px;
+}
+
+.raka-living .rk-suggestions button {
+  min-height:38px;
+  font-size:13px;
+  border-radius:999px;
+}
+
+.raka-living .rk-compose {
+  gap:8px;
+}
+
+.raka-living .rk-compose button {
+  flex-shrink:0;
+  width:46px;
+  min-height:46px;
+}
+
+.raka-living .rk-compose input {
+  min-height:46px;
+}
+
+.raka-living [data-rk-status]:empty {
+  display:none;
+}
+
+.raka-living .rk-privacy {
+  font-size:12px;
+  line-height:1.55;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .raka-living .rk-character svg {
+    animation:none!important;
+  }
+}

@@ -10,16 +10,16 @@
     actor.dataset.districtActor='self';
 
     actor.innerHTML=`
-      <ellipse cy="-3" rx="19" ry="7"
+      <ellipse cy="-2" rx="20" ry="6"
         fill="#20382c" opacity=".2"/>
 
       <g data-district-character></g>
 
-      <rect x="-22" y="-101"
+      <rect x="-22" y="-117"
         width="44" height="19" rx="9.5"
         fill="#f0ede2"/>
 
-      <text y="-88" font-size="10"
+      <text y="-104" font-size="12"
         text-anchor="middle"
         font-weight="700" fill="#3c5143">YOU</text>
     `;
@@ -37,10 +37,10 @@
     );
 
     nested.removeAttribute('style');
-    nested.setAttribute('x','-32');
-    nested.setAttribute('y','-85');
-    nested.setAttribute('width','64');
-    nested.setAttribute('height','85');
+    nested.setAttribute('x','-38');
+    nested.setAttribute('y','-101');
+    nested.setAttribute('width','76');
+    nested.setAttribute('height','101');
 
     actor.querySelector(
       '[data-district-character]'

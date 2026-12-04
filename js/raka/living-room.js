@@ -123,14 +123,24 @@
       chat.scrollTop=chat.scrollHeight;
     }
 
+    let renderedScene='';
+
     function life(state){
-      if(!alive())return;
+      if(!alive()||!state)return;
 
-      $('[data-rk-scene]').innerHTML=A.render(state.scene);
+      const scene=String(state.scene||'lounge');
+      const container=$('[data-rk-scene]');
 
-      window.PunkRakaAvatar?.mount(
-        $('[data-rk-scene]'),state.scene
-      );
+      if(renderedScene!==scene||
+         !container.querySelector('.rk-character')){
+        container.innerHTML=A.render(scene);
+
+        window.PunkRakaAvatar?.mount(
+          container,scene
+        );
+
+        renderedScene=scene;
+      }
 
       $('[data-rk-place]').textContent=
         state.place+' · '+state.routine;

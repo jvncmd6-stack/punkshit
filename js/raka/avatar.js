@@ -1,17 +1,17 @@
 (function(){
   const identity=Object.freeze({
-    gender:'male',
+    base:'male',
     skin:'#dca782',
-    hair:'curtain',
+    hair:'short',
     hairColor:'#24242d',
     top:'sweater',
     topColor:'#657754',
-    bottom:'wide_leg',
+    bottom:'jeans',
     bottomColor:'#292c36',
     shoes:'loafers',
     shoesColor:'#854d3c',
-    accessory:'round_glasses',
-    expression:'smile'
+    accessory:'glasses',
+    expression:'neutral'
   });
 
   function render(scene='lounge'){
@@ -21,7 +21,7 @@
 
     const a={
       ...identity,
-      expression:scene==='night'?'sleepy':'smile'
+      expression:scene==='night'?'sleepy':'neutral'
     };
 
     return P.renderAvatar(a);

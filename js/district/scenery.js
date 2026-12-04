@@ -15,13 +15,13 @@
           rx="2" fill="#887459"/>
 
         <ellipse cy="-13" rx="20" ry="23"
-          fill="#6f8e65"/>
+          fill="#64875b"/>
 
         <ellipse cx="-6" cy="-20" rx="13" ry="15"
-          fill="#8fa77c"/>
+          fill="#92ad79"/>
 
         <ellipse cx="5" cy="-9" rx="12" ry="13"
-          fill="#78976e"/>
+          fill="#709763"/>
       </g>`;
   }
 
@@ -58,7 +58,7 @@
             patternUnits="userSpaceOnUse">
 
             <path d="M5 9l2-4 2 4M20 21l2-4 2 4"
-              fill="none" stroke="#819b73"
+              fill="none" stroke="#789363"
               stroke-width="1" opacity=".25"/>
           </pattern>
 
@@ -71,21 +71,21 @@
           </pattern>
         </defs>
 
-        <rect width="720" height="880" fill="#c2cfad"/>
+        <rect width="720" height="880" fill="#a9bf91"/>
 
         <rect width="720" height="880"
           fill="url(#${id}grass)"/>
 
         ${[22,232,442,682].map(y=>`
           <rect x="20" y="${y-15}" width="680" height="30"
-            rx="5" fill="#dfdcc9"/>
+            rx="5" fill="#e6dac2"/>
         `).join('')}
 
         <rect x="306" y="0" width="108" height="880"
-          fill="#e3dfcd"/>
+          fill="#e9dfca"/>
 
         <rect x="326" y="0" width="68" height="880"
-          fill="#9da7a2"/>
+          fill="#8d9b95"/>
 
         <path d="M360 0V880"
           stroke="#e7e1c9" stroke-width="2"
@@ -93,7 +93,7 @@
 
         ${[212,422,632].map(y=>`
           <rect x="20" y="${y-12}" width="680" height="43"
-            rx="5" fill="#d5d9cf"/>
+            rx="5" fill="#d8dace"/>
 
           <rect x="20" y="${y-12}" width="680" height="43"
             rx="5" fill="url(#${id}paving)"/>
