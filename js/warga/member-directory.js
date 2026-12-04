@@ -236,9 +236,7 @@
 
       <header class="md-header">
         <div>
-          <small>THE COMMUNITY</small>
-          <h3>Warga Punkshit</h3>
-          <p>Temukan teman di tongkrongan.</p>
+          <h3>Direktori member</h3>
         </div>
 
         <button type="button"

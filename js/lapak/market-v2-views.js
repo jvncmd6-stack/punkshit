@@ -5,9 +5,7 @@
 
   function heading(title,sub=''){
     return `<header class="mv-heading">
-      <small>PUNKSHIT MARKETPLACE</small>
-      <h2>${esc(title)}</h2>
-      ${sub?`<p>${esc(sub)}</p>`:''}
+      <h2>${esc(title.replace(/\.$/,''))}</h2>
     </header>`;
   }
 
@@ -40,20 +38,6 @@
     );
 
     return `
-      ${heading('Explore.','Discover, create, collect.')}
-
-      <button type="button" class="ic2-entry"
-        data-open-studio-collection>
-        <span class="ic2-entry-art">
-          ${U.icon('bag',29)}
-        </span>
-        <span class="ic2-entry-copy">
-          <small>OFFICIAL COLLECTION</small>
-          <strong>Personal Studio</strong>
-          <span>Fashion, furniture & personal style.</span>
-        </span>
-        ${U.icon('arrow',18)}
-      </button>
 
 
       <form class="mv-search" data-mv-search>
@@ -65,37 +49,41 @@
         <button type="submit">Cari</button>
       </form>
 
-      ${!q&&category==='all'?`
-        <section class="mv-editorial">
-          <div>
-            <small>THE CREATOR EDIT</small>
-            <h2>Made by<br>our people.</h2>
-            <p>Temukan karya dan koleksi member.</p>
-            <button data-mv="all-stores">
-              Explore stores ${U.icon('arrow',16)}
-            </button>
-          </div>
-          <div class="mv-editorial-art">
-            ${U.icon('store',86)}
-          </div>
-        </section>
+      <button type="button" class="ic2-entry"
+        data-open-studio-collection>
+        <span class="ic2-entry-art">
+          ${U.icon('bag',29)}
+        </span>
+        <span class="ic2-entry-copy">
 
+          <strong>Studio Collection</strong>
+          <span>Fashion dan interior resmi OS.</span>
+        </span>
+        ${U.icon('arrow',18)}
+      </button>
+
+      ${!q&&category==='all'?`
         ${section(
-          'Popular stores',
+          'Jelajahi toko',
           stores.length
-            ?`<div class="mv-stores">
+            ?`<div class="mv-section-action">
+                <button type="button" data-mv="all-stores">
+                  Semua toko ${U.icon('arrow',14)}
+                </button>
+              </div>
+              <div class="mv-stores">
               ${stores.slice(0,8).map(s=>U.store(s)).join('')}
             </div>`
             :'<p class="mv-sub">Belum ada toko aktif.</p>'
         )}
 
         ${data.popular.length?section(
-          'Most popular',
+          'Produk terlaris',
           U.grid(data.popular.slice(0,6),saved),
           'Berdasarkan penjualan tercatat.'
         ):''}
       `:q&&stores.length?section(
-        'Matching stores',
+        'Toko ditemukan',
         `<div class="mv-stores">${
           stores.map(s=>U.store(s)).join('')
         }</div>`
@@ -112,7 +100,7 @@
       </div>
 
       ${section(
-        q||category!=='all'?'Search results':'Latest products',
+        q||category!=='all'?'Hasil pencarian':'Produk terbaru',
         U.grid(items,saved)
       )}
     `;
