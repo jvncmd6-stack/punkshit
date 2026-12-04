@@ -181,18 +181,23 @@
         x: Number(elX.value) || 0,
         y: Number(elY.value) || 0
       };
-      try {
-        localStorage.setItem(getBorderAdjKey(u.id, bItem.id), JSON.stringify(payload));
-      } catch (e) {}
 
       var nextBorderMap = Object.assign({}, (u.borderAdj && typeof u.borderAdj === 'object') ? u.borderAdj : {});
       nextBorderMap[bItem.id] = payload;
 
       try {
         var res = await API.post('/api/profile/tuner', { borderAdj: nextBorderMap });
-        if (res && res.user) S.user = res.user;
+        if (!res?.user) throw new Error('Invalid response');
+        S.user = res.user;
       } catch (err) {
-        if (S.user) S.user.borderAdj = nextBorderMap;
+        btnSave.disabled = false;
+        btnSave.textContent = 'Coba lagi';
+        C.notify(
+          'Mas Raka',
+          'Belum tersimpan',
+          'Sinkronisasi gagal. Coba simpan kembali.'
+        );
+        return;
       }
 
       C.shut();
@@ -405,16 +410,21 @@
       giftItems.forEach(function (g) {
         var st = stateMap[g.item.id];
         nextGiftMap[g.item.id] = st;
-        try {
-          localStorage.setItem(getGiftAdjKey(u.id, g.item.id), JSON.stringify(st));
-        } catch (e) {}
       });
 
       try {
         var res = await API.post('/api/profile/tuner', { giftAdj: nextGiftMap });
-        if (res && res.user) S.user = res.user;
+        if (!res?.user) throw new Error('Invalid response');
+        S.user = res.user;
       } catch (err) {
-        if (S.user) S.user.giftAdj = nextGiftMap;
+        btnSave.disabled = false;
+        btnSave.textContent = 'Coba lagi';
+        C.notify(
+          'Mas Raka',
+          'Belum tersimpan',
+          'Sinkronisasi gagal. Coba simpan kembali.'
+        );
+        return;
       }
 
       C.shut();

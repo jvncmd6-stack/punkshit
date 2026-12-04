@@ -44,6 +44,7 @@ memberDirectoryRouter.get(
         best:Number(u.best)||0,
         ringStyle:u.ringStyle||0,
         equippedBorderId:u.equippedBorderId||'',
+        borderAdj:u.borderAdj||{},
         presence:row.presence||'',
         online:online.has(String(row.id)),
         absenToday:Boolean(u.absenToday)

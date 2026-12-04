@@ -287,14 +287,77 @@ userRouter.post('/profile/tuner', requireUser, (req, res) => {
   const uid = req.dbUser.id;
   const { borderAdj, giftAdj } = req.body || {};
 
-  if (borderAdj !== undefined) {
-    const rawBorder = borderAdj ? JSON.stringify(borderAdj).slice(0, 600) : '';
-    db.prepare('UPDATE users SET border_adj = ? WHERE id = ?').run(rawBorder, uid);
+  function normalizeMap(input,gift){
+    if(!input || typeof input!=='object' || Array.isArray(input)){
+      throw new Error('Invalid layout');
+    }
+
+    const entries=Object.entries(input);
+
+    if(entries.length>128){
+      throw new Error('Too many layout entries');
+    }
+
+    const output=Object.create(null);
+
+    const clamp=(value,min,max,fallback)=>{
+      const n=Number(value);
+      return Math.max(min,Math.min(max,
+        Number.isFinite(n)?n:fallback
+      ));
+    };
+
+    for(const [id,value] of entries){
+      if(!id || id.length>128 ||
+        ['__proto__','constructor','prototype'].includes(id) ||
+        !value || typeof value!=='object' ||
+        Array.isArray(value)){
+        throw new Error('Invalid item layout');
+      }
+
+      output[id]={
+        scale:clamp(value.scale,gift?.5:.6,gift?2.2:1.6,1),
+        x:clamp(value.x,gift?-145:-35,gift?145:35,0),
+        y:clamp(value.y,gift?-110:-45,gift?65:45,0)
+      };
+
+      if(gift){
+        output[id].rot=clamp(value.rot,-45,45,0);
+      }
+    }
+
+    return JSON.stringify(output);
   }
-  if (giftAdj !== undefined) {
-    const rawGift = giftAdj ? JSON.stringify(giftAdj).slice(0, 1500) : '';
-    db.prepare('UPDATE users SET gift_adj = ? WHERE id = ?').run(rawGift, uid);
+
+  let rawBorder,rawGift;
+
+  try{
+    if(borderAdj!==undefined){
+      rawBorder=normalizeMap(borderAdj,false);
+    }
+
+    if(giftAdj!==undefined){
+      rawGift=normalizeMap(giftAdj,true);
+    }
+  }catch(err){
+    return res.status(400).json({
+      error:'Konfigurasi profil tidak valid.'
+    });
   }
+
+  db.transaction(()=>{
+    if(rawBorder!==undefined){
+      db.prepare(
+        'UPDATE users SET border_adj=? WHERE id=?'
+      ).run(rawBorder,uid);
+    }
+
+    if(rawGift!==undefined){
+      db.prepare(
+        'UPDATE users SET gift_adj=? WHERE id=?'
+      ).run(rawGift,uid);
+    }
+  }).immediate();
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
   res.json({ user: attachExtraUserFields(updated) });

@@ -124,8 +124,8 @@ window.PunkCoreState = (function () {
     var isObj = typeof uOrUid === 'object';
     var uid = isObj ? uOrUid.id : uOrUid;
 
-    if (isObj && uOrUid.borderAdj && typeof uOrUid.borderAdj === 'object' && uOrUid.borderAdj[borderId]) {
-      return normalizeBorderAdj(uOrUid.borderAdj[borderId]);
+    if (isObj && Object.prototype.hasOwnProperty.call(uOrUid,'borderAdj')) {
+      return normalizeBorderAdj(uOrUid.borderAdj?.[borderId]);
     }
     if (!uid) return null;
     try {
@@ -142,8 +142,8 @@ window.PunkCoreState = (function () {
     var isObj = typeof uOrUid === 'object';
     var uid = isObj ? uOrUid.id : uOrUid;
 
-    if (isObj && uOrUid.giftAdj && typeof uOrUid.giftAdj === 'object' && uOrUid.giftAdj[giftId]) {
-      return normalizeGiftAdj(uOrUid.giftAdj[giftId], fallbackRot);
+    if (isObj && Object.prototype.hasOwnProperty.call(uOrUid,'giftAdj')) {
+      return normalizeGiftAdj(uOrUid.giftAdj?.[giftId],fallbackRot);
     }
     if (!uid) return null;
     try {
@@ -167,11 +167,12 @@ window.PunkCoreState = (function () {
       var tx = adj ? (adj.x * ratio).toFixed(2) : '0';
       var ty = adj ? (adj.y * ratio).toFixed(2) : '0';
       var sc = adj ? (adj.scale * 1.24).toFixed(3) : '1.24';
-      var hasCustom = adj && (adj.scale !== 1 || adj.x !== 0 || adj.y !== 0);
-
-      var styleStr = isMini
-        ? 'position:absolute;inset:0;width:42px;height:42px;transform:translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ');pointer-events:none;z-index:6;object-fit:contain'
-        : (hasCustom ? 'transform:translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ');animation:none' : '');
+      var styleStr =
+        'position:absolute;inset:0;width:100%;height:100%;' +
+        'max-width:none;max-height:none;' +
+        'transform-origin:center center;' +
+        'transform:translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ');' +
+        'pointer-events:none;z-index:6;object-fit:contain;animation:none';
 
       if (isVideoAsset(borderUrl)) {
         return '<video class="dc-border" src="' + resolvedUrl + '" autoplay loop muted playsinline' +
