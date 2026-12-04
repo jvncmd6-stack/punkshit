@@ -261,6 +261,20 @@
         </button>
       </header>
 
+
+      <button type="button"
+        class="md-connections-entry"
+        data-open-connections>
+        <span>
+          <strong>Connections</strong>
+          <small>Friends, bestie & shared moments</small>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+
       <div class="md-stats">
         <div>
           <b data-md-total>${D.loaded?D.items.length:'—'}</b>
