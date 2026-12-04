@@ -137,7 +137,7 @@
               aria-pressed="${i===0}"
               data-active="${i===0?'1':'0'}">
               ${A.packageArt(wrap)}
-              <strong>${esc(wrap.name)}</strong>
+              <strong>${esc(({classic:"Essential",rose:"Éclat",midnight:"Nocturne"})[wrap.id]||wrap.name)}</strong>
               <small>${wrap.price?'+'+wrap.price+' PSC':'Gratis'}</small>
             </button>
           `).join('')}
@@ -324,7 +324,7 @@
           );
 
         }else if(b.hasAttribute('data-gs-back')){
-          paint();
+          await load();
 
         }else if(b.dataset.gsWrap){
           pending=null;
@@ -415,7 +415,7 @@
 
           const duration=matchMedia(
             '(prefers-reduced-motion: reduce)'
-          ).matches?0:650;
+          ).matches?0:1100;
 
           animationTimer=setTimeout(()=>{
             if(!active()||!stage.isConnected)return;

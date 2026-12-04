@@ -1,0 +1,427 @@
+.po-shell {
+  background:#171e1a;
+  color:#ede9df;
+  overflow-y:auto;
+}
+
+.po-wrap {
+  max-width:580px;
+  margin:auto;
+  padding:28px 20px 100px;
+  box-sizing:border-box;
+}
+
+.po-header,.po-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.po-header {
+  margin-bottom:28px;
+}
+
+.po-header h2 {
+  margin:5px 0 0;
+  font:400 34px/1.1 Georgia,serif;
+  letter-spacing:-1.2px;
+}
+
+.po-kicker {
+  font-size:9px;
+  letter-spacing:2.2px;
+  color:#c4b38b;
+}
+
+.po-header button {
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:0;
+  background:#28322b;
+}
+
+.po-tabs {
+  display:flex;
+  gap:4px;
+  padding:4px;
+  border-radius:10px;
+  background:#101713;
+  margin-bottom:24px;
+}
+
+.po-tabs button {
+  flex:1;
+  min-width:0;
+  min-height:44px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  font-size:12px;
+  padding:6px;
+}
+
+.po-shell .po-tabs button[data-active="1"] {
+  background:#354239;
+}
+
+.po-shell .po-primary,
+.po-shell .po-secondary {
+  width:100%;
+  min-height:48px;
+  border:0;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:600;
+}
+
+.po-shell .po-primary {
+  background:#c8b995;
+  color:#273229;
+}
+
+.po-shell .po-secondary {
+  margin-top:8px;
+  background:#27322b;
+  color:#d5d8cf;
+}
+
+.po-note,[data-status] {
+  color:#aab3aa;
+  font-size:12px;
+  line-height:1.6;
+  margin:16px 0;
+}
+
+.po-list {
+  display:grid;
+  gap:10px;
+  margin:16px 0;
+}
+
+.po-mail {
+  display:flex;
+  align-items:center;
+  width:100%;
+  text-align:left;
+  padding:12px;
+  gap:14px;
+  border:0;
+  border-radius:9px;
+  background:#252f28;
+}
+
+.po-mail-art {
+  flex:0 0 92px;
+}
+
+.po-envelope {
+  width:100%;
+  display:block;
+}
+
+.po-mail-copy {
+  flex:1;
+  min-width:0;
+  display:grid;
+  gap:5px;
+  overflow-wrap:anywhere;
+}
+
+.po-mail-copy strong {
+  font:400 17px/1.35 Georgia,serif;
+}
+
+.po-mail-copy span {
+  font-size:13px;
+  color:#c9cfc5;
+}
+
+.po-mail-copy small {
+  font-size:11px;
+  color:#aab3aa;
+}
+
+.po-unread {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#c8b995;
+}
+
+.po-wrap label {
+  display:block;
+  margin:20px 0 8px;
+  color:#bcc5bb;
+  font-size:13px;
+}
+
+.po-wrap select,
+.po-wrap input:not([type=checkbox]) {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-height:46px;
+  background:#27312b;
+  border:1px solid #ffffff0c;
+  color:#ede9df;
+  padding:12px;
+  border-radius:8px;
+  font:inherit;
+  font-size:16px;
+}
+
+.po-stationery {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px 12px;
+  margin:12px 0 24px;
+}
+
+.po-stationery button {
+  display:grid;
+  gap:8px;
+  text-align:left;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:8px;
+}
+
+.po-stationery button[data-active="1"] {
+  background:#303d33;
+  border-color:#c8b99570;
+}
+
+.po-sample {
+  aspect-ratio:4/5;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  background:var(--paper);
+  color:var(--accent);
+  padding:12px;
+  border-radius:2px;
+  box-shadow:0 7px 14px #0003;
+}
+
+.po-sample i {
+  height:1px;
+  width:80%;
+  background:var(--ink);
+  opacity:.2;
+}
+
+.po-sample i:last-child {
+  width:48%;
+}
+
+.po-stationery strong {
+  font:400 16px/1.3 Georgia,serif;
+}
+
+.po-stationery small {
+  color:#c4b38b;
+  font-size:12px;
+}
+
+.po-ornament {
+  display:block;
+  width:100%;
+  max-width:180px;
+  margin:0 auto 16px;
+  color:var(--accent);
+}
+
+.po-writing,.po-paper {
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(
+    91deg,#00000003 0px,transparent 1px,transparent 4px
+  );
+  color:var(--ink);
+  border-radius:2px;
+  box-shadow:0 10px 25px #0003;
+  padding:28px 24px;
+}
+
+.po-writing textarea {
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  background:transparent;
+  color:inherit;
+  border:0;
+  min-height:230px;
+  resize:vertical;
+  font:17px/1.9 Georgia,serif;
+}
+
+.po-writing textarea:focus {
+  outline:1px solid var(--accent);
+  outline-offset:5px;
+}
+
+.po-writing textarea::placeholder {
+  color:inherit;
+  opacity:.5;
+}
+
+.po-row {
+  background:#252f28;
+  border-radius:8px;
+  padding:14px;
+  margin:12px 0;
+  font-size:13px;
+}
+
+.po-letterhead {
+  text-align:center;
+  color:var(--accent);
+}
+
+.po-letterhead span {
+  display:block;
+  font:400 19px/1.4 Georgia,serif;
+}
+
+.po-letterhead small {
+  display:block;
+  color:var(--ink);
+  opacity:.72;
+  margin:16px 0 26px;
+  font-size:11px;
+}
+
+.po-paper h2 {
+  font:400 30px/1.25 Georgia,serif;
+  letter-spacing:-.5px;
+  margin:0 0 24px;
+  overflow-wrap:anywhere;
+}
+
+.po-letter-body {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:17px/1.95 Georgia,serif;
+}
+
+.po-paper footer {
+  display:grid;
+  gap:8px;
+  margin-top:38px;
+}
+
+.po-paper footer strong {
+  font:italic 400 23px/1.3 Georgia,serif;
+}
+
+.paper-royal {
+  box-shadow:inset 0 0 0 5px var(--paper),
+    inset 0 0 0 6px var(--accent),0 10px 25px #0003;
+}
+
+.paper-vintage {
+  background-image:radial-gradient(
+    ellipse,transparent 45%,#85603625
+  );
+}
+
+.po-sealed {
+  display:grid;
+  place-items:center;
+  min-height:330px;
+  background:radial-gradient(
+    ellipse at 45% 35%,#536357,#29382e 50%,#19231e 85%
+  );
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.po-sealed svg {
+  width:94%;
+  max-width:350px;
+  overflow:visible;
+}
+
+.po-opening-copy {
+  text-align:center;
+  padding-top:28px;
+}
+
+.po-opening-copy h2 {
+  font:400 30px/1.3 Georgia,serif;
+  overflow-wrap:anywhere;
+}
+
+.po-opening-copy p {
+  color:#b9c1b6;
+  font-size:13px;
+}
+
+.po-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:20px;
+}
+
+.po-actions button {
+  flex:1;
+  min-height:44px;
+}
+
+.po-flap {
+  opacity:0;
+}
+
+.po-sealed.opening .po-wax {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:poSeal .45s ease-out forwards;
+}
+
+.po-sealed.opening .po-sealed-flap {
+  animation:poClosedFlap .55s .2s ease-out forwards;
+  transform-origin:140px 50px;
+}
+
+.po-sealed.opening .po-flap {
+  animation:poOpenFlap .6s .55s ease-out forwards;
+  transform-origin:140px 50px;
+}
+
+.po-sealed.opening .po-envelope-page {
+  animation:poPage .9s .7s ease-out forwards;
+}
+
+@keyframes poSeal {
+  to {opacity:0;transform:translateY(18px) rotate(14deg)}
+}
+
+@keyframes poClosedFlap {
+  to {opacity:0;transform:scaleY(.05)}
+}
+
+@keyframes poOpenFlap {
+  from {opacity:1;transform:scaleY(.05)}
+  to {opacity:1;transform:scaleY(-.72)}
+}
+
+@keyframes poPage {
+  to {transform:translateY(-65px)}
+}
+
+@media(max-width:360px){
+  .po-wrap {padding-left:14px;padding-right:14px}
+  .po-paper,.po-writing {padding:22px 18px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .po-shell * {
+    animation:none!important;
+    transition:none!important;
+  }
+}

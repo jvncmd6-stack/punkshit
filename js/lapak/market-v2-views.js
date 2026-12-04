@@ -75,7 +75,23 @@
         ${U.icon('arrow',18)}
       </button>
 
-      ${!q&&category==='all'?`
+
+      <button type="button" class="ic2-entry" data-open-post-office>
+        <span class="ic2-entry-art">
+          <svg viewBox="0 0 24 24" width="29" height="29"
+            fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M3 6l9 8 9-8M3 19l6-7M21 19l-6-7"/>
+          </svg>
+        </span>
+        <span class="ic2-entry-copy">
+          <strong>Post Office</strong>
+          <span>Private correspondence</span>
+        </span>
+        ${U.icon('arrow',18)}
+      </button>
+
+${!q&&category==='all'?`
         ${section(
           'Jelajahi toko',
           stores.length

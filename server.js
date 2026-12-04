@@ -1,3 +1,4 @@
+import {postOfficeRouter} from './src/api/postoffice/routes.js';
 import {giftStudioRouter} from './src/api/gifts/giftRoutes.js';
 import {feedbackRouter} from './src/api/feedbackRoutes.js';
 import {initMissionTracking} from './src/services/activity/missionTracking.js';
@@ -361,6 +362,7 @@ app.get('/', (req, res) => {
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
 app.use('/api', giftStudioRouter);
+app.use('/api', postOfficeRouter);
 app.use('/api', feedbackRouter);
 app.use('/api', competitionRouter);
 app.use('/api', sparkDuoActivityRouter);
