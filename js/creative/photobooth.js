@@ -79,7 +79,8 @@
     );
     const width=Math.round(img.width*ratio);
     const height=Math.round(img.height*ratio);
-    ctx.imageSmoothingEnabled=false;
+    ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality="high";
     ctx.drawImage(
       img,
       Math.round(x+(w-width)/2),
@@ -93,7 +94,7 @@
     ctx.textAlign=align;
     ctx.fillText(value,x,y);
   }
-  async function open(){
+  async function open(sessionId=''){
     if(overlay)return;
     const owner=String(C.S.user?.id||'');
     const root=document.createElement('div');
@@ -135,7 +136,7 @@
         .pc-wrap canvas{
           display:block;width:100%;height:auto;
           max-height:520px;object-fit:contain;
-          image-rendering:pixelated
+          image-rendering:auto
         }
       </style>
       <div class="pc-wrap">
@@ -187,8 +188,9 @@
         <div class="pc-panel" data-pc-duo hidden>
           <h3 style="margin-top:0">Second Character</h3>
           <p style="font-size:11px">
-            Karakter kedua adalah avatar custom,
-            bukan data pribadi member lain.
+            ${sessionId
+              ?'Avatar member asli dengan persetujuan sesi.'
+              :'Karakter kedua adalah avatar custom, bukan data member lain.'}
           </p>
           <div data-pc-options></div>
           <button data-pc-random>
@@ -252,7 +254,8 @@
         const [W,H]=FORMATS[format];
         canvas.width=W;
         canvas.height=H;
-        ctx.imageSmoothingEnabled=false;
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality="high";
         ctx.fillStyle=theme.bg;
         ctx.fillRect(0,0,W,H);
         const margin=W*.06;
@@ -331,20 +334,20 @@
     }
     root.addEventListener('change',e=>{
       if(!avatar)return;
-      if(e.target.dataset.pcOption){
+      if(e.target.dataset.pcOption && !sessionId){
         second[e.target.dataset.pcOption]=e.target.value;
       }
       render();
     });
     $('[data-pc-caption]').addEventListener('input',render);
-    root.onclick=e=>{
+    root.onclick=async e=>{
       if(e.target.closest('[data-pc-close]')){
         revision++;
         root.remove();
         overlay=null;
         return;
       }
-      if(e.target.closest('[data-pc-random]') && second){
+      if(e.target.closest('[data-pc-random]') && second && !sessionId){
         for(const [k,values] of Object.entries(catalog.options)){
           if(k==='base')continue;
           const choices=values.filter(v=>
@@ -360,8 +363,26 @@
         render();
       }
       if(e.target.closest('[data-pc-save]') && ready){
+        if(sessionId){
+          try{
+            await API.get(
+              '/api/personalization/social/session/'+
+              encodeURIComponent(sessionId)
+            );
+          }catch(err){
+            ready=false;
+            $('[data-pc-save]').disabled=true;
+            status('Sesi telah dibatalkan atau kedaluwarsa.');
+            return;
+          }
+        }
+
+        if(!active()||!ready)return;
+
+        const exportRevision=revision;
+
         canvas.toBlob(blob=>{
-          if(!blob || !active())return;
+          if(!blob || !active() || revision!==exportRevision)return;
           const url=URL.createObjectURL(blob);
           const a=document.createElement('a');
           a.href=url;
@@ -387,7 +408,33 @@
         base:avatar.base==='female'?'male':'female',
         hair:avatar.base==='female'?'messy':'long'
       };
-      options();
+      if(sessionId){
+        const session=await API.get(
+          '/api/personalization/social/session/'+
+          encodeURIComponent(sessionId)
+        );
+
+        if(!active())return;
+
+        if(session.kind!=='photo'){
+          throw new Error('Sesi foto tidak tersedia.');
+        }
+
+        avatar=session.avatar;
+        second=session.peerAvatar;
+
+        $('[data-pc-mode]').value='duo';
+        $('[data-pc-mode]').disabled=true;
+
+        $('[data-pc-options]').textContent=
+          'Partner: '+session.peer.name;
+
+        $('[data-pc-random]').hidden=true;
+
+      }else{
+        options();
+      }
+
       await render();
     }catch(e){
       if(active())status(e.message||'Studio unavailable.');
@@ -401,8 +448,8 @@
         <section class="grp" style="
           margin:12px 0;padding:16px;
           border-radius:16px">
-          <small>CREATIVE LAB / 001</small>
-          <h3>Pixel Photobooth</h3>
+          <small>CREATIVE STUDIO</small>
+          <h3>Photobooth</h3>
           <p style="font-size:12px">
             Create your own look, take a shot,
             and share your memories.
@@ -411,7 +458,10 @@
             style="width:100%;padding:12px;border:0;
               border-radius:10px;background:#bdd96a;
               color:#20251b;font-weight:800">
-            Open Photobooth
+            Buka Photobooth
+          </button>
+          <button data-open-social-studio class="ss-entry">
+            Foto bersama member
           </button>
         </section>`;
     };

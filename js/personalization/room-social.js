@@ -79,6 +79,11 @@
             <button data-visit="${esc(u.id)}">
               Visit Room
             </button>
+
+            <button data-open-social-studio
+              data-peer="${esc(u.id)}">
+              Undang
+            </button>
           </div>`
         ).join('');
 

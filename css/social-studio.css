@@ -1,0 +1,183 @@
+.social-studio {
+  background:#171b20;
+}
+
+.ss-wrap {
+  padding-top:max(20px,env(safe-area-inset-top));
+}
+
+.ss-header,
+.ss-section-header,
+.ss-room-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.ss-header {
+  margin-bottom:24px;
+}
+
+.ss-header h2 {
+  margin:0;
+  font-size:23px;
+  font-weight:650;
+  letter-spacing:-.6px;
+}
+
+.ss-wrap h3 {
+  font-size:16px;
+  font-weight:600;
+  margin:0 0 12px;
+}
+
+.ss-wrap label {
+  display:block;
+  color:#b7c0c4;
+  font-size:12px;
+  margin:0 0 6px;
+}
+
+.ss-wrap select {
+  min-height:46px;
+  font-size:14px;
+  border-radius:12px;
+}
+
+.ss-compose {
+  background:#242a30;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:24px;
+}
+
+.ss-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+}
+
+.ss-actions button {
+  min-height:42px;
+  flex:1;
+  font-size:13px;
+}
+
+.ss-actions button:first-child {
+  background:#a7c9bf;
+  color:#20362f;
+  border-color:transparent;
+}
+
+.ss-note {
+  font-size:12px;
+  line-height:1.55;
+  color:#aab4b9;
+  margin:10px 0 0;
+}
+
+.ss-section-header h3 {
+  margin:0;
+}
+
+.ss-section-header {
+  margin-bottom:12px;
+}
+
+.ss-list {
+  display:grid;
+  gap:10px;
+}
+
+.ss-item {
+  background:#242a30;
+  border-radius:15px;
+  padding:14px;
+}
+
+.ss-item-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.ss-item-title strong {
+  font-size:15px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+
+.ss-item-title small {
+  color:#a7c9bf;
+  font-size:11px;
+  flex-shrink:0;
+}
+
+.ss-privacy {
+  margin-top:24px;
+  background:#242a30;
+  padding:14px;
+  border-radius:15px;
+}
+
+.ss-privacy summary {
+  font-size:14px;
+  cursor:pointer;
+}
+
+.ss-privacy select {
+  margin:12px 0;
+}
+
+.ss-blocked {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:12px;
+  font-size:13px;
+}
+
+.ss-room-header {
+  margin-bottom:16px;
+}
+
+.ss-room-header h3 {
+  margin:0;
+}
+
+[data-ss-room] {
+  pointer-events:none;
+}
+
+[data-ss-status] {
+  font-size:12px;
+  color:#a7c9bf;
+  line-height:1.6;
+}
+
+.ss-entry {
+  display:block;
+  width:100%;
+  margin-top:8px;
+  padding:12px;
+  border:0;
+  border-radius:11px;
+  background:#a7c9bf20;
+  color:inherit;
+  font-size:13px;
+  font-weight:600;
+}
+
+.md-actions {
+  flex-wrap:wrap;
+}
+
+.md-actions button {
+  flex:1;
+  white-space:nowrap;
+}

@@ -156,6 +156,12 @@
               data-uid="${esc(u.id)}"
               data-name="${esc(u.name)}">Sapa</button>
 
+            <button type="button"
+              data-open-social-studio
+              data-peer="${esc(u.id)}">
+              Interaksi
+            </button>
+
             ${u.username?`
               <button type="button"
                 data-act="wg-spark-invite"

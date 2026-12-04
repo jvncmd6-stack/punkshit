@@ -1,3 +1,4 @@
+import {mountSocial} from './personalization/social.js';
 import {
   PALETTE,
   OPTIONS,
@@ -415,3 +416,4 @@ personalizationRouter.get(
 );
 
 mountShop(personalizationRouter,requireUser,auth);
+mountSocial(personalizationRouter,db,requireUser,auth,read);
