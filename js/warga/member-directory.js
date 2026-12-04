@@ -88,71 +88,86 @@
     const online=live();
 
     if(!D.loaded){
-      return `<p style="padding:14px">
-        ${esc(error||'Memuat direktori member...')}
-      </p>`;
+      return `<div class="md-empty" role="status">
+        ${error?esc(error):'Memuat member...'}
+      </div>`;
     }
 
     return filtered().map(u=>{
       const me=u.id===owner;
       const active=online.has(u.id);
+      const attended=Boolean(u.absenToday);
 
-      return `<div class="md-card">
+      const profile=me
+        ? {...u,...S.user}
+        : u;
 
-        <div data-act="wg-view"
-          data-uid="${esc(u.id)}"
-          class="md-profile">
+      return `<article class="md-card">
+        <button type="button"
+          class="md-profile"
+          data-act="wg-view"
+          data-uid="${esc(u.id)}">
 
           <div class="md-avatar">
-            ${C.renderAvatar(u,'mini')}
-            <i style="background:${active
-              ?'#56cc89':'#82858d'}"></i>
+            ${C.renderAvatar(profile,'mini')}
+            <i class="${active?'online':''}"></i>
           </div>
 
           <div class="md-info">
             <strong>${esc(u.name)}
-              ${me?' <small>(Lu)</small>':''}
+              ${me?'<em>You</em>':''}
             </strong>
 
             <small>${u.username
               ?'@'+esc(u.username)
               :esc(u.memberNo)}</small>
 
-            <small style="color:${active
-              ?'#73d79b':'var(--mut)'}">
-              ${active?'Online OS':'Offline OS'}
-            </small>
+            <span class="md-status ${active?'active':''}">
+              ${active?'Online':'Offline'}
+            </span>
           </div>
-        </div>
 
-        <div class="md-meta">
-          <span>${u.absenToday?'✓ Sudah absen':'Belum absen'}</span>
-          <span>🔥 ${u.streak} hari</span>
-        </div>
+          <span class="md-streak">
+            <svg viewBox="0 0 24 24" width="15" height="15"
+              fill="none" stroke="currentColor"
+              stroke-width="1.7" stroke-linejoin="round">
+              <path d="M12 2c2 5 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 2 4 3 4 2-4 0-7 0-10Z"/>
+            </svg>
+            ${Math.max(0,Number(u.streak)||0)}
+          </span>
 
-        ${u.presence?`
-          <div class="md-mood">
-            Mood: ${esc(u.presence)}
-          </div>`:''}
+          <span class="md-chevron">›</span>
+        </button>
+
+        <div class="md-details">
+          <span class="md-attendance ${attended?'done':''}">
+            ${attended?'Sudah absen':'Belum absen'}
+          </span>
+          ${u.presence?`
+            <span class="md-mood">
+              ${esc(u.presence)}
+            </span>`:''}
+        </div>
 
         ${!me?`
           <div class="md-actions">
-            <button class="pill" data-act="wg-view"
-              data-uid="${esc(u.id)}">Profil</button>
-
-            <button class="pill" data-act="wg-sapa"
+            <button type="button"
+              data-act="wg-sapa"
               data-uid="${esc(u.id)}"
               data-name="${esc(u.name)}">Sapa</button>
 
             ${u.username?`
-              <button class="pill"
+              <button type="button"
                 data-act="wg-spark-invite"
-                data-usn="${esc(u.username)}">🔥 Spark</button>
+                data-usn="${esc(u.username)}">Spark</button>
             `:''}
           </div>`:''}
-
+      </article>`;
+    }).join('')||`
+      <div class="md-empty">
+        <strong>Member tidak ditemukan</strong>
+        <p>Coba kata kunci atau filter lain.</p>
       </div>`;
-    }).join('')||'<p style="padding:14px">Member tidak ditemukan.</p>';
   }
 
   function redraw(){
@@ -217,66 +232,35 @@
 
     return `<section data-member-directory>
 
-      <style>
-        .md-stats{
-          display:grid;
-          grid-template-columns:repeat(3,minmax(0,1fr));
-          gap:7px;margin:12px 0;
-        }
-        .md-stats>div{
-          background:#8881;
-          padding:12px 7px;border-radius:12px;
-          text-align:center;
-        }
-        .md-stats b{display:block;font-size:23px}
-        .md-stats small{font-size:10px}
-        .md-filters{
-          display:flex;gap:6px;
-          overflow:auto;margin:10px 0;
-        }
-        .md-filters button{
-          flex-shrink:0;white-space:nowrap;
-        }
-        .md-card{
-          padding:13px;margin:8px 0;
-          background:#8881;border-radius:14px;
-        }
-        .md-profile{
-          display:flex;gap:12px;
-          align-items:center;cursor:pointer;
-        }
-        .md-avatar{position:relative;flex-shrink:0}
-        .md-avatar i{
-          position:absolute;right:0;bottom:0;
-          width:10px;height:10px;border-radius:50%;
-          border:2px solid #23272e;
-        }
-        .md-info{min-width:0}
-        .md-info strong,.md-info small{
-          display:block;overflow:hidden;
-          text-overflow:ellipsis;
-        }
-        .md-meta,.md-actions{
-          display:flex;gap:8px;flex-wrap:wrap;
-          margin-top:10px;font-size:11px;
-        }
-        .md-mood{
-          margin-top:7px;font-size:12px;
-          opacity:.75;
-        }
-      </style>
 
-      <div style="display:flex;align-items:center;
-        justify-content:space-between">
 
-        <h3>Member Directory</h3>
-        <button class="pill" data-md-refresh>Refresh</button>
-      </div>
+      <header class="md-header">
+        <div>
+          <small>THE COMMUNITY</small>
+          <h3>Warga Punkshit</h3>
+          <p>Temukan teman di tongkrongan.</p>
+        </div>
+
+        <button type="button"
+          class="md-refresh"
+          data-md-refresh
+          aria-label="Refresh direktori">
+          <svg width="19" height="19"
+            viewBox="0 0 24 24"
+            fill="none" stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 7v5h-5M4 17v-5h5"/>
+            <path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/>
+          </svg>
+        </button>
+      </header>
 
       <div class="md-stats">
         <div>
           <b data-md-total>${D.loaded?D.items.length:'—'}</b>
-          <small>Total Member</small>
+          <small>Member</small>
         </div>
         <div>
           <b data-md-online>${D.loaded
@@ -290,7 +274,7 @@
         </div>
       </div>
 
-      <input data-md-search
+      <input type="search" aria-label="Cari member" data-md-search
         placeholder="Cari nama atau username..."
         value="${esc(query)}">
 
@@ -301,7 +285,7 @@
         `).join('')}
       </div>
 
-      <select data-md-sort>
+      <select aria-label="Urutan member" data-md-sort>
         <option value="online"
           ${sorting==='online'?'selected':''}>Online dahulu</option>
 
@@ -354,7 +338,6 @@
     identity();
 
     if(!owner || document.hidden)return;
-    load();
     if(S.curApp!=='warga')return;
 
     const next=JSON.stringify([...live()].sort());
