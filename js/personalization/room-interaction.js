@@ -88,8 +88,8 @@
 
     if(old)cancelAnimationFrame(old.frame);
 
-    P.motion?.reset(actor);
     P.roomActivities?.clear(actor,stage);
+    P.motion?.reset(actor);
 
     if(options.message){
       P.roomActivities?.say(stage,options.message);

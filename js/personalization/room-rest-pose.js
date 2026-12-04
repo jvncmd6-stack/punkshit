@@ -117,49 +117,60 @@
     }
 
     const state=prepare(actor);
-
     if(!state)return false;
 
-    const {living,avatar}=state;
-    const parent=living.parentElement;
-    const bed=furniture.querySelector('svg');
+    const A=P.roomPoseAnchor;
 
-    if(!bed){
+    const rig=A.geometry(actor,furniture);
+
+    if(!rig){
       clear(actor);
       return false;
     }
 
-    // Original V5 isometric mattress coordinates.
-    // Head rests on the pillow; feet remain on the bed.
-    const head=point(avatar,parent,48,29);
-    const feet=point(avatar,parent,48,124);
+    const {
+      layer,avatar,parent,art,spec
+    }=rig;
 
-    const pillow=point(bed,parent,60,76);
-    const footEnd=point(bed,parent,101,99);
+    // Disable idle transforms before measuring.
+    actor.dataset.roomPose='sleeping';
+
+    const head=A.convert(
+      avatar,parent,48,29
+    );
+
+    const feet=A.convert(
+      avatar,parent,48,124
+    );
+
+    const pillow=A.convert(
+      art,parent,...spec.head
+    );
+
+    const footEnd=A.convert(
+      art,parent,...spec.feet
+    );
 
     if(!head||!feet||!pillow||!footEnd){
       clear(actor);
       return false;
     }
 
-    const pose=fit(head,feet,pillow,footEnd);
+    const transform=A.fit(
+      head,feet,pillow,footEnd
+    );
 
-    if(!pose){
+    if(!transform){
       clear(actor);
       return false;
     }
 
-    const {scale,angle}=pose;
-
+    // Apply positioning to a dedicated outer layer.
     save(
-      state,living,'transform',
-      `translate(${pillow.x} ${pillow.y}) `+
-      `rotate(${angle}) `+
-      `scale(${scale}) `+
-      `translate(${-head.x} ${-head.y})`
+      state,layer,'transform',
+      A.serialize(transform)
     );
 
-    // Relax the arms alongside the body.
     for(const arm of avatar.querySelectorAll(
       '[data-motion-arm]'
     )){
@@ -171,14 +182,11 @@
       );
     }
 
-    // Hide standing contact shadow.
     for(const shadow of parent.querySelectorAll(
       ':scope > ellipse'
     )){
       save(state,shadow,'opacity','0');
     }
-
-    actor.dataset.roomPose='sleeping';
 
     furniture.after(actor);
 

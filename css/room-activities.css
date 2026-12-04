@@ -153,3 +153,47 @@
     animation:none!important;
   }
 }
+
+/* Position and animation are independent layers. */
+
+.ps-p-shell
+[data-room-pose]
+[data-room-pose-carrier] {
+  animation:none!important;
+  transition:none!important;
+}
+
+.ps-p-shell
+[data-room-pose]
+[data-living-avatar] {
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+
+.ps-p-shell
+[data-room-pose="sleeping"]
+[data-avatar-part="upper-body"],
+
+.ps-p-shell
+[data-room-pose="seated"]
+[data-avatar-part="upper-body"] {
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+
+.ps-p-shell
+[data-room-pose]
+[data-motion-arm],
+
+.ps-p-shell
+[data-room-pose]
+[data-motion-leg],
+
+.ps-p-shell
+[data-room-pose]
+[data-motion-shoe] {
+  animation:none!important;
+  transition:none!important;
+}
