@@ -1,0 +1,77 @@
+.smart-markas {
+  margin: 20px 0 16px;
+}
+
+.sm-heading {
+  margin: 0 0 12px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.3px;
+}
+
+.sm-section {
+  border-radius: 16px;
+  background: rgba(128,128,128,.09);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.sm-section > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  min-height: 48px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sm-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sm-label {
+  display: grid;
+  gap: 4px;
+}
+
+.sm-label strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sm-label small {
+  font-size: 12px;
+  opacity: .65;
+}
+
+.sm-arrow {
+  display: flex;
+  align-items: center;
+  opacity: .65;
+  transition: transform .2s ease;
+}
+
+.sm-section[open] .sm-arrow {
+  transform: rotate(90deg);
+}
+
+.sm-content {
+  padding: 0 10px 10px;
+}
+
+.sm-content > .grp {
+  margin: 8px 0 !important;
+}
+
+.sm-content > .grp:last-child {
+  margin-bottom: 0 !important;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .sm-arrow {
+    transition: none;
+  }
+}
