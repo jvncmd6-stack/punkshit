@@ -161,7 +161,7 @@
 
         <small class="ps-p-note">
           ${build?'Grid snapping aktif':
-            'Preview kamar lu'}
+            'Tap lantai untuk berjalan · Tap furnitur untuk melihat nama'}
         </small>
 
         <div ${build?'':'hidden'}>

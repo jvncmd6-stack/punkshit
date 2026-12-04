@@ -156,7 +156,36 @@
       }else{
         group.appendChild(graphic);
       }
-      svg.appendChild(group);
+      const itemId=layer.getAttribute('data-room-item');
+
+      if(itemId){
+        const item=room.items.find(i=>i.id===itemId);
+
+        if(item){
+          const geo=P.roomGeometry(item);
+
+          group.setAttribute('data-room-object',item.type);
+
+          if(!geo.wall && geo.fw && geo.fd){
+            group.setAttribute(
+              'data-room-block',
+              [geo.x,geo.y,geo.fw,geo.fd].join(',')
+            );
+          }
+        }
+
+        svg.appendChild(group);
+
+      }else{
+        const actor=node('g',{
+          'data-room-actor':'1',
+          'data-origin-x':x+w/2,
+          'data-origin-y':y+h
+        });
+
+        actor.appendChild(group);
+        svg.appendChild(actor);
+      }
     }
 
     if(room.lighting==='night'){
@@ -233,6 +262,8 @@
 
     svg.style.cssText=
       'display:block;width:100%;height:100%';
+
+    svg.setAttribute('data-interactive-room','1');
 
     stage.replaceChildren(svg);
 
