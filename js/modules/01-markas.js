@@ -53,14 +53,7 @@
     var rk = C.rankInfo(u.streak || 0);
     var done = Boolean(u.absenToday);
     var curMood = u.presence || '☕ Nongki Santai';
-    var hasShield = Number(u.streakShield || u.streak_shield || 0) > 0;
     var onlineList = S.liveOnlineUsers || [];
-
-    var totalOnlineCred = onlineList.reduce(function (acc, w) {
-      return acc + (Number(w.cred) || 0);
-    }, Number(u.cred) || 0);
-    var collectiveTarget = Math.max(500, Math.ceil((totalOnlineCred + 120) / 500) * 500);
-    var pct = Math.min(100, Math.round((totalOnlineCred / collectiveTarget) * 100));
 
     var onlineStrip = '';
     if (onlineList.length) {
@@ -123,16 +116,15 @@
             '</div>'
           );
         }).join('')
-      : '<div class="rw"><small>Belum ada kabar di kategori ini cuy. Yuk bikin keramaian di markas!</small></div>';
+      : '<div class="rw"><small>Belum ada aktivitas di kategori ini.</small></div>';
 
     return (
-      '<div class="grp" style="margin-bottom:14px;background:radial-gradient(circle at 90% 10%,rgba(56,189,248,.22),transparent 55%),linear-gradient(145deg,#132240,#0b1222);border:1px solid rgba(96,165,250,.28)">' +
-        '<div style="padding:14px">' +
-          '<div class="rw" style="padding:0;border:none">' +
+      '<div class="grp mk-community-card">' +
+        '<div class="mk-community-content">' +
+          '<div class="mk-community-heading">' +
             '<div>' +
-              '<small style="color:#4ade80;font-weight:800;letter-spacing:.06em">● MARKAS LIVE</small>' +
-              '<div style="font-size:18px;font-weight:800;margin-top:2px">Halo, ' + C.esc(u.name || 'Warga') + '! 👋</div>' +
-              '<small style="color:#cbd5e1">' + C.esc(rk.title) + ' · ' + C.esc(curMood) + '</small>' +
+              '<b>Status aktivitas</b>' +
+              '<small>Pilih aktivitas lu sekarang.</small>' +
             '</div>' +
             C.renderAvatar(u, 'mini') +
           '</div>' +
@@ -151,44 +143,13 @@
         '</div>' +
       '</div>' +
 
-      '<div class="gg" style="margin-bottom:14px">' +
-        '<div class="gc" style="align-items:flex-start;padding:12px 14px;cursor:pointer" data-act="app" data-id="kas">' +
-          '<small>SALDO PSC</small><b style="font-size:20px;color:var(--yel)">' + (u.psc || 0) + '</b>' +
-        '</div>' +
-        '<div class="gc" style="align-items:flex-start;padding:12px 14px">' +
-          '<small>STREAK AKTIF</small><b style="font-size:20px">' + (u.streak || 0) + ' Hari ' + (hasShield ? '🛡️' : '') + '</b>' +
-        '</div>' +
-        '<div class="gc" style="align-items:flex-start;padding:12px 14px;cursor:pointer" data-act="app" data-id="misi">' +
-          '<small>STREET CRED</small><b style="font-size:20px;color:#8FC7FF">' + (u.cred || 0) + '</b>' +
-        '</div>' +
-        '<div class="gc" style="align-items:flex-start;padding:12px 14px;cursor:pointer" data-act="app" data-id="warga">' +
-          '<small>WARGA HIDUP</small><b style="font-size:20px;color:#34C759">' + (onlineList.length || 1) + '</b>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="grp" style="margin-bottom:14px;padding:12px 14px">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-          '<b style="font-size:13px">🤝 Soliditas Satu Markas</b>' +
-          '<span style="font-size:11.5px;font-weight:700;color:#38BDF8">' + totalOnlineCred + ' / ' + collectiveTarget + ' Cred</span>' +
-        '</div>' +
-        '<div style="height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden">' +
-          '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#176BFF,#38BDF8,#34C759);border-radius:999px;transition:width .4s ease"></div>' +
-        '</div>' +
-        '<small style="display:block;margin-top:6px;color:#94a3b8">Satu tongkrongan satu barisan—kumpulin Street Cred barengan buat naikin pamor markas!</small>' +
-      '</div>' +
-
-      '<h3 class="gh">PINTASAN CEPAT</h3>' +
-      '<div class="chips" style="margin-bottom:14px">' +
-        '<button class="chip" data-act="app" data-id="lapakwarga">🏪 Lapak Warga</button>' +
-        '<button class="chip" data-act="app" data-id="lapak">🛍️ Lapak Rongsok</button>' +
-        '<button class="chip" data-act="app" data-id="museum">🏛️ Museum</button>' +
-        '<button class="chip" data-act="app" data-id="arena">🎮 Arena Gabut</button>' +
-        '<button class="chip" data-act="app" data-id="spark">🔥 Spark Buddies</button>' +
-        '<a class="chip" href="' + C.esc(CFG.GROUP_URL) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">💬 Grup Tele</a>' +
+      '<div class="mk-community-link">' +
+        '<button class="chip" data-act="app" data-id="warga">Direktori member</button>' +
+        '<a class="chip" href="' + C.esc(CFG.GROUP_URL) + '" target="_blank" rel="noopener">Grup Telegram</a>' +
       '</div>' +
 
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
-        '<h3 class="gh" style="margin:0">KABAR TONGKRONGAN</h3>' +
+        '<h3 class="gh" style="margin:0">Kabar tongkrongan</h3>' +
         '<button class="pill" style="font-size:11px" data-act="mk-refresh-feed">🔄 Segarkan</button>' +
       '</div>' +
       '<div class="chips" style="margin-bottom:10px">' +

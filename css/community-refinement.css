@@ -1,0 +1,120 @@
+/* Community-focused layout */
+
+#ph .mk-community-card {
+  margin-bottom:16px;
+  background:var(--surface-card);
+  border:0;
+  box-shadow:none;
+}
+
+#ph .mk-community-content {
+  padding:14px;
+}
+
+#ph .mk-community-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+#ph .mk-community-heading b {
+  display:block;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.3;
+}
+
+#ph .mk-community-heading small {
+  display:block;
+  margin-top:5px;
+  font-size:12px;
+  color:var(--mut);
+}
+
+#ph .mk-community-content .pill {
+  min-height:36px;
+}
+
+#ph .mk-community-link {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:16px 0 24px;
+}
+
+#ph .mk-community-link .chip {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  min-height:44px;
+  text-align:center;
+  padding:10px;
+  border-radius:12px;
+  font-size:12px;
+}
+
+#ph .sa-brand h2 {
+  font-size:22px;
+  margin-bottom:6px;
+}
+
+#ph .sa-brand .sa-tagline {
+  margin-top:12px;
+}
+
+#ph .sa-storefront + button[data-open-store-customizer] {
+  width:100%;
+  margin:12px 0 22px;
+}
+
+#ph .sa-public-store {
+  padding:0;
+  background:transparent;
+}
+
+#ph .sa-public-store > .mv-section,
+#ph .sa-public-store > .sa-notes {
+  padding-inline:2px;
+}
+
+#ph .sa-notes {
+  margin-top:24px;
+}
+
+#ph .mv-stats {
+  margin-bottom:20px;
+}
+
+#ph .mv-section-head {
+  gap:10px;
+  align-items:center;
+  margin-top:24px;
+}
+
+#ph .mv-section-head h3 {
+  margin:0;
+}
+
+#ph .mv-section-head .mv-button {
+  flex-shrink:0;
+}
+
+#ph .mv-store-copy strong {
+  line-height:1.35;
+}
+
+#ph .mv-store-copy p {
+  overflow-wrap:anywhere;
+}
+
+@media(max-width:350px){
+  #ph .mk-community-link {
+    gap:8px;
+  }
+
+  #ph .mk-community-link .chip {
+    font-size:11px;
+  }
+}

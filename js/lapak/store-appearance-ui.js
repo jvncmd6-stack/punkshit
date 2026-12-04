@@ -49,11 +49,29 @@
     </div>`;
   }
 
+  function storeAccent(store){
+    const themes={
+      street:'#425f77',
+      minimal:'#818890',
+      vintage:'#967559',
+      pastel:'#ac829c',
+      industrial:'#5b636a'
+    };
+
+    const a=store.appearance||{};
+
+    return color(
+      Number(a.revision)>0
+        ?a.accent
+        :(themes[store.theme]||themes.street)
+    );
+  }
+
   function cover(store,compact=false){
     const a=store.appearance||{};
 
     return `<div class="sa-cover ${compact?'compact':''}"
-      style="--sa-accent:${color(a.accent)}">
+      style="--sa-accent:${storeAccent(store)}">
 
       ${image(a.cover,'sa-cover-image',
         'object-position:'+position(a.coverX)+'% '+
@@ -67,7 +85,7 @@
     const a=store.appearance||{};
 
     return `<section class="sa-storefront"
-      style="--sa-accent:${color(a.accent)}">
+      style="--sa-accent:${storeAccent(store)}">
 
       ${cover(store)}
 

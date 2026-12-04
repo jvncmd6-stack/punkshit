@@ -124,6 +124,12 @@
     const token=++request;
     const account=owner;
 
+    if(page!==next ||
+       (next==='store'&&value&&value!==selectedStore)){
+      const sc=document.getElementById('sc');
+      if(sc)sc.scrollTop=0;
+    }
+
     page=next;
 
     if(next==='store')selectedStore=value||selectedStore;
@@ -144,8 +150,8 @@
         await discover();
 
         html=next==='explore'?explore():`
-          ${heading('All stores','Independent creators')}
-          ${button('Back to Explore','explore')}
+          ${heading('Semua toko')}
+          ${button('Kembali','explore')}
           <div class="mv-store-grid">
             ${data.stores.map(s=>U.store(s)).join('')}
           </div>`;
@@ -163,7 +169,7 @@
         const colors=U.themes[store.theme]||U.themes.street;
 
         html=`
-          ${button('Back to Explore','explore')}
+          ${button('Kembali','explore')}
 
           <div class="sa-public-store">
             ${window.PunkStoreAppearance.background(store)}
@@ -202,7 +208,7 @@
         remember(result.items);
         saved=new Set(result.items.map(i=>String(i.id)));
 
-        html=heading('Saved.','Koleksi yang lu suka.')+
+        html=heading('Wishlist')+
           U.grid(result.items,saved);
 
       }else if(next==='mine'){
@@ -214,15 +220,15 @@
         remember(result.items);
 
         html=`
-          ${heading('Seller Studio','Build your own brand.')}
+          ${heading('Kelola toko')}
 
           <div class="mv-stats">
             <div>
-              <small>Total orders</small>
+              <small>Total pesanan</small>
               <strong>${U.price(result.stats.orders)}</strong>
             </div>
             <div>
-              <small>Estimated net</small>
+              <small>Pendapatan bersih</small>
               <strong>${U.price(result.stats.net)}
                 <small>PSC</small>
               </strong>
@@ -237,7 +243,7 @@
           </button>
 
           <form class="mv-form" data-mv-store-form>
-            <h3>Store identity</h3>
+            <h3>Identitas toko</h3>
 
             <label>Nama toko
               <input name="name" required minlength="3"
@@ -249,7 +255,7 @@
                 esc(store.bio)}</textarea>
             </label>
 
-            <label>Store theme
+            <label>Tema toko
               <select name="theme">
                 ${result.themes.map(t=>`
                   <option value="${esc(t)}"
@@ -261,29 +267,29 @@
             </label>
 
             <button class="mv-button primary" type="submit">
-              Save store
+              Simpan identitas
             </button>
           </form>
 
           <div class="mv-section-head">
-            <h3>My products</h3>
-            ${button('Add product','add-product')}
+            <h3>Produk saya</h3>
+            ${button('Tambah produk','add-product')}
           </div>
 
           ${U.grid(result.items,saved)}
 
-          ${button('Manage existing listings','legacy')}`;
+          ${button('Kelola produk','legacy')}`;
 
       }else if(next==='orders'){
         html=`
-          ${heading('Orders','Riwayat transaksi Lapak Warga.')}
+          ${heading('Pesanan')}
 
           <div class="mv-empty">
             ${U.icon('bag',32)}
             <strong>Order management</strong>
             <p>Lihat transaksi dan pesanan melalui
               panel transaksi yang sudah tersedia.</p>
-            ${button('Open order management','legacy')}
+            ${button('Lihat transaksi','legacy')}
           </div>`;
       }
 
@@ -477,7 +483,7 @@
 
       loadedAt=0;
       await load('mine');
-      notice('Store identity updated.');
+      notice('Identitas toko updated.');
     }catch(err){
       notice(err.message);
     }finally{
