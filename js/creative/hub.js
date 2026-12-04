@@ -5,6 +5,12 @@
 
   const tools=[
     {
+      id:'content',
+      name:'Content Creator',
+      desc:'Magazine, moodboard & premium templates',
+      icon:'card'
+    },
+    {
       id:'photo',
       name:'Photobooth',
       desc:'Solo, custom duo & photostrip',
@@ -132,7 +138,10 @@
 
       close();
 
-      if(id==='photo')P.openCreativeStudio();
+      if(id==='content'){
+        window.PunkContentCreator.open();
+      }
+      else if(id==='photo')P.openCreativeStudio();
       else if(id==='duo')P.openSocialStudio();
       else if(id==='profile'||id==='room'){
         window.PunkCardEditor.open(id);
