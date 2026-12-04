@@ -134,7 +134,7 @@
     installStyle();
 
     const shell=document.createElement('div');
-    shell.className='ps-p-shell';
+    shell.className='ps-p-shell living-studio-shell';
     workspace=shell;
 
     const oldOverflow=document.body.style.overflow;
@@ -164,10 +164,10 @@
     shell.innerHTML=`
       <div class="ps-p-content">
         <div class="ps-p-header">
-          <h2>Personal Studio 4.0</h2>
-          <button type="button" data-studio-close>Close</button>
+          <h2>Personal Studio</h2>
+          <button type="button" data-studio-close>Tutup</button>
         </div>
-        <p data-studio-status>Loading studio...</p>
+        <p data-studio-status>Memuat studio...</p>
       </div>`;
 
     shell.onclick=e=>{
@@ -203,7 +203,7 @@
 
     function changed(){
       dirty=true;
-      status('Unsaved changes');
+      status('Belum disimpan');
     }
 
     function render(){
@@ -214,9 +214,9 @@
               <small style="color:#bdd96a">
                 PUNKSHIT.OS
               </small>
-              <h2>Personal Studio 4.0</h2>
+              <h2>Personal Studio</h2>
             </div>
-            <button type="button" data-studio-close>Close</button>
+            <button type="button" data-studio-close>Tutup</button>
           </div>
 
           <div class="ps-p-actions">
@@ -232,17 +232,17 @@
 
           <button type="button" data-studio-tools
             style="width:100%;margin-bottom:10px">
-            Studio Shop & Presets
+            Koleksi & alat studio
           </button>
           <div data-studio-body></div>
           <div data-studio-extras></div>
 
           <div class="ps-p-footer">
             <span data-save-status>
-              ${dirty?'Unsaved changes':'Ready'}
+              ${dirty?'Belum disimpan':'Tersimpan'}
             </span>
             <button type="button" data-studio-reset>Reset</button>
-            <button type="button" data-studio-save>Save</button>
+            <button type="button" data-studio-save>Simpan</button>
           </div>
         </div>`;
 
@@ -299,7 +299,7 @@
       }
 
       if(t.closest('[data-studio-save]')){
-        if(!dirty)return status('Already saved');
+        if(!dirty)return status('Sudah tersimpan');
 
         busy=true;
 
@@ -308,7 +308,7 @@
 
         button.disabled=true;
         body.inert=true;
-        status('Saving...');
+        status('Menyimpan...');
 
         try{
           const result=await API.post(
@@ -328,7 +328,7 @@
 
           dirty=false;
           render();
-          status('Saved successfully');
+          status('Tersimpan');
 
           document.dispatchEvent(new CustomEvent(
             'punk-personalization-saved'

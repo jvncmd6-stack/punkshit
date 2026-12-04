@@ -3,107 +3,14 @@
   var API = window.PunkAPI;
   var S = C.S;
 
-  var spCache = {};
-
-  var CRED_RANKS = [
-    { minCred: 600, title: 'Sesepuh Akut',    badge: '👑' },
-    { minCred: 350, title: 'Pentolan Markas', badge: '🔥' },
-    { minCred: 200, title: 'Biang Rame',      badge: '⚡' },
-    { minCred: 100, title: 'Anak Nongkrong',  badge: '🎸' },
-    { minCred: 50,  title: 'Warga Tetap',     badge: '🧢' },
-    { minCred: 20,  title: 'Baru Kenal',      badge: '🥤' },
-    { minCred: 0,   title: 'Anak Nyasar',     badge: '🛹' }
-  ];
-
-  var ALL_TITLES = [
-    { id: 'sider',        name: 'Sider Abadi' },
-    { id: 'yapping',      name: 'Tukang Yapping' },
-    { id: 'beban',        name: 'Beban Grup' },
-    { id: 'admin',        name: 'Admin Jalur Belakang' },
-    { id: 'spill',        name: 'Spill Master' },
-    { id: 'kalong',       name: 'Raja Jam Kalong' },
-    { id: 'fomo',         name: 'Korban FOMO' },
-    { id: 'sepuh',        name: 'Sepuh Turun Gunung' },
-    { id: 'donatur',      name: 'Donatur Tanpa Syarat' },
-    { id: 'first_fire',   name: 'Bestie Jalur Api' },
-    { id: 'cctv',         name: 'CCTV Grup' },
-    { id: 'kang_goreng',  name: 'Kang Goreng' },
-    { id: 'mak_comblang', name: 'Mak Comblang' },
-    { id: 'gak_napak',    name: 'Gak Napak Tanah' }
-  ];
+  var profileRequest = 0;
 
   function resolvePublicTitle(u) {
-    var cred = Number(u && u.cred) || 0;
-    var rank = CRED_RANKS[CRED_RANKS.length - 1];
-    for (var i = 0; i < CRED_RANKS.length; i++) {
-      if (cred >= CRED_RANKS[i].minCred) {
-        rank = CRED_RANKS[i];
-        break;
-      }
-    }
-    var activeId = (u && (u.activeTitleId || u.active_title)) || '';
-    var found = activeId ? ALL_TITLES.find(function (t) { return t.id === activeId; }) : null;
-    var label = found ? found.name : rank.title;
-    return {
-      badge: rank.badge,
-      title: label,
-      display: rank.badge + ' ' + label
-    };
+    return window.PunkIDMod.resolveProfileTitle(u);
   }
 
-  function cleanSpotify(raw) {
-    var s = String(raw || '').trim();
-    if (!s) return '';
-    return s.replace(/open\.spotify\.com\/intl-[a-zA-Z-]+\//i, 'open.spotify.com/');
-  }
-
-  function renderPublicSpotify(rawUrl) {
-    var url = cleanSpotify(rawUrl);
-    if (!url) return '';
-    var key = 'psk_sp_card_v2_' + url;
-    var cached = spCache[url];
-    if (!cached) {
-      try {
-        var saved = localStorage.getItem(key);
-        if (saved) { cached = JSON.parse(saved); spCache[url] = cached; }
-      } catch (e) {}
-    }
-
-    if (!cached) {
-      fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(url))
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || !d.title) return;
-          var meta = { title: d.title, artist: d.author_name || 'Spotify', cover: d.thumbnail_url || '' };
-          spCache[url] = meta;
-          try { localStorage.setItem(key, JSON.stringify(meta)); } catch (e) {}
-          var tEl = document.getElementById('pub-sp-title');
-          var aEl = document.getElementById('pub-sp-artist');
-          var cEl = document.getElementById('pub-sp-cover');
-          if (tEl) tEl.textContent = meta.title;
-          if (aEl) aEl.textContent = meta.artist;
-          if (cEl && meta.cover) { cEl.src = meta.cover; cEl.style.display = 'block'; }
-        }).catch(function () {});
-    }
-
-    var title = (cached && cached.title) ? cached.title : 'Memuat lagu...';
-    var artist = (cached && cached.artist) ? cached.artist : 'Spotify';
-    var cover = (cached && cached.cover) ? cached.cover : '';
-
-    return (
-      '<a href="' + C.esc(url) + '" target="_blank" rel="noopener noreferrer" ' +
-         'style="display:flex;align-items:center;gap:11px;margin-top:12px;padding:8px 12px 8px 8px;' +
-         'background:#232326;border:1px solid rgba(255,255,255,.08);border-radius:14px;text-decoration:none;color:#fff">' +
-        '<div style="width:48px;height:48px;border-radius:9px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#1DB954,#14532d)">' +
-          '<img id="pub-sp-cover" src="' + C.esc(cover) + '" style="width:100%;height:100%;object-fit:cover;' + (cover ? 'display:block' : 'display:none') + '">' +
-        '</div>' +
-        '<div style="flex:1;min-width:0;text-align:left">' +
-          '<div id="pub-sp-title" style="font-size:14px;font-weight:600;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(title) + '</div>' +
-          '<div id="pub-sp-artist" style="font-size:12px;color:#9a9aa1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(artist) + '</div>' +
-        '</div>' +
-        '<span style="color:#1DB954;font-weight:800;font-size:13px">▶</span>' +
-      '</a>'
-    );
+  function renderPublicSpotify(url) {
+    return window.PunkIDMod.renderSpotifyCard(url);
   }
 
   function renderPublicGifts(u) {
@@ -215,28 +122,38 @@
   window.openWargaProfile = async function (targetIdOrUsn) {
     if (!targetIdOrUsn) return;
     if (S.user && (String(S.user.id) === String(targetIdOrUsn) || (S.user.username && S.user.username.toLowerCase() === String(targetIdOrUsn).toLowerCase()))) {
-      S.curApp = 'gue';
-      C.refresh();
+      C.shut();
+      C.openApp('gue');
       return;
     }
 
-    C.sheet('<div style="padding:28px;text-align:center;color:var(--mut)">Memuat profil warga...</div>');
+    var request = ++profileRequest;
+    var owner = String(S.user?.id || '');
+
+    C.sheet('<div data-lp-request="' + request +
+      '" style="padding:28px;text-align:center;color:var(--mut)">Memuat profil warga...</div>');
+
+    function current() {
+      return request === profileRequest &&
+        owner === String(S.user?.id || '') &&
+        Boolean(document.querySelector(
+          '#sh.open [data-lp-request="' + request + '"]'
+        ));
+    }
 
     try {
       var res = await API.get('/api/users/profile/' + encodeURIComponent(targetIdOrUsn));
+      if (!current()) return;
       var u = res.user;
+      if (!u || !u.id) throw new Error('Profil tidak tersedia.');
       var rk = resolvePublicTitle(u);
       var bannerStyle = u.bannerUrl
         ? 'background-image:url(\'' + C.esc(API.assetUrl(u.bannerUrl)) + '\');background-size:cover;background-position:center'
         : 'background:radial-gradient(circle at 25% 20%,#8FC7FF,transparent 55%),linear-gradient(135deg,#176BFF,#0b2a6e)';
       var roleBadge = (u.role && u.role !== 'member') ? '<span class="role-tag">' + C.esc(u.role) + '</span>' : '';
 
-      var sparkBtn = u.username
-        ? '<button class="btn b2" style="margin:0" data-act="wg-spark-invite" data-usn="' + C.esc(u.username) + '">🔥 Spark</button>'
-        : '';
-
       C.sheet(
-        '<div class="pc" style="margin-bottom:12px;overflow:visible">' +
+        '<div class="pc lp-profile lp-public-profile" style="margin-bottom:12px;overflow:visible">' +
           '<div class="cv" style="' + bannerStyle + '"></div>' +
           '<div class="pb">' +
             '<div class="av-slot">' +
@@ -250,18 +167,20 @@
           '</div>' +
         '</div>' +
         renderPublicCard(u, res.itemCount) +
+        '<div class="lp-social-actions">' +
         '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Creator Portfolio</button>' +
         '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Connections</button>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+        '</div>' +
+        '<div class="lp-social-actions">' +
           '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">👋 Sapa</button>' +
-          sparkBtn +
           '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">💸 Transfer PSC</button>' +
           '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">🎁 Kirim Gift</button>' +
         '</div>'
       );
     } catch (err) {
+      if (!current()) return;
       C.sheet(
-        '<h2>Profil Tidak Ditemukan</h2>' +
+        '<h2>Profil tidak tersedia</h2>' +
         '<p class="sub">' + C.esc(err.message) + '</p>' +
         '<button class="btn b2" data-act="shut">TUTUP</button>'
       );

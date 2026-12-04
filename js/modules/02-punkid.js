@@ -208,7 +208,7 @@
       : '';
 
     return (
-      '<div class="pc" style="margin-bottom:18px;overflow:visible">' +
+      '<div class="pc lp-profile" style="margin-bottom:18px;overflow:visible">' +
         '<div class="cv" style="' + bannerStyle + '"></div>' +
         '<div class="pb">' +
           '<div class="av-slot">' +
@@ -218,11 +218,11 @@
           '<div class="hd">' + C.esc(u.memberNo || 'PSK-0001') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(tier.title) + '</div>' +
           (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
           (u.spotifyUrl && M.renderSpotifyCard ? M.renderSpotifyCard(u.spotifyUrl) : '') +
-          '<div class="pid-actions">' +
+          '<div class="pid-actions lp-primary-actions">' +
             '<button class="btn b2" data-act="pid-edit">Edit profil</button>' +
-            '<button class="btn b2" data-act="pid-titles-sheet">Label profil</button>' +
-            '<button class="btn b2" data-act="pid-copy-id">Salin ID</button>' +
-            '<button class="btn b2" data-act="pid-sync-tele">Sinkron foto</button>' +
+            '<button class="btn b2" data-lp-customize>Personalisasi</button>' +
+            '<button hidden data-act="pid-copy-id">Salin ID</button>' +
+            '<button hidden data-act="pid-sync-tele">Sinkron foto</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -249,6 +249,7 @@
       '<h3 class="gh">Kartu Punk ID</h3>' +
       renderPunkCard(u) +
 
+      '<details class="lp-collection"><summary>Desain & koleksi profil</summary>' +
       '<h3 class="gh">Desain kartu</h3>' +
       (skins.length
         ? '<div class="hs" style="margin-bottom:14px">' +
@@ -291,9 +292,21 @@
               return '<button data-act="pid-pin-gift" data-id="' + C.esc(it.id) + '" class="' + (active ? 'on' : '') + '">' + C.renderItemVisual(it, 58, false) + '<span>' + C.esc(it.name + qtyTag) + '</span>' + limitedTag(it) + '</button>';
             }).join('') +
           '</div>'
-        : '<div class="grp" style="margin-top:8px"><div class="rw"><small>Gudang gift masih kosong cuy. Beli di Lapak Rongsok atau tunggu kiriman warga lain!</small></div></div>')
+        : '<div class="grp" style="margin-top:8px"><div class="rw"><small>Gudang gift masih kosong cuy. Beli di Lapak Rongsok atau tunggu kiriman warga lain!</small></div></div>') + '</details>'
     );
   }
+
+  M.resolveProfileTitle = function(u) {
+    var rank = getRankByCred(u.cred);
+    var id = u.activeTitleId || u.active_title || '';
+    var item = SHOP_TITLES.concat(ACHIEVEMENT_TITLES)
+      .find(function(t){ return t.id === id; });
+    return {
+      badge: '',
+      title: item ? item.name : rank.title,
+      display: item ? item.name : rank.title
+    };
+  };
 
   C.Views.gue = renderGue;
   C.renderPunkCard = renderPunkCard;

@@ -149,6 +149,12 @@
       var bio = (document.getElementById('ed-bio').value || '').trim();
       var rawSp = (document.getElementById('ed-sp').value || '').trim();
       var sp = M.normalizeSpotifyUrl ? M.normalizeSpotifyUrl(rawSp) : rawSp;
+      if (rawSp && !sp) {
+        C.notify('Spotify', 'Link tidak valid',
+          'Gunakan link resmi track, album, playlist atau artist Spotify.');
+        return;
+      }
+
       var activeRing = document.querySelector('#ed-rings .chip.on');
       var ringStyle = activeRing ? Number(activeRing.getAttribute('data-idx')) : 0;
 

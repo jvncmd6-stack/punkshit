@@ -121,33 +121,40 @@
   function avatarCard(){
     sync();
 
-    if(!cache.profile && !cache.loading && !cache.error){
+    if(!cache.profile&&!cache.loading&&!cache.error){
       load();
     }
 
-    return `<section class="grp" style="
-      margin:12px 0;padding:12px;border-radius:18px">
+    return `<section class="lp-corner">
 
-      <small style="opacity:.65;letter-spacing:1px">
-        PERSONAL STYLE
-      </small>
-      <h3 style="margin:4px 0 12px">My Avatar</h3>
-
-      <div style="height:180px;border-radius:14px;
-        display:grid;place-items:center;
-        background:radial-gradient(
-          ellipse at center,#67716c,#333b42)">
-        <div style="width:120px;height:165px">
-          ${cache.profile?
-            P.renderAvatar(cache.profile.avatar):''}
+      <div class="lp-corner-head">
+        <div>
+          <h3>Personal Corner</h3>
+          <small>Ruang pribadi lu</small>
         </div>
+        <button type="button"
+          data-personal-studio="avatar">Atur avatar</button>
       </div>
 
-      <p style="font-size:11px;opacity:.65">
-        Your character, your own style.
-      </p>
+      <div class="lp-corner-scene">
+        ${cache.profile&&cache.catalog?
+          P.roomScene(
+            cache.profile.room,
+            cache.catalog,
+            cache.profile.avatar,
+            ''
+          ):
+          `<p class="lp-corner-status">
+            ${cache.error||'Memuat ruang pribadi...'}
+          </p>`}
+      </div>
 
-      ${button('Open Avatar Studio','avatar')}
+      <div class="lp-corner-footer">
+        <span>Avatar & ruangan</span>
+        <button type="button"
+          data-personal-studio="room">Atur ruangan</button>
+      </div>
+
     </section>`;
   }
 

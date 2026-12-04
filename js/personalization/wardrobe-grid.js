@@ -13,6 +13,27 @@
     identity:'Identitas'
   };
 
+  const ICONS={
+    looks:'M3 5h8v14H3zM13 5h8v6h-8zM13 13h8v6h-8z',
+    top:'M8 3L3 7l3 5 3-2v11h6V10l3 2 3-5-5-4-4 3z',
+    bottom:'M6 3h12l2 18h-7l-1-11-1 11H4z',
+    shoes:'M3 8h5l4 6 8 2v4H3z',
+    accessory:'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z',
+    hair:'M4 16V9a8 8 0 0116 0v7M4 10q7 2 12-6',
+    expression:'M12 2a10 10 0 100 20 10 10 0 000-20M7 10h1m8 0h1M8 15q4 4 8 0',
+    identity:'M12 3a4 4 0 100 8 4 4 0 000-8M4 21v-3q8-8 16 0v3z'
+  };
+
+  function categoryIcon(key){
+    return `<svg viewBox="0 0 24 24"
+      width="22" height="22" fill="none"
+      stroke="currentColor" stroke-width="1.5"
+      stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true">
+      <path d="${ICONS[key]||ICONS.identity}"/>
+    </svg>`;
+  }
+
   const COLORS={
     hair:'hairColor',
     top:'topColor',
@@ -32,7 +53,7 @@
   P.mountWardrobe=function(root,state,changed){
     const c=state.catalog;
 
-    let tab='top';
+    let tab='looks';
     let filter='all';
     let fitting=null;
 
@@ -251,7 +272,7 @@
 
             ${fitting?`
               <span class="wd2-try-badge">
-                Fitting Room
+                Pratinjau
               </span>`:''}
           </div>
 
@@ -272,7 +293,7 @@
 
             <button type="button"
               class="wd2-shuffle" data-wd-random>
-              Acak outfit
+              Acak gaya
             </button>
           </div>
 
@@ -298,8 +319,10 @@
               ([key,label])=>`
                 <button type="button"
                   data-wd-tab="${key}"
-                  data-active="${tab===key?1:0}">
-                  ${label}
+                  data-active="${tab===key?1:0}"
+                  aria-pressed="${tab===key}">
+                  ${categoryIcon(key)}
+                  <span>${label}</span>
                 </button>`
             ).join('')}
           </div>
