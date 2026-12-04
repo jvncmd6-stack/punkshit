@@ -266,7 +266,7 @@
           Buka ${esc(f.name)}
         </button>
         <button class="btn b2" data-lh-tour="${esc(id)}">
-          Panduan interaktif
+          Panduan langkah demi langkah
         </button>
         <button class="btn b2" data-lh-open="explore">
           Kembali ke Discovery

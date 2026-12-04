@@ -1,0 +1,384 @@
+.gx-panel {
+  position:absolute;
+  inset:0;
+  z-index:100050;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  background:var(--os-app-bg,#101722);
+  color:var(--ink,#fff);
+  font-family:var(--font-ui);
+  padding:calc(14px + var(--safe-top,0px))
+    18px calc(30px + var(--safe-bottom,0px));
+  box-sizing:border-box;
+  scrollbar-width:none;
+  animation:gx-enter .22s var(--ease) both;
+}
+
+.gx-panel::-webkit-scrollbar {
+  display:none;
+}
+
+.gx-panel * {
+  box-sizing:border-box;
+}
+
+.gx-nav {
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 0 14px;
+}
+
+.gx-nav>span,.gx-kicker {
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.12em;
+  color:var(--os-accent-txt);
+}
+
+.gx-nav button,.gx-context {
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:50%;
+  background:var(--surface-raised);
+  color:var(--ink);
+  font:inherit;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.gx-content {
+  max-width:540px;
+  margin:auto;
+}
+
+.gx-content h1 {
+  font-size:32px;
+  font-weight:650;
+  line-height:1.14;
+  letter-spacing:-1.1px;
+  margin:10px 0 15px;
+}
+
+.gx-content h3 {
+  font-size:17px;
+  font-weight:600;
+  margin:24px 0 12px;
+}
+
+.gx-content p {
+  color:var(--text-secondary);
+  line-height:1.6;
+  font-size:14px;
+  margin:8px 0;
+}
+
+.gx-raka {
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:16px;
+  background:var(--surface-card);
+  border-radius:20px;
+  margin:16px 0 20px;
+}
+
+.gx-raka-mark {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  flex:none;
+  border-radius:14px;
+  background:linear-gradient(140deg,#b5a084,#685b4b);
+  color:#fff;
+  font:22px Georgia,serif;
+}
+
+.gx-raka small {
+  font-size:10px;
+  color:#d9c4a4;
+  font-weight:600;
+  letter-spacing:.09em;
+}
+
+.gx-raka p {
+  margin:5px 0 0;
+  font-size:13px;
+}
+
+.gx-content input[type="search"] {
+  width:100%;
+  font-size:16px;
+  min-height:46px;
+  border-radius:14px;
+  background:var(--surface-raised);
+  border:0;
+  padding:12px 14px;
+}
+
+.gx-guide,.gx-topic {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  color:var(--ink);
+  text-align:left;
+  font:inherit;
+  border:0;
+  background:transparent;
+  padding:13px 0;
+  min-height:70px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.gx-guide>.ic {
+  width:44px;
+  height:44px;
+  flex:none;
+  border-radius:14px;
+}
+
+.gx-guide>.ic svg {
+  width:23px;
+  height:23px;
+}
+
+.gx-guide>span:not(.gx-task-state),
+.gx-topic>span {
+  flex:1;
+  min-width:0;
+  display:grid;
+  gap:5px;
+}
+
+.gx-guide strong,.gx-topic strong {
+  font-size:15px;
+  font-weight:600;
+}
+
+.gx-guide small,.gx-topic small {
+  color:var(--mut);
+  font-size:12px;
+  line-height:1.45;
+}
+
+.gx-guide em {
+  color:#8ad3b1;
+  font-size:11px;
+  font-style:normal;
+}
+
+.gx-guide>svg,.gx-topic>svg {
+  flex:none;
+  color:var(--mut);
+}
+
+.gx-button {
+  display:block;
+  width:100%;
+  min-height:46px;
+  background:var(--surface-raised);
+  color:var(--ink);
+  border:0;
+  border-radius:13px;
+  padding:12px 15px;
+  font:inherit;
+  font-size:14px;
+  font-weight:500;
+  margin:9px 0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.gx-button.primary {
+  color:#17212e;
+  background:var(--gblue,#b7d2ed);
+  font-weight:650;
+}
+
+.gx-button:active,.gx-topic:active,
+.gx-guide:active {
+  opacity:.78;
+}
+
+.gx-guide-heading {
+  margin:22px 0;
+}
+
+.gx-guide-heading>.ic {
+  width:60px;
+  height:60px;
+  margin-bottom:16px;
+}
+
+.gx-topics {
+  background:var(--surface-card);
+  padding:3px 16px;
+  border-radius:19px;
+  margin:20px 0;
+}
+
+.gx-progress-label {
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  color:var(--mut);
+  margin:24px 0 8px;
+}
+
+.gx-progress {
+  height:6px;
+  overflow:hidden;
+  border-radius:999px;
+  background:var(--surface-raised);
+}
+
+.gx-progress i {
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:var(--gblue);
+  transition:width .2s ease;
+}
+
+.gx-step {
+  padding:22px;
+  border-radius:24px;
+  background:var(--surface-card);
+  margin:20px 0;
+}
+
+.gx-step>span {
+  font-size:36px;
+  font-weight:300;
+  color:var(--gblue);
+}
+
+.gx-step p {
+  color:var(--ink);
+  font-size:18px;
+  font-weight:500;
+}
+
+.gx-tip {
+  padding:16px;
+  background:var(--surface-card);
+  border-radius:17px;
+  margin:15px 0;
+}
+
+.gx-tip strong {
+  font-size:13px;
+  color:var(--gblue);
+}
+
+.gx-tip p {
+  font-size:13px;
+}
+
+.gx-footer {
+  margin:24px 0 10px;
+}
+
+.gx-welcome {
+  text-align:center;
+  padding:10px 0;
+}
+
+.gx-welcome-art {
+  height:190px;
+  border-radius:28px;
+  background:radial-gradient(
+    ellipse,var(--os-glass-bg),transparent
+  );
+  display:grid;
+  place-items:center;
+  margin-bottom:28px;
+}
+
+.gx-welcome-art>.ic {
+  width:112px;
+  height:112px;
+  border-radius:30px;
+  transform:rotate(-7deg);
+  box-shadow:0 15px 35px #0003;
+}
+
+.gx-welcome-art svg {
+  width:52px;
+  height:52px;
+}
+
+.gx-dots {
+  display:flex;
+  justify-content:center;
+  gap:5px;
+  margin:24px 0;
+}
+
+.gx-dots i {
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:var(--surface-raised);
+}
+
+.gx-dots i.active {
+  width:20px;
+  background:var(--gblue);
+}
+
+.gx-task-state {
+  flex:none;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--surface-raised);
+}
+
+.gx-task-state.done {
+  background:#34d39922;
+  color:#8adeb9;
+}
+
+.gx-home-entry {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex:none;
+  width:100%;
+  border:0;
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:13px;
+  background:var(--os-glass-bg);
+  color:var(--ink);
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.gx-home-entry small {
+  color:var(--text-secondary);
+  font-size:11px;
+}
+
+@keyframes gx-enter {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .gx-panel {animation:none}
+  .gx-progress i {transition:none}
+}

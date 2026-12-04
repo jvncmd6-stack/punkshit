@@ -1,0 +1,144 @@
+/* Fixed navigation, independently scrolling content */
+
+#home.lh-contained {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-height:0;
+  gap:10px;
+  padding:
+    calc(62px + var(--safe-top,0px))
+    var(--home-side,14px)
+    calc(24px + var(--safe-bottom,0px));
+  box-sizing:border-box;
+}
+
+#home .lh-scroll {
+  display:flex;
+  flex-direction:column;
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+  gap:12px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:none;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:8px;
+}
+
+#home .lh-scroll::-webkit-scrollbar {
+  display:none;
+}
+
+#home .lh-scroll > * {
+  flex-shrink:0;
+  min-width:0;
+}
+
+#home.lh-contained .dock {
+  position:relative;
+  bottom:auto;
+  flex:0 0 70px;
+  width:100%;
+  height:70px;
+  margin:0;
+  box-sizing:border-box;
+  border-radius:24px;
+  background:var(--os-nav-bg);
+  z-index:4;
+}
+
+#home.lh-contained .dock .ic {
+  width:clamp(38px,12vw,48px);
+  height:clamp(38px,12vw,48px);
+}
+
+#home.lh-contained #launcher {
+  flex:0 0 auto;
+  min-height:90px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+}
+
+#home.lh-contained #grid {
+  align-items:flex-start;
+  height:auto;
+}
+
+#home.lh-contained .launcher-page {
+  align-content:start;
+  align-self:flex-start;
+  min-height:0;
+  height:auto;
+  padding:8px 0 12px;
+  gap:15px 6px;
+}
+
+#home.lh-contained .srch {
+  flex:none;
+  margin:0 auto;
+  min-height:42px;
+}
+
+#home.lh-contained #page-dots {
+  flex:none;
+  margin:0;
+}
+
+#home.lh-contained .lh-app-heading {
+  margin-top:12px;
+}
+
+#home.lh-contained .lh-heading {
+  margin-top:0;
+}
+
+#home.lh-contained .lh-raka {
+  min-height:146px;
+}
+
+#home.lh-contained .lh-date,
+#home.lh-contained .lh-heading p,
+#home.lh-contained .lh-news-copy > span {
+  color:var(--text-secondary,var(--mut));
+}
+
+/* Preserve readable text in the new guide panel */
+
+.gx-content p {
+  color:var(--text-secondary,var(--mut));
+}
+
+.gx-nav {
+  background:var(--os-nav-bg,#17202c);
+  border-radius:12px;
+  padding:8px 10px;
+}
+
+.gx-panel .gx-button {
+  min-height:46px;
+}
+
+@media(max-height:620px) {
+  #home.lh-contained .dock {
+    flex-basis:60px;
+    height:60px;
+  }
+
+  #home.lh-contained {
+    gap:7px;
+  }
+}
+
+@media(max-width:350px) {
+  #home.lh-contained {
+    padding-inline:10px;
+  }
+
+  #home .lh-scroll {
+    gap:10px;
+  }
+}
