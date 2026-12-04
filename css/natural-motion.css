@@ -1,0 +1,41 @@
+/* Restrained character motion */
+
+@keyframes naturalBreath {
+  0%,100% {
+    transform:translateY(0) scaleY(1);
+  }
+  50% {
+    transform:translateY(-.35px) scaleY(1.012);
+  }
+}
+
+#ph .ps-p-shell [data-avatar-part="upper-body"],
+.ps-p-shell .wd-stage [data-avatar-part="upper-body"] {
+  transform-box:fill-box;
+  transform-origin:center bottom;
+  animation:naturalBreath 4.8s ease-in-out infinite;
+}
+
+.ps-p-shell [data-motion-state="walking"]
+[data-avatar-eye] {
+  animation-play-state:paused;
+}
+
+.ps-p-shell [data-motion-state="walking"]
+[data-living-avatar] {
+  animation:none;
+}
+
+.ps-p-shell [data-motion-leg],
+.ps-p-shell [data-motion-shoe] {
+  transform-origin:center top;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ps-p-shell [data-avatar-part],
+  .ps-p-shell [data-motion-leg],
+  .ps-p-shell [data-motion-shoe] {
+    animation:none!important;
+    transition:none!important;
+  }
+}

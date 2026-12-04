@@ -7,20 +7,23 @@
 
   style.textContent=`
     @keyframes psIdle{
-      0%,100%{transform:translateY(0) scale(1)}
-      50%{transform:translateY(-1.5px) scale(1.008,.994)}
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-.65px)}
     }
 
     @keyframes psReaction{
       0%,100%{transform:translateY(0)}
-      25%{transform:translateY(2px) scale(1.035,.97)}
-      55%{transform:translateY(-9px) scale(.98,1.02)}
-      80%{transform:translateY(1px)}
+      28%{transform:translateY(-1.2px) rotate(-1deg)}
+      68%{transform:translateY(-.4px) rotate(.45deg)}
     }
 
     @keyframes psBlink{
-      0%,94%,100%{transform:scaleY(1)}
-      96%,98%{transform:scaleY(.06)}
+      0%,32%,35%,78%,81%,100%{
+        transform:scaleY(1)
+      }
+      33.5%,79.5%{
+        transform:scaleY(.08)
+      }
     }
 
     @keyframes psShadow{
@@ -41,7 +44,7 @@
 
     .ps-p-shell .wd-stage>svg{
       transform-origin:50% 98%;
-      animation:psIdle 3.6s ease-in-out infinite;
+      animation:psIdle 4.8s ease-in-out infinite;
     }
 
     .ps-p-shell .wd-stage>svg[data-reacting]{
@@ -51,23 +54,23 @@
     .ps-p-shell .wd-stage [data-avatar-eye]{
       transform-box:fill-box;
       transform-origin:center;
-      animation:psBlink 5.8s infinite;
+      animation:psBlink 9.7s infinite;
     }
 
     .ps-p-shell .wd-platform{
-      animation:psShadow 3.6s ease-in-out infinite;
+      animation:psShadow 4.8s ease-in-out infinite;
     }
 
     .ps-p-shell [data-room-stage] [data-living-avatar]{
       transform-box:fill-box;
       transform-origin:center bottom;
-      animation:psIdle 3.6s ease-in-out infinite;
+      animation:psIdle 4.8s ease-in-out infinite;
     }
 
     .ps-p-shell [data-room-stage] [data-avatar-eye]{
       transform-box:fill-box;
       transform-origin:center;
-      animation:psBlink 5.8s infinite;
+      animation:psBlink 9.7s infinite;
     }
 
     @media(prefers-reduced-motion:reduce){

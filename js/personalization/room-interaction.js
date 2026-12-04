@@ -139,9 +139,12 @@
 
     if(old)cancelAnimationFrame(old.frame);
 
+    P.motion?.reset(actor);
+
     const motion={
       position:{...current},
-      frame:0
+      frame:0,
+      travelled:0
     };
 
     active.set(actor,motion);
@@ -188,33 +191,55 @@
     let index=0;
     let from={...current};
     let started=null;
+    let completedDistance=0;
 
     function step(time){
-      if(!actor.isConnected)return;
+      if(!actor.isConnected){
+        P.motion?.reset(actor);
+        return;
+      }
 
       if(active.get(actor)!==motion)return;
 
       if(started===null)started=time;
 
       const end=path[index];
+      const dx=end.x-from.x;
+      const dy=end.y-from.y;
+      const distance=Math.hypot(dx,dy);
 
-      const distance=Math.hypot(
-        end.x-from.x,end.y-from.y
-      );
-
-      const duration=Math.max(70,distance*4);
+      // Relaxed walking pace.
+      const duration=Math.max(120,distance*10);
 
       const t=Math.min(1,(time-started)/duration);
 
+      // Ease into and out of each segment.
+      const progress=t*t*(3-2*t);
+
       paint({
-        x:from.x+(end.x-from.x)*t,
-        y:from.y+(end.y-from.y)*t
+        x:from.x+dx*progress,
+        y:from.y+dy*progress
       });
 
+      const travelled=completedDistance+
+        distance*progress;
+
+      const strength=Math.min(
+        1,t*5,(1-t)*5
+      );
+
+      P.motion?.walk(
+        actor,travelled,dx,dy,strength
+      );
+
       if(t===1){
+        completedDistance+=distance;
         index++;
 
-        if(index>=path.length)return;
+        if(index>=path.length){
+          P.motion?.reset(actor);
+          return;
+        }
 
         from={...end};
         started=null;

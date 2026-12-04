@@ -442,8 +442,16 @@
 
       const layers=[
         group('hair-back',hairBack(a,hair)),
-        group('lower-body',bottom(a,pants,skin)),
-        group('footwear',shoes(a,shoe)),
+        group('lower-body',
+          window.PunkAvatarMotionRig.lowerBody(
+            bottom(a,pants,skin),prefix
+          )
+        ),
+        group('footwear',
+          window.PunkAvatarMotionRig.footwear(
+            shoes(a,shoe),prefix
+          )
+        ),
         group('upper-body',top(a,shirt,skin,female)),
         group('face',face(a,skin,hair,female)),
         group('hair-front',hairFront(a,hair)),

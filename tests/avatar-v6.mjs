@@ -18,6 +18,7 @@ const ctx=vm.createContext({
 
 for(const file of [
   'avatar-face-v6.js',
+  'avatar-motion-rig.js',
   'avatar-v4-layers.js',
   'pixel-engine.js'
 ]){
