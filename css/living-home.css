@@ -1,0 +1,374 @@
+/* Living Home — PUNKSHIT.OS */
+
+#home {
+  font-family: var(--font-ui);
+  gap: 14px;
+}
+
+.lh-intro,.lh-discovery {
+  flex: none;
+  min-width: 0;
+}
+
+.lh-heading {
+  margin: 4px 0 17px;
+}
+
+.lh-date {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.lh-heading h2 {
+  color: var(--ink);
+  font-size: clamp(24px,6.5vw,30px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.lh-heading p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.lh-raka {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 156px;
+  border-radius: 24px;
+  padding: 19px 16px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 100%,
+      #b6986838,transparent 65%),
+    linear-gradient(140deg,#354450,#202c38);
+  box-shadow: 0 8px 24px #0002;
+}
+
+.lh-raka-copy {
+  position: relative;
+  max-width: 72%;
+  z-index: 2;
+}
+
+.lh-kicker {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .12em;
+  color: #d7c6a8;
+}
+
+.lh-raka h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.5px;
+  margin: 5px 0 6px;
+}
+
+.lh-raka p {
+  font-size: 13px;
+  color: #e0e5e9;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.lh-raka button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #f0dfbd;
+  padding: 8px 0 0;
+  min-height: 40px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lh-art {
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  right: 5px;
+  bottom: 12px;
+  pointer-events: none;
+}
+
+.lh-art svg {
+  width: 100%;
+  height: 100%;
+  animation: lh-float 5s ease-in-out infinite;
+}
+
+@keyframes lh-float {
+  50% {transform: translateY(-4px);}
+}
+
+#home .wd {
+  height: 112px;
+  flex: none;
+  gap: 10px;
+}
+
+#home .w {
+  padding: 13px;
+  border-radius: 20px;
+}
+
+#home .w small {
+  font-size: 12px;
+}
+
+#home .w p {
+  font-size: 12px;
+}
+
+.lh-news {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+  padding: 14px;
+  background: var(--os-glass-bg);
+  border: 0;
+  border-radius: 19px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lh-news-mark {
+  width: 42px;
+  height: 42px;
+  background: #ffffff14;
+  border-radius: 14px;
+  color: #efce92;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.lh-news-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lh-news-copy small {
+  color: var(--os-accent-txt);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+
+.lh-news-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lh-news-copy > span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.lh-app-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 15px 0 0;
+}
+
+.lh-app-heading strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lh-app-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--os-accent-txt);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#home #launcher {
+  flex: none;
+  min-height: 184px;
+}
+
+#home .dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--os-nav-bg);
+  backdrop-filter: blur(18px);
+}
+
+.lh-sheet {
+  font-family: var(--font-ui);
+  padding-bottom: 8px;
+}
+
+.lh-sheet > h2 {
+  font-size: 26px;
+  letter-spacing: -.7px;
+  margin: 8px 0;
+}
+
+.lh-sheet > p,
+.lh-release p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.lh-sheet > input {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.lh-feature {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 72px;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lh-feature .ic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+.lh-feature .ic svg {
+  width: 21px;
+  height: 21px;
+}
+
+.lh-feature > span {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lh-feature strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lh-feature small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.lh-steps {
+  font-size: 14px;
+  line-height: 1.6;
+  padding-left: 22px;
+}
+
+.lh-steps li {
+  margin: 12px 0;
+}
+
+.lh-release-hero {
+  background: linear-gradient(130deg,#324957,#192b39);
+  color: #fff;
+  padding: 25px 18px;
+  margin: 12px 0 20px;
+  border-radius: 20px;
+}
+
+.lh-release-hero > span {
+  font-size: 12px;
+  color: #bcd1da;
+}
+
+.lh-release-hero h2 {
+  font-size: 28px;
+  letter-spacing: -.8px;
+  margin: 10px 0;
+}
+
+.lh-release-hero p {
+  color: #d7e4eb;
+  font-size: 13px;
+}
+
+.lh-release {
+  margin: 20px 0 28px;
+}
+
+.lh-release > small {
+  color: var(--mut);
+  font-size: 11px;
+}
+
+.lh-release h3 {
+  font-size: 19px;
+  margin: 8px 0;
+}
+
+.lh-change {
+  padding: 9px 0 9px 12px;
+  margin: 10px 0;
+  border-left: 2px solid var(--os-accent-txt);
+}
+
+.lh-change strong {
+  font-size: 14px;
+}
+
+.lh-change p {
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+
+.lh-raka-preview {
+  width: 112px;
+  margin: 0 auto;
+}
+
+.lh-sheet .btn {
+  margin-top: 8px;
+}
+
+@media(max-width:350px) {
+  .lh-raka-copy {max-width: 74%;}
+  .lh-art {width: 85px;height: 85px;right: 1px;}
+  .lh-raka {padding: 15px 12px;}
+  #home {gap: 10px;}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .lh-art svg {animation: none;}
+}
