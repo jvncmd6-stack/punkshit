@@ -92,8 +92,20 @@ export function getSparkListForUser(username) {
 
 sparkRouter.get('/spark/status', (req, res) => {
   const authUser = req.tgUser || req.dbUser || req.user || {};
-  const usn = cleanUsn(authUser.username || req.query.username);
+  const usn = cleanUsn(req.tgUser?.username);
   if (!usn) return res.json({ sparkBuddies: [], sparkBuddy: null, maxSlots: BASE_SPARK_SLOTS, nextSlotPrice: SLOT_PRICES[5] });
+  const owners = db.prepare(
+    'SELECT id FROM users WHERE LOWER(username)=?'
+  ).all(usn);
+
+  if (owners.length !== 1 ||
+      String(owners[0].id) !== String(req.tgUser?.id || '') ||
+      String(req.dbUser?.id || '') !== String(req.tgUser?.id || '')) {
+    return res.status(403).json({
+      error: 'Identitas Spark belum terverifikasi.'
+    });
+  }
+
   const list = getSparkListForUser(usn);
   const slotInfo = getUserSlotInfo(usn);
   res.json({
@@ -110,8 +122,24 @@ sparkRouter.post('/spark/action', async (req, res) => {
     const action = body.type || '';
     const authUser = req.tgUser || req.dbUser || req.user || {};
 
-    const verifiedUsn = cleanUsn(authUser.username);
-    const actor = verifiedUsn || cleanUsn(body.byUsername || body.fromUsername);
+    const verifiedUsn = cleanUsn(req.tgUser?.username);
+
+    const verifiedId = String(req.tgUser?.id || '');
+    const owners = db.prepare(
+      'SELECT id FROM users WHERE LOWER(username)=?'
+    ).all(verifiedUsn);
+
+    if (!verifiedId ||
+        verifiedId !== String(req.dbUser?.id || '') ||
+        owners.length !== 1 ||
+        String(owners[0].id) !== verifiedId ||
+        Number(req.dbUser?.is_frozen || 0) !== 0) {
+      return res.status(403).json({
+        ok: false,
+        message: 'Identitas Spark belum terverifikasi.'
+      });
+    }
+    const actor = verifiedUsn;
     const target = (action === 'SPARK_INVITE_ACCEPT' || action === 'SPARK_INVITE_DECLINE')
       ? cleanUsn(body.fromUsername || body.targetUsername)
       : cleanUsn(body.targetUsername || body.fromUsername);

@@ -1,3 +1,4 @@
+import {createSparkEvolutionRouter} from './src/api/sparkEvolutionRoutes.js';
 import {connectionsRouter} from './src/api/connections/routes.js';
 import {rakaLivingRouter} from './src/api/rakaLivingRoutes.js';
 import {memoryRouter} from './src/api/memory/routes.js';
@@ -389,6 +390,7 @@ app.use('/api', kotakBirthdayRouter);
 app.use('/api', sparkArenaRouter);
 app.use('/api', sparkRouter);
 app.use('/api', createSparkJournalRouter(db, requireUser));
+app.use('/api', createSparkEvolutionRouter());
 app.use('/api', titleRouter);
 
 if (
