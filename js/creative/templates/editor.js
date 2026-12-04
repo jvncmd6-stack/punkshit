@@ -69,6 +69,11 @@
           Export HD PNG
         </button>
 
+
+        <button class="sw-secondary" data-ct-publish>
+          Publish to Showcase
+        </button>
+
         <div class="ct-actions">
           <button data-ct-draft>Simpan draft</button>
           <button data-ct-load>Buka draft</button>
@@ -344,6 +349,25 @@
           D.remove(uid);
 
           await selectTemplate(state.template);
+
+        }else if(b.hasAttribute('data-ct-publish')){
+          if(relationship()){
+            throw new Error(
+              'Untuk publikasi kartu hubungan, gunakan file ekspor yang sudah mendapat izin partner.'
+            );
+          }
+
+          if(!images.some(Boolean)){
+            throw new Error('Tambahkan foto atau avatar dahulu.');
+          }
+
+          render(false);
+
+          const blob=await window.PunkShowcasePublish.snapshot(
+            canvas
+          );
+
+          if(alive())window.PunkShowcasePublish.open(blob);
 
         }else if(b.hasAttribute('data-ct-export')){
           if(relationship()){

@@ -1,3 +1,4 @@
+import {showcaseRouter} from './src/api/showcase/routes.js';
 import {discoveryRouter} from './src/api/discovery/routes.js';
 import {createSparkEvolutionRouter} from './src/api/sparkEvolutionRoutes.js';
 import {connectionsRouter} from './src/api/connections/routes.js';
@@ -372,6 +373,7 @@ app.use('/api', memoryRouter);
 app.use('/api', rakaLivingRouter);
 app.use('/api', connectionsRouter);
 app.use('/api', discoveryRouter);
+app.use('/api', showcaseRouter);
 app.use('/api', feedbackRouter);
 app.use('/api', competitionRouter);
 app.use('/api', sparkDuoActivityRouter);

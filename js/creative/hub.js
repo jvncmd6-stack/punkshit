@@ -5,6 +5,12 @@
 
   const tools=[
     {
+      id:'showcase',
+      name:'Showcase',
+      desc:'Community works & creator portfolio',
+      icon:'card'
+    },
+    {
       id:'content',
       name:'Content Creator',
       desc:'Magazine, moodboard & premium templates',
@@ -138,7 +144,10 @@
 
       close();
 
-      if(id==='content'){
+      if(id==='showcase'){
+        window.PunkShowcase.open();
+      }
+      else if(id==='content'){
         window.PunkContentCreator.open();
       }
       else if(id==='photo')P.openCreativeStudio();

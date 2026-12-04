@@ -250,6 +250,7 @@
           '</div>' +
         '</div>' +
         renderPublicCard(u, res.itemCount) +
+        '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Creator Portfolio</button>' +
         '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Connections</button>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
           '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">👋 Sapa</button>' +
