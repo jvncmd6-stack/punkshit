@@ -27,3 +27,26 @@
 .ps-p-shell [data-room-lamp-on="1"] {
   filter:drop-shadow(0 -6px 9px #ffdc8c99);
 }
+
+/* Furniture-specific resting pose */
+
+.ps-p-shell
+[data-room-pose="seated"]
+[data-living-avatar],
+
+.ps-p-shell
+[data-room-pose="seated"]
+[data-avatar-part="upper-body"],
+
+.ps-p-shell
+[data-room-pose="seated"]
+[data-motion-arm] {
+  animation:none!important;
+  transition:none!important;
+}
+
+.ps-p-shell
+[data-room-pose="seated"]
+[data-living-avatar] {
+  cursor:default;
+}

@@ -92,6 +92,7 @@
   }
 
   function clear(actor,stage){
+    P.roomSeatedPose?.clear(actor);
     actor.removeAttribute('data-room-activity');
 
     if(!stage)return;

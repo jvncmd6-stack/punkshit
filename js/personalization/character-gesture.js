@@ -128,6 +128,7 @@
     if(!actor||reduced.matches)return;
 
     if(actor.dataset.motionState==='walking')return;
+    if(actor.dataset.roomPose)return;
 
     if(reactions.has(actor))return;
 
