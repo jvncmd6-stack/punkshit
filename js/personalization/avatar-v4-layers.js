@@ -25,9 +25,9 @@
     materials.set(c,id);
     defs.push(`<linearGradient id="${id}"
       x1="0%" y1="0%" x2="90%" y2="100%">
-      <stop offset="0%" stop-color="${shade(c,26)}"/>
+      <stop offset="0%" stop-color="${shade(c,20)}"/>
       <stop offset="45%" stop-color="${c}"/>
-      <stop offset="100%" stop-color="${shade(c,-29)}"/>
+      <stop offset="100%" stop-color="${shade(c,-24)}"/>
     </linearGradient>`);
     return id;
   }
@@ -58,7 +58,7 @@
     const fill=/^#[0-9a-f]{6}$/i.test(c)
       ?`url(#${material(c)})`:c;
     return `<path d="${d}" fill="${fill}"
-      ${outline?`stroke="${O}" stroke-width="0.9"`:''}
+      ${outline?`stroke="${O}" stroke-width="0.72"`:''}
       stroke-linecap="round"
       stroke-linejoin="round"/>`;
   }
@@ -76,7 +76,7 @@
   }
   function p(points,c,outline=true){
     return path(
-      rounded(points,outline?2.5:1.3),
+      rounded(points,outline?3.2:1.5),
       c,outline
     );
   }
@@ -119,94 +119,47 @@
       return s;
     }
     s+=line(
-      'M30 20Q36 11 48 12Q59 9 65 17',
-      l,2.1,.8
+      'M29 22C33 12 40 10 47 12',
+      l,1.8,.65
     );
+
     s+=line(
-      'M34 18Q39 14 44 14',
-      shade(c,45),.8,.65
+      'M34 19C38 14 42 14 45 14',
+      shade(c,42),.85,.55
     );
+
     s+=line(
-      'M51 13Q59 13 64 19',
-      shade(c,42),1,.7
+      'M51 11C58 11 65 15 67 22',
+      l,1.4,.65
     );
+
+    s+=line(
+      'M31 23Q34 18 37 17',
+      shade(c,-15),.7,.6
+    );
+
+    s+=line(
+      'M57 16Q63 18 65 24',
+      shade(c,-19),.8,.6
+    );
+
     s+=p('27,27 32,25 32,35 28,39',d,false);
     s+=p('65,23 69,27 68,35 64,30',d,false);
     if(['long','wavy','wolf_cut'].includes(h)){
       s+=p('25,33 32,35 33,49 29,61 33,73 24,69 22,58',c);
       s+=p('65,32 71,31 70,49 75,65 70,74 63,65 66,49',c);
-      s+=r(26,47,2,13,l);
-      s+=r(68,47,2,13,l);
+      s+=line('M27 44Q25 53 28 63',l,1.1,.65);
+      s+=line('M69 44Q67 54 70 64',l,1.1,.65);
     }
     return s;
   }
   function face(a,c,h,female){
-    const dark=shade(c,-40);
-    const light=shade(c,22);
-    const iris=female?'#54758a':'#66524e';
-    let s='';
-    s+=path(
-      'M29 30C20 27 21 43 30 43Z',c
+    return window.PunkAvatarFaceV6(
+      a,c,h,female,
+      {shade,path,line,oval}
     );
-    s+=path(
-      'M67 30C76 27 75 43 66 43Z',c
-    );
-    s+=line('M26 34Q29 33 29 38',dark,.8);
-    s+=line('M70 34Q67 33 67 38',dark,.8);
-    const head=female
-      ?'M32 15Q48 7 64 15Q72 23 68 38Q65 49 48 52Q31 49 28 38Q24 23 32 15Z'
-      :'M32 14Q48 7 64 14Q72 23 68 39Q62 51 48 51Q34 51 28 39Q24 23 32 14Z';
-    s+=path(head,c);
-    s+=line(
-      'M31 39Q33 46 42 48',
-      light,1.6,.7
-    );
-    s+=oval(34,42,4,2.1,'#df848b',.23);
-    s+=oval(62,42,4,2.1,'#df848b',.23);
-    s+=line('M34 28Q39 25 44 28',
-      shade(h,-8),1.5);
-    s+=line('M52 28Q57 25 62 28',
-      shade(h,-8),1.5);
-    if(a.expression==='sleepy'){
-      s+=line('M34 35Q39 40 44 35',O,1.6);
-      s+=line('M52 35Q57 40 62 35',O,1.6);
-    }else{
-      for(const x of [39,57]){
-        s+='<g data-avatar-eye="1">';
-        s+=`<ellipse cx="${x}" cy="35"
-          rx="5.6" ry="7.1"
-          fill="#fff8ef"
-          stroke="${O}" stroke-width=".95"/>`;
-        s+=oval(x+.6,35.5,3.9,5.5,
-          shade(iris,-25));
-        s+=oval(x+.6,36.3,3.1,4.2,iris);
-        s+=oval(x+.6,35,2.2,3.8,'#201d28');
-        s+=oval(x-.8,32.8,1.6,1.7,'#fff');
-        s+=oval(x+2.2,38,0.8,0.9,'#fff',.8);
-        if(female){
-          s+=line(
-            `M${x-5} 31q-2 -1 -2 -3`,
-            O,1.2
-          );
-        }
-        s+='</g>';
-      }
-    }
-    s+=line('M48 38q-2 3 1 3',
-      dark,.8,.8);
-    if(a.expression==='smile'){
-      s+=path(
-        'M43 44Q48 46 53 44Q52 49 48 49Q44 49 43 44Z',
-        '#97565a'
-      );
-      s+=line('M45 45Q48 46 51 45',
-        '#fff5ed',1.1);
-    }else{
-      s+=line('M45 46Q48 47.5 51 46',
-        shade(c,-58),.9);
-    }
-    return s;
   }
+
   function bottom(a,c,skin){
     const d=shade(c,-26);
     const l=shade(c,22);
@@ -308,8 +261,8 @@
       `38,54 58,54 ${rightShoulder+wide},59 ${75+wide},66 ${75+wide},${short?72:82} 65,${short?75:84} 61,70 ${63-waist},${hem} ${33+waist},${hem} 35,70 31,${short?75:84} ${21-wide},${short?72:82} ${21-wide},66 ${shoulder-wide},59`,
       c
     );
-    s+=r(34,62,3,11,l);
-    s+=r(60,62,3,11,d);
+    s+=line('M35 62Q37 68 35 73',l,1.3,.75);
+    s+=line('M61 62Q59 68 61 73',d,1.3,.75);
     s+=r(36,hem-4,24,3,d);
     if(a.top==='hoodie'){
       s+=p('37,54 42,52 48,59 54,52 59,54 54,63 42,63',d);
@@ -433,9 +386,9 @@
           s+=`<rect x="${x}" y="31"
             width="14" height="12"
             rx="${a.accessory==='round_glasses'?5:2}"
-            fill="none" stroke="${O}" stroke-width="2"/>`;
+            fill="none" stroke="${O}" stroke-width="1.35"/>`;
         }
-        s+=r(46,35,5,2,O);
+        s+=line('M46 35Q48.5 33.8 51 35',O,1.15);
         break;
       case 'headphone':
       case 'studio_headphone':
@@ -484,15 +437,19 @@
       const shirt=color(a.topColor,'#eeeae2');
       const pants=color(a.bottomColor,'#292c36');
       const shoe=color(a.shoesColor,'#22242c');
+      const group=(name,art)=>
+        '<g data-avatar-part="'+name+'">'+art+'</g>';
+
       const layers=[
-        hairBack(a,hair),
-        bottom(a,pants,skin),
-        shoes(a,shoe),
-        top(a,shirt,skin,female),
-        face(a,skin,hair,female),
-        hairFront(a,hair),
-        accessory(a)
+        group('hair-back',hairBack(a,hair)),
+        group('lower-body',bottom(a,pants,skin)),
+        group('footwear',shoes(a,shoe)),
+        group('upper-body',top(a,shirt,skin,female)),
+        group('face',face(a,skin,hair,female)),
+        group('hair-front',hairFront(a,hair)),
+        group('accessory',accessory(a))
       ].join('');
+
       return '<defs>'+defs.join('')+'</defs>'+layers;
     }
   };
