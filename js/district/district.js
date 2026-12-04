@@ -39,7 +39,7 @@
 
         <div class="district-meta">
           <span data-district-time></span>
-          <span>Solo exploration</span>
+          <span>Living world</span>
         </div>
 
         <div class="district-map-wrap">
@@ -85,6 +85,8 @@
     const info=$('[data-district-info]');
 
     let actor=null;
+    let multiplayer=null;
+    let environment=null;
     let arrived='';
     let target='';
 
@@ -119,6 +121,8 @@
         'visibilitychange',visibility
       );
 
+      multiplayer?.destroy();
+      environment?.destroy();
       actor?.destroy();
       root.remove();
 
@@ -248,8 +252,16 @@
     svg.addEventListener('click',e=>{
       if(!actor||!alive())return;
 
-      if(e.target.closest('[data-district-actor]')){
-        actor.greet();
+      const character=e.target.closest(
+        '[data-district-actor]'
+      );
+
+      if(character){
+        if(character.dataset.districtActor==='peer'){
+          multiplayer?.inspect(character.dataset.peerId);
+        }else if(character.dataset.districtActor==='self'){
+          actor.greet();
+        }
         return;
       }
 
@@ -311,6 +323,17 @@
       if(b.dataset.districtEnter&&arrived&&
          !actor.moving()){
 
+        const door=W.get(arrived)?.door;
+        const p=actor.position();
+
+        if(!door||Math.hypot(
+          p.x-door.x,p.y-door.y
+        )>8){
+          arrived='';
+          status('Berjalan ke pintu masuk terlebih dahulu.');
+          return;
+        }
+
         const id=b.dataset.districtEnter;
         const place=arrived;
 
@@ -347,6 +370,18 @@
       );
 
       $('[data-district-go]')?.focus();
+
+      multiplayer=window.PunkDistrictMultiplayer.mount({
+        root,svg,actor,uid,
+        closeDistrict:close
+      });
+
+      environment=window.PunkDistrictEnvironment.mount(
+        svg,alive,()=>{
+          close();
+          window.PunkRakaLiving.open();
+        }
+      );
 
       $('.district-map-loading').remove();
 

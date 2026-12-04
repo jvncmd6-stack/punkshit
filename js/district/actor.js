@@ -154,6 +154,12 @@
       position:()=>({...position}),
       moving:()=>moving,
       move,stop,
+      reposition(p){
+        if(!N.clear(p.x,p.y))return false;
+        stop();
+        paint(p);
+        return true;
+      },
       greet:()=>P.motion?.greet(actor),
       destroy(){
         stop();

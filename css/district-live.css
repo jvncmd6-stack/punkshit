@@ -1,0 +1,224 @@
+.district-social-panel {
+  margin-bottom:14px;
+  padding:14px;
+  border-radius:10px;
+  background:#819b8518;
+}
+
+.ds-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+
+.ds-heading strong,
+.ds-heading small,
+.ds-person-heading strong,
+.ds-person-heading small {
+  display:block;
+}
+
+.ds-heading strong {
+  font-size:14px;
+  font-weight:600;
+}
+
+.ds-heading small,
+.ds-person-heading small {
+  font-size:11px;
+  color:#aebcae;
+  margin-top:5px;
+}
+
+.ds-switch {
+  position:relative;
+  width:44px;
+  height:28px;
+  flex-shrink:0;
+}
+
+.ds-switch input {
+  position:absolute;
+  inset:0;
+  opacity:0;
+  cursor:pointer;
+  margin:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+}
+
+.ds-switch span {
+  display:block;
+  width:44px;
+  height:28px;
+  border-radius:20px;
+  background:#637368;
+  transition:background .18s;
+}
+
+.ds-switch span::after {
+  content:"";
+  display:block;
+  width:22px;
+  height:22px;
+  background:#f0eee5;
+  border-radius:50%;
+  position:absolute;
+  left:3px;
+  top:3px;
+  transition:transform .18s;
+}
+
+.ds-switch input:checked+span {
+  background:#9abf9d;
+}
+
+.ds-switch input:checked+span::after {
+  transform:translateX(16px);
+}
+
+.ds-switch input:focus-visible+span {
+  outline:2px solid #e8f1df;
+  outline-offset:3px;
+}
+
+.ds-switch input:disabled+span {
+  opacity:.5;
+}
+
+.ds-privacy {
+  margin:12px 0 0;
+  font-size:11px;
+  line-height:1.6;
+  color:#a8b8aa;
+}
+
+.ds-member-count {
+  display:block;
+  font-size:11px;
+  margin:14px 0 8px;
+}
+
+.ds-members {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.ds-members button {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-height:38px;
+  max-width:100%;
+  padding:8px 10px;
+  background:#819b8524;
+  border:0;
+  border-radius:7px;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+.ds-presence {
+  width:6px;
+  height:6px;
+  background:#a4cba4;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.ds-members small {
+  font-size:9px;
+  color:#acc9ab;
+}
+
+.ds-empty {
+  font-size:12px;
+  color:#a8b8aa;
+  line-height:1.5;
+}
+
+[data-ds-person] {
+  margin-top:14px;
+  background:#29372e;
+  padding:12px;
+  border-radius:9px;
+}
+
+.ds-person-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.ds-person-heading button {
+  min-width:38px;
+  min-height:38px;
+  background:none;
+  border:0;
+}
+
+.ds-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+
+.ds-actions button {
+  min-height:42px;
+  padding:8px;
+  border:0;
+  border-radius:7px;
+  background:#8ca68d25;
+  font-size:12px;
+}
+
+.ds-actions button:disabled {
+  opacity:.4;
+}
+
+[data-ds-greeting] {
+  font-size:12px;
+  margin:10px 0 0;
+  color:#b5cbb3;
+}
+
+[data-ds-greeting]:empty {
+  display:none;
+}
+
+.district-ripple {
+  transform-origin:170px 778px;
+  animation:districtRipple 3.2s ease-out infinite;
+}
+
+.district-ripple.delay {
+  animation-delay:1.6s;
+}
+
+@keyframes districtRipple {
+  from {
+    transform:scale(.45);
+    opacity:.85;
+  }
+
+  to {
+    transform:scale(1.6);
+    opacity:0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .district-ripple {
+    animation:none;
+  }
+
+  .ds-switch span,
+  .ds-switch span::after {
+    transition:none;
+  }
+}
