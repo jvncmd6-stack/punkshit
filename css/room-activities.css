@@ -91,3 +91,65 @@
     animation:none!important;
   }
 }
+
+.ps-p-shell [data-room-pose="reading"]
+[data-avatar-part="upper-body"],
+
+.ps-p-shell [data-room-pose="gardening"]
+[data-avatar-part="upper-body"] {
+  animation:none!important;
+}
+
+.ps-p-shell [data-room-water] ellipse {
+  animation:roomWaterDrop 1.25s ease-in infinite;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+@keyframes roomWaterDrop {
+  0% {
+    opacity:0;
+    transform:translateY(-8px);
+  }
+
+  25% {
+    opacity:.85;
+  }
+
+  100% {
+    opacity:0;
+    transform:translateY(12px);
+  }
+}
+
+.ps-p-shell .room-sleep-indicator {
+  position:absolute;
+  top:12px;
+  right:14px;
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:2px;
+  color:#e6e9f5;
+  text-shadow:0 1px 5px #0006;
+  pointer-events:none;
+  animation:roomSleepBreath 3s ease-in-out infinite;
+}
+
+@keyframes roomSleepBreath {
+  0%,100% {
+    opacity:.5;
+    transform:translateY(0);
+  }
+
+  50% {
+    opacity:1;
+    transform:translateY(-4px);
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ps-p-shell [data-room-water] ellipse,
+  .ps-p-shell .room-sleep-indicator {
+    animation:none!important;
+  }
+}
