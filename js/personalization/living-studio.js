@@ -84,21 +84,4 @@
 
   document.head.appendChild(style);
 
-  document.addEventListener('click',e=>{
-    const stage=e.target.closest('.ps-p-shell .wd-stage');
-
-    if(!stage)return;
-
-    const avatar=stage.querySelector(':scope > svg');
-
-    if(!avatar || avatar.hasAttribute('data-reacting')){
-      return;
-    }
-
-    avatar.setAttribute('data-reacting','1');
-
-    setTimeout(()=>{
-      avatar.removeAttribute('data-reacting');
-    },580);
-  });
 })();

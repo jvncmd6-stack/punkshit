@@ -264,6 +264,9 @@
 
     if(!svg)return;
 
+    // Tapping the character acknowledges the user.
+    if(e.target.closest('[data-living-avatar]'))return;
+
     const furniture=e.target.closest(
       '[data-room-object]'
     );

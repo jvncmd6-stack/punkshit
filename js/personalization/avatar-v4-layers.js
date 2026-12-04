@@ -452,7 +452,11 @@
             shoes(a,shoe),prefix
           )
         ),
-        group('upper-body',top(a,shirt,skin,female)),
+        group('upper-body',
+          window.PunkAvatarMotionRig.upperBody(
+            top(a,shirt,skin,female),prefix
+          )
+        ),
         group('face',face(a,skin,hair,female)),
         group('hair-front',hairFront(a,hair)),
         group('accessory',accessory(a))

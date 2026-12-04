@@ -39,3 +39,26 @@
     transition:none!important;
   }
 }
+
+/* Keep breathing and limb motion independent. */
+
+.ps-p-shell [data-motion-arm] {
+  will-change:auto;
+}
+
+#ph .ps-p-shell
+[data-motion-state="walking"]
+[data-avatar-part="upper-body"] {
+  animation:none;
+}
+
+.ps-p-shell [data-living-avatar] {
+  cursor:pointer;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ps-p-shell [data-motion-arm] {
+    animation:none!important;
+    transition:none!important;
+  }
+}
