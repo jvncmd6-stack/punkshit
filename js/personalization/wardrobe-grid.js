@@ -1,13 +1,16 @@
 (function(){
   const P=window.PunkPersonalization;
+  const F=window.PunkFashionCollection;
 
   const LABELS={
-    hair:'Hair',
-    top:'Tops',
-    bottom:'Bottoms',
-    shoes:'Shoes',
-    accessory:'Accessories',
-    expression:'Face'
+    looks:'Outfit',
+    top:'Atasan',
+    bottom:'Bawahan',
+    shoes:'Sepatu',
+    accessory:'Aksesori',
+    hair:'Rambut',
+    expression:'Ekspresi',
+    identity:'Identitas'
   };
 
   const COLORS={
@@ -22,9 +25,16 @@
     '"':'&quot;',"'":'&#39;'
   })[c]);
 
+  const name=v=>String(v)
+    .replace(/_/g,' ')
+    .replace(/\b\w/g,c=>c.toUpperCase());
+
   P.mountWardrobe=function(root,state,changed){
     const c=state.catalog;
-    let tab='hair';
+
+    let tab='top';
+    let filter='all';
+    let fitting=null;
 
     const undo=[];
     const redo=[];
@@ -33,12 +43,23 @@
       return JSON.parse(JSON.stringify(state.avatar));
     }
 
+    function allowed(key,value){
+      return P.canUse(c,key,value);
+    }
+
+    function premium(key,value){
+      return c.premium?.find(
+        i=>i.kind===key&&i.value===value
+      );
+    }
+
     function commit(fn){
       undo.push(snapshot());
 
       if(undo.length>30)undo.shift();
 
       redo.length=0;
+      fitting=null;
 
       fn();
 
@@ -46,153 +67,247 @@
       render();
     }
 
-    function allowed(key,value){
-      return P.canUse(c,key,value);
+    function matches(key,value){
+      if(filter==='owned')return allowed(key,value);
+      if(filter==='premium')return !!premium(key,value);
+
+      return true;
     }
 
-    function swatches(key){
-      return `<div class="ps-p-colors">
-        ${(c.palette[key]||[]).filter(v=>allowed(key,v))
-          .map(v=>`
-          <button type="button"
-            aria-label="${esc(key+' '+v)}"
+    function previewAvatar(){
+      return fitting
+        ?{...state.avatar,[fitting.key]:fitting.value}
+        :state.avatar;
+    }
+
+    function select(key,value){
+      const list=c.options[key]||c.palette[key]||[];
+
+      if(!list.includes(value))return;
+
+      if(allowed(key,value)){
+        return commit(()=>{
+          state.avatar[key]=value;
+        });
+      }
+
+      const item=premium(key,value);
+
+      if(!item)return;
+
+      fitting={key,value,item};
+      render();
+    }
+
+    function swatches(key,filterItems=true){
+      const values=(c.palette[key]||[])
+        .filter(v=>!filterItems||matches(key,v));
+
+      return `<div class="wd2-colors">
+        ${values.map(v=>{
+          const item=premium(key,v);
+          const locked=!allowed(key,v);
+          const selected=previewAvatar()[key]===v;
+
+          return `<button type="button"
+            class="wd2-swatch"
+            aria-label="${esc(
+              (item?.name||v)+(locked?' Premium':'')
+            )}"
+            aria-pressed="${selected}"
             data-wd-color="${esc(key)}"
             data-value="${esc(v)}"
-            style="background:${esc(v)};
-            outline:${state.avatar[key]===v
-              ?'2px solid white':'none'};
-            outline-offset:2px">
-          </button>`).join('')}
+            style="--swatch:${esc(v)}">
+            ${locked?'<span class="wd2-swatch-lock">✦</span>':''}
+          </button>`;
+        }).join('')||'<small>Belum ada warna.</small>'}
       </div>`;
     }
 
-    function render(){
+    function collection(){
       const a=state.avatar;
 
-      root.innerHTML=`
-        <style>
-          .wd-tabs{
-            display:flex;gap:6px;
-            overflow-x:auto;padding:8px 0;
-          }
-          .wd-tabs button{
-            flex:0 0 auto;
-            white-space:nowrap;
-          }
-          .wd-grid{
-            display:grid;
-            grid-template-columns:repeat(3,minmax(0,1fr));
-            gap:8px;margin-top:10px;
-          }
-          .wd-grid button{
-            min-width:0;
-            padding:6px!important;
-            overflow:hidden;
-          }
-          .wd-thumb{
-            height:100px;
-            background:#161a22;
-            border-radius:8px;
-            margin-bottom:6px;
-            overflow:hidden;
-          }
-          .wd-thumb svg{
-            display:block;width:100%;height:100%;
-          }
-          .wd-grid small{
-            display:block;
-            overflow-wrap:anywhere;
-            font-size:10px;
-          }
-          .wd-stage{
-            position:relative;
-            display:grid;place-items:center;
-            height:300px;
-            background:radial-gradient(
-              ellipse at center,#424c50,#242831);
-            border-radius:16px;
-            overflow:hidden;
-          }
-          .wd-stage svg{
-            max-width:210px;
-            max-height:280px;
-            position:relative;
-            z-index:1;
-          }
-          .wd-platform{
-            position:absolute;
-            bottom:8px;left:25%;right:25%;
-            height:24px;background:#10151b66;
-            border-radius:50%;
-          }
-        </style>
+      return `<div class="wd2-look-grid">
+        ${F.looks.map(look=>{
+          const avatar=F.apply(
+            a,c,look.outfit,P.canUse
+          );
 
+          return `<button type="button"
+            class="wd2-look"
+            data-wd-look="${esc(look.id)}">
+            <div class="wd2-look-preview">
+              ${P.renderAvatar(avatar)}
+            </div>
+            <strong>${esc(look.name)}</strong>
+            <small>Gunakan outfit</small>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
 
-        <div class="wd-stage">
-          <div class="wd-platform"></div>
-          ${P.renderAvatar(a)}
-        </div>
+    function identity(){
+      const a=state.avatar;
 
+      return `<section class="wd2-identity">
+        <div class="wd2-label">Model karakter</div>
 
-        <div class="ps-p-actions"
-          style="justify-content:space-between">
-
-          <div class="ps-p-actions" style="margin:0">
-            <button data-wd-base="male"
-              data-active="${a.base==='male'?1:0}">
-              Male
+        <div class="wd2-choice">
+          ${['male','female'].map(value=>`
+            <button type="button"
+              data-wd-base="${value}"
+              data-active="${a.base===value?1:0}">
+              ${name(value)}
             </button>
-
-            <button data-wd-base="female"
-              data-active="${a.base==='female'?1:0}">
-              Female
-            </button>
-          </div>
-
-          <div class="ps-p-actions" style="margin:0">
-            <button data-wd-history="undo"
-              ${undo.length?'':'disabled'}>↶</button>
-
-            <button data-wd-history="redo"
-              ${redo.length?'':'disabled'}>↷</button>
-
-            <button data-wd-random>Shuffle</button>
-          </div>
+          `).join('')}
         </div>
 
-        <div class="ps-p-panel">
-          <small>SKIN TONE</small>
-          ${swatches('skin')}
-        </div>
+        <div class="wd2-label">Warna kulit</div>
+        ${swatches('skin',false)}
+      </section>`;
+    }
 
-        <div class="wd-tabs">
-          ${Object.entries(LABELS).map(([key,label])=>`
-            <button data-wd-tab="${key}"
-              data-active="${tab===key?1:0}">
+    function options(){
+      const a=state.avatar;
+
+      const values=(c.options[tab]||[])
+        .filter(v=>matches(tab,v));
+
+      return `
+        <div class="wd2-filters">
+          ${[
+            ['all','Semua'],
+            ['owned','Dimiliki'],
+            ['premium','Premium']
+          ].map(([id,label])=>`
+            <button type="button"
+              data-wd-filter="${id}"
+              data-active="${filter===id?1:0}">
               ${label}
-            </button>`).join('')}
+            </button>
+          `).join('')}
         </div>
 
         <div class="wd-grid">
-          ${(c.options[tab]||[]).filter(v=>allowed(tab,v))
-            .map(v=>`
-            <button data-wd-option="${esc(v)}"
-              data-active="${a[tab]===v?1:0}">
+          ${values.map(v=>{
+            const item=premium(tab,v);
+            const locked=!allowed(tab,v);
+
+            const selected=
+              a[tab]===v&&!locked;
+
+            const trying=
+              fitting?.key===tab&&
+              fitting?.value===v;
+
+            return `<button type="button"
+              data-wd-option="${esc(v)}"
+              data-active="${selected||trying?1:0}">
 
               <div class="wd-thumb">
-                ${P.renderWardrobeThumbnail({...a,[tab]:v},tab)}
+                ${P.renderWardrobeThumbnail(
+                  {...a,[tab]:v},tab
+                )}
+
+                ${locked?`
+                  <span class="wd2-premium">✦</span>
+                `:''}
               </div>
 
-              <small>${esc(v.replace(/_/g,' '))}</small>
-            </button>`).join('')}
+              <strong>${esc(name(v))}</strong>
+
+              <small>${
+                trying?'Dicoba':
+                selected?'Dipakai':
+                locked?item.price+' PSC':'Dimiliki'
+              }</small>
+            </button>`;
+          }).join('')}
         </div>
 
+        ${!values.length?`
+          <p class="wd2-empty">
+            Tidak ada item pada kategori ini.
+          </p>`:''}
+
         ${COLORS[tab]?`
-          <div class="ps-p-panel">
-            <small>COLOR PALETTE</small>
+          <section class="wd2-color-section">
+            <div class="wd2-label">Warna</div>
             ${swatches(COLORS[tab])}
-          </div>`:''}
+          </section>`:''}
       `;
+    }
+
+    function render(){
+      const avatar=previewAvatar();
+
+      root.innerHTML=`
+        <div class="wd2-shell">
+
+          <div class="wd-stage">
+            <div class="wd-platform"></div>
+
+            ${P.renderAvatar(avatar)}
+
+            ${fitting?`
+              <span class="wd2-try-badge">
+                Fitting Room
+              </span>`:''}
+          </div>
+
+          <div class="wd2-tools">
+            <button type="button"
+              data-wd-history="undo"
+              aria-label="Urungkan"
+              ${undo.length?'':'disabled'}>
+              ↶
+            </button>
+
+            <button type="button"
+              data-wd-history="redo"
+              aria-label="Ulangi"
+              ${redo.length?'':'disabled'}>
+              ↷
+            </button>
+
+            <button type="button"
+              class="wd2-shuffle" data-wd-random>
+              Acak outfit
+            </button>
+          </div>
+
+          ${fitting?`
+            <div class="wd2-fitting">
+              <div>
+                <strong>${esc(fitting.item.name)}</strong>
+                <small>${fitting.item.price} PSC</small>
+              </div>
+
+              <button type="button" data-wd-cancel>
+                Lepas
+              </button>
+
+              <p>
+                Preview saja. Beli melalui Studio Shop
+                untuk menggunakan item ini.
+              </p>
+            </div>`:''}
+
+          <div class="wd-tabs">
+            ${Object.entries(LABELS).map(
+              ([key,label])=>`
+                <button type="button"
+                  data-wd-tab="${key}"
+                  data-active="${tab===key?1:0}">
+                  ${label}
+                </button>`
+            ).join('')}
+          </div>
+
+          ${tab==='looks'?collection():
+            tab==='identity'?identity():options()}
+
+        </div>`;
     }
 
     root.onclick=e=>{
@@ -202,12 +317,43 @@
 
       if(category){
         tab=category.dataset.wdTab;
+        filter='all';
+        fitting=null;
         return render();
+      }
+
+      const f=t.closest('[data-wd-filter]');
+
+      if(f){
+        filter=f.dataset.wdFilter;
+        fitting=null;
+        return render();
+      }
+
+      if(t.closest('[data-wd-cancel]')){
+        fitting=null;
+        return render();
+      }
+
+      const look=t.closest('[data-wd-look]');
+
+      if(look){
+        const item=F.looks.find(
+          l=>l.id===look.dataset.wdLook
+        );
+
+        if(item){
+          return commit(()=>{
+            state.avatar=F.apply(
+              state.avatar,c,item.outfit,P.canUse
+            );
+          });
+        }
       }
 
       const base=t.closest('[data-wd-base]');
 
-      if(base){
+      if(base&&c.options.base.includes(base.dataset.wdBase)){
         return commit(()=>{
           state.avatar.base=base.dataset.wdBase;
         });
@@ -216,39 +362,27 @@
       const option=t.closest('[data-wd-option]');
 
       if(option){
-        const value=option.dataset.wdOption;
-
-        if(c.options[tab]?.includes(value) &&
-           allowed(tab,value)){
-          return commit(()=>{
-            state.avatar[tab]=value;
-          });
-        }
+        return select(tab,option.dataset.wdOption);
       }
 
       const color=t.closest('[data-wd-color]');
 
       if(color){
-        const key=color.dataset.wdColor;
-        const value=color.dataset.value;
-
-        if(c.palette[key]?.includes(value) &&
-           allowed(key,value)){
-          return commit(()=>{
-            state.avatar[key]=value;
-          });
-        }
+        return select(
+          color.dataset.wdColor,color.dataset.value
+        );
       }
 
       const history=t.closest('[data-wd-history]');
 
       if(history){
         const isUndo=history.dataset.wdHistory==='undo';
-
         const from=isUndo?undo:redo;
         const to=isUndo?redo:undo;
 
         if(!from.length)return;
+
+        fitting=null;
 
         to.push(snapshot());
         state.avatar=from.pop();
@@ -259,19 +393,9 @@
 
       if(t.closest('[data-wd-random]')){
         return commit(()=>{
-          for(const [key,list] of Object.entries({
-            ...c.options,...c.palette
-          })){
-            if(key==='base')continue;
-
-            const values=list.filter(v=>allowed(key,v));
-
-            if(values.length){
-              state.avatar[key]=values[
-                Math.floor(Math.random()*values.length)
-              ];
-            }
-          }
+          state.avatar=F.shuffle(
+            state.avatar,c,P.canUse
+          );
         });
       }
     };

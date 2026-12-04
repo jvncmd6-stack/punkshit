@@ -154,8 +154,10 @@
 
     root.innerHTML=`
       <div class="ps-p-actions">
-        <button data-extra="presets">My Presets</button>
-        <button data-extra="photo">Photo Mode</button>
+        <button data-extra="presets">${
+          kind==='avatar'?'Outfit tersimpan':'Preset ruangan'
+        }</button>
+        <button data-extra="photo">Foto</button>
       </div>
       <div data-presets-panel hidden></div>`;
 
@@ -172,7 +174,7 @@
       panel.innerHTML=`
         <div class="ps-p-panel">
           <strong>
-            ${kind==='avatar'?'Outfit':'Room'} Presets
+            ${kind==='avatar'?'Koleksi outfit':'Koleksi ruangan'}
           </strong>
 
           ${Array.from({length:5},(_,n)=>{
@@ -182,20 +184,20 @@
             return `<div style="padding:10px 0">
               <small>SLOT ${slot}</small>
               <div style="margin:4px 0">
-                ${item?esc(item.name):'Empty'}
+                ${item?esc(item.name):'Slot kosong'}
               </div>
 
               <div class="ps-p-actions">
                 <button data-preset="save"
                   data-slot="${slot}">
-                  ${item?'Overwrite':'Save Current'}
+                  ${item?'Timpa':'Simpan'}
                 </button>
 
                 ${item?`
                   <button data-preset="load"
-                    data-slot="${slot}">Apply</button>
+                    data-slot="${slot}">Pakai</button>
                   <button data-preset="delete"
-                    data-slot="${slot}">Delete</button>
+                    data-slot="${slot}">Hapus</button>
                 `:''}
               </div>
             </div>`;
