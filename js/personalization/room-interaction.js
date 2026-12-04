@@ -124,7 +124,7 @@
 
     const old=active.get(actor);
 
-    if(old)cancelAnimationFrame(old.frame);
+
 
     const current=old?.position||origin;
     const blocks=obstacles(svg);
@@ -136,6 +136,9 @@
       return;
     }
 
+
+    if(old)cancelAnimationFrame(old.frame);
+
     const motion={
       position:{...current},
       frame:0
@@ -145,6 +148,31 @@
 
     function paint(p){
       motion.position={...p};
+
+      const depth=Math.round(p.y)+10;
+
+      const furniture=[
+        ...svg.querySelectorAll(
+          ':scope > [data-room-depth]'
+        )
+      ];
+
+      const next=furniture.find(
+        el=>Number(el.dataset.roomDepth)>depth
+      );
+
+      if(next){
+        if(actor.nextElementSibling!==next){
+          svg.insertBefore(actor,next);
+        }
+      }else if(furniture.length){
+        const last=furniture[furniture.length-1];
+
+        if(last.nextElementSibling!==actor){
+          last.after(actor);
+        }
+      }
+
 
       actor.setAttribute(
         'transform',

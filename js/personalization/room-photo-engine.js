@@ -88,7 +88,6 @@
 
   function compose(stage,room){
     const svg=node('svg',{
-      xmlns:NS,
       viewBox:'0 0 480 320',
       width:480,
       height:320,
@@ -165,6 +164,11 @@
           const geo=P.roomGeometry(item);
 
           group.setAttribute('data-room-object',item.type);
+
+          group.setAttribute(
+            'data-room-depth',geo.depth
+          );
+
 
           if(!geo.wall && geo.fw && geo.fd){
             group.setAttribute(
