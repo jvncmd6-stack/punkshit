@@ -42,6 +42,20 @@
     return `
       ${heading('Explore.','Discover, create, collect.')}
 
+      <button type="button" class="ic2-entry"
+        data-open-studio-collection>
+        <span class="ic2-entry-art">
+          ${U.icon('bag',29)}
+        </span>
+        <span class="ic2-entry-copy">
+          <small>OFFICIAL COLLECTION</small>
+          <strong>Personal Studio</strong>
+          <span>Fashion, furniture & personal style.</span>
+        </span>
+        ${U.icon('arrow',18)}
+      </button>
+
+
       <form class="mv-search" data-mv-search>
         ${U.icon('search',19)}
         <input name="q" type="search" maxlength="50"
