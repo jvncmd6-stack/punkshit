@@ -62,7 +62,15 @@ export function createDistrictPresence({
         avatar:p.avatar,
         position:{...p.position},
         moving:p.moving,
-        gesture:p.gesture,
+        gesture:p.gesture&&
+          p.gesture.to===uid&&
+          clock()-p.gesture.at<10000
+            ?{
+              id:p.gesture.id,
+              kind:p.gesture.kind,
+              at:p.gesture.at
+            }
+            :null,
         nearby:distance(s.position,p.position)<=150
       });
     }

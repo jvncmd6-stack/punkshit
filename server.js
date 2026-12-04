@@ -1,3 +1,4 @@
+import {installSparkMaintenance} from './src/services/spark/maintenance.js';
 import {districtRouter} from './src/api/districtRoutes.js';
 import {showcaseRouter} from './src/api/showcase/routes.js';
 import {discoveryRouter} from './src/api/discovery/routes.js';
@@ -139,7 +140,8 @@ function cleanupAndMaintenance() {
       Date.now() + 7 * 3600 * 1000
     );
 
-    if (nowWib.getUTCDay() === 1) {
+    // Spark weekly reset paused during identity maintenance.
+    if (false && nowWib.getUTCDay() === 1) {
       const key =
         `spark_reset_${nowWib.toISOString().slice(0, 10)}`;
 
@@ -368,6 +370,24 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
+
+function sparkLegacyMaintenance(req,res,next){
+  if(/^\/spark(?:\/|$)/i.test(req.path)){
+    res.set('Cache-Control','private, no-store');
+
+    return res.status(503).json({
+      ok:false,
+      code:'SPARK_MAINTENANCE',
+      error:'Spark sedang dalam pemeliharaan identitas.',
+      message:'Riwayat dan streak lama tetap tersimpan.'
+    });
+  }
+
+  next();
+}
+
+app.use('/api', sparkLegacyMaintenance);
+
 app.use('/api', giftStudioRouter);
 app.use('/api', postOfficeRouter);
 app.use('/api', memoryRouter);
@@ -396,6 +416,7 @@ app.use('/api', kotakBirthdayRouter);
 app.use('/api', sparkArenaRouter);
 app.use('/api', sparkRouter);
 app.use('/api', createSparkJournalRouter(db, requireUser));
+installSparkMaintenance(db);
 app.use('/api', createSparkEvolutionRouter());
 app.use('/api', titleRouter);
 

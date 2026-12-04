@@ -50,7 +50,7 @@ export function registerBotHandlers(bot) {
       const user = ctx.from;
       const isTargetGroup = !ENV.GROUP_ID || String(ctx.chat?.id) === String(ENV.GROUP_ID);
 
-      if ((chatType === 'group' || chatType === 'supergroup') && isTargetGroup && user && !user.is_bot && user.username) {
+      if (false && (chatType === 'group' || chatType === 'supergroup') && isTargetGroup && user && !user.is_bot && user.username) {
         const usn = user.username.toLowerCase();
         const textLen = (ctx.message?.text || ctx.message?.caption || '').trim().length;
 

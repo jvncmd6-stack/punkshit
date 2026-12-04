@@ -1,6 +1,6 @@
 (function(){
   const C=window.PunkCore;
-  const D=window.PunkDiscovery;
+  const D=window.PunkDiscoveryData;
 
   if(!C || !D)return;
   if(window.__punkLivingHome)return;

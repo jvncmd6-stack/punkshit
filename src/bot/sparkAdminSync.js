@@ -137,6 +137,9 @@ export function registerSparkAdminSync(bot) {
   // 3. Scheduler Pengingat Otomatis Api Spark Belum Nyala (Jam 20.00 WIB)
   setInterval(async () => {
     try {
+      // Spark reminders paused during maintenance.
+      return;
+
       if (currentHourWib() !== 20) return;
       const today = todayWib();
       const settingKey = `spark_reminder_${today}`;

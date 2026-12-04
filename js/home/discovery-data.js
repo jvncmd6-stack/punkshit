@@ -1,5 +1,5 @@
 (function(){
-  window.PunkDiscovery={
+  window.PunkDiscoveryData={
     version:'2.0-preview.1',
     date:'4 Desember 2026',
 

@@ -32,8 +32,8 @@ function purgeWargaData(userId, username = '') {
   db.prepare('DELETE FROM users WHERE id = ?').run(uid);
 
   if (targetUsn) {
-    try { db.prepare('DELETE FROM spark_pairs WHERE user1 = ? OR user2 = ?').run(targetUsn, targetUsn); } catch (e) {}
-    try { db.prepare('DELETE FROM spark_daily WHERE username = ?').run(targetUsn); } catch (e) {}
+    // Historical Spark records preserved during maintenance.
+    // Historical Spark records preserved during maintenance.
   }
 
   try { db.prepare('DELETE FROM inventory WHERE user_id = ?').run(uid); } catch (e) {}

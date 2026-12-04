@@ -36,16 +36,8 @@ socialExtraRouter.get('/leaderboard/global', (req, res) => {
       LIMIT 10
     `).all();
 
-    let topSpark = [];
-    try {
-      topSpark = db.prepare(`
-        SELECT user1, user2, streak, xp
-        FROM spark_pairs
-        WHERE status = 'paired' AND streak > 0
-        ORDER BY streak DESC, xp DESC
-        LIMIT 10
-      `).all();
-    } catch (_) {}
+    // Historical Spark leaderboard temporarily unavailable.
+    const topSpark = [];
 
     res.json({ topPsc, topCred, topSpark });
   } catch (err) {

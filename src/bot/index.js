@@ -83,6 +83,31 @@ export function startBot() {
   }
 
   const bot = new Bot(ENV.BOT_TOKEN);
+
+  // Spark historical ownership maintenance.
+  bot.use(async (ctx,next)=>{
+    const text=String(ctx.message?.text||'');
+    const callback=String(ctx.callbackQuery?.data||'');
+
+    if(/^spark_(acc|dec):/.test(callback)){
+      return ctx.answerCallbackQuery({
+        text:'Spark sedang maintenance. Data lama tetap aman.',
+        show_alert:true
+      });
+    }
+
+    if(/^\/(spark|setor|acc|rakaspark)(?:@[\w]+)?(?:\s|$)/i.test(text)){
+      return ctx.reply(
+        'Spark sedang dalam pemeliharaan identitas. '+
+        'Streak dan riwayat lama tetap tersimpan. '+
+        'Fitur Punkshit OS lainnya tetap tersedia.'
+      );
+    }
+
+    return next();
+  });
+
+
   botInstance = bot;
   bindBotInstance(bot);
 
