@@ -98,6 +98,15 @@ function tick(time){
 tick(0);
 tick(400);
 
+assert.ok(arms[0].attributes.transform);
+assert.ok(arms[1].attributes.transform);
+
+assert.notEqual(
+  arms[0].attributes.transform,
+  arms[1].attributes.transform
+);
+
+
 assert.ok(
   arms[1].attributes.transform
 );

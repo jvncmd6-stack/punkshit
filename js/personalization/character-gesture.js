@@ -38,7 +38,7 @@
 
     el.setAttribute(
       'transform',
-      `rotate(${angle.toFixed(3)} ${left?32:64} 60)`
+      `rotate(${angle.toFixed(3)} ${left?32:64} 58)`
     );
   }
 
@@ -112,7 +112,7 @@
         const side=el.dataset.motionArm==='left'?1:-1;
 
         const angle=
-          Math.sin(phase)*side*4.5*gain;
+          Math.sin(phase)*side*3.5*gain;
 
         arm(el,angle);
       }
@@ -164,11 +164,16 @@
 
       const envelope=Math.sin(t*Math.PI);
 
-      // A restrained acknowledgment, not an exaggerated wave.
-      arm(
-        right,
-        -envelope*(8+Math.sin(t*4*Math.PI)*2)
-      );
+      // Both arms participate in the acknowledgment.
+      for(const el of rig.arms){
+        const left=el.dataset.motionArm==='left';
+
+        const angle=left
+          ?envelope*5
+          :-envelope*(18+Math.sin(t*4*Math.PI)*3);
+
+        arm(el,angle);
+      }
 
       head(rig,-envelope*1.25);
 

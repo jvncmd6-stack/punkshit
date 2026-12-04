@@ -245,20 +245,17 @@
         '#e3e0da'
       );
     }
-    s+=path(
-      'M23 64Q28 62 32 66L31 83Q33 87 29 89Q26 93 22 89Q19 86 21 80Z',
-      skin
+    const arms=window.PunkAvatarMotionRig.arms(
+      a,c,skin,{
+        p,r,path,line,shade
+      }
     );
-    s+=path(
-      'M64 66Q68 62 73 64L75 80Q77 86 74 89Q70 93 67 89Q63 87 65 83Z',
-      skin
-    );
-    s+=line('M25 86l1 3',
-      shade(skin,-28),.7);
-    s+=line('M71 86l-1 3',
-      shade(skin,-28),.7);
+
+    s+=arms;
+
+    // Overlapping shoulder seams keep sleeves attached.
     s+=p(
-      `38,54 58,54 ${rightShoulder+wide},59 ${75+wide},66 ${75+wide},${short?72:82} 65,${short?75:84} 61,70 ${63-waist},${hem} ${33+waist},${hem} 35,70 31,${short?75:84} ${21-wide},${short?72:82} ${21-wide},66 ${shoulder-wide},59`,
+      `38,54 58,54 ${rightShoulder+wide},59 65,66 61,70 ${63-waist},${hem} ${33+waist},${hem} 35,70 31,66 ${shoulder-wide},59`,
       c
     );
     s+=line('M35 62Q37 68 35 73',l,1.3,.75);
@@ -275,10 +272,6 @@
       s+=r(47,60,2,hem-60,d);
       for(let y=64;y<hem-2;y+=6){
         s+=r(48,y,2,2,'#d7d1c6');
-      }
-      if(a.top==='varsity'){
-        s+=p('29,60 35,64 32,79 23,79',l,false);
-        s+=p('61,64 68,60 73,79 64,79',l,false);
       }
       if(a.top==='flannel'){
         for(let y=65;y<hem-3;y+=6){
@@ -452,11 +445,7 @@
             shoes(a,shoe),prefix
           )
         ),
-        group('upper-body',
-          window.PunkAvatarMotionRig.upperBody(
-            top(a,shirt,skin,female),prefix
-          )
-        ),
+        group('upper-body',top(a,shirt,skin,female)),
         group('face',face(a,skin,hair,female)),
         group('hair-front',hairFront(a,hair)),
         group('accessory',accessory(a))

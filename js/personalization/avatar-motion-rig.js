@@ -37,41 +37,67 @@
         </g>`;
     },
 
-    upperBody(art,prefix){
-      const left=prefix+'arm_l';
-      const right=prefix+'arm_r';
-      const torso=prefix+'torso';
+    arms(a,c,skin,tools){
+      const {p,r,path,line,shade}=tools;
 
-      return `
-        <defs>
-          <clipPath id="${left}">
-            <path d="M0 57H36L34 69L32 96H0Z"/>
-          </clipPath>
+      const short=['tee','striped'].includes(a.top);
+      const wide=a.top==='oversized'?3:0;
 
-          <clipPath id="${right}">
-            <path d="M60 57H96V96H64L62 69Z"/>
-          </clipPath>
+      const sleeveEnd=short?73:84;
+      const material=a.top==='varsity'
+        ?shade(c,26):c;
 
-          <clipPath id="${torso}">
-            <path d="M0 0H96V57H60L62 69L64 96H32L34 69L36 57H0Z"/>
-          </clipPath>
-        </defs>
+      let left=path(
+        'M23 64Q28 62 33 65L32 83Q34 87 29 89Q26 93 22 89Q19 86 21 80Z',
+        skin
+      );
 
-        <g data-motion-arm="left">
-          <g clip-path="url(#${left})">
-            ${art}
-          </g>
-        </g>
+      let right=path(
+        'M63 65Q68 62 73 64L75 80Q77 86 74 89Q70 93 67 89Q63 87 64 83Z',
+        skin
+      );
 
-        <g data-motion-arm="right">
-          <g clip-path="url(#${right})">
-            ${art}
-          </g>
-        </g>
+      left+=line(
+        'M25 86l1 3',shade(skin,-28),.7
+      );
 
-        <g clip-path="url(#${torso})">
-          ${art}
-        </g>`;
+      right+=line(
+        'M71 86l-1 3',shade(skin,-28),.7
+      );
+
+      // Sleeves overlap torso at each shoulder.
+      left+=p(
+        `38,54 29,56 ${21-wide},64 ${21-wide},${sleeveEnd-1} 31,${sleeveEnd+1} 35,70 39,61`,
+        material
+      );
+
+      right+=p(
+        `58,54 67,56 ${75+wide},64 ${75+wide},${sleeveEnd-1} 65,${sleeveEnd+1} 61,70 57,61`,
+        material
+      );
+
+      if(!short){
+        left+=r(22-wide,80,10+wide,3,shade(material,-18));
+        right+=r(64,80,10+wide,3,shade(material,-18));
+      }
+
+      if(a.top==='striped'){
+        left+=line('M23 68L31 70',shade(c,22),2);
+        right+=line('M65 70L73 68',shade(c,22),2);
+      }
+
+      left+=line(
+        'M28 60Q25 64 25 68',
+        shade(material,20),.85,.7
+      );
+
+      right+=line(
+        'M68 60Q71 64 71 68',
+        shade(material,-22),.85,.7
+      );
+
+      return '<g data-motion-arm="left">'+left+'</g>'+
+        '<g data-motion-arm="right">'+right+'</g>';
     },
 
     footwear(art,prefix){
