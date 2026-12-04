@@ -172,6 +172,7 @@
       s+=line('M52 35Q57 40 62 35',O,1.6);
     }else{
       for(const x of [39,57]){
+        s+='<g data-avatar-eye>';
         s+=`<ellipse cx="${x}" cy="35"
           rx="5.6" ry="7.1"
           fill="#fff8ef"
@@ -188,6 +189,7 @@
             O,1.2
           );
         }
+        s+='</g>';
       }
     }
     s+=line('M48 38q-2 3 1 3',

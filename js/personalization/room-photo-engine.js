@@ -146,7 +146,16 @@
         );
       }
 
-      group.appendChild(graphic);
+      if(!layer.hasAttribute('data-room-item')){
+        const living=node('g',{
+          'data-living-avatar':'1'
+        });
+
+        living.appendChild(graphic);
+        group.appendChild(living);
+      }else{
+        group.appendChild(graphic);
+      }
       svg.appendChild(group);
     }
 
