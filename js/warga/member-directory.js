@@ -275,6 +275,17 @@
         </svg>
       </button>
 
+
+      <button type="button"
+        class="md-connections-entry"
+        data-open-discovery>
+        <span>
+          <strong>Discover</strong>
+          <small>Kenalan berdasarkan minat yang sama</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
+
       <div class="md-stats">
         <div>
           <b data-md-total>${D.loaded?D.items.length:'—'}</b>

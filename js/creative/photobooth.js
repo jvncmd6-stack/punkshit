@@ -3,6 +3,24 @@
   const API=window.PunkAPI;
   const P=window.PunkPersonalization;
   const THEMES={
+    signature:{
+      name:'Signature Collection',
+      bg:'#eee8db',
+      accent:'#354b3d',
+      text:'#314239'
+    },
+    editorial:{
+      name:'Editorial Film',
+      bg:'#e4d7c3',
+      accent:'#bca88e',
+      text:'#3a332b'
+    },
+    original:{
+      name:'Punkshit Original',
+      bg:'#172e70',
+      accent:'#e7d851',
+      text:'#fff6de'
+    },
     street:{
       name:'Street Culture',
       bg:'#343943',
@@ -90,7 +108,9 @@
   }
   function drawText(ctx,value,x,y,size,color,align='center'){
     ctx.fillStyle=color;
-    ctx.font=`bold ${size}px monospace`;
+
+    ctx.font=`500 ${size}px Georgia,serif`;
+
     ctx.textAlign=align;
     ctx.fillText(value,x,y);
   }
@@ -267,23 +287,27 @@
         for(let i=0;i<count;i++){
           const y=top+i*(sceneH+gap);
           const sceneW=W-margin*2;
-          ctx.fillStyle=theme.accent;
-          ctx.fillRect(margin,y,sceneW,sceneH);
-          ctx.fillStyle=theme.bg;
-          ctx.globalAlpha=.15;
-          for(let x=margin;x<margin+sceneW;x+=W*.075){
-            ctx.fillRect(
-              x,y,W*.025,sceneH
-            );
-          }
-          ctx.globalAlpha=1;
-          ctx.fillStyle='#00000016';
-          ctx.fillRect(
-            margin+sceneW*.12,
-            y+sceneH*.84,
-            sceneW*.76,
-            sceneH*.07
+          const light=ctx.createRadialGradient(
+            margin+sceneW*.44,y+sceneH*.25,5,
+            margin+sceneW*.5,y+sceneH*.5,sceneW*.75
           );
+
+          light.addColorStop(0,theme.accent);
+          light.addColorStop(1,theme.bg);
+
+          ctx.fillStyle=light;
+          ctx.fillRect(margin,y,sceneW,sceneH);
+
+          ctx.fillStyle='#00000013';
+
+          ctx.beginPath();
+          ctx.ellipse(
+            W/2,y+sceneH*.88,
+            sceneW*.30,sceneH*.023,
+            0,0,Math.PI*2
+          );
+          ctx.fill();
+
           if(duo){
             drawAvatar(
               ctx,images[0],
@@ -445,25 +469,14 @@
   if(typeof previous==='function'){
     C.Views.markas=function(){
       return previous.apply(this,arguments)+`
-        <section class="grp" style="
-          margin:12px 0;padding:16px;
-          border-radius:16px">
-          <small>CREATIVE STUDIO</small>
-          <h3>Photobooth</h3>
-          <p style="font-size:12px">
-            Create your own look, take a shot,
-            and share your memories.
-          </p>
-          <button data-open-creative-studio
-            style="width:100%;padding:12px;border:0;
-              border-radius:10px;background:#bdd96a;
-              color:#20251b;font-weight:800">
-            Buka Photobooth
-          </button>
-          <button data-open-social-studio class="ss-entry">
-            Foto bersama member
-          </button>
-        </section>`;
+        <button type="button" class="cr-markas-entry"
+          data-open-creative-hub>
+          <span>
+            <strong>Creative Studio</strong>
+            <small>Photo, profile & personal collection</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>`;
     };
   }
   document.addEventListener('click',e=>{
