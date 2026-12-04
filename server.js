@@ -1,3 +1,4 @@
+import {competitionRouter} from './src/api/competitionRoutes.js';
 import {sparkDuoActivityRouter} from './src/api/sparkDuoActivityRoutes.js';
 import {missionRouter} from './src/api/missionRoutes.js';
 import {communityEventRouter} from './src/api/communityEventRoutes.js';
@@ -355,6 +356,7 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
+app.use('/api', competitionRouter);
 app.use('/api', sparkDuoActivityRouter);
 app.use('/api', missionRouter);
 app.use('/api', communityEventRouter);
