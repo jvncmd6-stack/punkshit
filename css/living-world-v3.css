@@ -1,0 +1,177 @@
+.district-shell,
+.raka-living {
+  background:#17221f;
+  color:#eef1eb;
+  color-scheme:dark;
+}
+
+.district-shell .district-wrap,
+.raka-living .rk-wrap {
+  box-sizing:border-box;
+  padding:12px 14px 24px;
+}
+
+.district-shell .district-header,
+.raka-living .rk-header {
+  background:#17221f;
+  min-height:58px;
+  gap:10px;
+  margin:0;
+}
+
+.district-shell .district-header h2,
+.raka-living .rk-header h2 {
+  font-family:inherit;
+  font-size:22px;
+  line-height:1.3;
+  font-weight:650;
+  letter-spacing:-.4px;
+}
+
+.district-camera-controls {
+  display:flex;
+  gap:6px;
+  margin:8px 0;
+}
+
+.district-camera-controls button {
+  flex:1;
+  min-width:0;
+  min-height:44px;
+  background:#293b34;
+  color:#e2e9df;
+  border:0;
+  border-radius:10px;
+  font-size:13px;
+}
+
+.district-camera-controls button[aria-pressed="true"] {
+  background:#b9cdb6;
+  color:#20372a;
+}
+
+.district-camera-controls button:disabled {
+  opacity:.35;
+}
+
+.district-shell .district-map-wrap {
+  display:grid;
+  place-items:center;
+  height:clamp(240px,48dvh,510px);
+  max-height:none;
+  overflow:hidden;
+  background:#34483b;
+  border-radius:14px;
+}
+
+.district-shell [data-district-map] {
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+}
+
+.district-location-menu,
+.rk-topics {
+  padding:10px 12px;
+  border-radius:12px;
+  background:#ffffff08;
+  margin-block:8px;
+}
+
+.district-location-menu summary,
+.rk-topics summary {
+  cursor:pointer;
+  min-height:32px;
+  line-height:32px;
+  font-size:13px;
+  font-weight:600;
+}
+
+.district-shell .district-info {
+  padding-block:10px;
+  min-height:0;
+}
+
+.raka-living .rk-wrap {
+  display:flex;
+  flex-direction:column;
+  min-height:100%;
+  gap:10px;
+}
+
+.raka-living .rk-scene {
+  flex-shrink:0;
+  aspect-ratio:7/4;
+  max-height:none;
+}
+
+.raka-living .rk-conversation {
+  min-height:90px;
+  max-height:28dvh;
+  padding:4px 0;
+  gap:8px;
+}
+
+.raka-living .rk-bubble {
+  font-size:14px;
+  line-height:1.5;
+  padding:10px 12px;
+  border-radius:12px;
+}
+
+.raka-living .rk-suggestions {
+  margin:8px 0 0;
+  gap:6px;
+}
+
+.raka-living .rk-compose {
+  position:sticky;
+  bottom:0;
+  min-height:54px;
+  z-index:5;
+  flex-shrink:0;
+}
+
+.raka-living .rk-compose input {
+  font-size:16px;
+}
+
+.raka-living .rk-character[data-scene="window"] {
+  left:36%;
+}
+
+.raka-living .rk-character[data-scene="desk"] {
+  left:49%;
+}
+
+.rk-activity-prop {
+  position:absolute;
+  left:43%;
+  top:54%;
+  width:24%;
+  height:24%;
+  pointer-events:none;
+}
+
+.raka-living [data-rk-status]:empty {
+  display:none;
+}
+
+@media(max-width:350px){
+  .district-shell .district-wrap,
+  .raka-living .rk-wrap {
+    padding-inline:10px;
+  }
+
+  .district-camera-controls button {
+    font-size:12px;
+    padding-inline:6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .rk-activity-prop * {
+    animation:none!important;
+  }
+}

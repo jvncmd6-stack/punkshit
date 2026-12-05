@@ -7,7 +7,7 @@
     const outline='#302b35';
     const shadow=shade(c,-30);
     const blush=shade(c,-15);
-    const iris=female?'#54758a':'#66524e';
+    const iris=female?'#546b78':'#51423b';
     const brow=shade(h,-12);
 
     let s='';
@@ -71,7 +71,7 @@
           outline,1.4
         );
       }else{
-        const height=female?4.8:2.9;
+        const height=female?4.2:2.5;
 
         s+=path(
           `M${x-5.1} 35
@@ -83,12 +83,12 @@
         );
 
         s+=oval(
-          x+.3,35.1,3.5,
-          female?4:2.65,
+          x+.3,35.1,female?3.1:2.8,
+          female?3.5:2.3,
           shade(iris,-20)
         );
 
-        s+=oval(x+.3,female?36:35.5,2.9,female?3:2.3,iris);
+        s+=oval(x+.3,female?36:35.5,female?2.6:2.2,female?2.8:1.9,iris);
         s+=oval(x+.4,34.8,female?1.85:1.65,female?2.6:2.1,'#211f29');
         s+=oval(x-.8,female?32.9:33.8,female?1.1:.7,female?1:.65,'#fff');
         s+=oval(x+1.8,37,.5,.5,'#fff',female?.7:.35);

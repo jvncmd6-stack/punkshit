@@ -42,7 +42,9 @@
         <div class="rk-conversation" data-rk-conversation
           aria-live="polite" aria-label="Percakapan"></div>
 
-        <div class="rk-suggestions">
+        <details class="rk-topics">
+          <summary>Topik obrolan</summary>
+          <div class="rk-suggestions">
           <button data-rk-say="Lagi apa?">Lagi apa?</button>
           <button data-rk-say="Gua gabut">Lagi gabut</button>
           <button data-rk-say="Jokes dong">Bercanda</button>
@@ -55,12 +57,13 @@
           <button data-rk-say="Siapa yang online?">Warga aktif</button>
 
         </div>
+        </details>
 
         <form class="rk-compose" data-rk-form>
           <input maxlength="600" name="message"
             aria-label="Pesan untuk Mas Raka"
-            placeholder="Ngobrol sama Raka...">
-          <button type="submit" aria-label="Kirim">
+            disabled placeholder="Ngobrol sama Raka...">
+          <button type="submit" disabled aria-label="Kirim">
             <svg width="20" height="20" viewBox="0 0 24 24"
               fill="none" stroke="currentColor"
               stroke-width="1.7">
@@ -184,6 +187,8 @@
 
       bubble(text,true);
       input.value='';
+      input.disabled=true;
+      $('[type="submit"]').disabled=true;
       status('Mas Raka sedang merespons...');
 
       try{
@@ -206,10 +211,13 @@
 
       }catch(err){
         status(err.message||'Pesan belum bisa diproses.');
-        input.value=text;
-
+        if(alive())input.value=text;
       }finally{
         busy=false;
+        if(alive()){
+          input.disabled=!enabled;
+          $('[type="submit"]').disabled=!enabled;
+        }
       }
     }
 
@@ -241,6 +249,8 @@
         );
 
       }else if(b.dataset.rkSay){
+        const topics=b.closest('details');
+        if(topics)topics.open=false;
         await send(b.dataset.rkSay);
 
       }else if(b.hasAttribute('data-rk-reset')){

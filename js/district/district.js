@@ -42,6 +42,14 @@
           <span>Living world</span>
         </div>
 
+        <div class="district-camera-controls">
+          <button data-district-zoom="out"
+            aria-label="Perkecil peta">−</button>
+          <button data-district-zoom="fit">Peta</button>
+          <button data-district-zoom="follow">Karakter</button>
+          <button data-district-zoom="in"
+            aria-label="Perbesar peta">+</button>
+        </div>
         <div class="district-map-wrap">
           ${S.art()}
 
@@ -58,15 +66,17 @@
           <p>Tap bangunan untuk berjalan ke sana.</p>
         </div>
 
-        <div class="district-location-list">
+        <details class="district-location-menu">
+          <summary>Jelajahi lokasi</summary>
+          <div class="district-location-list">
           ${W.locations.map(b=>`
             <button data-district-go="${b.id}">
               <span>${esc(b.name)}</span>
               <small>›</small>
             </button>
           `).join('')}
-        </div>
-
+          </div>
+        </details>
         <button class="district-back"
           data-district-home>
           Kembali ke tengah District
@@ -89,6 +99,7 @@
     let environment=null;
     let arrived='';
     let target='';
+    let camera=null;
 
     const alive=()=>root.isConnected&&
       uid===String(C.S.user?.id||'');
@@ -123,6 +134,7 @@
 
       multiplayer?.destroy();
       environment?.destroy();
+      camera?.destroy();
       actor?.destroy();
       root.remove();
 
@@ -312,7 +324,13 @@
 
       if(!alive()||!actor)return;
 
+      if(b.dataset.districtZoom){
+        return camera?.control(b.dataset.districtZoom);
+      }
+
       if(b.dataset.districtGo){
+        const menu=b.closest('details');
+        if(menu)menu.open=false;
         return go(b.dataset.districtGo);
       }
 
@@ -372,7 +390,9 @@
         svg,me.avatar,W.spawn
       );
 
-      $('[data-district-go]')?.focus();
+      camera=window.PunkDistrictCamera.mount(
+        svg,actor,root
+      );
 
       multiplayer=window.PunkDistrictMultiplayer.mount({
         root,svg,actor,uid,
@@ -390,7 +410,7 @@
         }
       );
 
-      $('.district-map-loading').remove();
+      $('.district-map-loading')?.remove();
 
     }catch(err){
       if(alive()){
