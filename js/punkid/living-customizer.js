@@ -37,6 +37,11 @@
           <small>Buka Personal Studio</small>
         </button>
 
+        <button data-lp-companion-settings>
+          <strong>Spark Companion</strong>
+          <small>Atur karakter api di profil</small>
+        </button>
+
         <button data-act="pid-sync-tele">
           <strong>Sinkron foto</strong>
           <small>Perbarui foto Telegram</small>

@@ -1,4 +1,5 @@
 import {installSparkMaintenance} from './src/services/spark/maintenance.js';
+import {createSparkRecoveryRouter} from './src/api/sparkRecoveryRoutes.js';
 import {districtRouter} from './src/api/districtRoutes.js';
 import {showcaseRouter} from './src/api/showcase/routes.js';
 import {discoveryRouter} from './src/api/discovery/routes.js';
@@ -417,6 +418,7 @@ app.use('/api', sparkArenaRouter);
 app.use('/api', sparkRouter);
 app.use('/api', createSparkJournalRouter(db, requireUser));
 installSparkMaintenance(db);
+app.use('/api', createSparkRecoveryRouter(db, requireUser));
 app.use('/api', createSparkEvolutionRouter());
 app.use('/api', titleRouter);
 

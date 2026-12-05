@@ -149,8 +149,13 @@
           </p>`}
       </div>
 
+      <div class="lp-corner-companion"
+        data-lp-companion hidden></div>
+
       <div class="lp-corner-footer">
-        <span>Avatar & ruangan</span>
+        <button data-lp-companion-settings>
+          Atur companion
+        </button>
         <button type="button"
           data-personal-studio="room">Atur ruangan</button>
       </div>

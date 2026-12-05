@@ -40,6 +40,11 @@
             proses pengamanan identitas selesai.
           </span>
         </div>
+      <button type="button" class="btn b2"
+        data-open-spark-recovery>
+        Pemulihan Spark
+      </button>
+
 
         <button type="button" class="btn"
           data-act="shut">

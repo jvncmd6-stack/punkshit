@@ -164,6 +164,8 @@
             (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
             renderPublicGifts(u) +
             (u.spotifyUrl ? renderPublicSpotify(u.spotifyUrl) : '') +
+            '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="' +
+              C.esc(u.id) + '"></div>' +
           '</div>' +
         '</div>' +
         renderPublicCard(u, res.itemCount) +
