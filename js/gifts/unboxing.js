@@ -41,7 +41,7 @@
   }
 
   function visual(item){
-    return `<img src="./${esc(item.imageUrl)}"
+    return `<img src="./${esc(item.imageUrl)}?v=22004"
       alt="${esc(item.name)}"
       draggable="false">`;
   }

@@ -75,7 +75,27 @@ try{
   const initial=await call('/me');
 
   assert.equal(initial.revision,0);
-  assert.equal(catalog.furniture.length,12);
+  assert.equal(catalog.furniture.length,20);
+
+  assert.equal(
+    new Set(catalog.furniture.map(i=>i.id)).size,20
+  );
+
+  for(const id of [
+    'bed','desk','chair','shelf',
+    'plant','lamp','rug','sofa',
+    'poster','window',
+    'premium_sofa','studio_desk',
+    'rose_vanity','oval_mirror',
+    'vinyl_console','guitar_stand',
+    'reading_chair','coffee_station',
+    'crescent_lamp','cloud_pouf'
+  ]){
+    assert.ok(
+      catalog.furniture.some(i=>i.id===id),
+      'Missing furniture: '+id
+    );
+  }
 
   console.log('PASS: Authentication and starter catalog');
 
@@ -183,7 +203,42 @@ try{
   const shop=await call('/shop');
 
   assert.equal(shop.balance,500);
-  assert.equal(shop.items.length,8);
+  assert.equal(shop.items.length,64);
+
+  assert.equal(
+    shop.items.filter(
+      i=>i.kind==='profileDecor'
+    ).length,8
+  );
+
+  assert.equal(
+    shop.items.filter(
+      i=>i.kind==='profileEmote'
+    ).length,4
+  );
+
+
+  assert.equal(
+    new Set(shop.items.map(i=>i.id)).size,64
+  );
+
+  for(const id of [
+    'crimson-hair','silver-hair',
+    'midnight-jacket','studio-headphone',
+    'industrial-wall','dark-walnut',
+    'premium-sofa','studio-desk'
+  ]){
+    assert.ok(
+      shop.items.some(i=>i.id===id),
+      'Missing legacy item: '+id
+    );
+  }
+
+  assert.equal(
+    shop.items.filter(
+      i=>i.id.startsWith('cv2-')
+    ).length,24
+  );
 
   const premium=structuredClone(await call('/me'));
   premium.avatar.hairColor='#c33d54';

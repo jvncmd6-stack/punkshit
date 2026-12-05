@@ -1,31 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-    width="320" height="320" viewBox="0 0 160 160">
-    <defs>
-      <linearGradient id="cream" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f1e6d5"/>
-        <stop offset="100%" stop-color="#bda78e"/>
-      </linearGradient>
-      <linearGradient id="metal" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e1e5e5"/>
-        <stop offset="45%" stop-color="#818a90"/>
-        <stop offset="75%" stop-color="#c5ccce"/>
-        <stop offset="100%" stop-color="#747e84"/>
-      </linearGradient>
-    </defs>
+      viewBox="0 0 160 160">
+      <defs><linearGradient id="ceramic" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#faf3e9"/><stop offset="0.5" stop-color="#dbc7b4"/><stop offset="1.0" stop-color="#b29984"/></linearGradient><linearGradient id="coffee" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#a46d47"/><stop offset="1.0" stop-color="#59392c"/></linearGradient>
+        <radialGradient id="shadow">
+          <stop stop-color="#241d2a" stop-opacity=".24"/>
+          <stop offset="1" stop-color="#241d2a"
+            stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="80" cy="141" rx="58" ry="12"
+        fill="url(#shadow)"/>
 
-    <ellipse cx="80" cy="130" rx="54" ry="12" fill="#a79b88"/>
-    <ellipse cx="80" cy="126" rx="49" ry="10" fill="#e2d7c4"/>
-    <path d="M116 65Q148 51 145 82Q143 104 117 105"
-      fill="none" stroke="#c7beb1" stroke-width="10"/>
-    <path d="M32 61L41 115Q80 137 119 115L128 61Z"
-      fill="url(#cream)"/>
-    <ellipse cx="80" cy="61" rx="48" ry="16" fill="#f2e8d8"/>
-    <ellipse cx="80" cy="61" rx="42" ry="11" fill="#78543d"/>
-    <path d="M80 68Q49 55 68 53Q79 51 80 59Q91 51 103 57Q111 62 80 68Z"
-      fill="#d7b897"/>
-    <g data-effect="steam" fill="none" stroke="#deded4"
-      stroke-width="3" stroke-linecap="round">
-      <path d="M65 40Q52 28 65 17"/>
-      <path d="M91 38Q103 24 91 11"/>
-    </g>
-  </svg>
+  <ellipse cx="80" cy="124" rx="60" ry="19"
+    fill="#ab9c8d"/>
+  <ellipse cx="80" cy="120" rx="60" ry="19"
+    fill="url(#ceramic)"/>
+  <ellipse cx="80" cy="120" rx="36" ry="10"
+    fill="#bba996"/>
+  <path d="M113 64Q151 49 144 85Q139 106 110 100"
+    fill="none" stroke="#b8a18c" stroke-width="13"/>
+  <path d="M113 60Q147 49 140 82Q134 100 112 96"
+    fill="none" stroke="#eee1d1" stroke-width="9"/>
+  <path d="M34 49H119L113 105Q106 128 77 128
+    Q45 128 40 105Z" fill="url(#ceramic)"/>
+  <ellipse cx="76.5" cy="49" rx="42.5" ry="16"
+    fill="#f4e7d9"/>
+  <ellipse cx="76.5" cy="50" rx="36" ry="12"
+    fill="url(#coffee)"/>
+  <path d="M77 58C45 45 63 37 77 47
+    C91 37 109 45 77 58Z" fill="#e6c69f"/>
+  <path d="M48 68L53 99Q57 110 63 112"
+    stroke="#fff" opacity=".35" stroke-width="6"
+    stroke-linecap="round" fill="none"/>
+  <path d="M65 27Q54 15 67 6M87 28Q99 16 89 7"
+    stroke="#dbd4c7" stroke-width="4"
+    stroke-linecap="round" fill="none" opacity=".65"/>
+
+    </svg>

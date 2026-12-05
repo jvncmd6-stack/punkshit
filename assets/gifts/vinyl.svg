@@ -1,45 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-    width="320" height="320" viewBox="0 0 160 160">
-    <defs>
-      <linearGradient id="cream" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f1e6d5"/>
-        <stop offset="100%" stop-color="#bda78e"/>
-      </linearGradient>
-      <linearGradient id="metal" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e1e5e5"/>
-        <stop offset="45%" stop-color="#818a90"/>
-        <stop offset="75%" stop-color="#c5ccce"/>
-        <stop offset="100%" stop-color="#747e84"/>
-      </linearGradient>
-    </defs>
+      viewBox="0 0 160 160">
+      <defs><linearGradient id="disc" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#515661"/><stop offset="0.5" stop-color="#10141d"/><stop offset="1.0" stop-color="#353b48"/></linearGradient><linearGradient id="cover" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#8295a0"/><stop offset="0.5" stop-color="#4d6276"/><stop offset="1.0" stop-color="#344352"/></linearGradient>
+        <radialGradient id="shadow">
+          <stop stop-color="#241d2a" stop-opacity=".24"/>
+          <stop offset="1" stop-color="#241d2a"
+            stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="80" cy="141" rx="58" ry="12"
+        fill="url(#shadow)"/>
 
-    <rect x="12" y="30" width="100" height="112"
-      rx="4" fill="#b69b87"/>
-    <rect x="18" y="36" width="88" height="82" fill="#526071"/>
-    <path d="M18 99L45 60L65 85L86 60L106 92V118H18Z"
-      fill="#8ba5a6"/>
-    <g data-effect="spin">
-      <circle cx="92" cy="80" r="59" fill="#22252b"
-        stroke="#5b5e66" stroke-width="2"/>
-
-        <circle cx="92" cy="80" r="24"
-          fill="none" stroke="#464a51" stroke-width="1"/>
-
-        <circle cx="92" cy="80" r="31"
-          fill="none" stroke="#464a51" stroke-width="1"/>
-
-        <circle cx="92" cy="80" r="38"
-          fill="none" stroke="#464a51" stroke-width="1"/>
-
-        <circle cx="92" cy="80" r="45"
-          fill="none" stroke="#464a51" stroke-width="1"/>
-
-        <circle cx="92" cy="80" r="52"
-          fill="none" stroke="#464a51" stroke-width="1"/>
-
-      <path d="M42 48L79 71L67 26Z"
-        fill="#c3c9ca" opacity=".13"/>
-      <circle cx="92" cy="80" r="19" fill="#bea574"/>
-      <circle cx="92" cy="80" r="3" fill="#202329"/>
+  <g transform="rotate(9 110 80)">
+    <circle cx="105" cy="80" r="51" fill="#171c24"/>
+    <circle cx="105" cy="80" r="49"
+      fill="url(#disc)"/>
+    <g stroke="#8a95a2" opacity=".24" fill="none">
+      <circle cx="105" cy="80" r="44"/>
+      <circle cx="105" cy="80" r="39"/>
+      <circle cx="105" cy="80" r="34"/>
+      <circle cx="105" cy="80" r="29"/>
+      <circle cx="105" cy="80" r="24"/>
     </g>
-  </svg>
+    <circle cx="105" cy="80" r="16" fill="#bc8c83"/>
+    <circle cx="105" cy="80" r="3" fill="#eee4d6"/>
+  </g>
+  <g transform="rotate(-9 56 84)">
+    <rect x="10" y="27" width="98" height="108"
+      rx="4" fill="#333b48"/>
+    <rect x="10" y="24" width="98" height="108"
+      rx="4" fill="url(#cover)"/>
+    <rect x="19" y="42" width="80" height="64"
+      fill="#273447"/>
+    <circle cx="67" cy="63" r="16" fill="#e6b69a"/>
+    <path d="M19 89L41 57L65 89L81 72L99 96V106H19Z"
+      fill="#6f8a91"/>
+    <path d="M19 99L50 78L72 98L99 88V106H19Z"
+      fill="#a7aca3"/>
+    <text x="59" y="36" font-size="8"
+      text-anchor="middle" letter-spacing="2"
+      fill="#f1e4d4">AFTER HOURS</text>
+    <path d="M25 117H93M32 122H86"
+      stroke="#c4b4a8" opacity=".6"/>
+  </g>
+
+    </svg>

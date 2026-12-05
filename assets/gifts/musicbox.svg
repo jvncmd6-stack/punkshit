@@ -1,29 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-    width="320" height="320" viewBox="0 0 160 160">
-    <defs>
-      <linearGradient id="cream" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f1e6d5"/>
-        <stop offset="100%" stop-color="#bda78e"/>
-      </linearGradient>
-      <linearGradient id="metal" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e1e5e5"/>
-        <stop offset="45%" stop-color="#818a90"/>
-        <stop offset="75%" stop-color="#c5ccce"/>
-        <stop offset="100%" stop-color="#747e84"/>
-      </linearGradient>
-    </defs>
+      viewBox="0 0 160 160">
+      <defs><linearGradient id="wood" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#b58b65"/><stop offset="0.5" stop-color="#906044"/><stop offset="1.0" stop-color="#633e30"/></linearGradient><linearGradient id="woodDark" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#916244"/><stop offset="0.5" stop-color="#6a4334"/><stop offset="1.0" stop-color="#4c3028"/></linearGradient><linearGradient id="velvet" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#9d6373"/><stop offset="1.0" stop-color="#513343"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#fff0b5"/><stop offset="0.5" stop-color="#d7b574"/><stop offset="1.0" stop-color="#9d7848"/></linearGradient>
+        <radialGradient id="shadow">
+          <stop stop-color="#241d2a" stop-opacity=".24"/>
+          <stop offset="1" stop-color="#241d2a"
+            stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="80" cy="141" rx="58" ry="12"
+        fill="url(#shadow)"/>
 
-    <path d="M31 90L80 65L130 90L80 115Z" fill="#c2a37a"/>
-    <path d="M31 90V126L80 149V115Z" fill="#957453"/>
-    <path d="M80 115L130 90V126L80 149Z" fill="#70533c"/>
-    <path d="M30 85L28 41L80 12L130 41V85L80 60Z"
-      fill="#937352" stroke="#d2b48c" stroke-width="2"/>
-    <ellipse cx="80" cy="88" rx="32" ry="14" fill="#e2cb98"/>
-    <g data-effect="notes" fill="#e6cc96">
-      <path d="M76 89V48L101 39V77H96V48L81 54V89Z"/>
-      <ellipse cx="73" cy="90" rx="9" ry="6"/>
-      <ellipse cx="93" cy="78" rx="9" ry="6"/>
-    </g>
-    <rect x="74" y="123" width="12" height="13"
-      rx="3" fill="#dbc194"/>
-  </svg>
+  <path d="M26 65V26Q80 0 134 26V65L80 84Z"
+    fill="url(#wood)" stroke="#6a4835" stroke-width="2"/>
+  <path d="M34 29Q80 9 126 29V59L80 75L34 59Z"
+    fill="url(#velvet)"/>
+  <path d="M42 31Q80 16 118 31"
+    stroke="#d4ad71" fill="none" stroke-width="2"/>
+  <path d="M15 82L80 56L145 82L80 108Z"
+    fill="url(#gold)" stroke="#8c6945"/>
+  <path d="M25 82L80 63L135 82L80 101Z"
+    fill="#67464d"/>
+  <ellipse cx="80" cy="82" rx="28" ry="11"
+    fill="url(#gold)"/>
+  <ellipse cx="80" cy="79" rx="22" ry="8"
+    fill="#a88a59"/>
+  <path d="M80 79V47" stroke="#c9a96c" stroke-width="4"/>
+  <path d="M66 47Q80 26 94 47L80 58Z"
+    fill="url(#gold)" stroke="#c29c5f"/>
+  <circle cx="80" cy="28" r="7" fill="#e9c994"/>
+  <path d="M15 82L80 108V143L15 117Z"
+    fill="url(#wood)"/>
+  <path d="M80 108L145 82V117L80 143Z"
+    fill="url(#woodDark)"/>
+  <path d="M20 96L75 117M20 104L75 125
+    M85 117L140 96M85 125L140 104"
+    stroke="#c49a70" opacity=".4" fill="none"/>
+  <path d="M17 82L80 107L143 82"
+    stroke="#e3bd81" fill="none" stroke-width="3"/>
+  <rect x="34" y="105" width="17" height="13"
+    rx="3" transform="rotate(21 34 105)"
+    fill="url(#gold)"/>
+  <circle cx="43" cy="113" r="2" fill="#6f503c"/>
+  <path d="M121 40V22L134 18V33"
+    stroke="#e4c47f" stroke-width="2" fill="none"/>
+  <ellipse cx="116" cy="41" rx="6" ry="4" fill="#e4c47f"/>
+  <ellipse cx="129" cy="34" rx="6" ry="4" fill="#e4c47f"/>
+
+    </svg>

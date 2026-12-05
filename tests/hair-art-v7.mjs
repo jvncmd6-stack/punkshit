@@ -16,11 +16,15 @@ for(const file of [
   'avatar-face-v6.js',
   'avatar-motion-rig.js',
   'fashion-shapes-v7.js',
+  'fashion-shapes-v8.js',
   'fashion-art-v7.js',
+  'fashion-details-v8.js',
   'bottomwear-v7.js',
   'footwear-v7.js',
+  'footwear-v8.js',
   'hair-art-v7.js',
   'accessory-art-v7.js',
+  'accessory-v8.js',
   'avatar-v4-layers.js',
   'pixel-engine.js'
 ]){

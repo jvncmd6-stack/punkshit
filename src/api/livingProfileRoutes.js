@@ -1,8 +1,10 @@
+import {createProfileCosmetics} from '../services/profileCosmetics.js';
 import {Router} from 'express';
 
 export function createLivingProfileRouter(db,requireUser){
   const router=Router();
   const base='/living-profile';
+  const cosmetics=createProfileCosmetics(db);
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS living_profile_settings(
@@ -103,7 +105,8 @@ export function createLivingProfileRouter(db,requireUser){
 
     res.json({
       showAvatar:settings(uid),
-      avatar:avatar(uid)
+      avatar:avatar(uid),
+      cosmetics:cosmetics.get(uid)
     });
   });
 
@@ -142,8 +145,24 @@ export function createLivingProfileRouter(db,requireUser){
     }
 
     res.json({
-      avatar:settings(target)?avatar(target):null
+      avatar:settings(target)?avatar(target):null,
+      cosmetics:settings(target)?cosmetics.get(target):null
     });
+  });
+
+  router.post(base+'/cosmetics',(req,res)=>{
+    try{
+      res.json({
+        ok:true,
+        cosmetics:cosmetics.save(
+          req.livingActor,req.body||{}
+        )
+      });
+    }catch(err){
+      res.status(400).json({
+        error:err.message
+      });
+    }
   });
 
   return router;

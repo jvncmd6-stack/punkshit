@@ -1,4 +1,9 @@
+import {FURNITURE_V6} from './furnitureV6.js';
+import {FASHION_V8} from './fashionV8.js';
+import {PROFILE_COLLECTION} from './profileCollection.js';
 import {db} from '../../database/db.js';
+import {COLLECTION_V2} from './collectionV2.js';
+
 
 export const SHOP=[
   {id:'crimson-hair',name:'Crimson Hair',
@@ -23,7 +28,11 @@ export const SHOP=[
     kind:'furniture',value:'premium_sofa',price:150},
 
   {id:'studio-desk',name:'Studio Desk',
-    kind:'furniture',value:'studio_desk',price:150}
+    kind:'furniture',value:'studio_desk',price:150},
+  ...COLLECTION_V2,
+  ...PROFILE_COLLECTION,
+  ...FASHION_V8,
+  ...FURNITURE_V6
 ];
 
 db.exec(`

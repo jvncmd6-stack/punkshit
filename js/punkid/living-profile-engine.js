@@ -75,6 +75,9 @@
 
       if(!art||reduced.matches)return;
 
+      if(window.PunkProfileCosmeticMotion
+        ?.play(actor,art))return;
+
       art.animate([
         {translate:'0 0'},
         {translate:'0 -12px'},
@@ -120,9 +123,10 @@
 
     scene.last=now;
 
-    const left=12;
+    const left=scene.cosmetics?.left?60:12;
     const right=Math.max(
       left,width-(scene.avatar?64:44)
+        -(scene.cosmetics?.right?52:0)
     );
 
     scene.x=Math.max(left,Math.min(
@@ -130,7 +134,8 @@
     ));
 
     if(!reduced.matches){
-      if(now>scene.restUntil){
+      if(now>scene.restUntil&&
+         scene.cosmetics?.motion!=='idle'){
         const speed=21;
 
         scene.x+=scene.direction*speed*dt;
@@ -147,7 +152,8 @@
     }
 
     const walking=!reduced.matches&&
-      now>scene.restUntil;
+      now>scene.restUntil&&
+      scene.cosmetics?.motion!=='idle';
 
     const step=walking
       ?Math.abs(Math.sin(now/140))*-3
@@ -242,6 +248,8 @@
     layer.className='lpe-layer';
 
     scene.layer=layer;
+    window.PunkProfileCosmeticMotion
+      ?.decorate(scene,layer,data);
     scene.avatar=null;
     scene.pet=null;
 
@@ -315,7 +323,8 @@
       const data={
         avatar:own&&!avatar.showAvatar
           ?null:avatar.avatar,
-        spark:spark?.companion||null
+        spark:spark?.companion||null,
+        cosmetics:avatar.cosmetics||{}
       };
 
       const signature=JSON.stringify(data);
@@ -449,6 +458,15 @@
 
   document.addEventListener(
     'visibilitychange',scan
+  );
+
+  document.addEventListener(
+    'punk-profile-cosmetics-saved',()=>{
+      for(const scene of scenes.values()){
+        scene.loadedAt=0;
+      }
+      scan();
+    }
   );
 
   setInterval(scan,1000);

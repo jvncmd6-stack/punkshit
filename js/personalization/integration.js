@@ -174,7 +174,7 @@
 
   if(typeof profile==='function'){
     C.Views.gue=function(){
-      return profile.apply(this,arguments)+avatarCard();
+      return profile.apply(this,arguments);
     };
   }
 

@@ -1,5 +1,7 @@
 (function(){
   function render(a,T){
+    const premium=window.PunkAccessoryV8?.render(a,T);
+    if(premium!==null&&premium!==undefined)return premium;
     const {path,line,oval,r}=T;
 
     let art='';

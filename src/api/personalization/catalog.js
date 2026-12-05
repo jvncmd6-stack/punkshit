@@ -1,3 +1,6 @@
+import {FURNITURE_V6} from './furnitureV6.js';
+import {FASHION_V8} from './fashionV8.js';
+import {COLLECTION_V2} from './collectionV2.js';
 const PALETTE={
   skin:['#f3cfb1','#dca782','#b77d56','#80533e','#51372d'],
   hairColor:['#24242d','#654638','#b78a49','#d7c9ae','#8c3546'],
@@ -101,6 +104,24 @@ PALETTE.shoesColor.push(
   '#365b70','#8f3543','#b49a80'
 );
 
+for(const item of COLLECTION_V2){
+  if(item.kind==='wall'){
+    WALLS[item.value]=item.color;
+    continue;
+  }
+
+  if(PALETTE[item.kind]&&
+     !PALETTE[item.kind].includes(item.value)){
+    PALETTE[item.kind].push(item.value);
+  }
+}
+
+for(const item of FASHION_V8){
+  if(!OPTIONS[item.kind].includes(item.value)){
+    OPTIONS[item.kind].push(item.value);
+  }
+}
+
 const DEFAULT_AVATAR={
   base:'male',
 
@@ -116,6 +137,16 @@ const DEFAULT_AVATAR={
   accessory:'none',
   expression:'neutral'
 };
+
+for(const item of FURNITURE_V6){
+  FURNITURE.push({
+    id:item.value,
+    name:item.name,
+    category:'Collection',
+    w:item.w,
+    h:item.h
+  });
+}
 
 const DEFAULT_ROOM={
   wall:'studio',

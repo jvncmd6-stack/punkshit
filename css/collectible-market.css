@@ -1,0 +1,283 @@
+.rs-shell {
+  background:#141d2b;
+  color:#f1f2ed;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  color-scheme:dark;
+}
+
+.rs-wrap {
+  width:100%;
+  max-width:620px;
+  margin:auto;
+  box-sizing:border-box;
+  padding:18px 14px 40px;
+}
+
+.rs-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  background:#141d2b;
+}
+
+.rs-head h2 {
+  margin:4px 0 0;
+  font-size:22px;
+}
+
+.rs-head small {
+  font-size:10px;
+  letter-spacing:1.3px;
+  color:#9ba9b9;
+}
+
+.rs-wrap button {
+  min-height:38px;
+  border:0;
+  border-radius:10px;
+  padding:9px 12px;
+  background:#354153;
+  color:#f1f2ed;
+  font:inherit;
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+}
+
+.rs-wrap button:disabled {
+  opacity:.5;
+  cursor:default;
+}
+
+.rs-wallet {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-radius:14px;
+  background:#202c3d;
+  padding:12px;
+  margin-bottom:16px;
+}
+
+.rs-wallet span {
+  color:#aab6c5;
+  font-size:12px;
+}
+
+.rs-wallet strong {
+  color:#bdd96a;
+  margin-right:auto;
+}
+
+.rs-tabs {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  margin-bottom:14px;
+}
+
+.rs-tabs button {
+  font-size:11px;
+  padding:9px 4px;
+}
+
+.rs-tabs button[aria-pressed="true"] {
+  background:#bdd96a;
+  color:#20251b;
+}
+
+.rs-search {
+  display:flex;
+  gap:7px;
+}
+
+.rs-search input,
+.rs-sell-form input {
+  box-sizing:border-box;
+  min-width:0;
+  width:100%;
+  background:#202c3d;
+  color:inherit;
+  border:1px solid #ffffff16;
+  border-radius:10px;
+  padding:12px;
+  font:inherit;
+  font-size:14px;
+}
+
+.rs-hint {
+  color:#a8b5c5;
+  font-size:12px;
+  line-height:1.5;
+  margin:12px 0;
+}
+
+.rs-wrap [data-rs-status]:empty {
+  display:none;
+}
+
+.rs-wrap [data-rs-status] {
+  font-size:12px;
+  line-height:1.5;
+  color:#d9e5bd;
+}
+
+.rs-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.rs-card {
+  display:flex;
+  flex-direction:column;
+  background:#202b3c;
+  border-radius:14px;
+  overflow:hidden;
+  min-width:0;
+  padding:9px;
+}
+
+.rs-art {
+  height:130px;
+  border-radius:10px;
+  background:radial-gradient(
+    ellipse at 50% 40%,
+    #435163,#273344
+  );
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+
+.rs-art svg {
+  display:block;
+  max-width:100%;
+  width:100%;
+  height:100%;
+}
+
+.rs-copy {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:6px;
+  padding:10px 2px 2px;
+}
+
+.rs-copy strong {
+  font-size:13px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.rs-copy small {
+  font-size:11px;
+  line-height:1.4;
+  color:#aab7c7;
+  overflow-wrap:anywhere;
+}
+
+.rs-copy b {
+  color:#c4de83;
+  font-size:14px;
+}
+
+.rs-copy button {
+  margin-top:auto;
+  width:100%;
+}
+
+.rs-copy button[data-rs="buy"],
+.rs-copy button[data-rs="list"]:not(:disabled),
+.rs-wrap .rs-primary {
+  background:#bdd96a;
+  color:#22291b;
+}
+
+.rs-empty {
+  grid-column:1/-1;
+  padding:32px 14px;
+  text-align:center;
+  background:#202b3c;
+  border-radius:14px;
+}
+
+.rs-empty p {
+  color:#aab7c7;
+  font-size:12px;
+  line-height:1.6;
+}
+
+.rs-sell-form {
+  grid-column:1/-1;
+  display:grid;
+  gap:12px;
+  padding:14px;
+  background:#202b3c;
+  border-radius:14px;
+}
+
+.rs-sell-form h3,
+.rs-sell-form p {
+  margin:0;
+}
+
+.rs-sell-form label {
+  display:grid;
+  gap:7px;
+  font-size:13px;
+}
+
+.rs-sell-form small,
+.rs-sell-form p {
+  font-size:12px;
+  color:#aab7c7;
+}
+
+.rs-form-art {
+  height:180px;
+  display:grid;
+  place-items:center;
+  background:#303e50;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.rs-form-art svg {
+  width:100%;
+  height:100%;
+}
+
+.rs-net {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  background:#141d2b;
+  border-radius:10px;
+  font-size:13px;
+}
+
+.rs-net strong {
+  color:#bdd96a;
+}
+
+@media(max-width:360px){
+  .rs-wrap {
+    padding:10px 10px 30px;
+  }
+
+  .rs-grid {
+    gap:8px;
+  }
+
+  .rs-art {
+    height:104px;
+  }
+}

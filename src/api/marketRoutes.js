@@ -1,3 +1,4 @@
+import {resaleRouter} from './marketplace/resaleRoutes.js';
 import {commissionRouter} from './marketplace/commissionRoutes.js';
 import {wargaStoreRouter} from './marketplace/storeRoutes.js';
 import { Router } from 'express';
@@ -365,3 +366,5 @@ marketRouter.post('/shop/collab-submit', requireUser, uploadMem.single('media'),
 marketRouter.use(wargaStoreRouter);
 
 marketRouter.use(commissionRouter);
+
+marketRouter.use(resaleRouter);

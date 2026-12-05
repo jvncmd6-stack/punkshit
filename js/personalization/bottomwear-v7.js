@@ -1,5 +1,6 @@
 (function(){
   const shapes={
+    linen_trousers:'M33 85H49L47 101L45 119H26L29 100Z',
     jeans:'M33 85H49L48 99L45 119H32L31 102Z',
     cargo:'M32 85H49L48 100L45 119H29L28 100Z',
     shorts:'M32 85H49L47 99L46 104H29L30 94Z',
@@ -28,6 +29,24 @@
         );
 
         switch(kind){
+          case 'linen_trousers':
+            art+=line(
+              'M38 88Q35 101 34 117',
+              light,1.5,.75
+            );
+
+            art+=line(
+              'M42 89L40 97M29 116H45',
+              dark,.9
+            );
+
+            art+=path(
+              'M29 109L32 105L31 116H27Z',
+              light,false
+            );
+
+            break;
+
           case 'jeans':
             art+=line(
               'M34 87Q32 101 35 117',

@@ -17,22 +17,34 @@
   const roomKinds=['wall','floor','furniture'];
 
   const labels={
-    hairColor:'Hair color',
-    topColor:'Fashion color',
+    top:'Atasan',
+    bottom:'Bawahan',
+    shoes:'Sepatu',
+    profileDecor:'Dekorasi profil',
+    profileEmote:'Emote karakter',
+    hairColor:'Warna rambut',
+    topColor:'Warna atasan',
+    bottomColor:'Warna bawahan',
+    shoesColor:'Warna sepatu',
     accessory:'Accessory',
     furniture:'Furniture',
     wall:'Wallpaper',
-    floor:'Flooring'
+    floor:'Lantai'
   };
 
   function preview(item){
+    if(['profileDecor','profileEmote'].includes(item.kind)){
+      return window.PunkProfileCosmeticArt.art(item.id);
+    }
     if(item.kind==='furniture'){
       return P.renderFurniture(item.value);
     }
 
     if(['wall','floor'].includes(item.kind)){
-      const color=item.value==='industrial'
-        ?'#787d82':'#47362f';
+      const color=/^#[0-9a-f]{6}$/i.test(item.color||'')
+        ?item.color
+        :item.value==='industrial'
+          ?'#787d82':'#47362f';
 
       return `<svg viewBox="0 0 160 120"
         aria-hidden="true">
@@ -73,17 +85,17 @@
       </button>
 
       <div class="ic2-info">
-        <small>${esc(labels[item.kind]||item.kind)}</small>
+        <small>${esc(item.collection||labels[item.kind]||item.kind)}</small>
         <strong>${esc(item.name)}</strong>
         <div class="ic2-price">
-          ${has?'In your collection':
+          ${has?'Sudah dimiliki':
             U.price(item.price)+' PSC'}
         </div>
 
         <button type="button" class="ic2-button"
           data-ic2="${has?'studio':'detail'}"
           data-id="${esc(item.id)}">
-          ${has?'Use in Studio':'View item'}
+          ${has?'Pakai':'Lihat'}
         </button>
       </div>
     </article>`;
@@ -115,23 +127,28 @@
     const items=state.shop.items.filter(i=>{
       if(mode==='owned')return owned(i);
       if(mode==='room')return roomKinds.includes(i.kind);
-      if(mode==='fashion')return !roomKinds.includes(i.kind);
+      if(mode==='fashion')return !roomKinds.includes(i.kind)
+        &&!i.kind.startsWith('profile');
+      if(mode==='profile')return i.kind.startsWith('profile');
+      if(mode.startsWith('theme:')){
+        return i.collection===mode.slice(6);
+      }
       return true;
     });
 
     panel.innerHTML=`<div class="ic2-wrap">
       ${head('Studio Collection',
-        'Collect it. Wear it. Make it yours.')}
+        'Temukan koleksi yang cocok sama gaya lu.')}
 
       <div class="ic2-summary">
         <div>
-          <small>Available balance</small>
+          <small>Saldo tersedia</small>
           <strong>${U.price(state.shop.balance)}
             <span>PSC</span></strong>
         </div>
 
         <div>
-          <small>My collection</small>
+          <small>Koleksi gua</small>
           <strong>${state.shop.owned.length}
             <span>items</span></strong>
         </div>
@@ -139,10 +156,15 @@
 
       <nav class="ic2-tabs">
         ${[
-          ['all','All'],
+          ['all','Semua'],
           ['fashion','Fashion'],
           ['room','Interior'],
-          ['owned','Owned']
+          ['owned','Milik gua'],
+          ['profile','Dekor & emote'],
+          ['theme:Soft Romance','Soft Romance'],
+          ['theme:Urban Club','Urban Club'],
+          ['theme:Everyday Cozy','Everyday Cozy'],
+          ['theme:Dreamland','Dreamland']
         ].map(([id,label])=>`
           <button type="button"
             data-ic2="filter" data-id="${id}"
@@ -190,7 +212,7 @@
           :'Preview item pada karakter virtual lu.'}</p>
 
         <strong class="ic2-detail-price">
-          ${has?'Already owned':
+          ${has?'Sudah dimiliki':
             U.price(item.price)+' PSC'}
         </strong>
 
@@ -199,7 +221,7 @@
           <strong>${U.price(state.shop.balance)} PSC</strong>
         </div>
 
-        ${has?button('Open Personal Studio','studio',id):
+        ${has?button('Buka Studio','studio',id):
           `<button type="button"
             class="ic2-button primary"
             data-ic2="buy" data-id="${esc(id)}"
@@ -307,6 +329,11 @@
     if(!item)return;
 
     if(action==='studio'){
+      if(['profileDecor','profileEmote'].includes(item.kind)){
+        if(!owned(item))return;
+        close();
+        return window.PunkProfileCosmetics.open(item.id);
+      }
       if(!owned(item))return;
 
       const tab=roomKinds.includes(item.kind)

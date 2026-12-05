@@ -1,5 +1,7 @@
 (function(){
   function render(a,c,T){
+    const premium=window.PunkFootwearV8?.render(a,c,T);
+    if(premium!==null&&premium!==undefined)return premium;
     const {path,line,r,shade}=T;
 
     const dark=shade(c,-31);

@@ -33,6 +33,11 @@
         </button>
 
 
+        <button data-open-profile-cosmetics>
+          <strong>Dekorasi & emote</strong>
+          <small>Atur karakter dan koleksi profil</small>
+        </button>
+
         <button data-living-avatar-toggle>
           <strong>Avatar di profil</strong>
           <small>Aktifkan atau sembunyikan karakter publik</small>

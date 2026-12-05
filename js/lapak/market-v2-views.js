@@ -64,6 +64,18 @@
 
 
       <button type="button" class="ic2-entry"
+        data-open-collectible-market>
+        <span class="ic2-entry-art">
+          ${U.icon('bag',29)}
+        </span>
+        <span class="ic2-entry-copy">
+          <strong>Resale Market</strong>
+          <span>Jual dan beli koleksi milik member.</span>
+        </span>
+        ${U.icon('arrow',18)}
+      </button>
+
+      <button type="button" class="ic2-entry"
         data-open-gift-studio>
         <span class="ic2-entry-art">
           ${U.icon('box',29)}

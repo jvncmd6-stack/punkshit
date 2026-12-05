@@ -110,3 +110,113 @@
     animation:none;
   }
 }
+
+/* Profile collectible decorations */
+.lp-profile .lpe-decor {
+  position:absolute;
+  bottom:7px;
+  width:48px;
+  height:58px;
+  pointer-events:none;
+}
+
+.lpe-decor-left {
+  left:4px;
+}
+
+.lpe-decor-right {
+  right:4px;
+}
+
+.lpe-decor svg,
+.pcos-preview svg {
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.pcos-settings {
+  display:grid;
+  gap:14px;
+  padding:8px 2px;
+}
+
+.pcos-settings h2,
+.pcos-settings p {
+  margin:0;
+}
+
+.pcos-settings label {
+  display:grid;
+  gap:7px;
+  font-size:13px;
+}
+
+.pcos-settings select {
+  box-sizing:border-box;
+  width:100%;
+  padding:12px;
+  color:inherit;
+  background:#7772;
+  border:1px solid #8883;
+  border-radius:12px;
+}
+
+.pcos-settings select option {
+  background:#202936;
+  color:#fff;
+}
+
+.pcos-preview {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  min-height:76px;
+  padding:8px 18px;
+  background:#8881;
+  border-radius:14px;
+}
+
+.pcos-preview>div {
+  width:60px;
+  height:64px;
+}
+
+.lpe-emote-effect {
+  position:absolute;
+  top:0;
+  left:50%;
+  width:24px;
+  height:24px;
+  pointer-events:none;
+  animation:lpe-emote-float .9s ease-out forwards;
+}
+
+.lpe-emote-effect svg {
+  width:100%;
+  height:100%;
+}
+
+@keyframes lpe-emote-float {
+  from {
+    transform:translate(-50%,0) scale(.7);
+    opacity:1;
+  }
+  to {
+    transform:translate(-50%,-24px) scale(1.1);
+    opacity:0;
+  }
+}
+
+@media(max-width:360px){
+  .lp-profile .lpe-decor {
+    width:42px;
+    height:50px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .lpe-emote-effect {
+    display:none;
+  }
+}

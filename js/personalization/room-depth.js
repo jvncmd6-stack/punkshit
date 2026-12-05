@@ -3,6 +3,14 @@
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
   const sizes={
+    rose_vanity:[106,110,92,28],
+    oval_mirror:[48,110,34,18],
+    vinyl_console:[100,76,88,30],
+    guitar_stand:[46,104,34,20],
+    reading_chair:[76,86,64,28],
+    coffee_station:[104,100,90,30],
+    crescent_lamp:[45,110,30,18],
+    cloud_pouf:[76,52,66,28],
     bed:[138,115,116,38],
     desk:[106,100,90,26],
     chair:[48,65,38,22],

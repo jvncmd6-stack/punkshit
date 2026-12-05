@@ -430,6 +430,9 @@
         break;
     }
 
+    detail+=window.PunkFashionDetailsV8
+      ?.render(kind,c,T)||'';
+
     detail+=line(
       `M35 67Q33 75 37 ${hem-3}`,
       dark,.8,.55

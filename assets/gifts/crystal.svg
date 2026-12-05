@@ -1,26 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-    width="320" height="320" viewBox="0 0 160 160">
-    <defs>
-      <linearGradient id="cream" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f1e6d5"/>
-        <stop offset="100%" stop-color="#bda78e"/>
-      </linearGradient>
-      <linearGradient id="metal" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e1e5e5"/>
-        <stop offset="45%" stop-color="#818a90"/>
-        <stop offset="75%" stop-color="#c5ccce"/>
-        <stop offset="100%" stop-color="#747e84"/>
-      </linearGradient>
-    </defs>
+      viewBox="0 0 160 160">
+      <defs><linearGradient id="crystal" x1="0" y1="0" x2=".75" y2="1"><stop offset="0.0" stop-color="#f4edff"/><stop offset="0.5" stop-color="#b7b4e2"/><stop offset="1.0" stop-color="#8574b9"/></linearGradient>
+        <radialGradient id="shadow">
+          <stop stop-color="#241d2a" stop-opacity=".24"/>
+          <stop offset="1" stop-color="#241d2a"
+            stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="80" cy="141" rx="58" ry="12"
+        fill="url(#shadow)"/>
 
-    <g data-effect="sparkle">
-      <path d="M80 12L100 55L148 61L112 94L121 142L80 118L39 142L48 94L12 61L60 55Z"
-        fill="#87a5bc" stroke="#d3e3e8" stroke-width="2"/>
-      <path d="M80 12V82L60 55Z" fill="#e4eef1"/>
-      <path d="M12 61L80 82L48 94Z" fill="#b9d0dd"/>
-      <path d="M148 61L80 82L100 55Z" fill="#d8e6ed"/>
-      <path d="M80 82L121 142L80 118Z" fill="#526e8a"/>
-      <path d="M80 82L39 142L48 94Z" fill="#b1c8d7"/>
-      <path d="M80 82V118L39 142Z" fill="#789bb4"/>
-    </g>
-  </svg>
+  <path d="M80 8L102 52L151 60L115 96
+    L123 145L80 121L37 145L45 96L9 60L58 52Z"
+    fill="url(#crystal)" stroke="#c2b0dd" stroke-width="2"/>
+  <path d="M80 8L80 80L58 52Z" fill="#e8ddff"/>
+  <path d="M80 8L102 52L80 80Z" fill="#a99dd4"/>
+  <path d="M9 60L58 52L80 80Z" fill="#dce5ff"/>
+  <path d="M151 60L102 52L80 80Z" fill="#ece5ff"/>
+  <path d="M9 60L45 96L80 80Z" fill="#a69acb"/>
+  <path d="M151 60L115 96L80 80Z" fill="#8c8ac0"/>
+  <path d="M37 145L45 96L80 80Z" fill="#b7c6e9"/>
+  <path d="M123 145L115 96L80 80Z" fill="#c5b2e3"/>
+  <path d="M37 145L80 121V80Z" fill="#8d82b8"/>
+  <path d="M123 145L80 121V80Z" fill="#756da8"/>
+  <path d="M80 8L80 80L151 60M9 60L80 80L37 145"
+    stroke="#f3ebff" stroke-width="2"
+    fill="none" opacity=".8"/>
+  <path d="M34 13L38 25L50 29L38 33L34 45
+    L30 33L18 29L30 25Z" fill="#fff8ed"/>
+  <path d="M134 106L138 116L148 120L138 124
+    L134 134L130 124L120 120L130 116Z"
+    fill="#f5edff"/>
+
+    </svg>

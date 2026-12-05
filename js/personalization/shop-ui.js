@@ -191,6 +191,9 @@
 
     try{
       data=await API.get('/api/personalization/shop');
+      data.items=data.items.filter(
+        i=>!i.kind.startsWith('profile')
+      );
 
       if(overlay.isConnected)render();
 
