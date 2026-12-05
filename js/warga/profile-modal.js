@@ -153,7 +153,7 @@
       var roleBadge = (u.role && u.role !== 'member') ? '<span class="role-tag">' + C.esc(u.role) + '</span>' : '';
 
       C.sheet(
-        '<div class="pc lp-profile lp-public-profile" style="margin-bottom:12px;overflow:visible">' +
+        '<div class="pc lp-profile lp-public-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:12px;overflow:visible">' +
           '<div class="cv" style="' + bannerStyle + '"></div>' +
           '<div class="pb">' +
             '<div class="av-slot">' +

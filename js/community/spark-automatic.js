@@ -89,13 +89,13 @@
               <h3>${C.esc(p.partner.name)}</h3>
 
               <p class="sr-note">
-                Pasangan Spark lama ditemukan.
+                Api lama lu masih tersimpan.
               </p>
 
               <p class="sr-note">
                 ${p.mine
                   ?'Lu sudah memberikan konfirmasi.'
-                  :'Konfirmasi jika ini partner lama lu.'}
+                  :'Kenali partner lu? Tekan Pulihkan Spark.'}
                 ${p.partnerReady
                   ?'Partner sudah konfirmasi.'
                   :'Menunggu partner.'}
@@ -105,7 +105,7 @@
                 data-auto-confirm="${Number(p.pairId)}">
                 ${p.mine
                   ?'Tarik konfirmasi'
-                  :'Ini Spark gua'}
+                  :'Pulihkan Spark'}
               </button>
             </article>
           `).join('')}

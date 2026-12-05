@@ -208,7 +208,7 @@
       : '';
 
     return (
-      '<div class="pc lp-profile" style="margin-bottom:18px;overflow:visible">' +
+      '<div class="pc lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:18px;overflow:visible">' +
         '<div class="cv" style="' + bannerStyle + '"></div>' +
         '<div class="pb">' +
           '<div class="av-slot">' +

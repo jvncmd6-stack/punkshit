@@ -23,6 +23,9 @@ import {
 import { personalizationRouter } from './src/api/personalizationRoutes.js';
 import { createSparkJournalRouter } from './src/api/sparkJournalRoutes.js';
 import { requireUser } from './src/middlewares/authTma.js';
+import {createLivingProfileRouter}
+  from './src/api/livingProfileRoutes.js';
+
 /* Batch 13 */
 
 import express from 'express';
@@ -418,6 +421,8 @@ app.use('/api', sparkArenaRouter);
 app.use('/api', sparkRouter);
 app.use('/api', createSparkJournalRouter(db, requireUser));
 installSparkMaintenance(db);
+app.use('/api',createLivingProfileRouter(db,requireUser));
+
 app.use('/api', createSparkRecoveryRouter(db, requireUser));
 app.use('/api', createSparkEvolutionRouter());
 app.use('/api', titleRouter);

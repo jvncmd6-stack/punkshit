@@ -32,6 +32,12 @@
           <small>Gift, dekorasi dan desain kartu</small>
         </button>
 
+
+        <button data-living-avatar-toggle>
+          <strong>Avatar di profil</strong>
+          <small>Aktifkan atau sembunyikan karakter publik</small>
+        </button>
+
         <button data-lp-avatar>
           <strong>Avatar virtual</strong>
           <small>Buka Personal Studio</small>
