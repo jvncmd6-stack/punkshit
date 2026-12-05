@@ -21,6 +21,18 @@
 
     if(!host.getClientRects().length)return false;
 
+    const sheet=host.closest('#sh');
+
+    if(sheet&&!sheet.classList.contains('open')){
+      return false;
+    }
+
+    const app=host.closest('#av');
+
+    if(app&&!app.classList.contains('open')){
+      return false;
+    }
+
     const r=host.getBoundingClientRect();
 
     return r.bottom>0&&r.top<innerHeight;
@@ -31,6 +43,10 @@
     scene.frame=0;
     scene.last=0;
     scene.layer?.classList.add('lpe-paused');
+
+    if(scene.avatar){
+      P.motion?.reset(scene.avatar);
+    }
   }
 
   function destroy(scene){
@@ -78,7 +94,13 @@
     actor.style.left=x+'px';
 
     actor.style.transform=
-      'translateY('+bounce+'px) scaleX('+face+')';
+      'translateY('+bounce+'px)';
+
+    const art=actor.querySelector('svg');
+
+    if(art){
+      art.style.setProperty('--lpe-facing',face);
+    }
   }
 
   function tick(scene,now){
@@ -98,8 +120,10 @@
 
     scene.last=now;
 
-    const left=Math.min(18,width*.06);
-    const right=Math.max(left,width-64);
+    const left=12;
+    const right=Math.max(
+      left,width-(scene.avatar?64:44)
+    );
 
     scene.x=Math.max(left,Math.min(
       right,scene.x??right
@@ -129,7 +153,21 @@
       ?Math.abs(Math.sin(now/140))*-3
       :0;
 
-    place(scene.avatar,scene.x,step,scene.direction);
+    place(
+      scene.avatar,scene.x,step*.45,
+      scene.direction
+    );
+
+    if(scene.avatar){
+      if(walking){
+        P.motion?.walk(
+          scene.avatar,now/16,
+          scene.direction,0,.65
+        );
+      }else{
+        P.motion?.reset(scene.avatar);
+      }
+    }
 
     const target=scene.avatar
       ?scene.x-scene.direction*42
@@ -195,7 +233,7 @@
 
     if(!data.avatar&&!data.spark)return;
 
-    const banner=scene.host.querySelector('.cv');
+    const banner=scene.host.querySelector('.pb');
 
     if(!banner)return;
 
@@ -233,7 +271,13 @@
 
     if(!layer.childElementCount)return;
 
-    banner.append(layer);
+    const anchor=banner.querySelector('.hd');
+
+    if(anchor){
+      anchor.after(layer);
+    }else{
+      banner.append(layer);
+    }
 
     scene.last=0;
 

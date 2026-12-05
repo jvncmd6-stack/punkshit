@@ -1,26 +1,40 @@
-.lp-profile .cv {
+.lp-profile .lpe-layer {
   position:relative;
   isolation:isolate;
-}
-
-.lpe-layer {
-  position:absolute;
-  inset:0;
+  width:100%;
+  height:94px;
+  margin:6px 0 4px;
   overflow:hidden;
   pointer-events:none;
-  z-index:2;
-  border-radius:inherit;
+  background:transparent;
 }
 
-.lpe-actor {
+.lp-profile .lpe-layer::before {
+  content:"";
   position:absolute;
   bottom:5px;
+  left:10%;
+  right:10%;
+  height:16px;
+  background:radial-gradient(
+    ellipse at center,
+    rgba(135,159,184,.09),
+    transparent 72%
+  );
+  pointer-events:none;
+}
+
+.lp-profile .lpe-actor {
+  position:absolute;
   display:block;
+  bottom:8px;
   margin:0;
   padding:0;
   border:0;
-  outline-offset:2px;
+  min-width:0;
+  min-height:0;
   background:transparent;
+  box-shadow:none;
   pointer-events:auto;
   cursor:pointer;
   touch-action:manipulation;
@@ -28,35 +42,46 @@
   -webkit-tap-highlight-color:transparent;
 }
 
-.lpe-avatar {
+.lp-profile .lpe-avatar {
   width:60px;
   height:80px;
 }
 
-.lpe-spark {
+.lp-profile .lpe-spark {
   width:38px;
   height:44px;
-  bottom:4px;
+  bottom:7px;
 }
 
-.lpe-actor>svg {
+.lp-profile .lpe-actor::before {
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:24%;
+  right:24%;
+  height:5px;
+  border-radius:50%;
+  background:#0006;
+  filter:blur(2px);
+  z-index:-1;
+}
+
+.lp-profile .lpe-actor>svg {
   display:block;
   width:100%;
   height:100%;
   overflow:visible;
-  filter:drop-shadow(0 3px 2px #0003);
   transform-origin:center bottom;
-  animation:lpe-breath 3s ease-in-out infinite;
+  scale:var(--lpe-facing,1) 1;
+  animation:lpe-breath 3.5s ease-in-out infinite;
 }
 
 @keyframes lpe-breath {
-  0%,100% {scale:1 1}
-  50% {scale:1.012 .985}
-}
-
-@media(prefers-reduced-motion:reduce){
-  .lpe-actor>svg {
-    animation:none;
+  0%,100% {
+    transform:scale(1,1);
+  }
+  50% {
+    transform:scale(1.012,.988);
   }
 }
 
@@ -64,18 +89,24 @@
   animation-play-state:paused;
 }
 
-.lp-profile .lpe-actor {
-  min-width:0;
-  min-height:0;
-  box-shadow:none;
+@media(max-width:360px){
+  .lp-profile .lpe-layer {
+    height:82px;
+  }
+
+  .lp-profile .lpe-avatar {
+    width:51px;
+    height:68px;
+  }
+
+  .lp-profile .lpe-spark {
+    width:33px;
+    height:38px;
+  }
 }
 
-.lp-profile .lpe-avatar {
-  width:60px;
-  max-height:85%;
-}
-
-.lp-profile .lpe-spark {
-  width:38px;
-  max-height:50%;
+@media(prefers-reduced-motion:reduce){
+  .lp-profile .lpe-actor>svg {
+    animation:none;
+  }
 }
