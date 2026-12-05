@@ -62,10 +62,29 @@
     return `
       <section class="spark-maintenance-view">
         <small>SPARK BUDDIES</small>
-        <h2>Sementara istirahat.</h2>
-        <p>${message}</p>
+
+        <h2>Bring back your Spark.</h2>
+
+        <p>
+          Pulihkan api lama lu bersama partner.
+          Streak, XP dan penampilan sebelumnya
+          tetap tersimpan.
+        </p>
+
         <button type="button" class="btn"
-          data-act="close">Kembali</button>
+          data-open-spark-recovery>
+          Buka Spark
+        </button>
+
+        <button type="button" class="btn b2"
+          data-lp-companion-settings>
+          Spark Companion
+        </button>
+
+        <small>
+          Pasangan yang sudah disahkan dapat
+          melanjutkan progres melalui Spark V2.
+        </small>
       </section>`;
   };
 
