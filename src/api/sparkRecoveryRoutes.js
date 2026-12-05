@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {createSparkCompanionRouter} from './sparkCompanionRoutes.js';
-import {createSparkEngineV2} from '../services/spark/engineV2.js';
+import {sparkRuntime} from '../services/spark/runtime.js';
 import {ENV} from '../config/env.js';
 import {
   createSparkRecovery
@@ -22,7 +22,7 @@ export function createSparkRecoveryRouter(db,requireUser){
     db,Date.now,canReview
   );
 
-  const engine=createSparkEngineV2(db);
+  const {engine}=sparkRuntime(db);
   router.use(createSparkCompanionRouter(db,requireUser,engine));
 
   router.use(base,requireUser,(req,res,next)=>{
