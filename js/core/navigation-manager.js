@@ -10,7 +10,7 @@
     '[aria-modal="true"]'
   ].join(',');
   const closeSelectors=[
-    '[data-lc-close],[data-sr-close],[data-rk-close]',
+    '[data-auto-close],[data-lc-close],[data-sr-close],[data-rk-close]',
     '[data-com-action="close"]',
     '[data-wm="close"]',
     '[data-district-close]',

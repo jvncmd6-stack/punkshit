@@ -72,7 +72,7 @@
         </p>
 
         <button type="button" class="btn"
-          data-open-spark-recovery>
+          data-open-spark-buddies>
           Buka Spark
         </button>
 

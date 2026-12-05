@@ -216,7 +216,7 @@
 
   document.addEventListener('click',e=>{
     const stage=e.target.closest(
-      '.ps-p-shell [data-room-preview] [data-room-stage]'
+      '.ps-p-shell [data-room-preview] [data-room-stage], .lp-corner-scene [data-room-stage]'
     );
 
     if(!stage)return;
