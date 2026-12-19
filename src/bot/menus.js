@@ -90,13 +90,7 @@ export function renderPrivateHomeText(userId) {
   return (
     '🪪 <b>PUNKSHIT.OS — MARKAS ONLINE</b>\n' +
     `Status Akses: <code>${roleTag}</code>\n\n` +
-    'Wih, nongol juga. Markas masih berdiri kok, belum dialihfungsikan jadi minimarket.\n\n' +
-    '<blockquote>' +
-    '<b>Cara Nitip Lagu OS:</b>\n' +
-    '• Kirim file musik (<b>MP3 / M4A</b>) langsung ke chat ini buat masuk Gudang.\n' +
-    '• Atau kirim link <b>Spotify</b> lewat menu Radio Gang di Mini App.' +
-    '</blockquote>\n' +
-    'Pilih menu navigasi di bawah:'
+    'Buka PunkID untuk mengatur profil. Cek Kotak buat lihat surat dan hadiah.'
   );
 }
 
@@ -111,7 +105,8 @@ export function buildPrivateMenuKeyboard(userId) {
   const groupUrl = (process.env.GROUP_URL || '').trim();
   kb.row();
   if (groupUrl) kb.url('💬 Grup Markas', groupUrl);
-  kb.text('📻 Antrean Radio', 'pc_radio_queue');
+  const sparkUrl = buildMiniAppUrl('spark');
+  if (sparkUrl) kb.url('Spark',sparkUrl);
 
   kb.row()
     .text('📱 Tutor Mini App', 'pc_tutor_miniapp')
@@ -126,9 +121,9 @@ export function buildPrivateMenuKeyboard(userId) {
 
 export function buildTutorKeyboard(activeTab = 'overview', includeBackMenu = true) {
   const t1 = activeTab === '1' ? '• 🪪 PunkID & Gift •' : '🪪 PunkID & Gift';
-  const t2 = activeTab === '2' ? '• 💰 Lapak & Spark •' : '💰 Lapak & Spark';
-  const t3 = activeTab === '3' ? '• 🕹️ Arena & Warga •' : '🕹️ Arena & Warga';
-  const t4 = activeTab === '4' ? '• 🎭 Event & Dalang •' : '🎭 Event & Dalang';
+  const t2 = activeTab === '2' ? '• 💰 Lapak & PSC •' : '💰 Lapak & PSC';
+  const t3 = activeTab === '3' ? '• ✨ Spark •' : '✨ Spark';
+  const t4 = activeTab === '4' ? '• 🎮 Arena •' : '🎮 Arena';
 
   const kb = new InlineKeyboard()
     .text(t1, 'pc_tutor_1')

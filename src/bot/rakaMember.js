@@ -110,32 +110,6 @@ export function greeting(member,memory,hour) {
   ];
 }
 
-export function attendanceResponse(member) {
-  if (!member.registered) {
-    return 'Bikin PunkID dulu melalui /start ya cuy.';
-  }
-
-  const days = member.streak;
-
-  if (days >= 60) {
-    return 'Streak absen lu '+days+
-      ' hari. Udah layak jadi artefak markas.';
-  }
-
-  if (days >= 30) {
-    return 'Mantap, '+days+
-      ' hari. Konsistensi lu nggak main-main.';
-  }
-
-  if (days >= 7) {
-    return days+
-      ' hari berturut-turut. Pertahankan cuy.';
-  }
-
-  if (days > 0) {
-    return 'Streak absen lu '+days+
-      ' hari. Lanjutkan aja, santai tapi konsisten.';
-  }
-
-  return 'Streak absen masih nol. Coba mampir ke OS.';
+export function attendanceResponse() {
+  return 'Mampir kapan aja. Nggak ada kewajiban harian.';
 }

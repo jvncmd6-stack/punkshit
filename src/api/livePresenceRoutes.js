@@ -51,7 +51,6 @@ function snapshot(){
       id:String(row.id),
       name:u.name||'Member',
       photoUrl:u.photoUrl||'',
-      absenToday:Boolean(u.absenToday)
     });
   }
 

@@ -1,9 +1,7 @@
 import {installSparkMaintenance} from './src/services/spark/maintenance.js';
-import {createSparkRecoveryRouter} from './src/api/sparkRecoveryRoutes.js';
 import {districtRouter} from './src/api/districtRoutes.js';
 import {showcaseRouter} from './src/api/showcase/routes.js';
 import {discoveryRouter} from './src/api/discovery/routes.js';
-import {createSparkEvolutionRouter} from './src/api/sparkEvolutionRoutes.js';
 import {connectionsRouter} from './src/api/connections/routes.js';
 import {rakaLivingRouter} from './src/api/rakaLivingRoutes.js';
 import {memoryRouter} from './src/api/memory/routes.js';
@@ -12,8 +10,6 @@ import {giftStudioRouter} from './src/api/gifts/giftRoutes.js';
 import {feedbackRouter} from './src/api/feedbackRoutes.js';
 import {initMissionTracking} from './src/services/activity/missionTracking.js';
 import {competitionRouter} from './src/api/competitionRoutes.js';
-import {sparkDuoActivityRouter} from './src/api/sparkDuoActivityRoutes.js';
-import {missionRouter} from './src/api/missionRoutes.js';
 import {communityEventRouter} from './src/api/communityEventRoutes.js';
 import {memberDirectoryRouter} from './src/api/memberDirectoryRoutes.js';
 import {livePresenceRouter} from './src/api/livePresenceRoutes.js';
@@ -43,8 +39,9 @@ import { gameRouter } from './src/api/gameRoutes.js';
 import { socialRouter } from './src/api/socialRoutes.js';
 import { marketRouter } from './src/api/marketRoutes.js';
 import { kotakBirthdayRouter } from './src/api/kotakBirthdayRoutes.js';
-import { sparkArenaRouter } from './src/api/sparkArenaRoutes.js';
-import { sparkRouter } from './src/api/sparkRoutes.js';
+import './src/api/sparkArenaRoutes.js';
+import {createSparkIdentity} from './src/services/spark/identity.js';
+import { createSparkRouter } from './src/api/sparkRoutes.js';
 import { titleRouter } from './src/api/titleRoutes.js';
 import * as botMod from './src/bot/index.js';
 
@@ -140,36 +137,6 @@ function cleanupAndMaintenance() {
       WHERE status = 'approved' AND created_at < ?
     `).run(sevenDaysAgo);
 
-    const nowWib = new Date(
-      Date.now() + 7 * 3600 * 1000
-    );
-
-    // Spark weekly reset paused during identity maintenance.
-    if (false && nowWib.getUTCDay() === 1) {
-      const key =
-        `spark_reset_${nowWib.toISOString().slice(0, 10)}`;
-
-      db.transaction(() => {
-        const done = db
-          .prepare(
-            'SELECT value FROM bot_settings WHERE key = ?'
-          )
-          .get(key);
-
-        if (done) return;
-
-        db.prepare(`
-          UPDATE spark_pairs
-          SET case_status = 'OPEN'
-          WHERE case_status = 'COMPLETED'
-        `).run();
-
-        db.prepare(`
-          INSERT INTO bot_settings (key, value)
-          VALUES (?, ?)
-        `).run(key, '1');
-      })();
-    }
   } catch (err) {
     console.error('[Maintenance Error]', err.message);
   }
@@ -249,7 +216,7 @@ app.use(
     allowedHeaders: [
       'Content-Type',
       'Authorization',
-      'x-telegram-init-data'
+      'x-telegram-init-data', 'Idempotency-Key'
     ]
   })
 );
@@ -375,22 +342,20 @@ app.get('/', (req, res) => {
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
 
-function sparkLegacyMaintenance(req,res,next){
-  if(/^\/spark(?:\/|$)/i.test(req.path)){
-    res.set('Cache-Control','private, no-store');
-
-    return res.status(503).json({
-      ok:false,
-      code:'SPARK_MAINTENANCE',
-      error:'Spark sedang dalam pemeliharaan identitas.',
-      message:'Riwayat dan streak lama tetap tersimpan.'
-    });
-  }
-
-  next();
+const retired = (req,res) => res.status(410).json({ok:false,error:'Fitur ini sudah ditutup.'});
+app.use(['/api/radio','/api/absen','/api/wallet/buy-shield','/api/missions/claim',
+  '/api/arena/pass/claim','/api/arena/quest/claim'],retired);
+const spark = createSparkRouter(db,requireUser);
+const journal = createSparkJournalRouter(db,requireUser);
+createSparkIdentity(db);
+installSparkMaintenance(db);
+if (process.env.PUNKSHIT_SPARK_V34 === '0') {
+  app.use('/api/spark',(req,res)=>res.status(503).json({error:'Spark sedang dirawat.'}));
+} else {
+  app.use('/api',spark);
+  app.use('/api',journal);
+  app.use('/api/spark',retired);
 }
-
-app.use('/api', sparkLegacyMaintenance);
 
 app.use('/api', giftStudioRouter);
 app.use('/api', postOfficeRouter);
@@ -402,8 +367,6 @@ app.use('/api', showcaseRouter);
 app.use('/api', districtRouter);
 app.use('/api', feedbackRouter);
 app.use('/api', competitionRouter);
-app.use('/api', sparkDuoActivityRouter);
-app.use('/api', missionRouter);
 app.use('/api', communityEventRouter);
 app.use('/api', memberDirectoryRouter);
 app.use('/api', livePresenceRouter);
@@ -417,14 +380,8 @@ app.use('/api', marketRouter);
 app.use('/api', socialRouter);
 app.use('/api', socialExtraRouter);
 app.use('/api', kotakBirthdayRouter);
-app.use('/api', sparkArenaRouter);
-app.use('/api', sparkRouter);
-app.use('/api', createSparkJournalRouter(db, requireUser));
-installSparkMaintenance(db);
 app.use('/api',createLivingProfileRouter(db,requireUser));
 
-app.use('/api', createSparkRecoveryRouter(db, requireUser));
-app.use('/api', createSparkEvolutionRouter());
 app.use('/api', titleRouter);
 
 if (

@@ -1,8 +1,9 @@
+import {initCheckout,reserve} from '../services/checkout.js';
 import { Router } from 'express';
 import crypto from 'crypto';
 import { InlineKeyboard } from 'grammy';
 import { ENV } from '../config/env.js';
-import { db, addFeed } from '../database/db.js';
+import { db } from '../database/db.js';
 import { requireUser } from '../middlewares/authTma.js';
 import {
   formatUser,
@@ -32,7 +33,6 @@ function parseJsonObject(raw) {
 function attachExtraFields(row) {
   const formatted = formatUser(row);
   if (formatted && row) {
-    formatted.streakShield = Number(row.streak_shield || 0);
     formatted.equippedThemeId = row.equipped_theme_id || '';
     formatted.borderAdj = parseJsonObject(row.border_adj);
     formatted.giftAdj = parseJsonObject(row.gift_adj);
@@ -70,87 +70,7 @@ function getItemCreatorsList(item) {
   return list.slice(0, 3);
 }
 
-function getTierAbsenBonus(u) {
-  const cred = Number(u.cred) || 0;
-  const best = Math.max(Number(u.best) || 0, Number(u.streak) || 0);
-  if (cred >= 300 && best >= 14) return 5;
-  if (cred >= 25 && best >= 3) return 2;
-  return 0;
-}
-
-function calcAbsenBonus(streak, u) {
-  const base = streak < 4 ? 2 : streak < 7 ? 3 : streak < 14 ? 5 : streak < 30 ? 7 : streak < 60 ? 10 : 15;
-  const tierBonus = getTierAbsenBonus(u);
-  return base + tierBonus + (streak % 7 === 0 ? 25 : 0);
-}
-
-actionRouter.post('/absen', requireUser, async (req, res) => {
-  const u = req.dbUser;
-  const today = todayWib();
-  if (u.last_absen === today) {
-    return res.status(400).json({ error: 'Hari ini udah tercatat absennya cuy. Besok gas lagi ya!' });
-  }
-
-  const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-  const hasShield = Number(u.streak_shield || 0) > 0;
-  let shieldUsed = false;
-  let nextStreak = 1;
-
-  if (u.last_absen === yesterday) {
-    nextStreak = (u.streak || 0) + 1;
-  } else if ((u.streak || 0) > 0 && hasShield) {
-    nextStreak = (u.streak || 0) + 1;
-    shieldUsed = true;
-  }
-
-  const nextBest = Math.max(u.best || 0, nextStreak);
-  const earned = calcAbsenBonus(nextStreak, u);
-  const now = Date.now();
-
-  const tx = db.transaction(() => {
-    db.prepare(`
-      UPDATE users
-      SET psc = psc + ?, streak = ?, best = ?, cred = cred + 2, last_absen = ?, presence_at = ?,
-          streak_shield = CASE WHEN ? = 1 THEN MAX(0, streak_shield - 1) ELSE streak_shield END
-      WHERE id = ?
-    `).run(earned, nextStreak, nextBest, today, now, shieldUsed ? 1 : 0, u.id);
-
-    db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
-      .run(u.id, 'absen', earned, `Absen Harian hari ke-${nextStreak}${shieldUsed ? ' (Tameng Streak aktif)' : ''}`, now);
-  });
-  tx();
-
-  const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(u.id);
-  const feedMsg = shieldUsed
-    ? `🛡️ Tameng Streak menyelamatkan ${u.name}! Lanjut absen hari ke-${nextStreak} (+${earned} PSC).`
-    : `${u.name} hadir di markas! Absen hari ke-${nextStreak} (+${earned} PSC).`;
-  addFeed(feedMsg);
-
-  const feed = db.prepare('SELECT id, text, created_at AS createdAt FROM feed ORDER BY id DESC LIMIT 12').all();
-  res.json({ user: attachExtraFields(updated), earned, shieldUsed, message: feedMsg, feed });
-});
-
-actionRouter.post('/wallet/buy-shield', requireUser, (req, res) => {
-  const u = req.dbUser;
-  const price = 60;
-  if (Number(u.streak_shield || 0) > 0) {
-    return res.status(400).json({ error: 'Tameng Streak lo udah aktif cuy, siap jagain streak!' });
-  }
-  if ((u.psc || 0) < price) {
-    return res.status(400).json({ error: 'Saldo PSC belum cukup nih cuy (butuh 60 PSC).' });
-  }
-
-  const now = Date.now();
-  const tx = db.transaction(() => {
-    db.prepare('UPDATE users SET psc = psc - ?, streak_shield = 1 WHERE id = ?').run(price, u.id);
-    db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
-      .run(u.id, 'shield_buy', -price, 'Aktifkan Tameng Streak (1x Proteksi)', now);
-  });
-  tx();
-
-  const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(u.id);
-  res.json({ user: attachExtraFields(updated) });
-});
+initCheckout(db);
 
 actionRouter.post('/sawer', requireUser, async (req, res) => {
   const u = req.dbUser;
@@ -173,7 +93,7 @@ actionRouter.post('/sawer', requireUser, async (req, res) => {
   const now = Date.now();
 
   const tx = db.transaction(() => {
-    db.prepare('UPDATE users SET psc = psc - ?, cred = cred + 5, has_shared = 1 WHERE id = ?').run(amount, u.id);
+    reserve(db,req,amount);
     db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
       .run(u.id, 'sawer_out', -amount, `Bagi Rezeki (${quota} kuota)`, now);
     db.prepare(`
@@ -181,7 +101,12 @@ actionRouter.post('/sawer', requireUser, async (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(sawId, u.id, u.name, amount, amount, quota, mode, message, now);
   });
-  tx();
+  try {
+    tx.immediate();
+  } catch (err) {
+    console.warn('[checkout]',err.code || err.message);
+    return res.status(409).json({error:'Transaksi ditolak. Cek riwayat, saldo, dan ketersediaan sebelum mencoba lagi.'});
+  }
 
   const bot = getBot();
   if (bot && ENV.GROUP_ID) {
@@ -228,17 +153,14 @@ actionRouter.post('/shop/buy', requireUser, async (req, res) => {
   const eligibleCreators = creators.filter((c) => c.id !== String(u.id));
   const isCollabItem = Boolean(Number(item.is_collab)) || creators.length > 0;
   const totalRoyaltyPool = (isCollabItem && eligibleCreators.length > 0 && totalCost > 0)
-    ? Math.max(eligibleCreators.length, Math.floor(totalCost * 0.2))
+    ? Math.floor(totalCost * 0.2)
     : 0;
   const sharePerCreator = eligibleCreators.length > 0
     ? Math.floor(totalRoyaltyPool / eligibleCreators.length)
     : 0;
 
   const tx = db.transaction(() => {
-    db.prepare('UPDATE users SET psc = psc - ? WHERE id = ?').run(totalCost, u.id);
-    if (currentStock > 0) {
-      db.prepare('UPDATE items SET stock = MAX(0, stock - ?) WHERE id = ?').run(qty, item.id);
-    }
+    reserve(db,req,totalCost,item,qty);
     const insInv = db.prepare('INSERT INTO inventory (user_id, item_id, acquired_at) VALUES (?, ?, ?)');
     for (let i = 0; i < qty; i++) {
       insInv.run(u.id, item.id, now + i);
@@ -261,7 +183,12 @@ actionRouter.post('/shop/buy', requireUser, async (req, res) => {
       }
     }
   });
-  tx();
+  try {
+    tx.immediate();
+  } catch (err) {
+    console.warn('[checkout]',err.code || err.message);
+    return res.status(409).json({error:'Transaksi ditolak. Cek riwayat, saldo, dan ketersediaan sebelum mencoba lagi.'});
+  }
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(u.id);
 
@@ -315,14 +242,14 @@ actionRouter.post('/gift/send', requireUser, async (req, res) => {
   const eligibleCreators = creators.filter((c) => c.id !== String(u.id));
   const isCollabItem = Boolean(Number(item.is_collab)) || creators.length > 0;
   const totalRoyaltyPool = (isCollabItem && eligibleCreators.length > 0 && Number(item.price) > 0)
-    ? Math.max(eligibleCreators.length, Math.floor(Number(item.price) * 0.2))
+    ? Math.floor(Number(item.price) * 0.2)
     : 0;
   const sharePerCreator = eligibleCreators.length > 0
     ? Math.floor(totalRoyaltyPool / eligibleCreators.length)
     : 0;
 
   const tx = db.transaction(() => {
-    db.prepare('UPDATE users SET psc = psc - ?, cred = cred + 3, has_shared = 1 WHERE id = ?').run(item.price, u.id);
+    reserve(db,req,item.price,item,1,recipient);
     db.prepare('INSERT INTO inventory (user_id, item_id, acquired_at) VALUES (?, ?, ?)').run(recipient.id, item.id, now);
     db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
       .run(u.id, 'gift_send', -item.price, `Kirim ${item.name} ke @${recipient.username}${isAnon ? ' (Anonim)' : ''}`, now);
@@ -342,12 +269,14 @@ actionRouter.post('/gift/send', requireUser, async (req, res) => {
       }
     }
   });
-  tx();
+  try {
+    tx.immediate();
+  } catch (err) {
+    console.warn('[checkout]',err.code || err.message);
+    return res.status(409).json({error:'Transaksi ditolak. Cek riwayat, saldo, dan ketersediaan sebelum mencoba lagi.'});
+  }
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(u.id);
-  const publicSender = isAnon ? 'Warga Misterius' : u.name;
-  addFeed(`${publicSender} ngirim ${item.name} ke @${recipient.username}.`);
-
   if (sharePerCreator > 0) {
     for (const cr of eligibleCreators) {
       await notifyPrivateUser(
@@ -397,9 +326,6 @@ actionRouter.get('/wallet/history', requireUser, (req, res) => {
   res.json({ transactions: rows });
 });
 
-actionRouter.get('/leaderboard', (req, res) => {
-  const allowed = { streak: 'streak', cred: 'cred', psc: 'psc', best: 'best' };
-  const col = allowed[req.query.by] || 'streak';
-  const rows = db.prepare(`SELECT * FROM users ORDER BY ${col} DESC, created_at ASC LIMIT 20`).all();
-  res.json({ list: rows.map(attachExtraFields) });
+actionRouter.get('/leaderboard', (req,res) => {
+  res.status(410).json({error:'Peringkat warga sudah ditutup.'});
 });

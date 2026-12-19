@@ -205,7 +205,7 @@ async function respond(ctx,text){
       id:'attendance',
       text:ctx.chat.type==='private'
         ?attendanceResponse(member)
-        :'Cek streak absen lewat chat pribadi gua ya.'
+        :'Mampir kapan aja.'
     };
 
   }else if(intent==='wallet'){

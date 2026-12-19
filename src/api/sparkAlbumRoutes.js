@@ -23,6 +23,23 @@ export function createSparkAlbumRouter(db,journal) {
     CREATE INDEX IF NOT EXISTS spark_album_pair_idx
       ON spark_journal_photos(pair_id,id DESC);
   `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS v34_journal_photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pair_id INTEGER NOT NULL
+        REFERENCES v34_journal_sessions(pair_id)
+        ON DELETE CASCADE,
+      author_id TEXT NOT NULL,
+      pet_name TEXT NOT NULL,
+      streak INTEGER NOT NULL,
+      image BLOB NOT NULL
+        CHECK(length(image) <= 512000),
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS v34_album_pair_idx
+      ON v34_journal_photos(pair_id,id DESC);
+  `);
 
   function fail(status,message) {
     throw Object.assign(new Error(message),{
@@ -83,7 +100,7 @@ export function createSparkAlbumRouter(db,journal) {
         streak,created_at AS createdAt,
         author_id=? AS mine,
         length(image) AS bytes
-      FROM spark_journal_photos
+      FROM v34_journal_photos
       WHERE pair_id=?
       ORDER BY id DESC
     `).all(user.uid,state.pairId);
@@ -117,7 +134,7 @@ export function createSparkAlbumRouter(db,journal) {
 
         const count = db.prepare(`
           SELECT COUNT(*) AS n
-          FROM spark_journal_photos
+          FROM v34_journal_photos
           WHERE pair_id=?
         `).get(state.pairId).n;
 
@@ -126,7 +143,7 @@ export function createSparkAlbumRouter(db,journal) {
         }
 
         return db.prepare(`
-          INSERT INTO spark_journal_photos(
+          INSERT INTO v34_journal_photos(
             pair_id,author_id,pet_name,
             streak,image,created_at
           ) VALUES(?,?,?,?,?,?)
@@ -147,7 +164,7 @@ export function createSparkAlbumRouter(db,journal) {
     const {state} = access(req);
 
     const photo = db.prepare(`
-      SELECT image FROM spark_journal_photos
+      SELECT image FROM v34_journal_photos
       WHERE pair_id=? AND id=?
     `).get(state.pairId,req.params.photoId);
 
@@ -165,7 +182,7 @@ export function createSparkAlbumRouter(db,journal) {
         const {user,state} = access(req,false);
 
         return db.prepare(`
-          DELETE FROM spark_journal_photos
+          DELETE FROM v34_journal_photos
           WHERE pair_id=? AND id=? AND author_id=?
         `).run(
           state.pairId,req.params.photoId,user.uid

@@ -75,7 +75,6 @@ function parseUnlockedTitles(raw) {
 function attachExtraUserFields(row, catalogMap = null) {
   const formatted = formatUser(row);
   if (formatted && row) {
-    formatted.streakShield = Number(row.streak_shield || 0);
     formatted.equippedThemeId = row.equipped_theme_id || '';
     formatted.borderAdj = parseJsonObject(row.border_adj);
     formatted.giftAdj = parseJsonObject(row.gift_adj);

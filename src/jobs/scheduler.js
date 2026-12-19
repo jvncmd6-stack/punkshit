@@ -86,23 +86,4 @@ export function startScheduler(bot) {
       }
     }
   }, { timezone: 'Asia/Jakarta' });
-
-  // 3. Setiap hari Minggu pukul 20.00 WIB -> Publikasi Rekap Mingguan ke Channel
-  cron.schedule('0 20 * * 0', async () => {
-    const top = db.prepare('SELECT name, streak, cred, psc FROM users ORDER BY streak DESC, cred DESC LIMIT 3').all();
-    if (!top.length) return;
-
-    const medals = ['🥇', '🥈', '🥉'];
-    const board = top.map((u, i) => `${medals[i]} <b>${escHtml(u.name)}</b> — ${u.streak} hari streak (${u.psc} PSC)`).join('\n');
-
-    await broadcastToTelegram({
-      target: 'channel',
-      text:
-        `📰 <b>WEEKLY RECAP — HALL OF FAME PUNKSHIT</b>\n\n` +
-        `Daftar warga paling rajin menjaga nyawa minggu ini:\n\n${board}\n\n` +
-        `<i>Stay weird. Stay connected. Stay Punkshit.</i>`,
-      buttonText: '🏆 LIHAT KLASEMEN LENGKAP',
-      startParam: 'fame'
-    });
-  }, { timezone: 'Asia/Jakarta' });
 }

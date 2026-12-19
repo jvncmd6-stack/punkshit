@@ -26,17 +26,17 @@ const schedule = [
 
 const messages = {
   morning: [
-    'Pagi, penghuni markas. Absen yang udah bangun, bukan yang belum tidur.',
+    'Pagi, penghuni markas. Udah pada sarapan?',
     'Morning cuy. Agenda hari ini apa? Selain bertahan hidup.',
     'Markas buka. Kopi siap, produktivitas menyusul.',
     'Selamat pagi. Semoga hari ini minim plot twist.',
-    'Absen pagi dulu. Siapa yang alarmnya kalah sama kasur?'
+    'Siapa yang alarmnya kalah sama kasur?'
   ],
 
   noon: [
     'Jam makan siang. Jangan cuma kasih makan ego.',
     'Udah makan belum? Sibuk boleh, tumbang jangan.',
-    'Absen menu makan siang. Gua butuh referensi.',
+    'Makan siang apa? Gua butuh referensi.',
     'Istirahat dulu cuy. Kerjaan nggak bakal cemburu.'
   ],
 

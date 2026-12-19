@@ -40,14 +40,12 @@ memberDirectoryRouter.get(
         memberNo:u.memberNo||'',
         role:u.role||'member',
         cred:Number(u.cred)||0,
-        streak:Number(u.streak)||0,
         best:Number(u.best)||0,
         ringStyle:u.ringStyle||0,
         equippedBorderId:u.equippedBorderId||'',
         borderAdj:u.borderAdj||{},
         presence:row.presence||'',
         online:online.has(String(row.id)),
-        absenToday:Boolean(u.absenToday)
       };
     });
 
@@ -55,7 +53,6 @@ memberDirectoryRouter.get(
       items,
       total:items.length,
       online:items.filter(u=>u.online).length,
-      attended:items.filter(u=>u.absenToday).length
     });
   }
 );

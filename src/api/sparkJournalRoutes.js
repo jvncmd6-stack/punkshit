@@ -101,17 +101,15 @@ export function createSparkJournalRouter(db,requireUser) {
             THEN 1 ELSE 0 END) AS notes,
           SUM(CASE WHEN kind='capsule'
             THEN 1 ELSE 0 END) AS capsules
-        FROM spark_journal_entries
+        FROM v34_journal_entries
         WHERE pair_id=?
       `).get(state.pairId);
 
       const photos = db.prepare(`
         SELECT COUNT(*) AS total
-        FROM spark_journal_photos
+        FROM v34_journal_photos
         WHERE pair_id=?
       `).get(state.pairId);
-
-      const targets = [3,7,14,30,60,100];
 
       return {
         ok:true,
@@ -123,10 +121,7 @@ export function createSparkJournalRouter(db,requireUser) {
         notes:notes.notes || 0,
         capsules:notes.capsules || 0,
         photos:photos.total,
-        milestones:targets.map(days => ({
-          days,
-          reached:state.streak >= days
-        }))
+        milestones:[]
       };
     })
   );

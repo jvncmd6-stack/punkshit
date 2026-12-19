@@ -147,10 +147,8 @@ export function formatUser(row) {
     birthday: row.birthday,
     role: row.role,
     psc: row.psc,
-    streak: row.streak,
     best: row.best,
     cred: row.cred,
-    absenToday: row.last_absen === today,
     presence: activePresence,
     ringStyle: row.ring_style,
     equippedBorderId: row.equipped_border_id,
@@ -201,8 +199,8 @@ export function getCatalog() {
 
 export function getOnlineUsers() {
   const cutoff = Date.now() - 6 * 3600 * 1000;
-  const rows = db.prepare('SELECT * FROM users WHERE presence_at >= ? OR last_absen = ? ORDER BY presence_at DESC LIMIT 40')
-    .all(cutoff, todayWib());
+  const rows = db.prepare('SELECT * FROM users WHERE presence_at >= ? ORDER BY presence_at DESC LIMIT 40')
+    .all(cutoff);
   return rows.map(formatUser);
 }
 

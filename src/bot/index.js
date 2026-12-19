@@ -11,7 +11,6 @@ import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
 import { bindBotInstance } from '../services/syncEngine.js';
 import { registerBotHandlers } from './handlers.js';
-import { registerSparkAdminSync } from './sparkAdminSync.js';
 
 let botInstance = null;
 
@@ -91,16 +90,14 @@ export function startBot() {
 
     if(/^spark_(acc|dec):/.test(callback)){
       return ctx.answerCallbackQuery({
-        text:'Spark sedang maintenance. Data lama tetap aman.',
+        text:'Buka Spark untuk melihat ajakan terbaru.',
         show_alert:true
       });
     }
 
-    if(/^\/(spark|setor|acc|rakaspark)(?:@[\w]+)?(?:\s|$)/i.test(text)){
+    if(/^\/(setor|acc)(?:@[\w]+)?(?:\s|$)/i.test(text)){
       return ctx.reply(
-        'Spark sedang dalam pemeliharaan identitas. '+
-        'Streak dan riwayat lama tetap tersimpan. '+
-        'Fitur Punkshit OS lainnya tetap tersedia.'
+        'Buka /spark untuk mengelola ajakan. Tidak ada kewajiban harian.'
       );
     }
 
@@ -117,11 +114,7 @@ export function startBot() {
     { command: 'item', description: 'Pamer Item Rongsok / Lapak Warga (/item nama)' },
     { command: 'tutor', description: 'Panduan Cara Pakai Semua App Mini App' },
     { command: 'spark', description: 'Buka Spark Buddies' },
-    { command: 'setor', description: 'Setor Harian Api Spark (1x Sehari)' },
-    { command: 'acc', description: 'Terima Ajakan Spark Buddies' },
     { command: 'cekpsc', description: 'Cek Saldo PSC & Gelar Warga' },
-    { command: 'antrean', description: 'Cek Antrean Lagu Radio Gang' },
-    { command: 'req', description: 'Titip Lagu Spotify (/req Judul | Link)' },
     { command: 'pasal', description: 'Pasal & Aturan Tongkrongan' },
     { command: 'help', description: 'Pusat Bantuan Warga' },
     { command: 'kamus', description: 'Kamus Command Warga' },
@@ -131,7 +124,6 @@ export function startBot() {
     { command: 'myid', description: 'Cek Telegram ID Kamu' }
   ]).catch(() => {});
 
-  registerSparkAdminSync(bot);
   registerRakaControl(bot);
   registerBotHandlers(bot);
   registerRakaNpc(bot);

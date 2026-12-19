@@ -64,9 +64,9 @@ socialRouter.get('/rules-help', (req, res) => {
     '🆘 PUSAT BANTUAN PUNKSHIT.OS',
     '',
     '1. 🪪 Cetak identitas PunkID melalui menu utama WebApp.',
-    '2. 🎧 Request lagu Spotify melalui Radio Gang atau kirim MP3 ke PC Bot Mas Raka.',
-    '3. 🛒 Jual-beli barang dan jasa melalui Lapak Punkshit menggunakan PSC.',
-    '4. 🎮 Mainkan mini-game di Arena Gabut untuk mengumpulkan Arcade XP, naik level, dan klaim hadiah Arcade Pass.'
+    '2. 💌 Cek surat dan hadiah melalui Kotak.',
+    '3. 🛒 Cek harga dan stok barang di Lapak Rongsok.',
+    '4. 🎮 Pilih Memancing atau Kartu Memori di Arena.'
   ].join('\n');
 
   res.json({
@@ -96,7 +96,7 @@ socialRouter.post('/social/greet', requireUser, async (req, res) => {
 
     const senderTag = req.dbUser.username ? ` (@${escHtml(req.dbUser.username)})` : '';
     const greetLine = mentionTags.length
-      ? `Absen nongki: ${mentionTags.join(' ')}`
+      ? `Halo, ${mentionTags.join(' ')}`
       : 'Yuk merapat ke tongkrongan, markas lagi rame!';
 
     await broadcastToTelegram({

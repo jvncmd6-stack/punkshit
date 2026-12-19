@@ -1,5 +1,4 @@
 import {db} from '../../database/db.js';
-import {sparkRuntime} from '../spark/runtime.js';
 
 const COOLDOWN={
   chat:60000,
@@ -181,29 +180,6 @@ export function recordActivity(event){
 
     return true;
   }).immediate();
-
-  if(accepted&&['chat','social'].includes(kind)){
-    try{
-      // Spark must not run before its recovery schema exists.
-      const ready=db.prepare(`
-        SELECT 1 FROM sqlite_master
-        WHERE type='table'
-          AND name='spark_recovery_registry'
-      `).get();
-
-      if(ready){
-        sparkRuntime(db).daily.process({
-          userId:uid,
-          kind,
-          sourceId:source
-        });
-      }
-    }catch(err){
-      console.error(
-        '[Spark V2 Activity]',err.code||err.name
-      );
-    }
-  }
 
   return accepted;
 }

@@ -125,7 +125,6 @@ export function registerRakaIntegration(bot) {
       'Nomor PunkID: '+clean(user.member_no || '-')+'\n'+
       'Gelar: '+clean(title?.display || '-')+'\n'+
       'Street Cred: '+fmt(user.cred)+'\n'+
-      'Streak absen: '+fmt(user.streak)+' hari\n\n'+
       'Identitas lu aman di markas.',
       {
         reply_markup:keyboard('warga','Buka PunkID')
@@ -195,8 +194,8 @@ export function registerRakaIntegration(bot) {
 
     await ctx.reply(
       'SPARK BUDDIES\n\n'+
-      'Buka Spark buat cek partner, streak api, pet, '+
-      'dan aktivitas duo lu.\n\n'+
+      'Buka Spark buat cek ajakan, pet, '+
+      'dan jurnal lu.\n\n'+
       'Detail hubungan tetap ada di halaman Spark.',
       {
         reply_markup:keyboard('spark','Buka Spark')

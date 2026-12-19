@@ -1,3 +1,4 @@
+import {blocked} from '../services/spark/relations.js';
 export class JournalError extends Error {
   constructor(status, message) {
     super(message);
@@ -75,6 +76,37 @@ export function createJournalStore(db) {
         WHERE pair_id=OLD.id;
       END;
   `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS v34_journal_sessions (
+      pair_id INTEGER PRIMARY KEY
+        REFERENCES v34_pairs(id) ON DELETE CASCADE,
+      a_id TEXT NOT NULL,
+      b_id TEXT NOT NULL,
+      a_ok INTEGER NOT NULL DEFAULT 0
+        CHECK(a_ok IN (0,1)),
+      b_ok INTEGER NOT NULL DEFAULT 0
+        CHECK(b_ok IN (0,1)),
+      CHECK(a_id <> b_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS v34_journal_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pair_id INTEGER NOT NULL
+        REFERENCES v34_journal_sessions(pair_id)
+        ON DELETE CASCADE,
+      author_id TEXT NOT NULL,
+      kind TEXT NOT NULL
+        CHECK(kind IN ('note','capsule')),
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      unlock_date TEXT,
+      streak INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS v34_journal_pair_idx
+      ON v34_journal_entries(pair_id,id DESC);
+  `);
 
   const one = (sql,...args) =>
     db.prepare(sql).get(...args);
@@ -90,12 +122,12 @@ export function createJournalStore(db) {
 
   function resolveUser(username) {
     const rows = all(`
-      SELECT id FROM users
+      SELECT id,is_frozen FROM users
       WHERE LOWER(username)=?
       LIMIT 2
     `,username);
 
-    if (rows.length !== 1) {
+    if (rows.length !== 1 || Number(rows[0].is_frozen)) {
       fail(409,'Identitas akun belum unik atau belum terdaftar.');
     }
 
@@ -120,7 +152,7 @@ export function createJournalStore(db) {
 
   function pairFor(user,pairId) {
     const pair = one(`
-      SELECT * FROM spark_pairs
+      SELECT * FROM v34_pairs
       WHERE id=? AND status='paired'
     `,integer(pairId));
 
@@ -135,12 +167,12 @@ export function createJournalStore(db) {
     const side = pair.user1 === user.username
       ? 'a' : 'b';
 
-    if (a === b || (side === 'a' ? a : b) !== user.uid) {
+    if (pair.a_id !== a || pair.b_id !== b || blocked(db,a,b) || a === b || (side === 'a' ? a : b) !== user.uid) {
       fail(403,'Identitas pasangan tidak valid.');
     }
 
     const session = one(`
-      SELECT * FROM spark_journal_sessions
+      SELECT * FROM v34_journal_sessions
       WHERE pair_id=?
     `,pair.id);
 
@@ -182,7 +214,7 @@ export function createJournalStore(db) {
             THEN NULL ELSE body
           END AS body
 
-        FROM spark_journal_entries
+        FROM v34_journal_entries
         WHERE pair_id=?
         ORDER BY id DESC
       `,user.uid,day,day,pair.id)
@@ -202,11 +234,11 @@ export function createJournalStore(db) {
 
   function list(user) {
     return all(`
-      SELECT id FROM spark_pairs
+      SELECT id FROM v34_pairs
       WHERE status='paired'
-        AND (user1=? OR user2=?)
+        AND (a_id=? OR b_id=?)
       ORDER BY id
-    `,user.username,user.username)
+    `,user.uid,user.uid)
       .flatMap(({id}) => {
         try {
           const {entries,...summary} =
@@ -232,7 +264,7 @@ export function createJournalStore(db) {
 
       if (!session && allow) {
         run(`
-          INSERT INTO spark_journal_sessions
+          INSERT INTO v34_journal_sessions
             (pair_id,a_id,b_id)
           VALUES(?,?,?)
         `,pair.id,a,b);
@@ -240,7 +272,7 @@ export function createJournalStore(db) {
 
       if (session || allow) {
         run(`
-          UPDATE spark_journal_sessions
+          UPDATE v34_journal_sessions
           SET ${side}_ok=?
           WHERE pair_id=?
         `,Number(allow),pair.id);
@@ -296,7 +328,7 @@ export function createJournalStore(db) {
 
       const count = one(`
         SELECT COUNT(*) AS n
-        FROM spark_journal_entries
+        FROM v34_journal_entries
         WHERE pair_id=?
       `,pair.id).n;
 
@@ -305,7 +337,7 @@ export function createJournalStore(db) {
       }
 
       const result = run(`
-        INSERT INTO spark_journal_entries (
+        INSERT INTO v34_journal_entries (
           pair_id,author_id,kind,title,body,
           unlock_date,streak,created_at
         ) VALUES(?,?,?,?,?,?,?,?)
@@ -328,7 +360,7 @@ export function createJournalStore(db) {
       }
 
       const result = run(`
-        DELETE FROM spark_journal_entries
+        DELETE FROM v34_journal_entries
         WHERE pair_id=? AND id=? AND author_id=?
       `,pair.id,integer(entryId),user.uid);
 

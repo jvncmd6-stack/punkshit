@@ -23,10 +23,8 @@ arenaSessionRouter.post('/arena/session/start', (req, res) => {
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
   // ARENA_SECURITY_273
   const { game, mode = 'standard' } = req.body || {};
-  const allowed=['fish','scratch','claw','react','trivia',
-    'whack','memory','runner','beat','paddle'];
-  if(!allowed.includes(game) || typeof mode!=='string' ||
-     mode.length>24){
+  if (!(game==='memory' && mode==='easy') &&
+      !(game==='fish' && ['pinggir','tengah','palung'].includes(mode))) {
     return res.status(400).json({error:'Game tidak valid.'});
   }
   if(Number(user.is_frozen)===1){
@@ -199,6 +197,12 @@ arenaSessionRouter.post('/arena/session/finish', async (req, res) => {
   let newBest = null;
   let announceGroup = '';
   const runTx = db.transaction(() => {
+    if (session.game==='memory' && session.mode==='easy') {
+      if (!Number.isSafeInteger(result.moves) || result.moves<6 ||
+          result.score!==Math.max(60,270-result.moves*9)) throw Error('Skor dan langkah tidak cocok.');
+    } else if (session.game!=='fish' || !['pinggir','tengah','palung'].includes(session.mode)) {
+      throw Error('Sesi lama. Buka Arena lagi.');
+    }
     const claimed=db.prepare(`
       UPDATE arcade_sessions SET status='finished'
       WHERE id=? AND user_id=? AND status='active'
@@ -207,7 +211,8 @@ arenaSessionRouter.post('/arena/session/finish', async (req, res) => {
       throw new Error('Sesi sudah diproses.');
     }
     if (session.game === 'fish') {
-      const curFishToday = user.fish_date === today ? (user.fish_today || 0) : 0;
+      const fresh = db.prepare('SELECT fish_today,fish_date FROM users WHERE id=?').get(user.id);
+      const curFishToday = fresh.fish_date === today ? (fresh.fish_today || 0) : 0;
       if(curFishToday>=6){
         throw new Error('Kuota memancing sudah habis.');
       }
@@ -378,7 +383,7 @@ arenaSessionRouter.post('/arena/session/finish', async (req, res) => {
       updatedProfile=updateArcadeProgress(user.id,{
         addXp:xpEarned,statsInc,newBest
       });
-    })();
+    }).immediate();
   } catch (err) {
     return res.status(400).json({ error: err.message });
   }

@@ -111,6 +111,7 @@ gameRouter.post('/arena/fish/sell', (req, res) => {
 
   const payout = capped.awarded;
   const sellTx = db.transaction(() => {
+    if (clampDailyPsc(user.id,payout).awarded !== payout) throw Error('Kuota PSC berubah.');
     const sold=db.prepare(`
       UPDATE arcade_collections SET is_sold=1
       WHERE id=? AND user_id=? AND is_sold=0
@@ -125,7 +126,9 @@ gameRouter.post('/arena/fish/sell', (req, res) => {
     });
   });
 
-  const updatedProfile=sellTx();
+  let updatedProfile;
+  try { updatedProfile=sellTx.immediate(); }
+  catch { return res.status(409).json({error:'Cek kembali koleksi dan kuota PSC.'}); }
 
   const freshUser = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
   res.json({

@@ -43,90 +43,6 @@ export function registerBotHandlers(bot) {
   registerLapakCommands(bot);
   registerAdminEconomyCommands(bot);
 
-  // 1. Tracker Spark Buddies di Grup (Support 3 Slot & Abaikan Kasus Selesai)
-  bot.on('message', async (ctx, next) => {
-    try {
-      const chatType = ctx.chat?.type;
-      const user = ctx.from;
-      const isTargetGroup = !ENV.GROUP_ID || String(ctx.chat?.id) === String(ENV.GROUP_ID);
-
-      if (false && (chatType === 'group' || chatType === 'supergroup') && isTargetGroup && user && !user.is_bot && user.username) {
-        const usn = user.username.toLowerCase();
-        const textLen = (ctx.message?.text || ctx.message?.caption || '').trim().length;
-
-        if (textLen >= 3) {
-          const today = todayWib();
-          const nowSec = Math.floor(Date.now() / 1000);
-          const act = db.prepare('SELECT gap, msg, last_msg_ts FROM spark_daily WHERE date = ? AND username = ?').get(today, usn);
-
-          const gapAdd = (!act || (nowSec - act.last_msg_ts) >= SPARK_GAP_COOLDOWN) ? 1 : 0;
-          const newGap = (act ? act.gap : 0) + gapAdd;
-          const newMsg = (act ? act.msg : 0) + 1;
-
-          db.prepare(`
-            INSERT INTO spark_daily (date, username, gap, msg, last_msg_ts)
-            VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT(date, username) DO UPDATE SET
-              gap = excluded.gap,
-              msg = excluded.msg,
-              last_msg_ts = excluded.last_msg_ts
-          `).run(today, usn, newGap, newMsg, nowSec);
-
-          const pairs = db.prepare(`
-            SELECT * FROM spark_pairs
-            WHERE (user1 = ? OR user2 = ?)
-              AND status = 'paired'
-              AND COALESCE(case_status, 'OPEN') != 'COMPLETED'
-          `).all(usn, usn);
-
-          const repliedUsn = (ctx.message?.reply_to_message?.from?.username || '').toLowerCase();
-
-          for (const pair of pairs) {
-            const partner = pair.user1 === usn ? pair.user2 : pair.user1;
-            if (repliedUsn && repliedUsn === partner) {
-              db.prepare('UPDATE spark_pairs SET xp = xp + 5 WHERE id = ?').run(pair.id);
-            }
-
-            const pAct = db.prepare('SELECT gap, msg FROM spark_daily WHERE date = ? AND username = ?').get(today, partner);
-            if (
-              pAct &&
-              newGap >= SPARK_MIN_GAP &&
-              newMsg >= SPARK_MIN_MSG &&
-              pAct.gap >= SPARK_MIN_GAP &&
-              pAct.msg >= SPARK_MIN_MSG &&
-              pair.last_qualified_date !== today
-            ) {
-              const newStreak = (pair.streak || 0) + 1;
-              const newXp = (pair.xp || 0) + 10;
-              db.prepare('UPDATE spark_pairs SET streak = ?, xp = ?, last_qualified_date = ? WHERE id = ?')
-                .run(newStreak, newXp, today, pair.id);
-
-              const lvInfo = getSparkLevelName(newXp);
-              const bondTitle = getDuoBondTitle(newStreak);
-              const pRow = db.prepare('SELECT id FROM users WHERE LOWER(username) = ?').get(partner);
-              const sparkDm =
-                `🔥 <b>SPARK HARIAN MENYALA!</b>\n\n` +
-                `Kamu & @${escHtml(partner)} sudah aktif ngobrol hari ini!\n` +
-                `• Status Duo: <b>${escHtml(bondTitle)}</b> (${newStreak} Hari)\n` +
-                `• Level Api: <b>Lv.${lvInfo.level} ${escHtml(lvInfo.name)}</b> (${newXp} XP)`;
-
-              await notifyPrivateUser(user.id, sparkDm, { buttonText: '🔥 CEK SPARK', startParam: 'spark' });
-              if (pRow?.id) {
-                await notifyPrivateUser(
-                  pRow.id,
-                  `🔥 <b>SPARK HARIAN MENYALA!</b>\n\nKamu & @${escHtml(usn)} sudah aktif ngobrol hari ini!\n• Status Duo: <b>${escHtml(bondTitle)}</b> (${newStreak} Hari)\n• Level Api: <b>Lv.${lvInfo.level} ${escHtml(lvInfo.name)}</b> (${newXp} XP)`,
-                  { buttonText: '🔥 CEK SPARK', startParam: 'spark' }
-                );
-              }
-            }
-          }
-        }
-      }
-    } catch (e) {
-      console.error('[Spark Tracker Error]:', e.message);
-    }
-    return next();
-  });
 
   // 2. Command Utama & Panduan Warga
   bot.command('start', async (ctx) => {
@@ -211,16 +127,7 @@ export function registerBotHandlers(bot) {
     const kb = new InlineKeyboard();
     const sparkUrl = buildMiniAppUrl('spark');
     if (sparkUrl) kb.url('🔥 Buka Spark Buddies', sparkUrl);
-    await ctx.reply('🔥 <b>SPARK BUDDIES</b>\nNyalain api bareng partner markas kamu! Tap tombol di bawah:', { parse_mode: 'HTML', reply_markup: kb });
-  });
-
-  bot.command('acc', async (ctx) => {
-    const usn = (ctx.from?.username || '').toLowerCase();
-    if (!usn) return ctx.reply('Pasang @username Telegram dulu sebelum pakai Spark Buddies.');
-    const row = db.prepare("SELECT id, user1 FROM spark_pairs WHERE user2 = ? AND status = 'pending' ORDER BY id DESC LIMIT 1").get(usn);
-    if (!row) return ctx.reply('Nggak ada ajakan Spark yang masuk buat kamu saat ini.');
-    db.prepare("UPDATE spark_pairs SET status = 'paired' WHERE id = ?").run(row.id);
-    await ctx.reply(`🔥 <b>SPARK RESMI MENYALA!</b>\n@${escHtml(row.user1)} x @${escHtml(usn)} sekarang resmi jadi Spark Buddies!`, { parse_mode: 'HTML' });
+    await ctx.reply('🔥 <b>SPARK BUDDIES</b>\nAjak partner atau buka jurnal bareng.', { parse_mode: 'HTML', reply_markup: kb });
   });
 
   bot.command('cekpsc', async (ctx) => {
@@ -265,75 +172,10 @@ export function registerBotHandlers(bot) {
       `• Nomor Kartu: <code>${escHtml(u.member_no || 'PSK-0001')}</code>\n` +
       `• Gelar Aktif: <b>${escHtml(titleInfo.display)}</b>\n` +
       `• Status: <i>${escHtml(u.presence || '☕ Nongki Santai')}</i>\n` +
-      `• Reputasi: <b>${u.cred || 0} Cred</b> · Streak <b>${u.streak || 0} Hari</b>\n` +
+      `• Reputasi: <b>${u.cred || 0} Cred</b>\n` +
       `• Saldo & Gudang: <b>${u.psc || 0} PSC</b> · <b>${invCount} Item</b>`,
       { parse_mode: 'HTML', reply_markup: kb }
     );
-  });
-
-  // 4. Radio Gang (Request Spotify & Upload MP3 di PC)
-  bot.command('req', async (ctx) => {
-    const raw = String(ctx.match || '').trim();
-    const parts = raw.split('|').map((s) => s.trim());
-    const song = (parts[0] || '').slice(0, 80);
-    const link = (parts[1] || '').slice(0, 180);
-    if (song.length < 3 || !/^https:\/\/open\.spotify\.com\//.test(link)) {
-      return ctx.reply('Format: <code>/req Judul Lagu - Artis | https://open.spotify.com/track/...</code>', { parse_mode: 'HTML' });
-    }
-    const senderName = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(' ') || 'Warga';
-    const info = db.prepare("INSERT INTO radio_queue (user_id, user_name, source_type, song, link, file_id, message, status, created_at) VALUES (?, ?, 'spotify', ?, ?, '', '', 'waiting', ?)").run(String(ctx.from.id), senderName, song, link, Date.now());
-    const reqId = info.lastInsertRowid;
-    const warehouseId = getWarehouseId();
-    if (warehouseId) {
-      const kb = new InlineKeyboard().url('Buka di Spotify', link);
-      await bot.api.sendMessage(warehouseId, `<b>REQUEST SPOTIFY #${reqId}</b>\nJudul: <b>${escHtml(song)}</b>\nDari: <b>${escHtml(senderName)}</b>\nLink: ${escHtml(link)}`, { parse_mode: 'HTML', reply_markup: kb }).catch(() => {});
-    }
-    await ctx.reply(`✅ Sip, request #${reqId} (<b>${escHtml(song)}</b>) masuk antrean.`, { parse_mode: 'HTML' });
-  });
-
-  bot.on(['message:audio', 'message:document'], async (ctx, next) => {
-    if (ctx.chat.type !== 'private') return next();
-    const audio = ctx.message.audio;
-    const doc = ctx.message.document;
-    const isAudioDoc = doc && doc.mime_type && doc.mime_type.startsWith('audio/');
-    if (!audio && !isAudioDoc) return next();
-    const warehouseId = getWarehouseId();
-    if (!warehouseId) return ctx.reply('Channel Gudang belum diset sama admin.');
-
-    const fileId = audio ? audio.file_id : doc.file_id;
-    const song = (String(ctx.message.caption || '').trim() || (audio && [audio.performer, audio.title].filter(Boolean).join(' - ')) || (doc && doc.file_name) || 'Audio Request Warga').slice(0, 80);
-    const senderName = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(' ') || 'Warga';
-    const info = db.prepare("INSERT INTO radio_queue (user_id, user_name, source_type, song, link, file_id, message, status, created_at) VALUES (?, ?, 'audio', ?, '', ?, '', 'waiting', ?)").run(String(ctx.from.id), senderName, song, fileId, Date.now());
-    const reqId = info.lastInsertRowid;
-    try {
-      await bot.api.sendAudio(warehouseId, fileId, { caption: `<b>GUDANG MUSIK — REQUEST #${reqId}</b>\nJudul: <b>${escHtml(song)}</b>\nDari: <b>${escHtml(senderName)}</b>`, parse_mode: 'HTML' });
-      await ctx.reply(`✅ File <b>${escHtml(song)}</b> masuk Gudang Musik antrean <b>#${reqId}</b>.`, { parse_mode: 'HTML' });
-    } catch (err) {
-      await ctx.reply(`Gagal kirim file ke Gudang: ${err.message}`);
-    }
-  });
-
-  bot.command('antrean', async (ctx) => {
-    const kb = new InlineKeyboard();
-    const radioUrl = buildMiniAppUrl('radio');
-    if (radioUrl) kb.url('Nitip Lagu di Mini App', radioUrl);
-    if (isBotAdmin(ctx.from.id)) kb.row().text('🔄 Refresh', 'pc_radio_queue').text('🗑️ Kosongkan', 'pc_radio_clear');
-    if (ctx.chat.type === 'private') kb.row().text('« Menu Utama', 'pc_home');
-    await ctx.reply(renderRadioQueueText(), { parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: kb });
-  });
-
-  bot.command('done', async (ctx) => {
-    if (!isBotAdmin(ctx.from.id)) return;
-    const id = Number(String(ctx.match || '').trim().replace(/^#/, ''));
-    if (!id) return ctx.reply('Format: /done <nomor_id>');
-    const info = db.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ? AND status = 'waiting'").run(id);
-    await ctx.reply(info.changes ? `✅ Request #${id} dicoret dari antrean.` : `Request #${id} tidak ditemukan.`);
-  });
-
-  bot.command('clearradio', async (ctx) => {
-    if (!isBotAdmin(ctx.from.id)) return;
-    db.prepare("UPDATE radio_queue SET status = 'played' WHERE status = 'waiting'").run();
-    await ctx.reply('✅ Semua antrean Radio Gang dikosongin.');
   });
 
   // 5. Router Tombol Inline PC & Spark
@@ -344,26 +186,6 @@ export function registerBotHandlers(bot) {
     const admin = isBotAdmin(ctx.from.id);
     const isPrivate = ctx.chat?.type === 'private';
 
-    if (data.startsWith('spark_acc:') || data.startsWith('spark_dec:')) {
-      const [mode, rawSender, rawTarget] = data.split(':');
-      const sender = (rawSender || '').toLowerCase();
-      const target = (rawTarget || '').toLowerCase();
-      const clicker = (ctx.from?.username || '').toLowerCase();
-
-      if (!clicker || clicker !== target) {
-        return ctx.answerCallbackQuery({ text: `Cuma @${target} yang bisa pencet tombol ini!`, show_alert: true });
-      }
-      if (mode === 'spark_acc') {
-        const row = db.prepare("SELECT id FROM spark_pairs WHERE user1 = ? AND user2 = ? AND status = 'pending'").get(sender, clicker);
-        if (!row) return ctx.answerCallbackQuery({ text: 'Ajakan sudah kadaluarsa.', show_alert: true });
-        db.prepare("UPDATE spark_pairs SET status = 'paired' WHERE id = ?").run(row.id);
-        await ctx.editMessageText(`🔥 <b>SPARK RESMI MENYALA!</b>\n@${escHtml(sender)} x @${escHtml(clicker)} sekarang resmi jadi Spark Buddies!`, { parse_mode: 'HTML' }).catch(() => {});
-        return ctx.answerCallbackQuery({ text: 'Spark resmi menyala! 🔥' });
-      }
-      db.prepare('DELETE FROM spark_pairs WHERE (user1 = ? AND user2 = ?) OR (user1 = ? AND user2 = ?)').run(sender, clicker, clicker, sender);
-      await ctx.editMessageText(`💨 Ajakan Spark dari @${escHtml(sender)} ke @${escHtml(clicker)} ditolak.`, { parse_mode: 'HTML' }).catch(() => {});
-      return ctx.answerCallbackQuery({ text: 'Ajakan ditolak.' });
-    }
 
     if (data === 'pc_home') {
       await ctx.editMessageText(renderPrivateHomeText(ctx.from.id), { parse_mode: 'HTML', reply_markup: buildPrivateMenuKeyboard(ctx.from.id) }).catch(() => {});
@@ -392,20 +214,6 @@ export function registerBotHandlers(bot) {
       const kb = new InlineKeyboard().text('⚙️ Command Admin', 'pc_admin_cmd').row().text('« Menu Utama', 'pc_home');
       await ctx.editMessageText(renderGreetInfoText(), { parse_mode: 'HTML', reply_markup: kb }).catch(() => {});
       return ctx.answerCallbackQuery();
-    }
-    if (data === 'pc_radio_queue') {
-      const kb = new InlineKeyboard().text('🔄 Refresh', 'pc_radio_queue');
-      if (admin) kb.text('🗑️ Kosongkan', 'pc_radio_clear');
-      kb.row().text('📱 Tutor Mini App', 'pc_tutor_miniapp').text('« Menu Utama', 'pc_home');
-      await ctx.editMessageText(renderRadioQueueText(), { parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: kb }).catch(() => {});
-      return ctx.answerCallbackQuery({ text: 'Antrean di-refresh.' });
-    }
-    if (data === 'pc_radio_clear') {
-      if (!admin) return ctx.answerCallbackQuery({ text: 'Khusus Owner & Admin.', show_alert: true });
-      db.prepare("UPDATE radio_queue SET status = 'played' WHERE status = 'waiting'").run();
-      const kb = new InlineKeyboard().text('🔄 Refresh', 'pc_radio_queue').row().text('« Menu Utama', 'pc_home');
-      await ctx.editMessageText(renderRadioQueueText(), { parse_mode: 'HTML', reply_markup: kb }).catch(() => {});
-      return ctx.answerCallbackQuery({ text: 'Antrean dikosongin.' });
     }
 
     await ctx.answerCallbackQuery();
