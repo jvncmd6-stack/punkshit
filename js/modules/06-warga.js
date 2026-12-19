@@ -52,7 +52,7 @@
       '<h3 style="line-height:1.5;margin:10px 0">'+
       C.esc(questions[day%questions.length])+'</h3>'+
       '<small>Topik tongkrongan hari ini. Ganti setiap jam 00.00 WIB.</small>'+
-      '<button class="btn b2" data-act="app" data-id="kotak">Jawab di Kotak Rahasia</button>'+
+      '<button class="btn b2" data-act="app" data-id="kotak">Jawab di Kotak</button>'+
       '</div>';
   }
 
@@ -64,10 +64,8 @@
     return bdayBanner + renderIcebreaker() +
       '<div class="chips" style="margin-bottom:14px">' +
         '<button class="chip" data-act="app" data-id="wanted">Wanted</button>' +
-        '<button class="chip" data-act="app" data-id="kotak">Kotak Rahasia</button>' +
+        '<button class="chip" data-act="app" data-id="kotak">Kotak</button>' +
         '<button class="chip" data-act="app" data-id="sidang">Sidang</button>' +
-        '<button class="chip" data-act="app" data-id="radio">Radio</button>' +
-        '<button class="chip" data-act="app" data-id="fame">Hall of Fame</button>' +
       '</div>' +
       window.PunkMemberDirectory.render();
   }
@@ -139,7 +137,7 @@ C.esc(p.id) + '"' +
     );
   }
 
-  // 3. Halaman Kotak Rahasia (Menfess -> Moderasi Dalang -> Channel)
+  // 3. Halaman Kotak (Menfess -> Moderasi Dalang -> Channel)
   function renderKotak() {
     var archiveSection = typeof window.renderKotakArchiveSection === 'function'
       ? window.renderKotakArchiveSection()
@@ -158,7 +156,7 @@ C.esc(p.id) + '"' +
       '</select>' +
       '<label>ISI PESAN ANONIM</label>' +
       '<textarea id="mf-txt" maxlength="280" placeholder="Tulis pesan atau apresiasi lo di sini..."></textarea>' +
-      '<button class="btn" data-act="wg-menfess-send">KIRIM KE KOTAK RAHASIA</button>' +
+      '<button class="btn" data-act="wg-menfess-send">AJUKAN UNTUK DITINJAU</button>' +
       archiveSection
     );
   }
@@ -209,7 +207,12 @@ C.esc(p.id) + '"' +
 
   C.Views.warga = renderWarga;
   C.Views.wanted = renderWanted;
-  C.Views.kotak = renderKotak;
+  C.Views.kotak = function () {
+    return '<div class="mail-options">' +
+      '<button data-open-post-office><b>Surat pribadi</b><small>Tulis surat atau buka percakapan</small></button>' +
+      '<button data-open-gift-studio><b>Kirim hadiah</b><small>Pilih penerima dan lihat pilihan hadiah</small></button></div>' +
+      '<details class="mail-public"><summary>Menfess publik · ditinjau pengurus</summary>' + renderKotak() + '</details>';
+  };
   C.Views.sidang = renderSidang;
   C.Views.radio = renderRadio;
 

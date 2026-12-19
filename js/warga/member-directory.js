@@ -23,8 +23,6 @@
     all:'Semua',
     online:'Online',
     offline:'Offline',
-    attended:'Sudah Absen',
-    absent:'Belum Absen'
   };
 
   function identity(){
@@ -62,17 +60,11 @@
 
       if(filter==='online')return online.has(u.id);
       if(filter==='offline')return !online.has(u.id);
-      if(filter==='attended')return u.absenToday;
-      if(filter==='absent')return !u.absenToday;
 
       return true;
     });
 
     return rows.sort((a,b)=>{
-      if(sorting==='streak'){
-        return b.streak-a.streak ||
-          a.name.localeCompare(b.name);
-      }
 
       if(sorting==='online'){
         return Number(online.has(b.id))-
@@ -96,7 +88,6 @@
     return filtered().map(u=>{
       const me=u.id===owner;
       const active=online.has(u.id);
-      const attended=Boolean(u.absenToday);
 
       const profile=me
         ? {...u,...S.user}
@@ -127,22 +118,10 @@
             </span>
           </div>
 
-          <span class="md-streak">
-            <svg viewBox="0 0 24 24" width="15" height="15"
-              fill="none" stroke="currentColor"
-              stroke-width="1.7" stroke-linejoin="round">
-              <path d="M12 2c2 5 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 2 4 3 4 2-4 0-7 0-10Z"/>
-            </svg>
-            ${Math.max(0,Number(u.streak)||0)}
-          </span>
-
           <span class="md-chevron">›</span>
         </button>
 
         <div class="md-details">
-          <span class="md-attendance ${attended?'done':''}">
-            ${attended?'Sudah absen':'Belum absen'}
-          </span>
           ${u.presence?`
             <span class="md-mood">
               ${esc(u.presence)}
@@ -191,8 +170,6 @@
     root.querySelector('[data-md-online]').textContent=
       D.loaded?D.items.filter(u=>online.has(u.id)).length:'—';
 
-    root.querySelector('[data-md-absen]').textContent=
-      D.loaded?D.items.filter(u=>u.absenToday).length:'—';
 
     root.querySelectorAll('[data-md-filter]').forEach(b=>{
       b.classList.toggle('on',b.dataset.mdFilter===filter);
@@ -242,7 +219,7 @@
 
       <header class="md-header">
         <div>
-          <h3>Direktori member</h3>
+          <h3>Direktori warga</h3>
         </div>
 
         <button type="button"
@@ -296,14 +273,9 @@
             ?D.items.filter(u=>live().has(u.id)).length:'—'}</b>
           <small>Online OS</small>
         </div>
-        <div>
-          <b data-md-absen>${D.loaded
-            ?D.items.filter(u=>u.absenToday).length:'—'}</b>
-          <small>Sudah Absen</small>
-        </div>
       </div>
 
-      <input type="search" aria-label="Cari member" data-md-search
+      <input type="search" aria-label="Cari warga" data-md-search
         placeholder="Cari nama atau username..."
         value="${esc(query)}">
 
@@ -321,15 +293,12 @@
         <option value="name"
           ${sorting==='name'?'selected':''}>Nama A–Z</option>
 
-        <option value="streak"
-          ${sorting==='streak'?'selected':''}>Streak tertinggi</option>
       </select>
 
       <div data-md-list>${cards()}</div>
 
       <p style="font-size:11px;opacity:.6">
         Online OS berbeda dengan status online Telegram.
-        Absensi mengikuti waktu WIB.
       </p>
     </section>`;
   };

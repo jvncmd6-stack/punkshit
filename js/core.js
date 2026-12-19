@@ -14,6 +14,8 @@ window.PunkCore = (function () {
   var sessionReady = false;
 
   function notify(who, tag, txt) {
+    if (who === 'Mas Raka') who = 'PUNKSHIT';
+    window.recordCompact?.(tag);
     var b = $('ban');
     if (!b) return;
     b.innerHTML =
@@ -38,7 +40,7 @@ window.PunkCore = (function () {
   }
 
   function openExternalLink(url, label) {
-    if (!url) return notify('Mas Raka', 'Belum Diatur', 'Link ' + label + ' belum tersedia.');
+    if (!url) return notify('PUNKSHIT', 'Belum Diatur', 'Link ' + label + ' belum tersedia.');
     if (tg && tg.openTelegramLink && url.indexOf('t.me/') !== -1) tg.openTelegramLink(url);
     else if (tg && tg.openLink) tg.openLink(url);
     else window.open(url, '_blank');
@@ -60,8 +62,8 @@ window.PunkCore = (function () {
 
     var pages = [];
 
-    for (var i = 0; i < ids.length; i += 8) {
-      pages.push(ids.slice(i, i + 8));
+    for (var i = 0; i < ids.length; i += 12) {
+      pages.push(ids.slice(i, i + 12));
     }
 
     if (!pages.length) pages.push([]);
@@ -141,23 +143,10 @@ window.PunkCore = (function () {
 
     $('dock').innerHTML = (CFG.DOCK || []).map(function (id) {
       var label = (CFG.ICONS && CFG.ICONS[id] && CFG.ICONS[id][0]) || id;
-      return '<button class="app" data-act="app" data-id="' + id + '" aria-label="' + esc(label) + '">' + ico(id) + '</button>';
+      return '<button class="app" data-act="app" data-id="' + id + '" aria-label="' + esc(label) + '">' + ico(id) + '<span>' + esc(label) + '</span></button>';
     }).join('');
 
-    if (S.user) {
-      $('wp').textContent = S.user.psc ?? S.user.cred ?? 0;
-      $('ws').textContent = 'Streak ' + (S.user.streak || 0) + ' hari';
-    }
-
-    var online = S.liveOnlineUsers || [];
-    $('wc').textContent = online.length + ' member online di OS';
-    var colors = ['#FFD633', '#8FC7FF', '#34C759', '#FF9ad5', '#c8b6ff'];
-    $('wf').innerHTML = online.slice(0, 5).map(function (w, idx) {
-      var pUrl = w.photoUrl || w.avatar || '';
-      return pUrl
-        ? '<img src="' + esc(API.assetUrl(pUrl)) + '" alt="">'
-        : '<i style="background:' + colors[idx % colors.length] + '">' + esc((w.name || '?')[0].toUpperCase()) + '</i>';
-    }).join('');
+    window.renderCompact?.();
   }
 
   function openApp(id, el) {
@@ -166,7 +155,7 @@ window.PunkCore = (function () {
 
     if (!S.user && !sessionReady) {
       return notify(
-        'Mas Raka',
+        'PUNKSHIT',
         'Markas',
         'Koneksi belum siap. Coba lagi.'
       );
@@ -305,7 +294,7 @@ window.PunkCore = (function () {
     } catch (err) {
       if (dot) dot.style.background = '#FF453A';
       renderHome();
-      if (!silent) notify('Mas Raka', 'Koneksi terganggu', 'Markas lagi susah diakses. Coba buka lagi sebentar.');
+      if (!silent) notify('PUNKSHIT', 'Koneksi terganggu', 'Markas lagi susah diakses. Coba buka lagi sebentar.');
     }
   }
 
@@ -323,7 +312,13 @@ window.PunkCore = (function () {
       window.PunkNavigation?.closeApp();
     }
     else if (act === 'shut') shut();
-    else if (act === 'search') openApp('warga');
+    else if (act === 'search') {
+      openApp('warga');
+      if (S.curApp === 'warga') {
+        var input = $('bd').querySelector('[data-md-search]');
+        if (input) { input.focus(); input.scrollIntoView({block:'center'}); }
+      }
+    }
     else if (act === 'core-reg') {
       var name = ($('nk').value || '').trim();
       if (name.length < 2) return;
@@ -332,28 +327,19 @@ window.PunkCore = (function () {
         var res = await API.post('/api/register', { name: name });
         S.user = res.user; S.inv = res.inv || [];
         shut(); refresh();
-        notify('Mas Raka', '→ Grup Punkshit', 'Selamat datang! ' + S.user.name + ' resmi jadi warga.');
+        notify('PUNKSHIT', '→ Grup Punkshit', 'Selamat datang! ' + S.user.name + ' resmi jadi warga.');
         setTimeout(function () { openApp('gue'); }, 600);
-      } catch (err) { t.disabled = false; notify('Mas Raka', 'Error', err.message); }
-    } else if (act === 'core-absen') {
-      t.disabled = true;
-      try {
-        var resAbs = await API.post('/api/absen', {});
-        S.user = resAbs.user;
-        if (resAbs.feed) S.feed = resAbs.feed;
-        refresh();
-        notify('Mas Raka', 'Absen', resAbs.message || ('+' + resAbs.earned + ' PSC masuk!'));
-      } catch (err) { t.disabled = false; notify('Mas Raka', 'Gagal Absen', err.message); }
+      } catch (err) { t.disabled = false; notify('PUNKSHIT', 'Error', err.message); }
     } else if (act === 'core-capsule') {
       var unlockDate = ($('cap-date').value || '').trim();
       var message = ($('cap-msg').value || '').trim();
-      if (!unlockDate || message.length < 5) return notify('Mas Raka', 'Lengkapi Data', 'Tanggal dan pesan minimal 5 karakter.');
+      if (!unlockDate || message.length < 5) return notify('PUNKSHIT', 'Lengkapi Data', 'Tanggal dan pesan minimal 5 karakter.');
       t.disabled = true;
       try {
         await API.post('/api/capsule', { unlockDate: unlockDate, message: message });
         $('cap-msg').value = '';
-        notify('Mas Raka', 'Time Capsule', 'Pesan berhasil disegel sampai ' + unlockDate + '!');
-      } catch (err) { notify('Mas Raka', 'Error', err.message); } finally { t.disabled = false; }
+        notify('PUNKSHIT', 'Time Capsule', 'Pesan berhasil disegel sampai ' + unlockDate + '!');
+      } catch (err) { notify('PUNKSHIT', 'Error', err.message); } finally { t.disabled = false; }
     } else if (act === 'core-shop-tab') {
       S.curTab.lapakwarga = t.getAttribute('data-tab');
       refresh();
@@ -362,15 +348,15 @@ window.PunkCore = (function () {
       sheet('<h2>Atur koin PSC</h2><p class="sub">Warga: <b>' + esc(uname) + '</b></p><label>Nominal koin</label><input id="adm-coin-amt" type="number" placeholder="100 atau -50"><button class="btn" data-act="core-admin-coin-submit" data-uid="' + esc(uid) + '">Simpan</button>');
     } else if (act === 'core-admin-coin-submit') {
       var targetUid = t.getAttribute('data-uid'), amt = Number($('adm-coin-amt').value);
-      if (!amt) return notify('Mas Raka', 'Admin', 'Masukkan nominal koin dulu.');
+      if (!amt) return notify('PUNKSHIT', 'Admin', 'Masukkan nominal koin dulu.');
       t.disabled = true;
       try {
         await API.post('/api/admin/add-coin', { targetUserId: targetUid, amount: amt });
         shut();
         S.adminStats = await API.get('/api/admin/stats');
         refresh();
-        notify('Mas Raka', 'Admin Panel', 'Saldo koin warga berhasil diperbarui!');
-      } catch (err) { t.disabled = false; notify('Mas Raka', 'Error', err.message); }
+        notify('PUNKSHIT', 'Admin Panel', 'Saldo koin warga berhasil diperbarui!');
+      } catch (err) { t.disabled = false; notify('PUNKSHIT', 'Error', err.message); }
     }
   });
 

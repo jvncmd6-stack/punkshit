@@ -30,11 +30,11 @@
   ];
 
   var ACHIEVEMENT_TITLES = [
-    { id: 'first_fire',   name: 'Satu Frekuensi', req: 'Streak Spark 7 hari tanpa bolong' },
+    { id: 'first_fire',   name: 'Satu Frekuensi', req: 'Lencana Spark edisi lama' },
     { id: 'cctv',         name: 'Selalu Hadir',        req: 'Setor harian 14 hari berturut-turut' },
     { id: 'kang_goreng',  name: 'Banyak Aksi',      req: 'Selesaikan 10 misi atau kumpulkan 150 Cred' },
     { id: 'mak_comblang', name: 'Bawa Teman',     req: 'Miliki 5 referral yang tercatat' },
-    { id: 'gak_napak',    name: 'Lingkar Dekat',  req: 'Miliki 3 pasangan Spark dengan 400 XP atau streak 10 hari' }
+    { id: 'gak_napak',    name: 'Lingkar Dekat',  req: 'Lencana relasi edisi lama' }
   ];
 
   function getRankByCred(cred) {
@@ -133,7 +133,6 @@
     var tier = getTongkronganTier(u);
     var skinItem = u.equippedSkinId ? C.findItem(u.equippedSkinId) : null;
     var skinCls = skinItem && skinItem.skinClass ? ' ' + skinItem.skinClass : '';
-    var hasShield = Number(u.streakShield || u.streak_shield || 0) > 0;
 
     return (
       '<div class="flip" data-act="pid-flip" role="button" tabindex="0" aria-label="Kartu PunkID. Tap untuk memutar">' +
@@ -145,7 +144,6 @@
                 C.renderAvatar(u, 'mini') +
                 '<div><div style="font-weight:700;font-size:15px">' + C.esc(u.name) + '</div><small style="opacity:.8">' + (u.username ? '@' + C.esc(u.username) : C.esc(u.memberNo)) + '</small></div>' +
               '</div>' +
-              '<span style="font-size:18px;opacity:.9">' + (hasShield ? '🛡️' : ')))') + '</span>' +
             '</div>' +
             '<div>' +
               '<div class="cn">PSK ' + C.esc(dg) + ' •••• ••••</div>' +
@@ -156,8 +154,6 @@
             '<div class="mag"></div>' +
             '<div class="sig">' + C.esc(u.name) + '</div>' +
             '<div class="stt">' +
-              '<div><b>' + (u.streak || 0) + '</b>Streak</div>' +
-              '<div><b>' + (u.best || 0) + '</b>Terbaik</div>' +
               '<div><b>' + (u.cred || 0) + '</b>Cred</div>' +
               '<div><b>' + (S.inv ? S.inv.length : 0) + '</b>Item</div>' +
             '</div>' +

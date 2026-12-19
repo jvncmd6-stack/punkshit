@@ -11,21 +11,6 @@
     if (!txLoaded) loadTransactions();
 
     var cardHtml = C.renderPunkCard ? C.renderPunkCard(u) : '';
-    var hasShield = Number(u.streakShield || u.streak_shield || 0) > 0;
-
-    var shieldBox =
-      '<div class="grp" style="margin-bottom:14px;border:1px solid rgba(56,189,248,.25)">' +
-        '<div class="rw">' +
-          '<div>' +
-            '<b>🛡️ Tameng Streak (' + (hasShield ? 'AKTIF' : 'KOSONG') + ')</b>' +
-            '<small>' + (hasShield ? 'Aman cuy! Streak lo bakal selamat kalau ketiduran 1 hari.' : 'Jaga-jaga biar streak nggak reset ke 0 pas lupa absen.') + '</small>' +
-          '</div>' +
-          (hasShield
-            ? '<span class="pill" style="background:#34C75933;color:#6df0a0">SIAP JAGA</span>'
-            : '<button class="pill" style="background:#38BDF8;color:#000;font-weight:800" data-act="kas-buy-shield">Beli · 60 PSC</button>') +
-        '</div>' +
-      '</div>';
-
     return (
       cardHtml +
       '<p class="bal">Saldo Dompet: <b>' + (u.psc || 0) + ' PSC</b> · Tap kartu buat diputar</p>' +
@@ -35,7 +20,6 @@
         '<button class="btn b2" style="margin-top:0" data-act="kas-refresh">🔄 Cek Mutasi</button>' +
       '</div>' +
 
-      shieldBox +
 
       '<h3 class="gh">BUKU KAS (RIWAYAT TRANSAKSI)</h3>' +
       '<div class="grp">' +
@@ -52,7 +36,7 @@
                 '</div>'
               );
             }).join('')
-          : '<div class="rw"><small>Belum ada catatan mutasi nih cuy. Yuk mulai absen atau sikat misi!</small></div>') +
+          : '<div class="rw"><small>Belum ada transaksi PSC.</small></div>') +
       '</div>'
     );
   }
@@ -110,24 +94,6 @@
       await C.sync(true);
       C.refresh();
       C.notify('Mas Raka', 'Buku Kas', 'Sip, catatan mutasi saldo udah diperbarui!');
-    } else if (act === 'kas-buy-shield') {
-      if ((S.user.psc || 0) < 60) {
-        C.notify('Mas Raka', 'Saldo Belum Cukup', 'Santai cuy, butuh 60 PSC buat aktifin Tameng Streak. Absen atau sikat misi dulu yuk!');
-        return;
-      }
-      t.disabled = true;
-      t.textContent = 'Mengaktifkan...';
-      try {
-        var sRes = await API.post('/api/wallet/buy-shield', {});
-        if (sRes.user) S.user = sRes.user;
-        txLoaded = false;
-        C.refresh();
-        C.notify('Mas Raka', 'Tameng Aktif 🛡️', 'Mantap! Tameng Streak udah siap jagain streak lo kalau lupa absen sehari.');
-      } catch (err) {
-        t.disabled = false;
-        t.textContent = 'Beli · 60 PSC';
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
-      }
     } else if (act === 'kas-sw-submit') {
       var amount = Math.floor(Number(document.getElementById('sw-amt').value));
       var quota = Math.floor(Number(document.getElementById('sw-quota').value));
