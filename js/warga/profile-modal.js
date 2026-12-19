@@ -62,8 +62,6 @@
             '<div class="mag"></div>' +
             '<div class="sig">' + C.esc(u.name) + '</div>' +
             '<div class="stt">' +
-              '<div><b>' + (u.streak || 0) + '</b>Streak</div>' +
-              '<div><b>' + (u.best || 0) + '</b>Terbaik</div>' +
               '<div><b>' + (u.cred || 0) + '</b>Cred</div>' +
               '<div><b>' + (itemCount || 0) + '</b>Item</div>' +
             '</div>' +

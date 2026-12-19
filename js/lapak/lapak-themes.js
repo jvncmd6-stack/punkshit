@@ -269,7 +269,7 @@
               '<label>Pesan</label>' +
               '<input id="lp-msg" maxlength="100" placeholder="Tulis pesan manis atau nyindir...">' +
               '<label style="display:flex;align-items:center;gap:6px;margin:8px 0"><input id="lp-anon" type="checkbox"> Kirim sebagai Anonim</label>' +
-              '<button class="btn" data-act="lp-send-gift" data-id="' + C.esc(it.id) + '">Kirim Gift · ' + price + ' PSC</button>' +
+              '<button class="btn" data-act="lp-send-gift" data-id="' + C.esc(it.id) + '">Kirim hadiah · ' + price + ' PSC</button>' +
             '</div>'
           : '') +
         qtySelectorHtml +
@@ -296,10 +296,10 @@
       themePreview =
         '<div style="padding:20px;border-radius:18px;margin:10px 0;background:' +
         C.esc(preview.wallCss) + '">' +
-          '<div style="font-size:14px;color:#fff">Preview tema</div>' +
+          '<div style="font-size:14px;color:#fff">Pratinjau tema</div>' +
           '<div style="font-size:28px;font-weight:700;color:#fff;margin:12px 0">Punkshit OS</div>' +
           '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
-            ['Absen','Spark','Radio','Kas'].map(function (name) {
+            ['Arena','Spark','Kotak','Kas'].map(function (name) {
               return '<div style="min-width:0;text-align:center;padding:12px 2px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:13px">' +
                 '<div style="width:28px;height:28px;margin:0 auto 8px;border-radius:8px;background:' +
                 C.esc(preview.accent) + '"></div>' +

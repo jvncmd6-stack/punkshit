@@ -8,10 +8,21 @@
 
   const S=C.S;
   const esc=C.esc;
-  const previous=C.Views.lapakwarga;
+  const previous=()=>window.PunkCoreFallback.getFallbackView('lapakwarga');
 
+  document.addEventListener('click',async e=>{
+    const box=e.target.closest('[data-copy-brief]')?.closest('.vbrief');
+    if(!box)return;
+    const field=box.querySelector('textarea'),status=box.querySelector('[role=status]');
+    try{await navigator.clipboard.writeText(field.value);status.textContent='Brief disalin.'}
+    catch{field.focus();field.select();status.textContent='Pilih Salin pada perangkatmu.'}
+  });
   const base='/api/warga-market';
 
+  let brief='';
+  document.addEventListener('input',e=>{
+    if(e.target.matches('.vbrief textarea'))brief=e.target.value;
+  });
   let data=null;
   let saved=new Set();
   let products=new Map();
@@ -48,6 +59,7 @@
     if(owner===id)return;
 
     owner=id;
+    brief='';
     request++;
     data=null;
     products.clear();
@@ -71,10 +83,10 @@
   function nav(){
     return `<nav class="mv-nav">
       ${[
-        ['explore','compass','Explore'],
-        ['saved','heart','Saved'],
-        ['orders','bag','Orders'],
-        ['mine','store','My Store']
+        ['explore','compass','Jelajah'],
+        ['saved','heart','Disimpan'],
+        ['orders','bag','Pesanan'],
+        ['mine','store','Tokoku']
       ].map(([id,ico,label])=>`
         <button type="button"
           data-mv-page="${id}"
@@ -131,6 +143,8 @@
     }
 
     page=next;
+    const tools=root()?.querySelector('[data-brief-tools]');
+    if(tools)tools.hidden=page!=='explore';
 
     if(next==='store')selectedStore=value||selectedStore;
 
@@ -208,7 +222,7 @@
         remember(result.items);
         saved=new Set(result.items.map(i=>String(i.id)));
 
-        html=heading('Wishlist')+
+        html=heading('Disimpan')+
           U.grid(result.items,saved);
 
       }else if(next==='mine'){
@@ -301,7 +315,7 @@
       if(token===request && body()){
         body().innerHTML=`
           <div class="mv-empty">
-            <strong>Marketplace belum tersedia</strong>
+            <strong>Katalog belum tersedia</strong>
             <p>${esc(e.message)}</p>
             ${button('Coba lagi','retry')}
           </div>`;
@@ -315,7 +329,7 @@
     if(page==='legacy'){
       return `<button type="button"
         class="mv-button" data-mv="return-market">
-        Back to Marketplace
+        Kembali ke Karya Warga
       </button>`+previous.apply(this,arguments);
     }
 
@@ -326,6 +340,17 @@
     },0);
 
     return `<div data-market-v2>
+      <div data-brief-tools><details class="vbrief"><summary>Butuh karya? Susun brief</summary>
+        <p>Sepakati hasil, tenggat, revisi, dan lisensi dengan kreator. Salin teks untuk dikirim sendiri. Tidak ada pemotongan PSC atau pengiriman otomatis.</p>
+        <textarea rows="6" maxlength="1500" aria-label="Brief karya">${brief?esc(brief):`Karya yang dibutuhkan:
+Ukuran dan format:
+Tenggat:
+Anggaran PSC:
+Revisi:
+Izin penggunaan:`}</textarea>
+        <button type="button" data-copy-brief>Salin brief</button>
+        <p role="status"></p></details>
+        <button class="mv-button" data-open-commission>Kelola komisi terdahulu</button></div>
       <div data-mv-content></div>
       <div data-mv-nav>${nav()}</div>
     </div>`;

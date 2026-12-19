@@ -150,6 +150,7 @@ window.PunkCore = (function () {
   }
 
   function openApp(id, el) {
+    if (['absen','radio','fame','misi'].includes(id)) return notify('PUNKSHIT','Markas','Fitur ini sudah diarsipkan.');
     if (id === 'grup' || id === 'group') return openExternalLink(CFG.GROUP_URL, 'Grup Markas');
     if (id === 'channel' || id === 'ch') return openExternalLink(CFG.CHANNEL_URL, 'Channel Markas');
 
@@ -272,7 +273,7 @@ window.PunkCore = (function () {
       if (data.user) {
         S.user = data.user;
         S.inv = data.inv || [];
-        S.catalog = data.catalog || CFG.DEFAULT_ITEMS || [];
+        S.catalog = Array.isArray(data.catalog) ? data.catalog : [];
         S.onlineUsers = data.onlineUsers || [];
         S.feed = data.feed || [];
         S.missions = data.missions || [];
@@ -287,7 +288,7 @@ window.PunkCore = (function () {
           if (startParam && (Views[startParam] || (CFG.ICONS && CFG.ICONS[startParam]))) openApp(startParam);
         }
       } else {
-        S.catalog = data.catalog || CFG.DEFAULT_ITEMS || [];
+        S.catalog = Array.isArray(data.catalog) ? data.catalog : [];
         renderHome();
         openWelcomeSheet();
       }

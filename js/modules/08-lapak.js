@@ -14,70 +14,39 @@
     return '';
   }
 
-  function defaultRenderLapak() {
-    if (typeof L.applyActiveOsTheme === 'function') L.applyActiveOsTheme();
-
-    var u = S.user || {};
-    var tab = S.curTab.lapak || 'katalog';
-    var catFilter = S.curTab.lpType || 'all';
-    var allItems = typeof L.getMergedCatalogWithThemes === 'function'
-      ? L.getMergedCatalogWithThemes()
-      : (Array.isArray(S.catalog) ? S.catalog : []);
-
-    var activeCatalog = allItems.filter(function (it) {
-      return !it.isArchived;
-    });
-    var invInfo = typeof L.extractInvMap === 'function'
-      ? L.extractInvMap()
-      : { map: {}, order: [], totalCount: 0 };
-
-    var header = '<section class="lp-head">' +
-      '<div><span class="lp-muted">Dompet PSC</span><strong>' + C.esc(Number(u.psc || 0).toLocaleString('id-ID')) + ' PSC</strong></div>' +
-      '<button type="button" class="lp-collab" data-act="lp-collab-sheet">+ Collab</button></section>' +
-      '<div class="lp-tabs">' +
-      '<button aria-pressed="' + (tab === 'katalog') + '" data-act="lp-tab" data-tab="katalog">Katalog (' + activeCatalog.length + ')</button>' +
-      '<button aria-pressed="' + (tab === 'lemari') + '" data-act="lp-tab" data-tab="lemari">Lemari (' + invInfo.totalCount + ')</button></div>';
-
-    var list = tab === 'lemari'
-      ? invInfo.order.map(function (id) {
-          var entry = invInfo.map[id];
-          return L.resolveCatalogItem(id, entry && entry.meta);
-        })
-      : activeCatalog.filter(function (it) { return catFilter === 'all' || it.type === catFilter; });
-
-    var filterBar = tab === 'katalog' ? '<div class="lp-filters">' +
-      [['all','Semua'], ['theme','Tema'], ['border','Border'], ['skin','Skin'], ['gift','Gift']].map(function (pair) {
-        return '<button aria-pressed="' + (catFilter === pair[0]) + '" data-act="lp-type" data-type="' + pair[0] + '">' + pair[1] + '</button>';
-      }).join('') + '</div>' : '';
-
-    var cards = list.map(function (it) {
-      var ownedEntry = invInfo.map[String(it.id)];
-      var ownedQty = ownedEntry ? ownedEntry.qty : 0;
-      var owned = ownedQty > 0;
-      var eq = L.isItemEquipped(u, it);
-      var limited = L.isLimitedItem(it);
-      var stockNum = it.isArchived ? 0 : L.getStockNum(it);
-      var isOut = stockNum === 0;
-
-      var status = it.isArchived ? 'Arsip' : (isOut ? 'Habis' : (limited ? 'Limited' : (stockNum > 0 ? 'Stok ' + stockNum : '')));
-      var ownedLabel = eq ? 'Dipakai' : (owned ? 'Punya ' + ownedQty + 'x' : '');
-      var typeText = {theme:'Tema OS',border:'Border',skin:'Skin',gift:'Gift'}[it.type] || it.type || 'Item';
-      var creatorText = formatCreatorsLabel(it);
-
-      return '<button type="button" class="lp-product" data-act="lp-detail" data-id="' + C.esc(it.id) + '">' +
-        '<div class="lp-visual">' + C.renderItemVisual(it, 76, false) +
-        (status ? '<span class="lp-stock">' + C.esc(status) + '</span>' : '') + '</div>' +
-        '<div class="lp-name">' + C.esc(it.name) + '</div>' +
-        '<div class="lp-muted">' + C.esc(typeText + ' · ' + (it.rarity || 'Rare')) + '</div>' +
-        '<div class="lp-creator">' + C.esc(creatorText || 'Koleksi resmi') + '</div>' +
-        '<div class="lp-price">' + (it.isArchived ? 'Tidak dijual' : C.esc(Number(it.price || 0).toLocaleString('id-ID')) + ' PSC') + '</div>' +
-        (ownedLabel ? '<div class="lp-owned">' + C.esc(ownedLabel) + '</div>' : '') + '</button>';
+  function defaultRenderLapak(){
+    const esc=C.esc,owned=L.extractInvMap(),mine=S.curTab.lapak==='lemari';
+    const tab=S.curTab.lpType||'all';
+    const catalog=mine?owned.order.map(id=>L.resolveCatalogItem(id,owned.map[id].meta)).filter(Boolean):
+      L.getMergedCatalogWithThemes().filter(x=>!x.isArchived&&x.id);
+    const label={gift:'Hadiah',theme:'Tema',skin:'Kartu',border:'Bingkai'};
+    const tabs=(entries,key,act,prop)=>'<div class="vbar">'+entries.map(([id,name])=>
+      '<button data-act="'+act+'" data-'+prop+'="'+esc(id)+'" aria-pressed="'+(key===id)+'">'+esc(name)+'</button>').join('')+'</div>';
+    const kinds=[...new Set(catalog.map(i=>i.type).filter(Boolean))];
+    const filter=mine||!kinds.includes(tab)?'all':tab;
+    const cards=catalog.filter(i=>filter==='all'||i.type===filter).map(i=>{
+      const stock=L.getStockNum(i),qty=owned.map[String(i.id)]?.qty||0;
+      const status=mine?(L.isItemEquipped(S.user,i)?'Terpasang':'Dimiliki × '+qty):
+        (stock===0?'Habis':Number(i.price||0).toLocaleString('id-ID')+' PSC');
+      return '<button data-act="lp-detail" data-id="'+esc(i.id)+'" data-keyword="'+esc([i.name,i.creatorName,label[i.type]||i.type].join(' ').toLowerCase())+'">'+
+        '<div class="vart">'+C.renderItemVisual(i,76,false)+'</div><b>'+esc(i.name)+'</b><small>'+esc(label[i.type]||i.type||'Koleksi')+
+        (mine?'':stock>0?' · Sisa '+stock:'')+'</small><strong>'+esc(status)+'</strong></button>';
     }).join('');
-
-    return '<section class="lp-shop">' + header + filterBar + '<div class="lp-grid">' +
-      (cards || '<p class="lp-empty">Belum ada item di sini.</p>') + '</div></section>';
+    return '<section class="vshop"><div><small>Saldo tersedia</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3></div>'+
+      tabs([['katalog','Lapak Rongsok'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab')+
+      '<input type="search" data-find-item aria-label="Cari benda" placeholder="Cari benda atau kreator">'+
+      (mine?'':tabs([['all','Semua'],...kinds.map(k=>[k,label[k]||k])],filter,'lp-type','type'))+
+      '<div class="vshelf">'+cards+'</div><p data-empty-item '+(cards?'hidden':'')+'>Belum ada benda yang cocok.</p></section>';
   }
-
+  document.addEventListener('input',e=>{
+    if(!e.target.matches('[data-find-item]'))return;
+    const root=e.target.closest('.vshop'),q=e.target.value.trim().toLowerCase();
+    let n=0;
+    for(const b of root.querySelectorAll('[data-keyword]')){
+      b.hidden=!b.dataset.keyword.includes(q);if(!b.hidden)n++;
+    }
+    root.querySelector('[data-empty-item]').hidden=!!n;
+  });
   C.Views.lapak = (typeof L.renderLapak === 'function') ? L.renderLapak : defaultRenderLapak;
   if (typeof L.renderLapakWarga === 'function') {
     C.Views.lapakwarga = L.renderLapakWarga;
@@ -137,12 +106,12 @@
             '<button class="btn b2" data-act="shut">TUTUP</button>'
           );
         } else {
-          C.notify('Mas Raka', 'Lapak Warga', bRes.message || ('Transaksi berhasil! Cek PM Bot untuk kontak ' + sellerLabel + '.'));
+          C.notify('PUNKSHIT', 'Lapak Warga', bRes.message || ('Transaksi berhasil! Cek PM Bot untuk kontak ' + sellerLabel + '.'));
         }
       } catch (err) {
         t.disabled = false;
         t.textContent = 'COBA BELI LAGI';
-        C.notify('Mas Raka', 'Gagal Beli', err.message);
+        C.notify('PUNKSHIT', 'Gagal Beli', err.message);
       }
     } else if (act === 'lw-edit-save') {
       var edId = t.getAttribute('data-id');
@@ -164,11 +133,11 @@
         if (eRes.items) S.market = eRes.items;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Toko Diperbarui', 'Info & stok produk berhasil di-update!');
+        C.notify('PUNKSHIT', 'Toko Diperbarui', 'Info & stok produk berhasil di-update!');
       } catch (err) {
         t.disabled = false;
         t.textContent = '💾 SIMPAN PERUBAHAN / RESTOCK';
-        C.notify('Mas Raka', 'Gagal Update', err.message);
+        C.notify('PUNKSHIT', 'Gagal Update', err.message);
       }
     } else if (act === 'lw-boost') {
       var bstId = t.getAttribute('data-id');
@@ -180,11 +149,11 @@
         if (bstRes.items) S.market = bstRes.items;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Sundul Berhasil ⚡', 'Produk lo sekarang naik ke urutan paling atas etalase selama 12 jam!');
+        C.notify('PUNKSHIT', 'Sundul Berhasil ⚡', 'Produk lo sekarang naik ke urutan paling atas etalase selama 12 jam!');
       } catch (err) {
         t.disabled = false;
         t.textContent = '⚡ SUNDUL KE ATAS ETALASE (15 PSC)';
-        C.notify('Mas Raka', 'Gagal Sundul', err.message);
+        C.notify('PUNKSHIT', 'Gagal Sundul', err.message);
       }
     } else if (act === 'lw-delete') {
       var delId = t.getAttribute('data-id');
@@ -195,11 +164,11 @@
         if (dRes.items) S.market = dRes.items;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Lapak Warga', 'Dagangan berhasil dihapus dari etalase.');
+        C.notify('PUNKSHIT', 'Lapak Warga', 'Dagangan berhasil dihapus dari etalase.');
       } catch (err) {
         t.disabled = false;
         t.textContent = '🗑️ HAPUS DARI ETALASE';
-        C.notify('Mas Raka', 'Gagal Hapus', err.message);
+        C.notify('PUNKSHIT', 'Gagal Hapus', err.message);
       }
     } else if (act === 'lw-save') {
       var title = (document.getElementById('lw-title').value || '').trim();
@@ -209,7 +178,7 @@
       var description = (document.getElementById('lw-desc').value || '').trim();
 
       if (title.length < 3) {
-        C.notify('Mas Raka', 'Validasi', 'Nama produk minimal 3 karakter cuy.');
+        C.notify('PUNKSHIT', 'Validasi', 'Nama produk minimal 3 karakter cuy.');
         return;
       }
 
@@ -236,11 +205,11 @@
         }
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Lapak Warga', 'Produk "' + title + '" resmi masuk etalase!');
+        C.notify('PUNKSHIT', 'Lapak Warga', 'Produk "' + title + '" resmi masuk etalase!');
       } catch (err) {
         t.disabled = false;
         t.textContent = 'PAJANG DI ETALASE SEKARANG';
-        C.notify('Mas Raka', 'Gagal Upload', err.message);
+        C.notify('PUNKSHIT', 'Gagal Upload', err.message);
       }
     } else if (act === 'lp-collab-send') {
       var cType = document.getElementById('col-type').value;
@@ -252,7 +221,7 @@
       var partners = [p1, p2].filter(Boolean);
 
       if (cName.length < 3 || !L.pendingCollabFile) {
-        C.notify('Mas Raka', 'Validasi', 'Isi nama item (min 3 huruf) dan pilih file desainnya dulu!');
+        C.notify('PUNKSHIT', 'Validasi', 'Isi nama item (min 3 huruf) dan pilih file desainnya dulu!');
         return;
       }
 
@@ -270,11 +239,11 @@
         await API.upload('/api/shop/collab-submit', cfd);
         L.pendingCollabFile = null;
         C.shut();
-        C.notify('Mas Raka', 'Collab Diajukan! 🎨', 'Karya "' + cName + '"' + (partners.length ? ' (tim ' + (partners.length + 1) + ' kreator)' : '') + ' sudah dikirim ke Admin!');
+        C.notify('PUNKSHIT', 'Collab Diajukan! 🎨', 'Karya "' + cName + '"' + (partners.length ? ' (tim ' + (partners.length + 1) + ' kreator)' : '') + ' sudah dikirim ke Admin!');
       } catch (err) {
         t.disabled = false;
         t.textContent = '🚀 KIRIM PENGAJUAN KE ADMIN';
-        C.notify('Mas Raka', 'Gagal Ajukan', err.message);
+        C.notify('PUNKSHIT', 'Gagal Ajukan', err.message);
       }
     } else if (act === 'lp-detail') {
       var itemId = t.getAttribute('data-id');
@@ -319,7 +288,7 @@
           L.applyActiveOsTheme();
           C.shut();
           C.refresh();
-          C.notify('Mas Raka', 'Tema OS', nextThemeId ? (eqItem.name + ' diterapkan ke layar!') : 'Tema dikembalikan ke default.');
+          C.notify('PUNKSHIT', 'Tema OS', nextThemeId ? (eqItem.name + ' diterapkan ke layar!') : 'Tema dikembalikan ke default.');
           return;
         }
 
@@ -327,10 +296,10 @@
         if (eqRes.user) S.user = eqRes.user;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Profil Updated', currentlyEquipped ? (eqItem.name + ' dilepas.') : (eqItem.name + ' dipasang!'));
+        C.notify('PUNKSHIT', 'Profil Updated', currentlyEquipped ? (eqItem.name + ' dilepas.') : (eqItem.name + ' dipasang!'));
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Error', err.message);
+        C.notify('PUNKSHIT', 'Error', err.message);
       }
     } else if (act === 'lp-toggle-send') {
       var box = document.getElementById('lp-send-box');
@@ -343,7 +312,7 @@
       var totalCost = (Number(it.price) || 0) * buyQty;
 
       if ((S.user.psc || 0) < totalCost) {
-        C.notify('Mas Raka', 'Saldo Kurang', 'Dompet lu lagi cosplay gurun Sahara.');
+        C.notify('PUNKSHIT', 'Saldo Kurang', 'Dompet lu lagi cosplay gurun Sahara.');
         return;
       }
       t.disabled = true;
@@ -355,11 +324,11 @@
         if (res.catalog) S.catalog = res.catalog;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Lapak Rongsok', it.name + ' (' + buyQty + 'x) berhasil dibeli!');
+        C.notify('PUNKSHIT', 'Lapak Rongsok', it.name + ' (' + buyQty + 'x) berhasil dibeli!');
       } catch (err) {
         t.disabled = false;
         t.textContent = 'Beli Sekarang (' + buyQty + 'x) · ' + totalCost + ' PSC';
-        C.notify('Mas Raka', 'Gagal Beli', err.message);
+        C.notify('PUNKSHIT', 'Gagal Beli', err.message);
       }
     } else if (act === 'lp-send-gift') {
       var gid = t.getAttribute('data-id');
@@ -369,8 +338,8 @@
       var anonEl = document.getElementById('lp-anon');
       var isAnon = !!(anonEl && anonEl.checked);
 
-      if (to.length < 3) return C.notify('Mas Raka', 'Validasi', 'Masukkan @username penerima.');
-      if ((S.user.psc || 0) < git.price) return C.notify('Mas Raka', 'Saldo Kurang', 'Saldo PSC lu belum cukup.');
+      if (to.length < 3) return C.notify('PUNKSHIT', 'Validasi', 'Masukkan @username penerima.');
+      if ((S.user.psc || 0) < git.price) return C.notify('PUNKSHIT', 'Saldo Kurang', 'Saldo PSC lu belum cukup.');
 
       t.disabled = true;
       t.textContent = 'Mengirim...';
@@ -379,11 +348,11 @@
         S.user = gRes.user;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Gift Terkirim!', git.name + ' terkirim ke ' + to + '!');
+        C.notify('PUNKSHIT', 'Gift Terkirim!', git.name + ' terkirim ke ' + to + '!');
       } catch (err) {
         t.disabled = false;
         t.textContent = 'Kirim Gift · ' + git.price + ' PSC';
-        C.notify('Mas Raka', 'Gagal Kirim', err.message);
+        C.notify('PUNKSHIT', 'Gagal Kirim', err.message);
       }
     }
   });

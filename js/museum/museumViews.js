@@ -124,33 +124,20 @@
     );
   }
 
-  function renderRules() {
-    var rh = S.rulesHelp || {};
-    var pasalTxt = C.esc(
-      rh.pasal ||
-      '1. Saling hargai dan jaga kenyamanan sesama warga markas.\n2. Dilarang spam link judi, scam, maupun konten SARA.\n3. Gunakan fitur Radio Gang & Wanted Board dengan tertib.\n4. Pelanggaran berat akan ditindak pengurus demi kenyamanan bersama.'
-    ).replace(/\n/g, '<br>');
-
-    var helpTxt = C.esc(
-      rh.help ||
-      '• Cetak PunkID: Buka menu PunkID Gue untuk atur profil, banner, dan status nongkrong.\n• Nitip Lagu: Kirim link Spotify di Radio Gang atau kirim MP3 ke PC Mas Raka.\n• Lapak Warga: Pajang karya, barang, jasa, atau stiker di etalase.'
-    ).replace(/\n/g, '<br>');
-
-    return (
-      '<h3 class="gh">📜 ATURAN & ETIKA TONGKRONGAN</h3>' +
-      '<div class="grp" style="padding:14px;margin-bottom:16px">' +
-        '<div style="font-size:13.5px;line-height:1.65;color:#dbe4f6">' + pasalTxt + '</div>' +
-      '</div>' +
-      '<h3 class="gh">🆘 PANDUAN SINGKAT (HELP)</h3>' +
-      '<div class="grp" style="padding:14px">' +
-        '<div style="font-size:13.5px;line-height:1.65;color:#dbe4f6">' + helpTxt + '</div>' +
-      '</div>'
-    );
+  function renderRules(){
+    return '<section class="vpanel"><h3>Panduan warga</h3>'+
+      [['Arena','Pilih Capit untuk latihan gratis. Mainkan Memory Rush atau Mancing Galatama untuk sesi permainan server.'],
+      ['Lapak Rongsok','Cari benda dan buka detail untuk melihat harga. Buka Koleksiku untuk memakai benda yang dimiliki.'],
+      ['Karya Warga','Temukan toko atau susun brief. Salin brief untuk dikirim langsung kepada kreator.'],
+      ['Kotak','Gunakan surat untuk pesan pribadi. Menfess diajukan ke pengurus untuk publikasi.'],
+      ['Museum','Buka Trace untuk melihat kenangan tersimpan.'],
+      ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan data OOC tanpa izin atau mengambil karya orang lain.']]
+      .map(([k,v])=>'<details class="vbrief"><summary>'+k+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p></details>').join('')+'</section>';
   }
-
-  C.Views.museum = function () {
-    setTimeout(M.drawPhotobooth, 30);
-    return renderMuseum();
+  C.Views.museum = function(){
+    return '<section class="vpanel"><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Buka surat dan hadiah yang kamu simpan.</small></button>'+
+      '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk dirimu pada tanggal pilihan.</small></button>'+
+      '<h3>Arsip komunitas</h3><button data-act="app" data-id="meme"><b>Papan warga</b><small>Buka papan publik komunitas.</small></button></section>';
   };
   C.Views.meme = renderMeme;
   C.Views.rules = renderRules;

@@ -1,0 +1,29 @@
+.vpanel,.vshop{display:grid;gap:12px;color:#edf4ff;text-align:left;font:14px/1.48 system-ui;min-width:0}
+.vpanel h3,.vshop h3{font-size:16px;letter-spacing:-.3px;margin:6px 0}
+.vpanel :is(p,small),.vshop small,.vitem small{font-size:13px;color:#b7c9e1;display:block;margin:3px 0}
+.vpanel button:not(.btn),.vitem,.vshop button,.vbrief{display:block;text-align:left;padding:15px;color:#f0f5ff;border-radius:17px;background:linear-gradient(115deg,#233751,#18283e);overflow-wrap:anywhere;min-width:0}
+.vpanel .vgame:not(.btn){display:grid;grid-template-columns:58px 1fr 10px;align-items:center;gap:13px;min-height:102px}
+.vgame svg{width:58px;fill:none;stroke:#ffdf96;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;background:#713548;border-radius:17px}
+.vgame:nth-of-type(2) svg{background:#235369;stroke:#a8ebfa}
+.vgame:nth-of-type(3) svg{background:#48467c;stroke:#eee1ff}
+.vgame b{font-size:16px}.vpanel button:disabled{opacity:.6}
+.vcab{height:180px;position:relative;background:linear-gradient(#21344e,#0f1e34);border-radius:20px;overflow:hidden}
+.vcab i,.vcab b{position:absolute;transform:translateX(-50%)}
+.vcab i{top:0;left:var(--arm);height:44px;width:4px;background:#a4c9ec;transition:height .32s}
+.vcab.down i{height:119px}
+.vcab i:after{content:"";position:absolute;top:100%;left:-21px;width:38px;height:32px;border:4px solid #dceafa;border-bottom:none;border-radius:17px 17px 0 0}
+.vcab b{bottom:19px;left:var(--target);width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff7c2,#e9a03e 80%);box-shadow:0 4px 0 #95611e}
+.vpanel input[type=range]{width:100%;height:42px;accent-color:#ffd580}
+.vbar{display:flex;gap:7px;overflow:auto;padding-bottom:4px}
+.vbar button{padding:10px 14px;flex:none;border-radius:22px;font-size:13px}
+.vbar button[aria-pressed=true]{background:#ffda8a;color:#192134}
+.vshelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vshelf button{display:flex;flex-direction:column;align-items:flex-start;padding:12px;width:100%}
+.vshelf strong{color:#ffda8a;margin-top:auto}
+.vart{display:grid;width:100%;height:104px;place-items:center;margin-bottom:10px;background:#0e1e32;border-radius:14px;overflow:hidden}
+.vbrief{margin:12px 0}.vbrief summary{cursor:pointer;color:#ffdc91;font-weight:650}.vbrief textarea,.vshop input{display:block;width:100%;box-sizing:border-box;padding:12px;background:#09172a;color:white;border:1px solid #42516b;border-radius:13px;font:14px/1.45 system-ui}
+.vbrief p{font:13px/1.5 system-ui;color:#dce6f7;margin:10px 0}
+.vbrief button{padding:10px 0;color:#ffdc91}
+@media(prefers-reduced-motion:reduce){.vcab i{transition:none}}
+
+.vshelf button[hidden],[data-brief-tools][hidden]{display:none!important}

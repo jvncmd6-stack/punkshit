@@ -44,77 +44,10 @@
         ${U.icon('search',19)}
         <input name="q" type="search" maxlength="50"
           value="${esc(query)}"
-          placeholder="Cari toko atau produk"
-          aria-label="Cari marketplace">
+          placeholder="Cari karya atau toko"
+          aria-label="Cari karya">
         <button type="submit">Cari</button>
       </form>
-
-      <button type="button" class="ic2-entry"
-        data-open-studio-collection>
-        <span class="ic2-entry-art">
-          ${U.icon('bag',29)}
-        </span>
-        <span class="ic2-entry-copy">
-
-          <strong>Studio Collection</strong>
-          <span>Fashion dan interior resmi OS.</span>
-        </span>
-        ${U.icon('arrow',18)}
-      </button>
-
-
-      <button type="button" class="ic2-entry"
-        data-open-collectible-market>
-        <span class="ic2-entry-art">
-          ${U.icon('bag',29)}
-        </span>
-        <span class="ic2-entry-copy">
-          <strong>Resale Market</strong>
-          <span>Jual dan beli koleksi milik member.</span>
-        </span>
-        ${U.icon('arrow',18)}
-      </button>
-
-      <button type="button" class="ic2-entry"
-        data-open-gift-studio>
-        <span class="ic2-entry-art">
-          ${U.icon('box',29)}
-        </span>
-        <span class="ic2-entry-copy">
-          <strong>Gift Studio</strong>
-          <span>Kirim hadiah, buka kejutan.</span>
-        </span>
-        ${U.icon('arrow',18)}
-      </button>
-
-
-      <button type="button" class="ic2-entry" data-open-post-office>
-        <span class="ic2-entry-art">
-          <svg viewBox="0 0 24 24" width="29" height="29"
-            fill="none" stroke="currentColor" stroke-width="1.4">
-            <rect x="2" y="4" width="20" height="16" rx="2"/>
-            <path d="M3 6l9 8 9-8M3 19l6-7M21 19l-6-7"/>
-          </svg>
-        </span>
-        <span class="ic2-entry-copy">
-          <strong>Post Office</strong>
-          <span>Private correspondence</span>
-        </span>
-        ${U.icon('arrow',18)}
-      </button>
-
-
-      <button type="button" class="ic2-entry"
-        data-open-memory-box>
-        <span class="ic2-entry-art">
-          ${U.icon('heart',27)}
-        </span>
-        <span class="ic2-entry-copy">
-          <strong>Memory Box</strong>
-          <span>Surat dan hadiah yang lu simpan.</span>
-        </span>
-        ${U.icon('arrow',18)}
-      </button>
 
       ${!q&&category==='all'?`
         ${section(
@@ -132,7 +65,7 @@
         )}
 
         ${data.popular.length?section(
-          'Produk terlaris',
+          'Karya terlaris',
           U.grid(data.popular.slice(0,6),saved),
           'Berdasarkan penjualan tercatat.'
         ):''}
@@ -154,7 +87,7 @@
       </div>
 
       ${section(
-        q||category!=='all'?'Hasil pencarian':'Produk terbaru',
+        q||category!=='all'?'Hasil pencarian':'Karya terbaru',
         U.grid(items,saved)
       )}
     `;

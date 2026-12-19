@@ -73,13 +73,13 @@
       </style>
 
       <div class="com-wrap">
-        <small>WARGA MARKETPLACE</small>
-        <h2>Commission Center</h2>
+        <small>KARYA WARGA</small>
+        <h2>Riwayat komisi</h2>
 
         <div class="com-row">
-          ${button('My Orders','list')}
-          ${button('New Order','new')}
-          ${button('Close','close')}
+          ${button('Pesanan saya','list')}
+
+          ${button('Tutup','close')}
         </div>
 
         <div data-com-body></div>
@@ -90,7 +90,7 @@
     el.classList.add('ps-p-shell','com-dialog');
     el.setAttribute('role','dialog');
     el.setAttribute('aria-modal','true');
-    el.setAttribute('aria-label','Commission Center');
+    el.setAttribute('aria-label','Riwayat komisi');
 
     document.body.appendChild(el);
 
@@ -113,7 +113,7 @@
       isStaff=data.isStaff;
 
       body.innerHTML=`
-        ${isStaff?button('Dispute Center','disputes'):''}
+        ${isStaff?button('Pusat sengketa','disputes'):''}
 
         ${data.items.map(o=>`
           <div class="com-card">
@@ -187,7 +187,7 @@
       }
 
       if(buyer && o.status==='quoted'){
-        controls.push(button('Accept & Pay','accept'));
+        controls.push(button('Setujui dan bayar','accept'));
       }
 
       if(seller && ['working','revision'].includes(o.status)){
@@ -207,7 +207,7 @@
       }
 
       if(['working','revision','delivered'].includes(o.status)){
-        controls.push(button('Open Dispute','dispute'));
+        controls.push(button('Ajukan sengketa','dispute'));
 
         if(seller){
           controls.push(button('Refund Buyer','refund'));
@@ -250,7 +250,7 @@
 
         <div class="com-row">${controls.join('')}</div>
 
-        <h3>Order History</h3>
+        <h3>Riwayat pesanan</h3>
 
         ${data.logs.map(l=>`
           <div class="com-card">
@@ -266,7 +266,7 @@
       const data=await API.get(base+'/disputes');
 
       body.innerHTML=`
-        <h3>Dispute Center</h3>
+        <h3>Pusat sengketa</h3>
         ${data.items.map(o=>`
           <div class="com-card">
             <h3>${esc(o.title)}</h3>
@@ -396,7 +396,7 @@
 
       run(()=>{
         if(a==='list')return list();
-        if(a==='new')return create();
+        if(a==='new')return;
         if(a==='disputes')return disputes();
         return action(a);
       });
@@ -429,7 +429,7 @@
         <div class="grp" style="
           margin:10px 0;padding:14px;border-radius:16px">
           <small>CREATOR SERVICES</small>
-          <h3>Commission Center</h3>
+          <h3>Riwayat komisi</h3>
           <p style="font-size:12px">
             Pesan karya custom, kelola jasa dan
             transaksi PSC dengan escrow.
