@@ -276,11 +276,11 @@
             scr.classList.add('on');
           }
         }
-        C.notify('Mas Raka', 'Photobooth 📸', 'Cover siap disimpan! Klik kanan (PC) atau tekan lama (HP).');
+        C.notify('PUNKSHIT', 'Photobooth 📸', 'Cover siap disimpan! Klik kanan (PC) atau tekan lama (HP).');
       }, 'image/png');
     } else if (act === 'ms-post-board') {
       if (!M.pbState.img) {
-        C.notify('Mas Raka', 'Pilih Foto Dulu', 'Pilih foto dulu sebelum kirim hasil Photobooth ke Board!');
+        C.notify('PUNKSHIT', 'Pilih Foto Dulu', 'Pilih foto dulu sebelum kirim hasil Photobooth ke Board!');
         return;
       }
       var cvBoard = document.getElementById('pb-cv');
@@ -297,9 +297,9 @@
         fd.append('caption', '🎵 Photobooth: ' + capLabel);
         fd.append('target', 'both');
         await API.upload('/api/meme', fd);
-        C.notify('Mas Raka', '→ Grup & CH Info 📸', 'Mantap! Hasil Photobooth lo udah dikirim ke Grup & Channel Info!');
+        C.notify('PUNKSHIT', '→ Grup & CH Info 📸', 'Mantap! Hasil Photobooth lo udah dikirim ke Grup & Channel Info!');
       } catch (err) {
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
+        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       } finally {
         t.disabled = false;
         t.textContent = '🚀 Kirim ke Board & CH';
@@ -311,7 +311,7 @@
       var mInp = document.getElementById('mm-file');
       var mFile = mInp && mInp.files && mInp.files[0];
       if (!mFile) {
-        C.notify('Mas Raka', 'Pilih File Dulu', 'Pilih gambar, GIF, atau WebM dulu ya cuy sebelum unggah.');
+        C.notify('PUNKSHIT', 'Pilih File Dulu', 'Pilih gambar, GIF, atau WebM dulu ya cuy sebelum unggah.');
         return;
       }
       t.disabled = true;
@@ -324,11 +324,11 @@
         await API.upload('/api/meme', fd);
         mInp.value = '';
         C.refresh();
-        C.notify('Mas Raka', '→ Grup & CH Info 🖼️', 'Mantap! Karya lo udah meluncur ke Grup & Channel Info!');
+        C.notify('PUNKSHIT', '→ Grup & CH Info 🖼️', 'Mantap! Karya lo udah meluncur ke Grup & Channel Info!');
       } catch (err) {
         t.disabled = false;
         t.textContent = 'UNGGAH KE GRUP & CHANNEL';
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
+        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       }
     }
   });

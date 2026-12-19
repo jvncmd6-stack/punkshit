@@ -1,5 +1,5 @@
 
-import { store } from "./state.js?v=65";
+import { store } from "./state.js?v=3301";
 
 const $ = id => document.getElementById(id);
 
@@ -20,7 +20,7 @@ dialog.innerHTML = `
   <header class="jr-header">
     <div>
       <small>SPARK BUDDIES</small>
-      <h2>Our Journal</h2>
+      <h2>Jurnal bersama</h2>
       <p id="jrPartner"></p>
     </div>
     <button type="button" id="jrClose"
@@ -30,12 +30,12 @@ dialog.innerHTML = `
   <section class="jr-summary">
     <small>OUR JOURNEY</small>
     <h3 id="jrPet">Spark</h3>
-    <strong id="jrDays">0 hari</strong>
+    <strong id="jrDays">Spark</strong>
     <p id="jrCount"></p>
   </section>
 
   <section id="jrPrivacy" class="jr-panel">
-    <h3>Shared Journal</h3>
+    <h3>Catatan bersama</h3>
     <p>
       Catatan dapat dibaca kedua partner setelah
       kalian sama-sama menyetujui akses.
@@ -55,8 +55,8 @@ dialog.innerHTML = `
     <form id="jrForm">
       <label>Jenis kenangan
         <select id="jrKind">
-          <option value="note">Daily Note</option>
-          <option value="capsule">Time Capsule</option>
+          <option value="note">Catatan</option>
+          <option value="capsule">Kapsul waktu</option>
         </select>
       </label>
 
@@ -103,7 +103,7 @@ const trigger = document.createElement("button");
 
 trigger.id = "journalOpen";
 trigger.type = "button";
-trigger.textContent = "Our Journal";
+trigger.textContent = "Jurnal bersama";
 trigger.className = "jr-open";
 
 $("sparkDailyDialog").insertBefore(
@@ -212,7 +212,7 @@ function render(data) {
   ));
 
   $("jrPet").textContent = data.petName || "Spark";
-  $("jrDays").textContent = data.streak+" hari";
+  $("jrDays").textContent = "Spark";
   $("jrPartner").textContent = "@"+data.partner;
 
   $("jrCount").textContent = data.active
@@ -262,8 +262,8 @@ function render(data) {
       card.appendChild(node(
         "span",
         entry.locked
-          ? "🔒 Time Capsule"
-          : "Time Capsule terbuka",
+          ? "🔒 Kapsul waktu"
+          : "Kapsul waktu terbuka",
         "jr-tag"
       ));
     }
@@ -275,10 +275,6 @@ function render(data) {
         : entry.body || ""
     ));
 
-    card.appendChild(node(
-      "small",
-      "Streak "+entry.streak+" hari"
-    ));
 
     if (entry.mine) {
       const del = node(

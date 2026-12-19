@@ -1,4 +1,4 @@
-import { createPhotobooth } from "./photobooth.js?v=1";
+import { createPhotobooth } from "./photobooth.js?v=3301";
 
 /* Batch 21 - Spark Studio */
 
@@ -241,7 +241,7 @@ function render() {
     );
 
     text(
-      `${duo.days} DAYS`,
+      "SPARK",
       center,320,100,t.accent,t.font,800,"center"
     );
 
@@ -366,7 +366,7 @@ function filename() {
     /[^\p{L}\p{N}_-]+/gu,"-"
   ) || "spark";
 
-  return `spark-${name}-${duo.days}d.png`;
+  return `spark-${name}.png`;
 }
 
 async function saveStudio(share=false) {

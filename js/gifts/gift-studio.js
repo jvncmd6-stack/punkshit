@@ -31,15 +31,15 @@
 
     root.setAttribute('role','dialog');
     root.setAttribute('aria-modal','true');
-    root.setAttribute('aria-label','Gift Studio');
+    root.setAttribute('aria-label','Hadiah');
 
     root.innerHTML=`
       <div class="gs-wrap">
         <header class="gs-header">
-          <h2>Gift Studio</h2>
+          <h2>Hadiah</h2>
           <button data-gs-close aria-label="Tutup">✕</button>
         </header>
-        <nav class="gs-tabs" aria-label="Gift Studio">
+        <nav class="gs-tabs" aria-label="Hadiah">
           <button data-gs-tab="shop">Katalog</button>
           <button data-gs-tab="inbox">Hadiah masuk</button>
           <button data-gs-tab="history">Riwayat</button>
@@ -118,7 +118,7 @@
 
         <label>Penerima
           <select data-gs-peer>
-            <option value="">Pilih member</option>
+            <option value="">Pilih warga</option>
             ${members.filter(u=>String(u.id)!==owner)
               .map(u=>`
                 <option value="${esc(u.id)}"
@@ -151,7 +151,7 @@
 
         <div class="gs-total">
           <span>Total pembayaran</span>
-          <strong data-gs-total>${item.price} PSC</strong>
+          <strong data-gs-total>${Number(item.price)+Number(catalog.wraps[0]?.price||0)} PSC</strong>
         </div>
 
         <button class="gs-primary" data-gs-send>
@@ -206,13 +206,13 @@
         </label>
 
         <p class="gs-note">
-          Pengaturan ini berlaku untuk Gift Studio.
+          Pengaturan ini berlaku untuk Hadiah.
           Hadiah yang sudah dikirim tetap menjadi milik penerima.
         </p>
 
         <label>Blokir pengirim
           <select data-gs-block-peer>
-            <option value="">Pilih member</option>
+            <option value="">Pilih warga</option>
             ${members.filter(u=>
               String(u.id)!==owner&&
               !inbox.blocks.includes(String(u.id))
@@ -340,11 +340,11 @@
             });
 
           const wrap=catalog.wraps.find(
-            w=>w.id===b.dataset.gsWrap
+            w=>String(w.id)===b.dataset.gsWrap
           );
 
           $('[data-gs-total]').textContent=
-            chosen.price+wrap.price+' PSC';
+            Number(chosen.price)+Number(wrap.price)+' PSC';
 
         }else if(b.hasAttribute('data-gs-send')){
           if(!pending){
@@ -352,6 +352,12 @@
 
             if(!peer)throw new Error('Pilih penerima dulu.');
 
+            const wrapId=$('[data-gs-wrap][data-active="1"]')?.dataset.gsWrap;
+            const pack=catalog.wraps.find(w=>String(w.id)===wrapId);
+            const total=Number(chosen.price)+Number(pack?.price??0);
+            if(!pack||!Number.isFinite(total)||total<0)throw new Error('Periksa harga dan kemasan.');
+            const name=$('[data-gs-peer]').selectedOptions[0].textContent.trim();
+            if(!confirm('Kirim '+chosen.name+' kepada '+name+'? Total '+total+' PSC termasuk kemasan.'))return;
             pending={
               peerId:peer,
               itemId:chosen.id,
@@ -439,7 +445,7 @@
           const peer=b.dataset.gsUnblock||
             $('[data-gs-block-peer]').value;
 
-          if(!peer)throw new Error('Pilih member dulu.');
+          if(!peer)throw new Error('Pilih warga dulu.');
 
           await API.post(base+'/block',{
             peerId:peer,
@@ -464,7 +470,7 @@
 
       await load();
     }catch(err){
-      status(err.message||'Gift Studio belum tersedia.');
+      status(err.message||'Hadiah belum tersedia.');
     }
   }
 

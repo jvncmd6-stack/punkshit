@@ -19,14 +19,14 @@
     root.style.zIndex='100070';
     root.setAttribute('role','dialog');
     root.setAttribute('aria-modal','true');
-    root.setAttribute('aria-label','Post Office');
+    root.setAttribute('aria-label','Surat');
 
     root.innerHTML=`
       <div class="po-wrap">
         <header class="po-header">
           <div>
-            <span class="po-kicker">PRIVATE CORRESPONDENCE</span>
-            <h2>Post Office</h2>
+            <span class="po-kicker">KOTAK PRIBADI</span>
+            <h2>Surat</h2>
           </div>
           <button data-close aria-label="Tutup">✕</button>
         </header>
@@ -59,7 +59,7 @@
 
     function leave(){
       return !writing||confirm(
-        'Keluar dari penulisan? Pastikan draft sudah disimpan.'
+        'Keluar dari penulisan? Pastikan draf sudah disimpan.'
       );
     }
 
@@ -69,7 +69,7 @@
     }
 
     function options(selected=''){
-      return '<option value="">Pilih member</option>'+
+      return '<option value="">Pilih warga</option>'+
         members.filter(u=>String(u.id)!==uid).map(u=>`
           <option value="${esc(u.id)}"
             ${String(u.id)===selected?'selected':''}>
@@ -110,7 +110,7 @@
 
       main.innerHTML=`
         <button class="po-primary" data-compose>
-          Tulis surat ${draft?'· Lanjutkan draft':''}
+          Tulis surat ${draft?'· Lanjutkan draf':''}
         </button>
         ${tab==='inbox'?`
           <p class="po-note">${box.unread} surat belum dibaca</p>
@@ -176,7 +176,7 @@
         <div class="po-writing" data-writing>
           <div data-motif></div>
           <textarea rows="12" maxlength="3000" data-text
-            placeholder="Dear...">${esc(d.body||'')}</textarea>
+            placeholder="Tulis surat…">${esc(d.body||'')}</textarea>
         </div>
 
         <div class="po-row">
@@ -185,7 +185,7 @@
         </div>
         <p class="po-note">Saldo tersedia ${catalog.balance} PSC</p>
         <button class="po-primary" data-send>Kirim surat</button>
-        <button class="po-secondary" data-draft>Simpan draft</button>`;
+        <button class="po-secondary" data-draft>Simpan draf</button>`;
 
       updatePaper();
     }
@@ -286,7 +286,7 @@
           const p=payload();
           await API.post(base+'/draft',p);
           draft=p;
-          status('Draft tersimpan.');
+          status('Draf tersimpan.');
 
         }else if(b.hasAttribute('data-send')){
           if(!pending){
@@ -296,7 +296,8 @@
               throw new Error('Lengkapi surat dahulu.');
             }
 
-            if(!confirm('Kirim surat dengan biaya '+selected().price+' PSC?'))return;
+            const recipient=$('[data-peer]').selectedOptions[0].textContent.trim();
+            if(!confirm('Kirim surat kepada '+recipient+' dengan biaya '+selected().price+' PSC?'))return;
 
             pending={...p,requestId:crypto.randomUUID()};
           }
@@ -323,7 +324,7 @@
                 ${A.envelope(item.stationery)}
               </div>
               <div class="po-opening-copy">
-                <span class="po-kicker">A LETTER FOR YOU</span>
+                <span class="po-kicker">SURAT UNTUKMU</span>
                 <h2>${esc(item.subject)}</h2>
                 <p>Dari ${esc(item.peer.name)}</p>
                 <button class="po-primary" data-open="${esc(item.id)}">
@@ -379,7 +380,7 @@
 
         }else if(b.hasAttribute('data-block')||b.dataset.unblock){
           const peer=b.dataset.unblock||$('[data-block-peer]').value;
-          if(!peer)throw new Error('Pilih member dahulu.');
+          if(!peer)throw new Error('Pilih warga dahulu.');
 
           await API.post(base+'/block',{
             peerId:peer,action:b.dataset.unblock?'unblock':'block'
@@ -401,7 +402,7 @@
       main.textContent='Memuat korespondensi...';
       await load();
     }catch(err){
-      status(err.message||'Post Office belum tersedia.');
+      status(err.message||'Surat belum tersedia.');
     }
   }
 

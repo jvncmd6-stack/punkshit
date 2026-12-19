@@ -6,23 +6,22 @@ import {
   sendActionToServer,
   pollServerStatusDirect,
   sendInvite
-} from "./sync.js?v=65";
+} from "./sync.js?v=3301";
 import {
-  FREE_SLOTS, MAX_SLOTS, TH, gen, TABS, DUO_MISSIONS, LV, XP, RN, DN,
+  TH, gen, TABS, LV, XP, RN, DN,
   GFL, U, NECK, E
-} from "./config.js?v=65";
+} from "./config.js?v=3301";
 import { renderPetSVG, getPreviewSVG, VB } from "./avatar.js?v=65";
 import {
   bindPetDOM, applyPetFrame, bumpPet, burstSparks,
   startAnimationLoop, initInteractions
-} from "./animation.js?v=65";
+} from "./animation.js?v=3301";
 import {
   $, hap, normUsn, fmtUsn, day, store,
   lvl, unl, need, toast,
-  isMeQualified, isPartnerQualified, explainHourglassStatus,
   saveCurrentPetStyle, doSave, save, load, autoDetectIdentity
-} from "./state.js?v=65";
-import { renderHub } from "./hub.js?v=65";
+} from "./state.js?v=3301";
+import { renderHub } from "./hub.js?v=3301";
 const styleTimers = new Map();
 function scheduleStyleSync() {
   const partner = normUsn(store.S.p2);
@@ -55,13 +54,13 @@ function draw() {
   save();
 }
 function loadActivePairIntoStage() {
-  const { S, PAIRS, PET_STYLES, MY_USN, UNLOCKED_SLOTS } = store;
+  const { S, PAIRS, PET_STYLES, MY_USN } = store;
   if (store.ACTIVE_IDX >= PAIRS.length) store.ACTIVE_IDX = Math.max(0, PAIRS.length - 1);
   const p = PAIRS[store.ACTIVE_IDX];
   S.p1 = MY_USN;
   if (!p) {
     S.p2 = "";
-    S.days = 0;
+    S.days = S.legacyDays = 0;
     S.xp = 0;
     S.g1 = { gap: 0, msg: 0 };
     S.g2 = { gap: 0, msg: 0 };
@@ -70,7 +69,14 @@ function loadActivePairIntoStage() {
     return;
   }
   S.p2 = normUsn(p.partnerUsername);
-  S.days = Number(p.streak) || 0;
+  S.legacyDays=p.legacyDays||0;
+  const raw=p.pairedAt;
+  const time=raw ? (Number.isFinite(+raw)?(+raw<1e11?+raw*1000:+raw):Date.parse(raw)) : NaN;
+  const known=Number.isFinite(time)&&time>0&&time<=Date.now();
+  S.days=known?Math.floor((Date.now()-time)/86400000):0;
+  $("num").hidden=!known;
+  $("relDate").textContent=known?"Hari bersama":"Spark";
+  $("sb").textContent="Terhubung";
   S.xp = Number(p.xp) || 0;
   S.g1 = p.g1 || { gap: 0, msg: 0 };
   S.g2 = p.g2 || { gap: 0, msg: 0 };
@@ -79,9 +85,9 @@ function loadActivePairIntoStage() {
   S.last = S.hasSetorToday ? day() : "";
   store.LOCAL_SETOR_DAY = "";
   $("stageTitle").textContent = "@" + S.p2;
-  $("stageSub").textContent = `Slot ${store.ACTIVE_IDX + 1}/${UNLOCKED_SLOTS} • One Group`;
+  $("stageSub").textContent = "Relasi Spark";
   const hubBtn = $("hubBackBtn");
-  if (hubBtn) hubBtn.textContent = `‹ ${UNLOCKED_SLOTS} Slot`;
+  if (hubBtn) hubBtn.textContent = "‹ Relasi";
   const isEditingLocally = Date.now() < store.STYLE_SYNC_LOCK_UNTIL || document.activeElement === $("nm");
   if (!isEditingLocally) {
     const serverStyle = p.petStyle && typeof p.petStyle === "object" ? p.petStyle : null;
@@ -124,7 +130,6 @@ function openStageForSlot(idx) {
   $("pairGate").hidden = true;
   draw();
   ui();
-  explainHourglassStatus(false);
   hap();
 }
 function openHubScreen() {
@@ -145,37 +150,14 @@ function hud(lv, st) {
   document.documentElement.style.setProperty("--ac", M);
   document.documentElement.style.setProperty("--gl", bo);
   $("num").textContent = S.days;
-  const q1 = isMeQualified();
-  const q2 = isPartnerQualified();
-  let stLabel = "⏳ Belum Nyala (Tap Info)";
-  if (S.caseCompleted) stLabel = "🏁 Kasus Mingguan Selesai";
-  else if (q1 && q2) stLabel = S.days >= 3 ? "🔥 Api Aman" : "🔥 Qualified Hari Ini";
-  else if (q1 && !q2) stLabel = "⏳ Nunggu Partner Setor";
-  else if (!q1 && q2) stLabel = "⏳ Giliran Kamu Setor!";
-  else if (S.days >= 3) stLabel = "🚨 Critical Spark";
-  const sbEl = $("sb");
-  sbEl.textContent = stLabel;
-  sbEl.style.cursor = "pointer";
-  sbEl.onclick = () => explainHourglassStatus(true);
   const u1 = fmtUsn(S.p1 || MY_USN) || "@gue", u2 = fmtUsn(S.p2) || "@partner";
   $("p1Name").textContent = u1;
   $("p2Name").textContent = u2;
-  $("g1Lbl").textContent = u1.slice(0, 12);
-  $("g2Lbl").textContent = u2.slice(0, 12);
-  const g1ValEl = $("g1Val");
-  const g2ValEl = $("g2Val");
-  g1ValEl.textContent = `${Math.min(5, S.g1.gap)}/5 GAP · ${Math.min(2, S.g1.msg)}/2 ${q1 ? "✅" : "⏳"}`;
-  g2ValEl.textContent = `${Math.min(5, S.g2.gap)}/5 GAP · ${Math.min(2, S.g2.msg)}/2 ${q2 ? "✅" : "⏳"}`;
-  g1ValEl.style.cursor = "pointer";
-  g2ValEl.style.cursor = "pointer";
-  g1ValEl.onclick = () => explainHourglassStatus(true);
-  g2ValEl.onclick = () => explainHourglassStatus(true);
   $("rare").textContent = RN[st];
   $("lvc").textContent = "Lv " + lv + " · " + LV[lv - 1];
   $("fill").style.width = (mx ? 100 : (S.xp - a) / (b - a) * 100) + "%";
   $("bt").textContent = mx ? "MAX" : `${S.xp - a} / ${b - a} XP`;
   $("bh").textContent = mx ? "Level tertinggi" : `${b - S.xp} XP lagi naik level`;
-  ciUpd();
 }
 function tog(v) {
   const { S } = store;
@@ -226,12 +208,12 @@ function ui() {
   });
   if (k == "missions") {
     bd.className = "missions";
-    bd.innerHTML = DUO_MISSIONS.map(m => `<div class="ms-card"><div><b>${m.title}</b><small>${m.desc}</small></div><span class="ms-xp">${m.xp}</span></div>`).join("") +
-      `<button class="reset" id="unpairBtn">Putuskan Slot Ini (${fmtUsn(S.p2)})</button>`;
+    bd.innerHTML = '<button class="reset" id="unpairBtn">Akhiri relasi</button>';
+    $("unpairBtn").textContent="Akhiri relasi dengan "+fmtUsn(S.p2);
     $("unpairBtn").onclick = async () => {
       const target = S.p2;
       if (!target) return;
-      if (confirm(`Putuskan koneksi Spark Buddies dengan ${fmtUsn(target)}?`)) {
+      if (confirm(`Akhiri relasi Spark dengan ${fmtUsn(target)}?`)) {
         if (!store.DIRECT_TMA) return toast("Sesi belum siap.");
         const res = await sendActionToServer({
           type: "SPARK_UNPAIR",
@@ -336,55 +318,6 @@ function levelUp(l, n) {
     }, 2800);
   }
 }
-function ciUpd() {
-  const b = $("ci");
-  if (!b) return;
-  if (store.SETOR_LOCK) {
-    b.textContent = "Menyetor...";
-    b.disabled = true;
-    return;
-  }
-  const done = isMeQualified();
-  b.disabled = false;
-  if (store.S.caseCompleted) {
-    b.textContent = "Kasus Selesai ✓";
-    b.classList.add("done");
-  } else if (done) {
-    b.textContent = "Sudah Setor ✓";
-    b.classList.add("done");
-  } else {
-    b.textContent = "Setor Aktivitas Gue";
-    b.classList.remove("done");
-  }
-}
-async function checkin() {
-  if (store.SETOR_LOCK) return;
-  if (isMeQualified() || store.S.caseCompleted) {
-    return explainHourglassStatus(true);
-  }
-  const target = normUsn(store.S.p2);
-  if (!target || !store.DIRECT_API || !store.DIRECT_TMA) {
-    return toast("Sesi Spark belum siap.");
-  }
-  store.SETOR_LOCK = true;
-  ciUpd();
-  try {
-    const res = await sendActionToServer({
-      type: "SPARK_SETOR",
-      targetUsername: target
-    });
-    if (res?.ok !== true) {
-      return toast("Setoran belum terkonfirmasi. Cek lagi.");
-    }
-    toast(res.message || "Setoran berhasil.");
-    bumpPet();
-    hap();
-  } finally {
-    store.SETOR_LOCK = false;
-    ciUpd();
-    await pollServerStatusDirect();
-  }
-}
 function seedSeen() {
   if (store.SEED) TABS.forEach(t => t[2].filter(unl).forEach(v => store.SEEN.add(v)));
 }
@@ -414,7 +347,6 @@ function undo() {
 }
 $("partnerConnectBtn").onclick = () => sendInvite($("partnerInput").value);
 $("partnerInput").addEventListener("keydown", e => { if (e.key === "Enter") sendInvite($("partnerInput").value); });
-$("ci").onclick = checkin;
 $("undo").onclick = undo;
 configureSync({
   openStageForSlot,

@@ -8,17 +8,6 @@ window.PunkCoreFallback = (function () {
   var renderAvatar = ST.renderAvatar;
 
   function getFallbackView(id) {
-    if (id === 'absen') {
-      var u = S.user || {};
-      var rk = rankInfo(u.streak);
-      return '<div class="card">' +
-        '<h3>🔥 Absen Harian</h3>' +
-        '<p class="sub">Streak saat ini: <b>' + (u.streak || 0) + ' hari</b> (' + rk.title + ')</p>' +
-        '<p class="sub">Bonus hari ini: <b>+' + rk.bonus + ' PSC</b> & +2 Street Cred.</p>' +
-        '<button class="btn" data-act="core-absen">ABSEN SEKARANG</button>' +
-      '</div>';
-    }
-
     if (id === 'kapsul' || id === 'capsule') {
       return '<div class="card">' +
         '<h3>⏳ Time Capsule</h3>' +
@@ -132,14 +121,7 @@ window.PunkCoreFallback = (function () {
       '</div>';
     }
 
-    if (id === 'rules' || id === 'pasal' || id === 'help') {
-      var rh = S.rulesHelp || {};
-      var pasalTxt = esc(rh.pasal || '1. Saling hargai sesama warga markas.\n2. Dilarang spam link judi, scam, atau SARA.\n3. Gunakan fitur Radio Gang dengan tertib saat OS.').replace(/\n/g, '<br>');
-      var helpTxt = esc(rh.help || '• Cetak PunkID di menu utama.\n• Request lagu Spotify lewat Radio Gang atau kirim file MP3 langsung ke PC Bot Mas Raka.').replace(/\n/g, '<br>');
-      return '<div class="card"><h3>📜 Pasal & Aturan Tongkrongan</h3><p class="sub" style="line-height:1.6;margin-top:8px">' + pasalTxt + '</p></div>' +
-        '<div class="card" style="margin-top:12px"><h3>🆘 Pusat Bantuan (Help)</h3><p class="sub" style="line-height:1.6;margin-top:8px">' + helpTxt + '</p></div>';
-    }
-
+    if(['rules','pasal','help'].includes(id))return '<p>'+esc(S.rulesHelp?.pasal || 'Buka Panduan di Markas.')+'</p>';
     if (id === 'dalang') {
       var st = S.adminStats || { totalUsers: 0, totalWaitingRadio: 0, users: [] };
       var userRows = (st.users || []).map(function (usr) {

@@ -129,7 +129,7 @@
   }
 
   function renderPunkCard(u) {
-    var dg = (u.memberNo || 'PSK-0001').replace('PSK-', '');
+    var dg = (u.memberNo || 'ID belum tersedia').replace('PSK-', '');
     var tier = getTongkronganTier(u);
     var skinItem = u.equippedSkinId ? C.findItem(u.equippedSkinId) : null;
     var skinCls = skinItem && skinItem.skinClass ? ' ' + skinItem.skinClass : '';
@@ -211,19 +211,19 @@
             C.renderAvatar(u, 'full') +
           '</div>' +
           '<div class="nm">' + C.esc(u.name) + ' ' + roleBadge + '</div>' +
-          '<div class="hd">' + C.esc(u.memberNo || 'PSK-0001') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(tier.title) + '</div>' +
+          '<div class="hd">' + C.esc(u.memberNo || 'ID belum tersedia') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(tier.title) + '</div>' +
           (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
           (u.spotifyUrl && M.renderSpotifyCard ? M.renderSpotifyCard(u.spotifyUrl) : '') +
-          '<div class="pid-actions lp-primary-actions">' +
+          '<div class="pid-actions lp-primary-actions" style="display:grid;grid-template-columns:1fr 1fr">' +
             '<button class="btn b2" data-act="pid-edit">Edit profil</button>' +
-            '<button class="btn b2" data-lp-customize>Personalisasi</button>' +
-            '<button hidden data-act="pid-copy-id">Salin ID</button>' +
+            '<button class="btn b2" data-act="pid-customize">Personalisasi</button>' +
+            '<button class="btn b2" data-act="pid-copy-id">Salin ID</button>' +
             '<button hidden data-act="pid-sync-tele">Sinkron foto</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
 
-      '<h3 class="gh">Level dan label profil</h3>' +
+      '<h3 class="gh">Label profil</h3>' +
       '<div class="grp" style="margin-bottom:18px">' +
         '<div class="rw">' +
           '<div>' +
@@ -242,7 +242,7 @@
         '</div>' +
       '</div>' +
 
-      '<h3 class="gh">Kartu Punk ID</h3>' +
+      '<h3 class="gh">Kartu PunkID</h3>' +
       renderPunkCard(u) +
 
       '<details class="lp-collection"><summary>Desain & koleksi profil</summary>' +
@@ -288,7 +288,7 @@
               return '<button data-act="pid-pin-gift" data-id="' + C.esc(it.id) + '" class="' + (active ? 'on' : '') + '">' + C.renderItemVisual(it, 58, false) + '<span>' + C.esc(it.name + qtyTag) + '</span>' + limitedTag(it) + '</button>';
             }).join('') +
           '</div>'
-        : '<div class="grp" style="margin-top:8px"><div class="rw"><small>Gudang gift masih kosong cuy. Beli di Lapak Rongsok atau tunggu kiriman warga lain!</small></div></div>') + '</details>'
+        : '<div class="grp" style="margin-top:8px"><div class="rw"><small>Belum ada hadiah yang bisa dipajang.</small></div></div>') + '</details>'
     );
   }
 

@@ -1,5 +1,5 @@
 
-import { store } from "./state.js?v=65";
+import { store } from "./state.js?v=3301";
 
 const $ = id => document.getElementById(id);
 
@@ -46,18 +46,6 @@ function mount() {
       gap:8px;
     "></div>
 
-    <h3 style="margin-top:18px">
-      Milestone Progress
-    </h3>
-
-    <p id="recapNext"></p>
-
-    <progress id="recapProgress"
-      max="3" value="0"
-      style="width:100%;accent-color:#e5b47c">
-    </progress>
-
-    <div id="recapMilestones"></div>
 
     <p>
       <button type="button" id="recapCopy"
@@ -85,10 +73,6 @@ function clear() {
   $("sparkRecap").hidden = true;
   $("recapIdentity").textContent = "";
   $("recapStats").replaceChildren();
-  $("recapMilestones").replaceChildren();
-  $("recapNext").textContent = "";
-  $("recapStatus").textContent = "";
-  $("recapProgress").value = 0;
 }
 
 function render(d) {
@@ -104,10 +88,9 @@ function render(d) {
   stats.replaceChildren();
 
   const metrics = [
-    ["Streak",d.streak+" hari"],
-    ["Daily Notes",d.notes],
-    ["Shared Album",d.photos],
-    ["Time Capsules",d.capsules]
+    ["Catatan",d.notes],
+    ["Album",d.photos],
+    ["Kapsul waktu",d.capsules]
   ];
 
   for (const [label,value] of metrics) {
@@ -125,41 +108,7 @@ function render(d) {
     stats.appendChild(card);
   }
 
-  const next = d.milestones.find(
-    m => !m.reached
-  );
-
-  $("recapProgress").max = next?.days || 100;
-  $("recapProgress").value = Math.min(
-    d.streak,next?.days || 100
-  );
-
-  $("recapNext").textContent = next
-    ? `${next.days-d.streak} hari lagi menuju ${names[next.days]}`
-    : "Seluruh target tercapai.";
-
-  const list = $("recapMilestones");
-  list.replaceChildren();
-
-  for (const m of d.milestones) {
-    const row = node("div");
-
-    row.style.cssText =
-      "display:flex;justify-content:space-between;"+
-      "gap:10px;padding:8px 0;font-size:13px;"+
-      `color:${m.reached?"#a7e3bd":"#bdbbc6"}`;
-
-    row.append(
-      node("span",
-        (m.reached?"✓ ":"")+names[m.days]
-      ),
-      node("span",m.days+" hari")
-    );
-
-    list.appendChild(row);
-  }
 }
-
 async function load(id) {
   if (controller) return;
 
@@ -222,7 +171,7 @@ async function copy() {
   const text = [
     "SPARK RECAP",
     "",
-    `${data.petName} — ${data.streak} hari bersama`,
+    data.petName,
     `Partner: @${data.partner}`,
     "",
     `${data.notes} catatan`,

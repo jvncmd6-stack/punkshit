@@ -4,26 +4,28 @@
   var S = C.S;
 
   var txHistory = [];
-  var txLoaded = false;
+  var txLoaded = false,owner=null,seq=0,notice='';
+  function ownerKey(){return S.user?.id??S.user?.telegram_id??S.user?.username??null}
 
   function renderKas() {
     var u = S.user || {};
+    if(owner!==ownerKey()){owner=ownerKey();txLoaded=false;txHistory=[];seq++}
     if (!txLoaded) loadTransactions();
 
     var cardHtml = C.renderPunkCard ? C.renderPunkCard(u) : '';
     return (
       cardHtml +
-      '<p class="bal">Saldo Dompet: <b>' + (u.psc || 0) + ' PSC</b> · Tap kartu buat diputar</p>' +
+      '<p class="bal">Saldo Dompet: <b>' + (u.psc || 0) + ' PSC</b> · Ketuk untuk membalik kartu</p>' +
 
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' +
-        '<button class="btn" style="margin-top:0" data-act="kas-sawer-sheet">💸 Bagi Rezeki</button>' +
-        '<button class="btn b2" style="margin-top:0" data-act="kas-refresh">🔄 Cek Mutasi</button>' +
+        '<button class="btn" style="margin-top:0" data-act="kas-sawer-sheet">Bagikan PSC</button>' +
+        '<button class="btn b2" style="margin-top:0" data-act="kas-refresh">Perbarui</button>' +
       '</div>' +
 
 
-      '<h3 class="gh">BUKU KAS (RIWAYAT TRANSAKSI)</h3>' +
+      '<h3 class="gh">Riwayat transaksi</h3>' +
       '<div class="grp">' +
-        (txHistory.length
+        (notice ? '<div class="rw" role="status">'+notice+'</div>' : txHistory.length
           ? txHistory.map(function (tx) {
               var isPlus = Number(tx.amount) >= 0;
               var sign = isPlus ? '+' : '';
@@ -32,7 +34,7 @@
               return (
                 '<div class="rw">' +
                   '<div><b>' + C.esc(tx.note || tx.type) + '</b><small>' + time + ' · ID #' + C.esc(String(tx.id).slice(-6)) + '</small></div>' +
-                  '<b style="color:' + col + ';font-size:14px">' + sign + tx.amount + ' PSC</b>' +
+                  '<b style="color:' + col + ';font-size:14px">' + sign + C.esc(tx.amount) + ' PSC</b>' +
                 '</div>'
               );
             }).join('')
@@ -42,20 +44,24 @@
   }
 
   async function loadTransactions() {
-    txLoaded = true;
-    try {
-      var res = await API.get('/api/wallet/history');
-      txHistory = res.transactions || [];
-      if (S.curApp === 'kas') C.refresh();
-    } catch (e) {}
+    const current=++seq;
+    txLoaded=true;notice='Memuat riwayat…';txHistory=[];
+    try{
+      const result=await API.get('/api/wallet/history');
+      if(current!==seq||owner!==ownerKey())return;
+      if(!Array.isArray(result.transactions))throw new Error();
+      txHistory=result.transactions;
+      notice='';
+    }catch(e){if(current===seq)notice='Riwayat belum bisa dimuat. Tekan Perbarui.'}
+    if(current===seq&&S.curApp==='kas')C.refresh();
   }
 
   function openSawerSheet() {
     C.sheet(
-      '<h2>💸 Bagi Rezeki (Saweran)</h2>' +
-      '<p class="sub">Lempar PSC ke Grup Punkshit. <i>Mas Raka</i> bakal langsung infoin ke grup lengkap dengan tombol klaim!</p>' +
+      '<h2>Bagikan PSC</h2>' +
+      '<p class="sub">Pembagian PSC akan diumumkan di grup beserta tombol klaim.</p>' +
 
-      '<label>TOTAL PSC YANG DILEMPAR (SALDO: ' + (S.user.psc || 0) + ' PSC)</label>' +
+      '<label>JUMLAH PSC (SALDO: ' + (S.user.psc || 0) + ' PSC)</label>' +
       '<input id="sw-amt" type="number" min="10" max="10000" placeholder="mis. 150">' +
 
       '<label>KUOTA PENERIMA (WARGA)</label>' +
@@ -70,7 +76,7 @@
       '<label>PESAN TAMBAHAN (OPSIONAL)</label>' +
       '<input id="sw-msg" maxlength="70" placeholder="mis. Rezeki tongkrongan, sikat bareng!">' +
 
-      '<button class="btn" data-act="kas-sw-submit">LEMPAR KE GRUP SEKARANG</button>'
+      '<button class="btn" data-act="kas-sw-submit">BAGIKAN KE GRUP</button>'
     );
   }
 
@@ -93,7 +99,6 @@
       txLoaded = false;
       await C.sync(true);
       C.refresh();
-      C.notify('Mas Raka', 'Buku Kas', 'Sip, catatan mutasi saldo udah diperbarui!');
     } else if (act === 'kas-sw-submit') {
       var amount = Math.floor(Number(document.getElementById('sw-amt').value));
       var quota = Math.floor(Number(document.getElementById('sw-quota').value));
@@ -102,20 +107,21 @@
       var mode = modeEl ? modeEl.getAttribute('data-val') : 'equal';
 
       if (!amount || amount < 10) {
-        C.notify('Mas Raka', 'Cek Nominal', 'Minimal saweran 10 PSC ya cuy.');
+        C.notify('PUNKSHIT', 'Cek Nominal', 'Minimal saweran 10 PSC ya cuy.');
         return;
       }
       if (!quota || quota < 1 || quota > amount) {
-        C.notify('Mas Raka', 'Cek Kuota', 'Kuota penerima minimal 1 dan maksimal sama dengan total PSC.');
+        C.notify('PUNKSHIT', 'Cek Kuota', 'Kuota penerima minimal 1 dan maksimal sama dengan total PSC.');
         return;
       }
       if (amount > (S.user.psc || 0)) {
-        C.notify('Mas Raka', 'Saldo Belum Cukup', 'Saldo PSC lo belum cukup buat nominal segitu cuy, coba turunin dikit.');
+        C.notify('PUNKSHIT', 'Saldo Belum Cukup', 'Saldo PSC lo belum cukup buat nominal segitu cuy, coba turunin dikit.');
         return;
       }
 
+      if(!confirm('Bagikan '+amount+' PSC untuk '+quota+' penerima di grup dengan pembagian '+(mode==='equal'?'rata':'acak')+'?'))return;
       t.disabled = true;
-      t.textContent = 'Melempar ke Grup...';
+      t.textContent = 'Memproses…';
       try {
         var res = await API.post('/api/sawer', {
           amount: amount,
@@ -127,11 +133,11 @@
         txLoaded = false;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', '→ Grup Punkshit', 'Rezeki meluncur! Saweran ' + amount + ' PSC udah dilempar ke grup.');
+        C.notify('PUNKSHIT', '→ Grup Punkshit', 'Rezeki meluncur! Saweran ' + amount + ' PSC udah dilempar ke grup.');
       } catch (err) {
         t.disabled = false;
-        t.textContent = 'LEMPAR KE GRUP SEKARANG';
-        C.notify('Mas Raka', 'Gagal Sawer', err.message);
+        t.textContent = 'BAGIKAN KE GRUP';
+        C.notify('PUNKSHIT', 'Gagal Sawer', err.message);
       }
     }
   });

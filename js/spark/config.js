@@ -1,6 +1,3 @@
-export const FREE_SLOTS = 4;
-export const MAX_SLOTS = 7;
-export const SLOT_PRICES = { 5: 150, 6: 300, 7: 500 };
 export const OL = "#26101c";
 
 export const TH = {
@@ -32,16 +29,7 @@ export const TABS = [
   ["Aksesori", "extra", ["Gitar", "Rantai", "Gelang", "Peniti", "Choker", "Syal", "Pin Petir", "Stiker"]],
   ["Warna Api", "theme", Object.keys(TH)],
   ["Reaksi", "emo", ["Happy", "Excited", "Waiting", "Worried", "Dancing", "Crying", "Celebrating", "Sleepy", "Love", "Angry", "Surprised", "Wink"]],
-  ["Misi", "missions", []]
-];
-
-export const DUO_MISSIONS = [
-  { title: "Both Online", desc: "Keduanya memenuhi target 5 GAP & 2 pesan valid harian", xp: "+10 XP" },
-  { title: "Reply Chain", desc: "Saling membalas pesan di grup markas", xp: "+5 XP" },
-  { title: "Group Regulars", desc: "Qualified selama 3 hari berturut-turut", xp: "+20 XP" },
-  { title: "Event Partners", desc: "Mengikuti event grup yang sama", xp: "+15 XP" },
-  { title: "Seven Days Strong", desc: "Mencapai streak 7 hari bersama", xp: "+50 XP" },
-  { title: "Double Trouble", desc: "Menyelesaikan 3 misi bersama", xp: "+30 XP" }
+  ["Relasi", "missions", []]
 ];
 
 export const LV = [

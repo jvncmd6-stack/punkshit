@@ -324,7 +324,7 @@ export function createPhotobooth(canvas, redraw) {
     );
 
     text(
-      `${duo.days} DAYS TOGETHER`,
+      "SPARK",
       cx,H-95,32,t.accent,
       t.font,700,"center"
     );

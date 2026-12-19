@@ -1,6 +1,6 @@
-import "./recap.js?v=1";
-import { store } from "./state.js?v=65";
-import { getStudioAlbumSnapshot } from "./studio.js?v=3";
+import "./recap.js?v=3301";
+import { store } from "./state.js?v=3301";
+import { getStudioAlbumSnapshot } from "./studio.js?v=3301";
 
 const $ = id => document.getElementById(id);
 
@@ -200,7 +200,7 @@ async function loadAlbum(force=false) {
       ));
 
       card.appendChild(element(
-        "small",`${item.streak} hari · ${
+        "small",`${
           new Intl.DateTimeFormat("id-ID",{
             dateStyle:"medium",
             timeZone:"Asia/Jakarta"

@@ -6,14 +6,6 @@
   var searchQuery = '';
   var moodFilter = 'ALL';
 
-  function getTierTitle(w) {
-    var cred = Number(w.cred) || 0;
-    var best = Math.max(Number(w.best) || 0, Number(w.streak) || 0);
-    if (cred >= 300 && best >= 14) return '👑 Sepuh / Fosil';
-    if (cred >= 100 && best >= 7) return '🔥 Pentolan Gang';
-    if (cred >= 25 && best >= 3) return '☕ Anak Nongkrong';
-    return '🌱 Warga Baru';
-  }
 
   // 1. Halaman Utama Warga ("Siapa yang Masih Hidup?")
 
@@ -194,17 +186,6 @@ C.esc(p.id) + '"' +
         '<div class="grp"><div class="rw"><small>Belum ada polling komunitas.</small></div></div>');
   }
 
-  // 5. Halaman Radio Gang (Request Lagu & Dedikasi)
-
-  function renderRadio() {
-    return '<div class="grp" style="padding:20px">' +
-      '<small>LISTENING CLUB</small>' +
-      '<h2>Radio Punkshit</h2>' +
-      '<p class="sub">Dengerin musik langsung dari YouTube.</p>' +
-      '<a class="btn" style="display:block;text-align:center" href="./radio.html?v=258">Buka Music Player</a>' +
-      '</div>';
-  }
-
   C.Views.warga = renderWarga;
   C.Views.wanted = renderWanted;
   C.Views.kotak = function () {
@@ -214,7 +195,6 @@ C.esc(p.id) + '"' +
       '<details class="mail-public"><summary>Menfess publik · ditinjau pengurus</summary>' + renderKotak() + '</details>';
   };
   C.Views.sidang = renderSidang;
-  C.Views.radio = renderRadio;
 
   if (window.__punkWargaBound) return;
   window.__punkWargaBound = true;
@@ -247,10 +227,12 @@ C.esc(p.id) + '"' +
       t.disabled = true;
       try {
         var spRes = await API.post('/api/spark/action', { type: 'SPARK_INVITE_SEND', targetUsername: targetUsn });
-        C.notify('Mas Raka', 'Spark Buddies 🔥', spRes.message || ('Ajakan Spark udah meluncur ke @' + targetUsn + '!'));
+        if(spRes.ok===false)throw new Error(spRes.message||'Undangan belum terkirim.');
+        t.textContent='Terkirim';
+        C.notify('PUNKSHIT', 'Spark', spRes.message || ('Ajakan Spark udah meluncur ke @' + targetUsn + '!'));
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Info Spark', err.message);
+        C.notify('PUNKSHIT', 'Info Spark', err.message);
       }
     } else if (act === 'wg-sapa') {
       var targetId = t.getAttribute('data-uid');
@@ -258,9 +240,9 @@ C.esc(p.id) + '"' +
       t.disabled = true;
       try {
         await API.post('/api/social/greet', { targetUserId: targetId });
-        C.notify('Mas Raka', '→ Grup Punkshit', S.user.name + ' nyapa ' + targetName + ' di markas! 👋');
+        C.notify('PUNKSHIT', '→ Grup Punkshit', S.user.name + ' nyapa ' + targetName + ' di markas! 👋');
       } catch (err) {
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       } finally {
         t.disabled = false;
       }
@@ -284,7 +266,7 @@ C.esc(p.id) + '"' +
       var slots = Number(document.getElementById('wt-slots').value) || 3;
       var note = (document.getElementById('wt-note').value || '').trim();
       if (note.length < 3) {
-        C.notify('Mas Raka', 'Cek Catatan', 'Tulis catatan singkatnya dulu ya cuy.');
+        C.notify('PUNKSHIT', 'Cek Catatan', 'Tulis catatan singkatnya dulu ya cuy.');
         return;
       }
       t.disabled = true;
@@ -293,10 +275,10 @@ C.esc(p.id) + '"' +
         if (res.wanted) S.wanted = res.wanted;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', '→ Grup Punkshit', 'Wanted Board baru udah ditempel di grup!');
+        C.notify('PUNKSHIT', '→ Grup Punkshit', 'Wanted Board baru udah ditempel di grup!');
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
+        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       }
     } else if (act === 'wg-wanted-join') {
       var wid = t.getAttribute('data-id');
@@ -305,10 +287,10 @@ C.esc(p.id) + '"' +
         var res = await API.post('/api/wanted/join', { wantedId: wid });
         if (res.wanted) S.wanted = res.wanted;
         C.refresh();
-        C.notify('Mas Raka', 'Gabung Berhasil 🙌', 'Sip, lo resmi masuk list komplotan!');
+        C.notify('PUNKSHIT', 'Gabung Berhasil 🙌', 'Sip, lo resmi masuk list komplotan!');
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'wg-wanted-del') {
       if(!confirm('Hapus Wanted Board ini?')) return;
@@ -318,10 +300,10 @@ C.esc(p.id) + '"' +
         var dRes = await API.post('/api/wanted/delete', { wantedId: delWid });
         if (dRes.wanted) S.wanted = dRes.wanted;
         C.refresh();
-        C.notify('Mas Raka', 'Dihapus', 'Wanted Board berhasil dihapus.');
+        C.notify('PUNKSHIT', 'Dihapus', 'Wanted Board berhasil dihapus.');
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'wg-wanted-clear') {
       if(!confirm('Hapus seluruh Wanted Board?')) return;
@@ -330,25 +312,25 @@ C.esc(p.id) + '"' +
         var cRes = await API.post('/api/wanted/clear', {});
         S.wanted = cRes.wanted || [];
         C.refresh();
-        C.notify('Mas Raka', 'Wanted Bersih', cRes.message || 'Semua Wanted Board sudah dibersihkan.');
+        C.notify('PUNKSHIT', 'Wanted Bersih', cRes.message || 'Semua Wanted Board sudah dibersihkan.');
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'wg-menfess-send') {
       var mCat = document.getElementById('mf-cat').value;
       var mTxt = (document.getElementById('mf-txt').value || '').trim();
       if (mTxt.length < 5) {
-        C.notify('Mas Raka', 'Cek Pesan', 'Pesannya kependekan cuy, tambahin dikit lagi ya!');
+        C.notify('PUNKSHIT', 'Cek Pesan', 'Pesannya kependekan cuy, tambahin dikit lagi ya!');
         return;
       }
       t.disabled = true;
       try {
         await API.post('/api/menfess', { category: mCat, text: mTxt });
         document.getElementById('mf-txt').value = '';
-        C.notify('Mas Raka', 'Menfess Masuk 📮', 'Sip, pesan anonim lo udah masuk antrean pengurus sebelum tayang!');
+        C.notify('PUNKSHIT', 'Menfess Masuk 📮', 'Sip, pesan anonim lo udah masuk antrean pengurus sebelum tayang!');
       } catch (err) {
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
+        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       } finally {
         t.disabled = false;
       }
@@ -360,29 +342,10 @@ C.esc(p.id) + '"' +
         var res = await API.post('/api/polls/vote', { pollId: pid, optionIndex: idx });
         if (res.polls) S.polls = res.polls;
         C.refresh();
-        C.notify('Mas Raka', 'Suara Tercatat 🗳️', 'Makasih udah ikut voting bareng warga tongkrongan!');
+        C.notify('PUNKSHIT', 'Suara Tercatat 🗳️', 'Makasih udah ikut voting bareng warga tongkrongan!');
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Info', err.message);
-      }
-    } else if (act === 'wg-radio-send') {
-      var song = (document.getElementById('rd-song').value || '').trim();
-      var link = (document.getElementById('rd-link').value || '').trim();
-      var msg = (document.getElementById('rd-msg').value || '').trim();
-      if (song.length < 3) {
-        C.notify('Mas Raka', 'Cek Judul', 'Isi dulu judul lagu & penyanyinya ya cuy!');
-        return;
-      }
-      t.disabled = true;
-      try {
-        await API.post('/api/radio', { song: song, link: link, message: msg });
-        document.getElementById('rd-song').value = '';
-        document.getElementById('rd-msg').value = '';
-        C.notify('Mas Raka', '→ Grup Punkshit 🎧', 'Request lagu "' + song + '" udah meluncur ke grup!');
-      } catch (err) {
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
-      } finally {
-        t.disabled = false;
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     }
   });

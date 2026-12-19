@@ -150,7 +150,8 @@ window.PunkCore = (function () {
   }
 
   function openApp(id, el) {
-    if (['absen','radio','fame','misi'].includes(id)) return notify('PUNKSHIT','Markas','Fitur ini sudah diarsipkan.');
+    if (['absen','radio','fame','misi','klasemen'].includes(id)) return notify('PUNKSHIT','Markas','Fitur ini sudah diarsipkan.');
+    if(id==="help"||id==="pasal")id="rules";
     if (id === 'grup' || id === 'group') return openExternalLink(CFG.GROUP_URL, 'Grup Markas');
     if (id === 'channel' || id === 'ch') return openExternalLink(CFG.CHANNEL_URL, 'Channel Markas');
 

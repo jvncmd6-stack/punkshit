@@ -61,10 +61,10 @@
       var slot = document.getElementById('wg-bday-banner');
       if (slot) slot.innerHTML = renderBirthdayBannerHtml();
       C.refresh();
-      C.notify('Mas Raka', 'Kado Ulang Tahun!', res.message);
+      C.notify('PUNKSHIT', 'Kado Ulang Tahun!', res.message);
     } catch (err) {
       t.disabled = false;
-      C.notify('Mas Raka', 'Info', err.message);
+      C.notify('PUNKSHIT', 'Info', err.message);
     }
   });
 })();

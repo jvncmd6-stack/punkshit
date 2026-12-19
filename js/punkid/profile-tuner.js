@@ -202,7 +202,7 @@
 
       C.shut();
       C.refresh();
-      C.notify('Mas Raka', 'Posisi Border Tersimpan 🎯', 'Ukuran & posisi ' + bItem.name + ' udah sinkron ke seluruh profil warga!');
+      C.notify('PUNKSHIT', 'Posisi Border Tersimpan 🎯', 'Ukuran & posisi ' + bItem.name + ' udah sinkron ke seluruh profil warga!');
     };
   }
 
@@ -429,7 +429,7 @@
 
       C.shut();
       C.refresh();
-      C.notify('Mas Raka', 'Layout Gift Tersimpan 🎁', 'Ukuran, kemiringan & posisi gift udah sinkron ke seluruh profil warga!');
+      C.notify('PUNKSHIT', 'Layout Gift Tersimpan 🎁', 'Ukuran, kemiringan & posisi gift udah sinkron ke seluruh profil warga!');
     };
   }
 

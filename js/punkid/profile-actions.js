@@ -61,7 +61,7 @@
       var file = inp.files && inp.files[0];
       if (!file) return;
       if (file.size > 5 * 1024 * 1024) {
-        C.notify('Mas Raka', 'Ukuran File', 'Maksimal ukuran banner 5MB ya cuy.');
+        C.notify('PUNKSHIT', 'Ukuran File', 'Maksimal ukuran banner 5MB ya cuy.');
         return;
       }
       pendingBannerFile = file;
@@ -117,23 +117,27 @@
           syncTitleStateToUser(res);
           C.sheet(renderTitlesSheetHTML());
           C.refresh();
-          C.notify('Mas Raka', 'Label profil', res.message || 'Label lu udah diperbarui.');
+          C.notify('PUNKSHIT', 'Label profil', res.message || 'Label lu udah diperbarui.');
         } else {
           t.disabled = false;
-          C.notify('Mas Raka', 'Belum Bisa Cuy', (res && res.message) || 'Gagal memproses gelar.');
+          C.notify('PUNKSHIT', 'Belum Bisa Cuy', (res && res.message) || 'Gagal memproses gelar.');
         }
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
+    } else if (act === 'pid-customize') {
+      const panel=document.querySelector('#bd details.lp-collection');
+      if(panel){panel.open=true;panel.querySelector('summary')?.focus();panel.scrollIntoView({block:'start'})}
     } else if (act === 'pid-copy-id') {
       var u = S.user || {};
-      var txt = '' + (u.name || 'Warga') + ' · ' + (u.memberNo || 'PSK-0001') + (u.username ? ' (@' + u.username + ')' : '');
+      if(!u.memberNo)return C.notify('PUNKSHIT','PunkID','ID belum tersedia.');
+      var txt=String(u.memberNo);
       try {
         await navigator.clipboard.writeText(txt);
-        C.notify('Mas Raka', 'Punk ID', 'ID lu udah disalin.');
+        C.notify('PUNKSHIT', 'Punk ID', 'ID lu udah disalin.');
       } catch (err) {
-        C.notify('Mas Raka', 'Punk ID', 'Belum bisa salin ID. Coba lagi.');
+        C.notify('PUNKSHIT', 'Punk ID', 'Belum bisa salin ID. Coba lagi.');
       }
     } else if (act === 'pid-edit') {
       openEditProfileSheet();
@@ -159,7 +163,7 @@
       var ringStyle = activeRing ? Number(activeRing.getAttribute('data-idx')) : 0;
 
       if (name.length < 2) {
-        C.notify('Mas Raka', 'Cek Nama', 'Nama panggilan minimal 2 huruf ya cuy.');
+        C.notify('PUNKSHIT', 'Cek Nama', 'Nama panggilan minimal 2 huruf ya cuy.');
         return;
       }
 
@@ -180,11 +184,11 @@
         previewUrl = '';
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Profil', 'Udah gua simpan profil baru lu.');
+        C.notify('PUNKSHIT', 'Profil', 'Udah gua simpan profil baru lu.');
       } catch (err) {
         t.disabled = false;
         t.textContent = 'Simpan perubahan';
-        C.notify('Mas Raka', 'Belum Berhasil', err.message);
+        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       }
     } else if (act === 'pid-sync-tele') {
       t.disabled = true;
@@ -192,9 +196,9 @@
         var res = await API.post('/api/profile/sync-telegram', {});
         if (res.user) S.user = res.user;
         C.refresh();
-        C.notify('Mas Raka', 'Sinkron Telegram', 'Info Telegram lu udah diperbarui.');
+        C.notify('PUNKSHIT', 'Sinkron Telegram', 'Info Telegram lu udah diperbarui.');
       } catch (err) {
-        C.notify('Mas Raka', 'Gagal Sinkron', err.message);
+        C.notify('PUNKSHIT', 'Gagal Sinkron', err.message);
       } finally {
         t.disabled = false;
       }
@@ -208,9 +212,9 @@
         if (res.onlineUsers) S.onlineUsers = res.onlineUsers;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Status aktivitas', 'Status lu sekarang: ' + val);
+        C.notify('PUNKSHIT', 'Status aktivitas', 'Status lu sekarang: ' + val);
       } catch (err) {
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'pid-equip-skin') {
       var rawSkinId = t.getAttribute('data-id') || '';
@@ -219,9 +223,9 @@
         var res = await API.post('/api/profile/equip', { type: 'skin', itemId: nextSkin });
         if (res.user) S.user = res.user;
         C.refresh();
-        C.notify('Mas Raka', 'Card Skin', nextSkin ? 'Card Skin berhasil dipasang ke kartu PunkID!' : 'Card Skin dilepas (kembali default).');
+        C.notify('PUNKSHIT', 'Card Skin', nextSkin ? 'Card Skin berhasil dipasang ke kartu PunkID!' : 'Card Skin dilepas (kembali default).');
       } catch (err) {
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'pid-equip-border') {
       var rawBorderId = t.getAttribute('data-id') || '';
@@ -230,9 +234,9 @@
         var res = await API.post('/api/profile/equip', { type: 'border', itemId: nextBorder });
         if (res.user) S.user = res.user;
         C.refresh();
-        C.notify('Mas Raka', 'Avatar Border', nextBorder ? 'Border terpasang! Tap "🎯 Atur Posisi" kalau mau geser/zoom.' : 'Border dilepas.');
+        C.notify('PUNKSHIT', 'Avatar Border', nextBorder ? 'Border terpasang! Tap "🎯 Atur Posisi" kalau mau geser/zoom.' : 'Border dilepas.');
       } catch (err) {
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'pid-pin-gift') {
       var rawGiftId = t.getAttribute('data-id') || '';
@@ -246,9 +250,9 @@
         var msg = !rawGiftId
           ? 'Pin gift di-reset.'
           : (wasPinned ? 'Gift dilepas dari pin utama.' : 'Gift dipasang! Tap "🎯 Atur Gift" buat atur besar kecil & posisinya (' + afterList.length + '/6).');
-        C.notify('Mas Raka', 'Orbit Gift Profil', msg);
+        C.notify('PUNKSHIT', 'Orbit Gift Profil', msg);
       } catch (err) {
-        C.notify('Mas Raka', 'Info', err.message);
+        C.notify('PUNKSHIT', 'Info', err.message);
       }
     }
   });

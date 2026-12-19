@@ -2,12 +2,13 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07070b">
-<title>PUNKSHIT Spark Buddies</title>
+<title>PUNKSHIT Spark</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="css/spark.css?v=65">
 
 <style>
 .sd-open {
+  pointer-events:auto;
   display:block;
   width:100%;
   margin:8px 0 0;
@@ -131,38 +132,43 @@
 
 <link rel="stylesheet" href="css/spark-studio.css?v=2">
 <link rel="stylesheet" href="css/spark-journal.css?v=2">
-</head><body>
+<style>
+#pairGate[hidden],#pairGate [hidden]{display:none!important}
+#pairGate{background:radial-gradient(ellipse at 90% 0%,#2a4160,transparent 55%),#0a1425;padding:18px 16px 36px;color:#eff6ff;font:14px/1.45 system-ui}
+#pairGate>*{flex-shrink:0}
+.vhero,.vrel{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vhero{margin-bottom:18px}.vhero small{color:#ffda96;font:700 10px system-ui;letter-spacing:2px}.vhero h2{font:750 28px system-ui;margin:1px 0}
+#myUsnBadge,.vrel small{color:#b8cae4;font:13px system-ui}
+#findSpark,#partnerInput{background:#101f35;border:1px solid #364a65;border-radius:15px;color:white;min-height:46px;padding:12px;width:100%;min-width:0;font:14px system-ui;user-select:text;-webkit-user-select:text}
+.vrel{color:#fff;background:linear-gradient(125deg,#233955,#18283e);padding:15px;border-radius:16px;text-align:left;width:100%;font:15px system-ui;overflow-wrap:anywhere}
+.vrel small{display:block;margin-top:4px}.vrel button,#partnerConnectBtn,.vrel i{color:#ffda96;font:650 13px system-ui;flex:none}
+#partnerConnectBtn{color:#17253c;background:#ffda96;padding:10px 12px}
+#inviteFormWrap{margin-top:12px}.pg-input-row{display:flex;gap:8px}
+#slotsGrid p{color:#bbcde4;font-size:13px}
+</style></head><body>
 
 <div class="boot-loader" id="bootLoader">
   <div class="boot-flame">🔥</div>
-  <div class="boot-txt">Spark Buddies</div>
+  <div class="boot-txt">Spark</div>
   <div class="boot-sub">Menyiapkan Spark...</div>
 </div>
 
-<!-- LAYAR PERTAMA: LOBBY 7 SLOT & AJAK TEMAN -->
+
 <section class="pair-gate" id="pairGate">
-  <div class="pg-hero">
-    <div class="pg-fire">🔥</div>
-    <h2>Spark Buddies (4/7 Slot)</h2>
-    <p>Rawat api bareng partner lu.</p>
-    <div class="pg-my-usn" id="myUsnBadge">🆔 Mendeteksi @username...</div>
-  </div>
-
-  <!-- 7 Slot Spark Cards (4 Gratis + 3 VIP) -->
-  <div class="slots-grid" id="slotsGrid"></div>
-
+  <header class="vhero"><div><small>PUNKSHIT.OS</small><h2>Spark</h2>
+    <div id="myUsnBadge"></div></div>
+    <svg aria-hidden="true" viewBox="0 0 80 90" width="68"><defs><linearGradient id="fire33" x2=".2" y2="1"><stop stop-color="#ffd986"/><stop offset="1" stop-color="#dd3553"/></linearGradient></defs><path fill="url(#fire33)" d="M40 84Q-4 77 18 29Q20 45 30 42Q44 34 37 3Q72 27 59 51L72 35Q84 77 40 84Z"/><path fill="#fff1bd" d="M40 84Q20 75 40 48Q45 64 53 58Q62 76 40 84Z"/></svg></header>
+  <input type="search" id="findSpark" placeholder="Cari relasi atau undangan" aria-label="Cari relasi atau undangan">
+  <div id="slotsGrid" class="slots-grid"></div>
   <!-- Undangan Masuk -->
   <div id="incomingListWrap"></div>
 
   <!-- Form Ajak Teman Baru -->
   <div id="inviteFormWrap">
-    <div class="pg-label">Ajak partner</div>
+    <div class="pg-label">Undang warga</div>
     <div class="pg-input-row">
       <input type="text" class="pg-input" id="partnerInput" placeholder="@username" maxlength="33" autocapitalize="none" autocorrect="off">
       <button class="pg-btn" id="partnerConnectBtn">Kirim ajakan</button>
-    </div>
-    <div class="pg-rules">
-      <div>⚡ <b>Target Harian:</b> Capai <b>5 GAP & 2 pesan valid</b> di grup markas untuk menyalakan semua slot aktifmu sekaligus.</div>
     </div>
     <div class="pg-label" id="wargaListLabel">Warga Markas</div>
     <div class="pg-list" id="wargaList"></div>
@@ -174,7 +180,7 @@
   <div class="sd-header">
     <div>
       <small>SPARK BUDDIES</small>
-      <h2>Spark Daily</h2>
+      <h2>Ide bersama</h2>
     </div>
     <button type="button" id="sparkDailyClose" aria-label="Tutup">×</button>
   </div>
@@ -191,20 +197,14 @@
   <section class="sd-panel">
     <small>DUO CHALLENGE</small>
     <p id="sdChallenge"></p>
-    <button type="button" id="sdCopyChallenge">Salin challenge</button>
+    <button type="button" id="sdCopyChallenge">Salin tantangan</button>
   </section>
 
-  <section class="sd-panel">
-    <h3>Milestones</h3>
-    <p id="sdProgress" class="sd-muted"></p>
-    <progress id="sdBar" value="0" max="3"></progress>
-    <div id="sdMilestones"></div>
-  </section>
 
   <section class="sd-panel">
-    <h3>Spark Caption</h3>
+    <h3>Keterangan Spark</h3>
     <textarea id="sdCaption" rows="3" readonly aria-label="Caption Spark"></textarea>
-    <button type="button" id="sdCopyCaption">Salin caption</button>
+    <button type="button" id="sdCopyCaption">Salin keterangan</button>
   </section>
 
   <p class="sd-muted">
@@ -231,8 +231,8 @@
 <button class="exit-clear" id="exitClear">👁️ Tampilkan UI</button>
 <header class="top">
   <div class="top-left">
-    <button class="hub-back" id="hubBackBtn">‹ 7 Slot</button>
-    <div><h1 id="stageTitle">Spark Buddies</h1><p id="stageSub">Slot 1/7 • One Group</p></div>
+    <button class="hub-back" id="hubBackBtn">‹ Relasi</button>
+    <div><h1 id="stageTitle">Spark</h1><p id="stageSub">Relasi</p></div>
   </div>
   <div class="top-act">
     <span class="rare" id="rare">Common</span>
@@ -242,15 +242,10 @@
 <section class="stage" id="stage">
 <div class="streak">
   <div class="num" id="num">0</div>
-  <div class="lab">Hari bersama</div>
-  <span class="badge" id="sb">🔒 Belum Nyala</span>
+  <div class="lab" id="relDate">Spark</div>
+  <span class="badge" id="sb">Terhubung</span>
   <div class="pair"><span id="p1Name">@gue</span><i>×</i><span id="p2Name">@partner</span></div>
-  <div class="gap-box">
-    <div class="gap-row"><span id="g1Lbl">@gue</span><b id="g1Val">0/5 GAP · 0/2</b></div>
-    <div class="gap-row"><span id="g2Lbl">@partner</span><b id="g2Val">0/5 GAP · 0/2</b></div>
-  </div>
-  <button class="ci" id="ci">Setor Aktivitas Gue</button>
-  <button type="button" class="sd-open" id="sparkDailyOpen">Spark Daily</button>
+  <button type="button" class="sd-open" id="sparkDailyOpen">Ide bersama</button>
 </div>
 <div class="tilt" id="tilt"><svg id="svg" viewBox="0 0 300 372"></svg></div>
 </section>
@@ -270,7 +265,7 @@
   import {
     SPARK_DAILY,
     SPARK_MILESTONES
-  } from "./js/spark/config.js?v=65";
+  } from "./js/spark/config.js?v=3301";
 
   const $ = id => document.getElementById(id);
   const dialog = $("sparkDailyDialog");
@@ -322,46 +317,11 @@
     $("sdQuestion").textContent = activity[1];
     $("sdChallenge").textContent = activity[2];
 
-    const next = SPARK_MILESTONES.find(
-      item => item.days > days
-    );
-
-    $("sdBar").max = next ? next.days : 100;
-    $("sdBar").value = Math.min(
-      days, $("sdBar").max
-    );
-
-    $("sdProgress").textContent = next
-      ? (next.days - days) + " hari lagi menuju " + next.name
-      : "Semua milestone tercapai.";
-
-    const list = $("sdMilestones");
-    list.replaceChildren();
-
-    SPARK_MILESTONES.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "sd-ms-row";
-
-      if (days >= item.days) {
-        row.classList.add("reached");
-      }
-
-      const label = document.createElement("span");
-      const status = document.createElement("span");
-
-      label.textContent = item.name;
-      status.textContent = days >= item.days
-        ? item.days + " hari · tercapai"
-        : item.days + " hari";
-
-      row.append(label, status);
-      list.appendChild(row);
-    });
 
     $("sdCaption").value =
-      pet + " — " + days + " hari bareng " +
+      pet + " bersama " +
       partner + ". Masih satu frekuensi.\n" +
-      "PUNKSHIT.OS / Spark Buddies";
+      "PUNKSHIT.OS / Spark";
 
     $("sdFeedback").textContent = "";
   }
@@ -415,7 +375,7 @@
 </script>
 
 <script type="module">
-  import("./js/spark/main.js?v=65").catch(() => {
+  import("./js/spark/main.js?v=3301").catch(() => {
     const loader = document.getElementById("bootLoader");
     if (!loader) return;
 
@@ -489,7 +449,7 @@
   <p id="studioStatus" role="status"></p>
 </dialog>
 
-<script type="module" src="./js/spark/studio.js?v=3"></script>
-<script type="module" src="./js/spark/journal.js?v=2"></script>
-<script type="module" src="./js/spark/album.js?v=2"></script>
+<script type="module" src="./js/spark/studio.js?v=3301"></script>
+<script type="module" src="./js/spark/journal.js?v=3301"></script>
+<script type="module" src="./js/spark/album.js?v=3301"></script>
 </body></html>

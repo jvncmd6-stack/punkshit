@@ -99,9 +99,6 @@
               </div>
             </div>
 
-            <small style="opacity:.8">
-              ${u.absenToday?'Sudah absen':'Belum absen'}
-            </small>
           </div>`).join('')||
           '<p>Tidak ada member online.</p>';
     }
@@ -178,17 +175,16 @@
 
           <div>
             <small style="color:#a0d6ba">LIVE PRESENCE</small>
-            <h2 style="margin:5px 0">Who's Online?</h2>
+            <h2 style="margin:5px 0">Warga aktif</h2>
           </div>
 
           <button data-lp-close
             style="padding:10px;border:0;
-            border-radius:10px">Close</button>
+            border-radius:10px">Tutup</button>
         </div>
 
         <p style="font-size:12px;opacity:.7">
-          Member yang sedang membuka Punkshit OS.
-          Status absensi ditampilkan secara terpisah.
+          Warga yang sedang membuka PUNKSHIT.OS.
         </p>
 
         <div data-lp-body></div>

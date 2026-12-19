@@ -90,7 +90,7 @@
     var inv = S.inv || [];
     if (!inv.length) {
       return C.sheet(
-        '<h2>🎁 Kirim Gift</h2>' +
+        '<h2>🎁 Kirim hadiah</h2>' +
         '<p class="sub">Gudang barang kamu masih kosong. Beli item dulu di Lapak Rongsok!</p>' +
         '<button class="btn b2" data-act="shut">TUTUP</button>'
       );
@@ -103,7 +103,7 @@
     }).join('');
 
     C.sheet(
-      '<h2>🎁 Kirim Gift ke ' + C.esc(targetName) + '</h2>' +
+      '<h2>🎁 Kirim hadiah ke ' + C.esc(targetName) + '</h2>' +
       '<p class="sub">Pilih item dari gudang kamu untuk dihadiahkan (dapat +2 Street Cred!).</p>' +
       '<label>PILIH ITEM DARI GUDANG</label>' +
       '<select id="gf-inv-id">' + optionsHtml + '</select>' +
@@ -168,13 +168,13 @@
         '</div>' +
         renderPublicCard(u, res.itemCount) +
         '<div class="lp-social-actions">' +
-        '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Creator Portfolio</button>' +
-        '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Connections</button>' +
+        '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +
+        '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Relasi</button>' +
         '</div>' +
         '<div class="lp-social-actions">' +
           '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">👋 Sapa</button>' +
           '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">💸 Transfer PSC</button>' +
-          '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">🎁 Kirim Gift</button>' +
+          '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">🎁 Kirim hadiah</button>' +
         '</div>'
       );
     } catch (err) {
@@ -198,16 +198,18 @@
       var uid = t.getAttribute('data-uid');
       var amt = Number(document.getElementById('tf-amt').value) || 0;
       var note = (document.getElementById('tf-note').value || '').trim();
+      if(!Number.isSafeInteger(amt)||amt<=0)return C.notify('PUNKSHIT','Transfer','Masukkan jumlah PSC yang valid.');
+      if(!confirm('Transfer '+amt+' PSC ke ID '+uid+'?'))return;
       t.disabled = true;
       try {
         var res = await API.post('/api/social/transfer-psc', { targetUserId: uid, amount: amt, note: note });
         if (res.user) S.user = res.user;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Transfer Berhasil', res.message);
+        C.notify('PUNKSHIT', 'Transfer Berhasil', res.message);
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Gagal Transfer', err.message);
+        C.notify('PUNKSHIT', 'Gagal Transfer', err.message);
       }
     } else if (act === 'wg-gift-open') {
       openSendGiftSheet(t.getAttribute('data-uid'), t.getAttribute('data-name'));
@@ -217,6 +219,9 @@
       var gNote = (document.getElementById('gf-note').value || '').trim();
       var anonEl = document.getElementById('gf-anon');
       var isAnon = !!(anonEl && anonEl.checked);
+      const item=document.getElementById('gf-inv-id').selectedOptions[0];
+      if(!item||!invId)return C.notify('PUNKSHIT','Hadiah','Pilih hadiah terlebih dahulu.');
+      if(!confirm('Kirim '+item.textContent.trim()+' dari koleksimu ke ID '+gUid+'?'))return;
       t.disabled = true;
       try {
         var gRes = await API.post('/api/social/send-gift', {
@@ -229,10 +234,10 @@
         if (gRes.inv) S.inv = gRes.inv;
         C.shut();
         C.refresh();
-        C.notify('Mas Raka', 'Gift Terkirim!', gRes.message);
+        C.notify('PUNKSHIT', 'Hadiah terkirim', gRes.message);
       } catch (err) {
         t.disabled = false;
-        C.notify('Mas Raka', 'Gagal Kirim', err.message);
+        C.notify('PUNKSHIT', 'Gagal Kirim', err.message);
       }
     }
   });

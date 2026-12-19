@@ -1,4 +1,4 @@
-import { E } from "./config.js?v=65";
+import { E } from "./config.js?v=3301";
 import { bodyD, coreD, CR, CRt, setCR, setSPD } from "./avatar.js?v=65";
 
 const $ = id => document.getElementById(id);
@@ -360,7 +360,7 @@ export function initInteractions(toastFn) {
       x.fillStyle = grad; x.fillRect(0, 0, W, Hh);
 
       t("Spark Buddies", 60, 110, 56, 700, "#fff");
-      t($("stageSub").textContent || "7 Slots • One Group", 60, 155, 28, 400, "#9a9aa4");
+      t($("stageSub").textContent || "Relasi Spark", 60, 155, 28, 400, "#9a9aa4");
 
       const rt = $("rare").textContent;
       x.font = `600 30px ${F}`;
@@ -368,8 +368,8 @@ export function initInteractions(toastFn) {
       x.fillStyle = ac; rr(W - 60 - rw, 70, rw, 52);
       t(rt, W - 60 - rw / 2, 107, 30, 600, "#111", "center");
 
-      t($("num").textContent, 60, 300, 150, 800, ac);
-      t("Hari nyala 🔥", 60, 352, 34, 600, "#fff");
+      t($("num").hidden?"✦":$("num").textContent, 60, 300, 150, 800, ac);
+      t($("num").hidden?"Spark":"Hari bersama", 60, 352, 34, 600, "#fff");
       t($("sb").textContent, 60, 396, 28, 600, "#9a9aa4");
       t(`${$("p1Name").textContent}  ×  ${$("p2Name").textContent}`, 60, 444, 28, 700, "#fff");
 

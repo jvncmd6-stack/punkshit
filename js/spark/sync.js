@@ -1,8 +1,8 @@
 /* Batch 16-17 */
 
-import { FREE_SLOTS, MAX_SLOTS, TABS } from "./config.js?v=65";
-import { $, normUsn, store, toast, save } from "./state.js?v=65";
-import { renderHub } from "./hub.js?v=65";
+import { TABS } from "./config.js?v=3301";
+import { $, normUsn, store, toast, save } from "./state.js?v=3301";
+import { renderHub } from "./hub.js?v=3301";
 
 let hooks = {};
 let inviteBusy = false;
@@ -15,9 +15,6 @@ export function applyServerPayload(u) {
   if (!u) return;
   const detUsn = normUsn(u.username || u.usn);
   if (detUsn) store.MY_USN = detUsn;
-  if (typeof u.maxSlots === "number") {
-    store.UNLOCKED_SLOTS = Math.max(FREE_SLOTS, Math.min(MAX_SLOTS, u.maxSlots));
-  }
   const justSetoredToday = false;
 
   if (Array.isArray(u.sparkBuddies)) {
@@ -35,7 +32,8 @@ export function applyServerPayload(u) {
       }
       return {
         partnerUsername: partnerUsn,
-        streak: Number(x.streak) || 0,
+        legacyDays: Number(x.streak)||0,
+        pairedAt: x.pairedAt || x.paired_at || null,
         xp: Number(x.xp) || 0,
         g1: mergedG1,
         g2: x.g2 || { gap: 0, msg: 0 },
@@ -66,7 +64,8 @@ export function applyServerPayload(u) {
         }
         store.PAIRS = [{
           partnerUsername: pUsn,
-          streak: Number(sb.streak) || 0,
+          legacyDays: Number(sb.streak)||0,
+          pairedAt: sb.pairedAt || sb.paired_at || null,
           xp: Number(sb.xp) || 0,
           g1: mergedG1,
           g2: sb.g2 || { gap: 0, msg: 0 },
@@ -133,13 +132,12 @@ export async function sendActionToServer(actionObj, silent = false) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (!silent) toast("⚠️ Server Error (" + res.status + ")");
+        if (!silent) toast("Server menolak permintaan (" + res.status + "). Periksa status relasi.");
         return null;
       }
       if (!silent) {
         if (!data.ok && data.message) toast("⚠️ " + data.message);
         else if (data.ok && actionObj.type === "SPARK_INVITE_SEND") toast("✅ Ajakan terkirim ke @" + normUsn(actionObj.targetUsername) + "!");
-        else if (data.ok && actionObj.type === "SPARK_UNLOCK_SLOT") toast(data.message || "🔓 Slot Spark baru terbuka!");
       }
       if (data && ("sparkBuddies" in data || "sparkBuddy" in data || "maxSlots" in data)) {
         applyServerPayload(data);
@@ -187,9 +185,6 @@ export async function sendInvite(rawUsn) {
   if (!usn || usn.length < 3) return toast("Masukkan @username valid!");
   if (!/^[a-z0-9_]{3,32}$/.test(usn)) return toast("Format @username hanya huruf, angka, atau _");
   if (store.MY_USN && usn === normUsn(store.MY_USN)) return toast("Nggak bisa konek sama diri sendiri!");
-  if (store.PAIRS.length + store.OUTGOING.length >= store.UNLOCKED_SLOTS) {
-    return toast(`Maksimal ${store.UNLOCKED_SLOTS} partner saat ini! Buka slot VIP dulu.`);
-  }
   if (store.PAIRS.some(p => normUsn(p.partnerUsername) === usn)) return toast(`Sudah terhubung dengan @${usn}!`);
   if (store.OUTGOING.some(o => normUsn(o.targetUsername) === usn)) return toast(`Ajakan ke @${usn} sudah dikirim!`);
 
@@ -215,4 +210,3 @@ export async function sendInvite(rawUsn) {
     inviteBusy = false;
   }
 }
-

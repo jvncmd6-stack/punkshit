@@ -1,5 +1,4 @@
-import { FREE_SLOTS, MAX_SLOTS, SLOT_PRICES } from "./config.js?v=65";
-import { $, hap, normUsn, day, store, toast } from "./state.js?v=65";
+import { $, hap, normUsn, day, store, toast } from "./state.js?v=3301";
 
 const esc = value => String(value ?? "").replace(
   /[&<>"']/g,
@@ -10,86 +9,12 @@ const esc = value => String(value ?? "").replace(
 );
 
 export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
-  const { MY_USN, PAIRS, INCOMING, OUTGOING, UNLOCKED_SLOTS, WARGA_MEMBERS, LOCAL_SETOR_DAY } = store;
-
-  const heroTitle = document.querySelector(".pg-hero h2");
-  if (heroTitle) heroTitle.textContent = `Spark Buddies (${UNLOCKED_SLOTS}/${MAX_SLOTS} Slot)`;
-
-  const badge = $("myUsnBadge");
-  if (badge) {
-    badge.textContent = MY_USN
-      ? `🆔 @${MY_USN} • ${PAIRS.length}/${UNLOCKED_SLOTS} Slot Terisi`
-      : `⚠️ @username belum terdeteksi`;
-  }
-
-  const grid = $("slotsGrid");
-  let cardsHtml = "";
-
-  for (let i = 0; i < MAX_SLOTS; i++) {
-    const slotNum = i + 1;
-    if (i < UNLOCKED_SLOTS) {
-      if (i < PAIRS.length) {
-        const p = PAIRS[i];
-        const q1 = ((p.g1?.gap || 0) >= 5 && (p.g1?.msg || 0) >= 2) || Boolean(p.hasSetorToday || p.litToday);
-        const q2 = (p.g2?.gap || 0) >= 5 && (p.g2?.msg || 0) >= 2;
-        const stTxt = (q1 && q2)
-          ? "Aktif hari ini"
-          : (q1 && !q2
-              ? "Menunggu partner"
-              : (!q1 && q2 ? "Giliran lu" : "Belum aktif"));
-        cardsHtml += `<div class="slot-card active" data-open-slot="${i}">
-          <div class="sc-left">
-            <div class="sc-ico">${(q1 && q2) ? "🔥" : "⏳"}</div>
-            <div class="sc-info">
-              <b>Slot ${slotNum}: @${esc(p.partnerUsername)}</b>
-              <small>${esc(p.streak || 0)} Hari Nyala • ${stTxt}</small>
-            </div>
-          </div>
-          <span class="sc-act">Buka</span>
-        </div>`;
-      } else if (i < PAIRS.length + OUTGOING.length) {
-        const out = OUTGOING[i - PAIRS.length];
-        cardsHtml += `<div class="slot-card pending">
-          <div class="sc-left">
-            <div class="sc-ico">⏳</div>
-            <div class="sc-info">
-              <b>Slot ${slotNum}: @${esc(out.targetUsername)}</b>
-              <small>Menunggu konfirmasi</small>
-            </div>
-          </div>
-          <button class="sc-act danger" data-cancel-to="${esc(out.targetUsername)}">Batal</button>
-        </div>`;
-      } else {
-        cardsHtml += `<div class="slot-card empty" data-focus-input="1">
-          <div class="sc-left">
-            <div class="sc-ico">+</div>
-            <div class="sc-info">
-              <b>Slot ${slotNum}: Kosong ${slotNum <= FREE_SLOTS ? "(Gratis)" : "(VIP)"}</b>
-              <small>Tap untuk ajak teman di bawah</small>
-            </div>
-          </div>
-          <span class="sc-act sec">Ajak</span>
-        </div>`;
-      }
-    } else {
-      const price = SLOT_PRICES[slotNum] || 500;
-      const isNextUnlockable = slotNum === UNLOCKED_SLOTS + 1;
-      cardsHtml += `<div class="slot-card locked" style="opacity:${isNextUnlockable ? "1" : ".65"};border:1px dashed rgba(255,214,51,.35)">
-        <div class="sc-left">
-          <div class="sc-ico">🔒</div>
-          <div class="sc-info">
-            <b>Slot ${slotNum}: Slot tambahan</b>
-            <small>${isNextUnlockable ? `Buka permanen seharga ${price} PSC` : `Buka Slot ${slotNum - 1} terlebih dahulu`}</small>
-          </div>
-        </div>
-        ${isNextUnlockable
-          ? `<button class="sc-act" style="background:#FFD633;color:#0a0f1c;font-weight:800" data-unlock-slot="${slotNum}" data-price="${price}">🔓 ${price} PSC</button>`
-          : `<span class="sc-act sec">Terkunci</span>`}
-      </div>`;
-    }
-  }
-  grid.innerHTML = cardsHtml;
-
+  const {MY_USN,PAIRS,INCOMING,OUTGOING,WARGA_MEMBERS}=store;
+  const grid=$("slotsGrid"),find=$("findSpark");
+  $("myUsnBadge").textContent=(MY_USN?"@"+MY_USN+" · ":"")+PAIRS.length+" relasi";
+  const pairs=PAIRS.map((p,i)=>`<button type="button" class="vrel" data-open-slot="${i}" data-name="${esc(p.partnerUsername)}"><span><b>@${esc(p.partnerUsername)}</b><small>${esc(p.petName||"Buka Spark")}</small></span><i>›</i></button>`).join("");
+  const pending=OUTGOING.map(o=>`<div class="vrel" data-name="${esc(o.targetUsername)}"><span>@${esc(o.targetUsername)}<small>Menunggu jawaban</small></span><button data-cancel-to="${esc(o.targetUsername)}">Batalkan</button></div>`).join("");
+  grid.innerHTML=pairs+pending+'<p id="sparkEmpty"></p>';
   grid.querySelectorAll("[data-open-slot]").forEach(el => {
     el.onclick = () => onOpenSlot(Number(el.dataset.openSlot));
   });
@@ -110,28 +35,13 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
       }
     };
   });
-  grid.querySelectorAll("[data-focus-input]").forEach(el => {
-    el.onclick = () => { $("partnerInput").focus(); hap(); };
-  });
-  grid.querySelectorAll("[data-unlock-slot]").forEach(btn => {
-    btn.onclick = async e => {
-      e.stopPropagation();
-      const sNum = Number(btn.dataset.unlockSlot);
-      const price = Number(btn.dataset.price);
-      if (!confirm(`Buka Slot Spark #${sNum} permanen dengan ${price} PSC?`)) return;
-      btn.disabled = true;
-      btn.textContent = "Membuka...";
-      const res = await onSendAction({ type: "SPARK_UNLOCK_SLOT" });
-      if (!res || !res.ok) btn.disabled = false;
-    };
-  });
 
   const incWrap = $("incomingListWrap");
   incWrap.innerHTML = INCOMING.map(inv => {
     const u = normUsn(inv.fromUsername);
-    return `<div class="pg-box">
+    return `<div class="pg-box" data-name="${esc(u)}">
       <h3>📩 Ajakan Spark dari @${esc(u)}</h3>
-      <p>Terima ajakan untuk menyalakan api bersama di slot kosongmu.</p>
+      <p>Terima jika kamu ingin terhubung.</p>
       <div class="pg-box-act">
         <button class="pg-btn" data-acc-from="${esc(u)}">Terima</button>
         <button class="pg-btn danger" data-dec-from="${esc(u)}">Tolak</button>
@@ -142,9 +52,6 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
   incWrap.querySelectorAll("[data-acc-from]").forEach(btn => {
     btn.onclick = async () => {
       const from = btn.dataset.accFrom;
-      if (store.PAIRS.length >= store.UNLOCKED_SLOTS) {
-        return toast(`Slot penuh! Maksimal ${store.UNLOCKED_SLOTS} partner.`);
-      }
       btn.disabled = true;
       const res = await onSendAction({
         type: "SPARK_INVITE_ACCEPT",
@@ -177,13 +84,23 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
     };
   });
 
-  const totalUsed = store.PAIRS.length + store.OUTGOING.length;
-  $("inviteFormWrap").hidden = totalUsed >= store.UNLOCKED_SLOTS;
 
+  find.oninput=()=>{
+    const q=normUsn(find.value);
+    let n=0;
+    for(const el of $("pairGate").querySelectorAll("[data-name]")){
+      el.hidden=!normUsn(el.dataset.name).includes(q);
+      if(!el.hidden)n++;
+    }
+    $("sparkEmpty").hidden=!!n;
+    $("sparkEmpty").textContent=q?"Tidak ada hasil.":"Belum ada relasi. Undang warga dengan username mereka.";
+  };
+  find.oninput();
   const wrap = $("wargaList"), lbl = $("wargaListLabel");
   const existingSet = new Set([
     normUsn(store.MY_USN),
     ...store.PAIRS.map(p => normUsn(p.partnerUsername)),
+    ...INCOMING.map(i=>normUsn(i.fromUsername)),
     ...store.OUTGOING.map(o => normUsn(o.targetUsername))
   ]);
   const others = WARGA_MEMBERS.filter(m => {
@@ -193,11 +110,11 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
 
   if (!others.length) {
     lbl.textContent = "Cara Ajak Teman";
-    wrap.innerHTML = `<div class="pg-rules">Ketik <b>@username</b> temanmu di kolom atas lalu klik <b>Kirim Ajakan</b>. Slot 1–4 gratis, Slot 5–7 bisa dibuka pakai PSC!</div>`;
+    wrap.innerHTML = `<div class="pg-rules">Ketik <b>@username</b> temanmu di kolom atas lalu klik <b>Kirim Ajakan</b>.</div>`;
     return;
   }
 
-  lbl.textContent = `Pilih @Username Warga Markas (${others.length})`;
+  lbl.textContent = `Saran warga (${Math.min(25,others.length)})`;
   wrap.innerHTML = others.slice(0, 25).map(m => {
     const usn = normUsn(m.username || m.usn);
     const dispName = m.name ? ` (${m.name})` : "";
