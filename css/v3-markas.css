@@ -1,0 +1,139 @@
+/* PUNKSHIT.OS V3 — Markas Theme & Layout Override */
+:root {
+  --v3-bg: #070b14;
+  --v3-bg-2: #0d1526;
+  --v3-surface: rgba(16, 26, 46, 0.72);
+  --v3-surface-hover: rgba(24, 38, 66, 0.85);
+  --v3-border: rgba(186, 214, 255, 0.14);
+  --v3-text: #f1f5ff;
+  --v3-muted: #93a7c8;
+  --v3-accent: #f5c451;
+  --v3-frost: #9bd0ff;
+  --v3-crimson: #e04f5f;
+  --v3-radius-lg: 20px;
+  --v3-radius-md: 16px;
+}
+
+body,
+.home {
+  background: radial-gradient(circle at 20% 0%, #152544 0%, var(--v3-bg) 55%) fixed !important;
+  color: var(--v3-text) !important;
+}
+
+/* Header & Greeting */
+.lh-intro {
+  padding: 6px 4px 12px !important;
+}
+.lh-heading .lh-date {
+  color: var(--v3-frost) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+.lh-heading h2 {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  margin: 2px 0 4px !important;
+}
+.lh-heading p {
+  color: var(--v3-muted) !important;
+  font-size: 13.5px !important;
+}
+
+/* Kartu Utama Markas (menggantikan gaya lama Mas Raka) */
+.lh-raka {
+  background: linear-gradient(135deg, rgba(22, 37, 68, 0.92), rgba(11, 19, 36, 0.92)) !important;
+  border: 1px solid var(--v3-border) !important;
+  border-radius: var(--v3-radius-lg) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  padding: 16px 18px !important;
+}
+.lh-raka .lh-kicker {
+  color: var(--v3-accent) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+}
+.lh-raka h3 {
+  color: var(--v3-text) !important;
+  font-size: 20px !important;
+  margin: 4px 0 !important;
+}
+.lh-raka p {
+  color: var(--v3-muted) !important;
+  font-size: 13px !important;
+}
+.lh-raka button {
+  margin-top: 10px !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(245, 196, 81, 0.14) !important;
+  border: 1px solid rgba(245, 196, 81, 0.38) !important;
+  color: var(--v3-accent) !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+}
+
+/* Widget Dompet PSC & Lagi Online */
+.wd {
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+.wd .w.glass {
+  background: var(--v3-surface) !important;
+  border: 1px solid var(--v3-border) !important;
+  border-radius: var(--v3-radius-md) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  padding: 13px 14px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25) !important;
+}
+.wd .w small {
+  color: var(--v3-frost) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+.wd .w b#wp {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: var(--v3-text) !important;
+}
+.wd .w p {
+  color: var(--v3-muted) !important;
+  font-size: 12px !important;
+}
+
+/* Kartu Update */
+.lh-news {
+  background: var(--v3-surface) !important;
+  border: 1px solid var(--v3-border) !important;
+  border-radius: var(--v3-radius-md) !important;
+}
+
+/* Search Bar & Grid Ikon */
+.srch.glass {
+  background: var(--v3-surface) !important;
+  border: 1px solid var(--v3-border) !important;
+  border-radius: 14px !important;
+  color: var(--v3-muted) !important;
+}
+.grid {
+  gap: 14px 10px !important;
+}
+.grid .ic,
+.grid .app-ic {
+  border-radius: 16px !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Bottom Dock */
+.dock.glass {
+  background: rgba(12, 20, 38, 0.82) !important;
+  border: 1px solid var(--v3-border) !important;
+  border-radius: 24px !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
