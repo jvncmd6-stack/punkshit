@@ -59,11 +59,11 @@
 
     <div class="lh-raka">
       <div class="lh-raka-copy">
-        <small class="lh-kicker">MAS RAKA</small>
-        <h3 data-lh-routine>Di tongkrongan</h3>
-        <p data-lh-dialog>Masuk dulu, cuy.</p>
-        <button type="button" data-lh-open="raka">
-          Mampir sebentar ${arrow}
+        <small class="lh-kicker">MARKAS</small>
+        <h3 data-lh-routine>Ruang utama</h3>
+        <p data-lh-dialog>Cek surat, undangan, atau agenda terdekat.</p>
+        <button type="button" data-lh-open="kotak">
+          Buka Kotak ${arrow}
         </button>
       </div>
       <div class="lh-art">${coffee}</div>
@@ -156,7 +156,7 @@
 
     if(h>=5 && h<10)return 'Kopi pagi';
     if(h>=10 && h<16)return 'Lagi santai';
-    if(h>=16 && h<23)return 'Jam nongkrong';
+    if(h>=16 && h<23)return 'Ruang utama';
     return 'Jam tenang';
   }
 
@@ -184,7 +184,7 @@
     }
 
     if(h>=16 && h<23){
-      return 'Jam nongkrong nih. Cek siapa yang lagi online.';
+      return 'Cek surat, undangan, atau agenda terdekat.';
     }
 
     return 'Udah malem. Jangan lupa istirahat juga.';
@@ -336,7 +336,7 @@
 
     C.sheet(`
       <div class="lh-sheet">
-        <small class="lh-kicker">MAS RAKA</small>
+        <small class="lh-kicker">MARKAS</small>
         <div class="lh-raka-preview">${coffee.replace(
           /lh-cup/g,'lh-cup-preview'
         )}</div>

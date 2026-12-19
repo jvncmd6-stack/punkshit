@@ -87,7 +87,7 @@ export function authTma(req, res, next) {
 
   const tgUser = verifyTelegramInitData(raw);
   if (!tgUser || !tgUser.id) {
-    return res.status(401).json({ error: 'Sesi lu perlu diperbarui. Buka ulang lewat Mas Raka.' });
+    return res.status(401).json({ error: 'Sesi lu perlu diperbarui. Buka ulang lewat bot Telegram.' });
   }
 
   req.tgUser = tgUser;
