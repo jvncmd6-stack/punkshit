@@ -311,14 +311,14 @@
 
     C.sheet(
       themePreview +
-      '<div style="display:grid;place-items:center;padding:12px 0">' + C.renderItemVisual(it, 110, true) + '</div>' +
+      '<div style="display:grid;place-items:center;padding:20px 0;background:radial-gradient(ellipse,#263f60,transparent 72%)">' + C.renderItemVisual(it, 110, true) + '</div>' +
       '<div style="text-align:center">' +
         '<span class="pill">' + C.esc(typeLabel) + ' · ' + C.esc(it.rarity || 'Rare') + '</span>' +
-        (limited ? ' <span class="lim-tag">✦ LIMITED</span>' : '') +
+        (limited ? ' <span class="lim-tag">Terbatas</span>' : '') +
         (owned ? ' <span class="pill" style="background:#38BDF833;color:#7DD3FC">Dimiliki: ' + ownedQty + 'x</span>' : '') +
         '<h2 style="margin-top:6px">' + C.esc(it.name) + '</h2>' +
         '<div style="color:#FFD633;font-size:16px;font-weight:800;margin:4px 0">' + (price > 0 ? price + ' PSC ' : '') + '<small style="color:' + (isOutOfStock ? '#FCA5A5' : 'var(--mut)') + ';font-weight:600">(' + stockInfo + ')</small></div>' +
-        '<p class="sub">' + C.esc(it.desc || 'Item koleksi eksklusif PUNKSHIT.OS') + '</p>' +
+        '<p class="sub">' + C.esc(it.desc || 'Koleksi PUNKSHIT.OS') + '</p>' +
       '</div>' +
       actionBtn +
       '<button class="btn b2" data-act="shut">Tutup</button>'

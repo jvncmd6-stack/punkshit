@@ -24,14 +24,14 @@
     root.innerHTML=`
       <div class="cn-wrap">
         <header class="cn-header">
-          <h2>Connections</h2>
+          <h2>Pertemanan</h2>
           <button data-cn-close aria-label="Tutup">✕</button>
         </header>
 
         <nav class="cn-tabs">
-          <button data-cn-tab="friends">Friends</button>
-          <button data-cn-tab="requests">Requests</button>
-          <button data-cn-tab="discover">Discover</button>
+          <button data-cn-tab="friends">Teman</button>
+          <button data-cn-tab="requests">Permintaan</button>
+          <button data-cn-tab="discover">Temukan</button>
           <button data-cn-tab="privacy">Privasi</button>
         </nav>
 
@@ -158,7 +158,7 @@
               Tambah
             </button>
           </div>`).join('')||
-        '<p class="cn-note">Member tidak ditemukan.</p>';
+        '<p class="cn-note">Warga tidak ditemukan.</p>';
     }
 
     function paint(){
@@ -263,7 +263,7 @@
 
       main.innerHTML=`
         <div class="cn-stats">
-          <div><b>${data.stats.friends}</b><small>Friends</small></div>
+          <div><b>${data.stats.friends}</b><small>Teman</small></div>
           <div><b>${data.stats.closeFriends}</b><small>Close Friends</small></div>
           <div><b>${data.stats.besties}</b><small>Bestie</small></div>
         </div>
@@ -283,7 +283,7 @@
         `:''}
 
         <div class="cn-list-header">
-          <h3>Friends</h3>
+          <h3>Teman</h3>
           <button data-cn-close-filter
             aria-pressed="${closeOnly}">
             ${closeOnly?'Semua teman':'Close Friends'}

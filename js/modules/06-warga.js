@@ -40,10 +40,10 @@
     );
 
     return '<div class="grp" style="padding:16px;margin-bottom:14px">'+
-      '<small style="color:var(--yel);font-weight:700">DAILY ICEBREAKER</small>'+
+      '<small style="color:var(--yel);font-weight:700">OBROLAN HARI INI</small>'+
       '<h3 style="line-height:1.5;margin:10px 0">'+
       C.esc(questions[day%questions.length])+'</h3>'+
-      '<small>Topik tongkrongan hari ini. Ganti setiap jam 00.00 WIB.</small>'+
+      '<small>Pakai pertanyaan ini buat mulai obrolan.</small>'+
       '<button class="btn b2" data-act="app" data-id="kotak">Jawab di Kotak</button>'+
       '</div>';
   }
@@ -53,13 +53,13 @@
       ? window.renderBirthdayBannerSlot()
       : '';
 
-    return bdayBanner + renderIcebreaker() +
+    return bdayBanner + window.PunkMemberDirectory.render() + '<details class="vbrief"><summary>Ruang komunitas</summary>'+renderIcebreaker() +
       '<div class="chips" style="margin-bottom:14px">' +
-        '<button class="chip" data-act="app" data-id="wanted">Wanted</button>' +
+        '<button class="chip" data-act="app" data-id="wanted">Cari teman main</button>' +
         '<button class="chip" data-act="app" data-id="kotak">Kotak</button>' +
-        '<button class="chip" data-act="app" data-id="sidang">Sidang</button>' +
+        '<button class="chip" data-act="app" data-id="sidang">Sidang warga</button>' +
       '</div>' +
-      window.PunkMemberDirectory.render();
+      '</details>';
   }
 
   // 2. Halaman Wanted Board (Cari Komplotan -> Auto-Post ke Grup, Auto-Expired 24 Jam)
@@ -190,9 +190,10 @@ C.esc(p.id) + '"' +
   C.Views.wanted = renderWanted;
   C.Views.kotak = function () {
     return '<div class="mail-options">' +
-      '<button data-open-post-office><b>Surat pribadi</b><small>Tulis surat atau buka percakapan</small></button>' +
-      '<button data-open-gift-studio><b>Kirim hadiah</b><small>Pilih penerima dan lihat pilihan hadiah</small></button></div>' +
-      '<details class="mail-public"><summary>Menfess publik · ditinjau pengurus</summary>' + renderKotak() + '</details>';
+      '<button data-open-post-office><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><b>Surat pribadi</b><small>Tulis surat atau buka percakapan</small></button>' +
+      '<button data-open-gift-studio><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6Q2 6 6 2Q10 0 12 6Q22 6 18 2Q14 0 12 6Z"/></svg><b>Hadiah</b><small>Pilih kado atau buka kiriman warga</small></button></div>' +
+      '<div class="link4"><button data-open-memory-box>Trace · Arsip pribadi</button><button data-archive36>Arsip Story</button></div>'+
+      '<details class="mail-public" ><summary>Menfess publik · lewat moderasi</summary>' + renderKotak() + '</details>';
   };
   C.Views.sidang = renderSidang;
 

@@ -59,10 +59,12 @@
       st.collections = res.collections || [];
       st.fishdexTotal = Math.max(15, Number(res.fishdexTotal) || 15);
       st.leaderboards = res.leaderboards || { react: [], xp: [] };
+      st.failed = false;
       st.loaded = true;
       if (S.curApp === 'arena' && forceRefresh) C.refresh();
     } catch (e) {
-      // Fallback diam jika offline
+      st.failed=true;
+      if(S.curApp==='arena'&&forceRefresh)C.refresh();
     } finally {
       st.loading = false;
     }

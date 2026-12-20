@@ -36,7 +36,7 @@
   }
 
   function renderPublicCard(u, itemCount) {
-    var dg = (u.memberNo || 'PSK-0001').replace('PSK-', '');
+    var dg = (u.memberNo || 'ID belum tersedia').replace('PSK-', '');
     var rk = resolvePublicTitle(u);
     var skinItem = u.equippedSkinId ? C.findItem(u.equippedSkinId) : null;
     var skinCls = skinItem && skinItem.skinClass ? ' ' + skinItem.skinClass : '';
@@ -65,7 +65,7 @@
               '<div><b>' + (u.cred || 0) + '</b>Cred</div>' +
               '<div><b>' + (itemCount || 0) + '</b>Item</div>' +
             '</div>' +
-            '<div class="tn">Official Member Card · Tap untuk memutar</div>' +
+            '<div class="tn">Kartu warga · Ketuk untuk membalik</div>' +
           '</div>' +
         '</div>' +
       '</div>'
@@ -75,7 +75,7 @@
   function openTransferPscSheet(targetUid, targetName) {
     var myBal = S.user ? (S.user.psc || 0) : 0;
     C.sheet(
-      '<h2>💸 Transfer PSC</h2>' +
+      '<h2>Transfer PSC</h2>' +
       '<p class="sub">Kirim saldo PSC ke <b>' + C.esc(targetName) + '</b> (Saldo kamu: <b>' + myBal + ' PSC</b>).</p>' +
       '<label>NOMINAL PSC (MIN. 10)</label>' +
       '<input id="tf-amt" type="number" min="10" max="5000" value="50">' +
@@ -90,7 +90,7 @@
     var inv = S.inv || [];
     if (!inv.length) {
       return C.sheet(
-        '<h2>🎁 Kirim hadiah</h2>' +
+        '<h2>Kirim hadiah</h2>' +
         '<p class="sub">Gudang barang kamu masih kosong. Beli item dulu di Lapak Rongsok!</p>' +
         '<button class="btn b2" data-act="shut">TUTUP</button>'
       );
@@ -103,7 +103,7 @@
     }).join('');
 
     C.sheet(
-      '<h2>🎁 Kirim hadiah ke ' + C.esc(targetName) + '</h2>' +
+      '<h2>Kirim hadiah ke ' + C.esc(targetName) + '</h2>' +
       '<p class="sub">Pilih item dari gudang kamu untuk dihadiahkan (dapat +2 Street Cred!).</p>' +
       '<label>PILIH ITEM DARI GUDANG</label>' +
       '<select id="gf-inv-id">' + optionsHtml + '</select>' +
@@ -158,7 +158,7 @@
               C.renderAvatar(u, 'full') +
             '</div>' +
             '<div class="nm">' + C.esc(u.name) + ' ' + roleBadge + '</div>' +
-            '<div class="hd">' + C.esc(u.memberNo || 'PSK-0001') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(rk.display) + '</div>' +
+            '<div class="hd">' + C.esc(u.memberNo || 'ID belum tersedia') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(rk.display) + '</div>' +
             (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
             renderPublicGifts(u) +
             (u.spotifyUrl ? renderPublicSpotify(u.spotifyUrl) : '') +
@@ -166,15 +166,15 @@
               C.esc(u.id) + '"></div>' +
           '</div>' +
         '</div>' +
-        renderPublicCard(u, res.itemCount) +
+        '<details class="vbrief"><summary>Kartu PunkID</summary>'+renderPublicCard(u,res.itemCount)+'</details>'+
         '<div class="lp-social-actions">' +
         '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +
         '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Relasi</button>' +
         '</div>' +
         '<div class="lp-social-actions">' +
-          '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">👋 Sapa</button>' +
-          '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">💸 Transfer PSC</button>' +
-          '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">🎁 Kirim hadiah</button>' +
+          '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Sapa</button>' +
+          '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Transfer PSC</button>' +
+          '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Kirim hadiah</button>' +
         '</div>'
       );
     } catch (err) {

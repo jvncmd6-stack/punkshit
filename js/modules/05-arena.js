@@ -23,6 +23,7 @@
     } else if (act === 'fish-cast') {
       A.startFishingCast(t.dataset.spot);
     } else if (act === 'ar-sell-item') {
+      if(!window.confirm('Jual tangkapan ini sesuai harga yang tercantum?'))return;
       t.disabled = true;
       try {
         var sRes = await API.post('/api/arena/fish/sell', { collectionId: Number(t.getAttribute('data-id')) });

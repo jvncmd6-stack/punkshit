@@ -15,20 +15,20 @@
 
   const labels={
     hangout:'Nongkrong',
-    gaming:'Gaming',
-    creative:'Creative',
+    gaming:'Permainan',
+    creative:'Kreatif',
     fashion:'Fashion',
     room:'Room Design',
-    movie:'Movie Night',
+    movie:'Nonton bareng',
     bazaar:'Bazaar'
   };
 
   const phases={
-    upcoming:'OPEN REGISTRATION',
-    live:'LIVE NOW',
-    ended:'ENDED',
-    completed:'COMPLETED',
-    cancelled:'CANCELLED'
+    upcoming:'Pendaftaran dibuka',
+    live:'Sedang berlangsung',
+    ended:'Berakhir',
+    completed:'Selesai',
+    cancelled:'Dibatalkan'
   };
 
   function date(ts){
@@ -53,20 +53,20 @@
     if(e.phase==='upcoming'){
       actions=e.joined
         ?button('Batalkan RSVP','leave',e.id)
-        :button('Join Event','join',e.id);
+        :button('Ikut acara','join',e.id);
     }
 
     if(e.phase==='live' && e.joined && !e.checked){
-      actions=button('Check-in','checkin',e.id);
+      actions=button('Saya hadir','checkin',e.id);
     }
 
     if(data.staff){
       if(['upcoming','live'].includes(e.phase)){
-        actions+=button('Cancel','cancel',e.id);
+        actions+=button('Batalkan acara','cancel',e.id);
       }
 
       if(e.phase==='ended'){
-        actions+=button('Complete','complete',e.id);
+        actions+=button('Selesaikan acara','complete',e.id);
       }
     }
 
@@ -92,10 +92,10 @@
 
       <small>
         ${e.joinedCount}/${e.capacity} peserta
-        · ${e.checkedCount} check-in
+        · ${e.checkedCount} hadir
       </small>
 
-      ${e.checked?'<p>✓ Check-in tercatat</p>':''}
+      ${e.checked?'<p>✓ Kehadiran tercatat</p>':''}
 
       <div class="ec-actions">${actions}</div>
     </article>`;
@@ -158,15 +158,15 @@
           justify-content:space-between;align-items:center">
           <div>
             <small style="color:#bdd96a">PUNKSHIT COMMUNITY</small>
-            <h2 style="margin:5px 0">Event Center</h2>
+            <h2 style="margin:5px 0">Acara warga</h2>
           </div>
-          <button data-ec-close>Close</button>
+          <button data-ec-close>Tutup</button>
         </div>
 
         <div class="ec-actions">
-          <button data-ec-tab="all">Explore</button>
-          <button data-ec-tab="history">My Events</button>
-          <button data-ec-refresh>Refresh</button>
+          <button data-ec-tab="all">Jelajah</button>
+          <button data-ec-tab="history">Acara saya</button>
+          <button data-ec-refresh>Muat ulang</button>
           ${data.staff?'<button data-ec-create>+ Event</button>':''}
         </div>
 

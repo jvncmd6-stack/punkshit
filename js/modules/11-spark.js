@@ -187,7 +187,7 @@
     var apiBase = getApiBase();
     var initData = getInitData();
     var qs =
-      '?v=3301&_ts=' + Date.now() +
+      '?v=4001&_ts=' + Date.now() +
       (me.username ? '&usn=' + encodeURIComponent(me.username) : '') +
       (apiBase ? '&api=' + encodeURIComponent(apiBase) : '');
 
@@ -208,6 +208,9 @@
       if (!trustedFrame || ev.source !== trustedFrame.contentWindow) return;
       var d = ev.data;
       if (!d || typeof d !== 'object') return;
+      if(d.type==='DUO_V4'&&['duel','sync'].includes(d.game)&&/^[a-z0-9_]{1,32}$/i.test(d.peer)){
+        window.inviteDuo4?.(d.game,d.peer);return;
+      }
       if (d.type === 'SPARK_REQUEST_SYNC') {
         syncSparkData();
       } else if (

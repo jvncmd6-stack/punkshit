@@ -90,6 +90,6 @@
   };
 })();
 
-for(const [id,title] of Object.entries({warga:'Warga',gue:'PunkID',kotak:'Kotak',lapak:'Lapak',lapakwarga:'Karya Warga',rules:'Panduan',markas:'Kabar'})){
+for(const [id,title] of Object.entries({meme:'Papan warga',kas:'Dompet',event:'Kalender',warga:'Warga',gue:'PunkID',kotak:'Kotak',lapak:'Lapak',lapakwarga:'Karya Warga',rules:'Panduan',markas:'Kabar'})){
  if(window.PUNK_CONFIG.ICONS[id])window.PUNK_CONFIG.ICONS[id][0]=title;
 }

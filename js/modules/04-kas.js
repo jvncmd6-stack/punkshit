@@ -3,6 +3,16 @@
   var API = window.PunkAPI;
   var S = C.S;
 
+  // Keep the same key when retrying the same form after an interrupted request.
+  C.checkoutId = function(button,values) {
+    const signature=JSON.stringify([S.user?.id,...values]);
+    if(button.pending35?.signature!==signature){
+      const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+      button.pending35={signature,id};
+    }
+    return button.pending35.id;
+  };
+
   var txHistory = [];
   var txLoaded = false,owner=null,seq=0,notice='';
   function ownerKey(){return S.user?.id??S.user?.telegram_id??S.user?.username??null}
@@ -12,11 +22,8 @@
     if(owner!==ownerKey()){owner=ownerKey();txLoaded=false;txHistory=[];seq++}
     if (!txLoaded) loadTransactions();
 
-    var cardHtml = C.renderPunkCard ? C.renderPunkCard(u) : '';
     return (
-      cardHtml +
-      '<p class="bal">Saldo Dompet: <b>' + (u.psc || 0) + ' PSC</b> · Ketuk untuk membalik kartu</p>' +
-
+      '<div class="wallet35"><small>Saldo tersedia</small><strong>' + Number(u.psc||0).toLocaleString('id-ID') + ' PSC</strong><small>' + C.esc(u.name||'Warga') + '</small></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' +
         '<button class="btn" style="margin-top:0" data-act="kas-sawer-sheet">Bagikan PSC</button>' +
         '<button class="btn b2" style="margin-top:0" data-act="kas-refresh">Perbarui</button>' +
@@ -24,22 +31,23 @@
 
 
       '<h3 class="gh">Riwayat transaksi</h3>' +
-      '<div class="grp">' +
+      '<div class="filters4" data-fin4><button aria-pressed="true" data-kind="all">Semua</button><button aria-pressed="false" data-kind="in">Masuk</button><button aria-pressed="false" data-kind="out">Keluar</button></div>'+
+      '<div class="grp" data-ledger4>' +
         (notice ? '<div class="rw" role="status">'+notice+'</div>' : txHistory.length
           ? txHistory.map(function (tx) {
               var isPlus = Number(tx.amount) >= 0;
               var sign = isPlus ? '+' : '';
               var col = isPlus ? '#6df0a0' : '#ff857d';
-              var time = new Date(tx.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+              var time = new Date(tx.createdAt).toLocaleString('id-ID', { timeZone:'Asia/Jakarta',day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
               return (
-                '<div class="rw">' +
-                  '<div><b>' + C.esc(tx.note || tx.type) + '</b><small>' + time + ' · ID #' + C.esc(String(tx.id).slice(-6)) + '</small></div>' +
-                  '<b style="color:' + col + ';font-size:14px">' + sign + C.esc(tx.amount) + ' PSC</b>' +
+                '<div class="rw tx35" data-flow="'+(isPlus?'in':'out')+'">' +
+                  '<div><b>' + C.esc(tx.note || tx.type) + '</b><small>' + time + ' WIB · #' + C.esc(String(tx.id).slice(-6)) + '</small></div>' +
+                  '<b style="color:' + col + ';font-size:14px">' + sign + Number(tx.amount).toLocaleString('id-ID') + ' PSC</b>' +
                 '</div>'
               );
             }).join('')
           : '<div class="rw"><small>Belum ada transaksi PSC.</small></div>') +
-      '</div>'
+      '</div><p hidden data-finempty>Belum ada transaksi di kategori ini.</p>'
     );
   }
 
@@ -124,6 +132,7 @@
       t.textContent = 'Memproses…';
       try {
         var res = await API.post('/api/sawer', {
+          requestId: C.checkoutId(t,[amount,quota,mode,msg]),
           amount: amount,
           quota: quota,
           mode: mode,

@@ -85,15 +85,26 @@ export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
   });
 
 
+  const tabs=$("pairGate").querySelectorAll("[data-s35]");
+  tabs.forEach(btn=>{
+    if(btn.dataset.s35==="invite")btn.textContent="Undangan · "+(INCOMING.length+OUTGOING.length);
+    btn.onclick=()=>{
+      tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===btn)));
+      grid.scrollTop=0;
+      find.oninput();
+    };
+  });
   find.oninput=()=>{
+    const tab=$("pairGate").querySelector('[data-s35][aria-pressed="true"]').dataset.s35;
     const q=normUsn(find.value);
     let n=0;
     for(const el of $("pairGate").querySelectorAll("[data-name]")){
-      el.hidden=!normUsn(el.dataset.name).includes(q);
+      el.hidden=!normUsn(el.dataset.name).includes(q) ||
+        (tab!=="all" && el.hasAttribute("data-open-slot")!==(tab==="pair"));
       if(!el.hidden)n++;
     }
     $("sparkEmpty").hidden=!!n;
-    $("sparkEmpty").textContent=q?"Tidak ada hasil.":"Belum ada relasi. Undang warga dengan username mereka.";
+    $("sparkEmpty").textContent=q?"Tidak ada hasil.":tab==="invite"?"Belum ada undangan.":"Belum ada relasi. Undang warga dengan username mereka.";
   };
   find.oninput();
   const wrap = $("wargaList"), lbl = $("wargaListLabel");

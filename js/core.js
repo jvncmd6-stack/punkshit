@@ -29,6 +29,7 @@ window.PunkCore = (function () {
   function sheet(html) {
     $('sh').innerHTML = '<div class="grab"></div>' +
       '<div class="ps-sheet-nav"><button type="button" data-act="shut" aria-label="Tutup panel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' + html;
+    $('sh').scrollTop=0;
     $('sh').classList.add('open');
     $('scr').classList.add('open');
     bindDrag($('sh'));
@@ -170,8 +171,10 @@ window.PunkCore = (function () {
       return openWelcomeSheet();
     }
 
+    if(id==='dalang'&&!['moderator','admin','owner'].includes(S.user.role))return;
     window.PunkNavigation?.beforeApp(id);
     S.curApp = id;
+    $('av').dataset.screen=id;
     document.documentElement.classList.toggle('lg', id === 'arena');
     var av = $('av');
     if (el) {
@@ -180,7 +183,7 @@ window.PunkCore = (function () {
     }
     var meta = (CFG.ICONS && CFG.ICONS[id]) || [id];
     $('lt').textContent = $('nt').textContent = meta[0];
-    $('nav-extra').innerHTML = '';
+    $('nav-extra').innerHTML = '<button class="menu4" aria-label="Semua menu" data-menu4>•••</button>';
 
     if (id === 'lapakwarga') {
       API.get('/api/shop').then(function (r) {
@@ -195,7 +198,7 @@ window.PunkCore = (function () {
       }).catch(function () {});
     } else if (id === 'dalang') {
       API.get('/api/admin/stats').then(function (r) {
-        S.adminStats = r || { totalUsers: 0, totalWaitingRadio: 0, users: [] };
+        S.adminStats = r || { totalUsers: 0, users: [] };
         if (S.curApp === 'dalang') refresh();
       }).catch(function () {});
     }

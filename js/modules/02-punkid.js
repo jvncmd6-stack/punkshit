@@ -186,6 +186,15 @@
     return isLim ? '<span class="lim-tag">Edisi terbatas</span>' : '';
   }
 
+  let profileTab='profile', profileOwner;
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-pid38]');
+    if(!t)return;
+    profileTab=t.dataset.pid38;
+    const box=t.closest('.pid38');
+    box.querySelectorAll('[data-pid38]').forEach(b=>b.setAttribute('aria-pressed',String(t===b)));
+    box.querySelectorAll('[data-page38]').forEach(page=>page.hidden=page.dataset.page38!==profileTab);
+  });
   function renderGue() {
     var u = S.user || {};
     var tier = getTongkronganTier(u);
@@ -203,8 +212,15 @@
       ? '<span class="role-tag">' + C.esc(u.role) + '</span>'
       : '';
 
+    if(profileOwner!==u.id){profileOwner=u.id;profileTab='profile'}
+    const page=k=>'<section data-page38="'+k+'"'+(profileTab===k?'':' hidden')+'>';
+    const display=pinnedIds.map(id=>C.findItem(id)).filter(Boolean).slice(0,5);
+    const shelf=display.length?'<div class="shelf38">'+display.map(it=>
+      '<div>'+C.renderItemVisual(it,42,false)+'<small>'+C.esc(it.name)+'</small></div>').join('')+'</div>':
+      '<button class="empty38" data-act="pid-customize">Pilih hadiah untuk dipajang ›</button>';
     return (
-      '<div class="pc lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:18px;overflow:visible">' +
+      '<section class="pid38">'+
+      '<div class="pc lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:10px;overflow:visible">' +
         '<div class="cv" style="' + bannerStyle + '"></div>' +
         '<div class="pb">' +
           '<div class="av-slot">' +
@@ -214,7 +230,7 @@
           '<div class="hd">' + C.esc(u.memberNo || 'ID belum tersedia') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(tier.title) + '</div>' +
           (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
           (u.spotifyUrl && M.renderSpotifyCard ? M.renderSpotifyCard(u.spotifyUrl) : '') +
-          '<div class="pid-actions lp-primary-actions" style="display:grid;grid-template-columns:1fr 1fr">' +
+          '<div class="pid-actions lp-primary-actions">' +
             '<button class="btn b2" data-act="pid-edit">Edit profil</button>' +
             '<button class="btn b2" data-act="pid-customize">Personalisasi</button>' +
             '<button class="btn b2" data-act="pid-copy-id">Salin ID</button>' +
@@ -223,7 +239,12 @@
         '</div>' +
       '</div>' +
 
-      '<h3 class="gh">Label profil</h3>' +
+      '<nav aria-label="Bagian PunkID">'+[['profile','Profil'],['card','Kartu'],['items','Koleksi']].map(([key,label])=>
+        '<button data-pid38="'+key+'" aria-pressed="'+(key===profileTab)+'">'+label+'</button>').join('')+'</nav>'+
+      page('profile')+
+      '<div class="links38"><button data-new36>＋ Buat Story</button><button data-act="app" data-id="spark">Spark ›</button></div>'+
+      '<h3 class="gh">Pajangan</h3>'+shelf+
+      '<h3 class="gh">Gelar aktif</h3>' +
       '<div class="grp" style="margin-bottom:18px">' +
         '<div class="rw">' +
           '<div>' +
@@ -234,7 +255,7 @@
         '</div>' +
       '</div>' +
 
-      '<h3 class="gh">Status aktivitas</h3>' +
+      '<h3 class="gh">Status di Markas</h3>' +
       '<div class="grp" style="margin-bottom:18px">' +
         '<div class="rw">' +
           '<div><b>' + C.esc((u.presence || '☕ Nongki Santai').replace(/undefined/gi, '').trim() || '☕ Nongki Santai') + '</b><small>Tampil di daftar warga aktif (otomatis reset 6 jam)</small></div>' +
@@ -242,10 +263,11 @@
         '</div>' +
       '</div>' +
 
+      '</section>'+page('card')+
       '<h3 class="gh">Kartu PunkID</h3>' +
-      renderPunkCard(u) +
+      renderPunkCard(u) + '<p class="hint38">Ketuk kartu untuk melihat sisi belakang.</p></section>'+page('items')+
 
-      '<details class="lp-collection"><summary>Desain & koleksi profil</summary>' +
+      '<details open class="lp-collection"><summary>Desain & koleksi profil</summary>' +
       '<h3 class="gh">Desain kartu</h3>' +
       (skins.length
         ? '<div class="hs" style="margin-bottom:14px">' +
@@ -288,7 +310,7 @@
               return '<button data-act="pid-pin-gift" data-id="' + C.esc(it.id) + '" class="' + (active ? 'on' : '') + '">' + C.renderItemVisual(it, 58, false) + '<span>' + C.esc(it.name + qtyTag) + '</span>' + limitedTag(it) + '</button>';
             }).join('') +
           '</div>'
-        : '<div class="grp" style="margin-top:8px"><div class="rw"><small>Belum ada hadiah yang bisa dipajang.</small></div></div>') + '</details>'
+        : '<div class="grp" style="margin-top:8px"><div class="rw"><small>Belum ada hadiah yang bisa dipajang.</small></div></div>') + '</details></section></section>'
     );
   }
 

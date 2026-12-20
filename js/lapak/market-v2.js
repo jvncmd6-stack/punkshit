@@ -86,7 +86,7 @@
         ['explore','compass','Jelajah'],
         ['saved','heart','Disimpan'],
         ['orders','bag','Pesanan'],
-        ['mine','store','Tokoku']
+        ['mine','store','Toko saya']
       ].map(([id,ico,label])=>`
         <button type="button"
           data-mv-page="${id}"
@@ -340,17 +340,17 @@
     },0);
 
     return `<div data-market-v2>
-      <div data-brief-tools><details class="vbrief"><summary>Butuh karya? Susun brief</summary>
-        <p>Sepakati hasil, tenggat, revisi, dan lisensi dengan kreator. Salin teks untuk dikirim sendiri. Tidak ada pemotongan PSC atau pengiriman otomatis.</p>
+      <div data-brief-tools><div class="link4"><button data-open-showcase>Galeri karya</button><button data-open-commission>Komisi saya</button></div><details class="vbrief"><summary>Butuh karya? Susun brief</summary>
+        <p>Sepakati biaya, tenggat, revisi, dan hak pakai langsung dengan kreator. Menyalin brief tidak mengirim pesan atau memotong PSC. Jika karya disalin tanpa izin, simpan bukti dan laporkan ke pengurus.</p>
         <textarea rows="6" maxlength="1500" aria-label="Brief karya">${brief?esc(brief):`Karya yang dibutuhkan:
-Ukuran dan format:
+Ukuran, format, dan referensi:
 Tenggat:
 Anggaran PSC:
 Revisi:
 Izin penggunaan:`}</textarea>
         <button type="button" data-copy-brief>Salin brief</button>
         <p role="status"></p></details>
-        <button class="mv-button" data-open-commission>Kelola komisi terdahulu</button></div>
+        </div>
       <div data-mv-content></div>
       <div data-mv-nav>${nav()}</div>
     </div>`;

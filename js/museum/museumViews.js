@@ -125,19 +125,24 @@
   }
 
   function renderRules(){
-    return '<section class="vpanel"><h3>Panduan warga</h3>'+
-      [['Arena','Pilih Capit untuk latihan gratis. Mainkan Memory Rush atau Mancing Galatama untuk sesi permainan server.'],
-      ['Lapak Rongsok','Cari benda dan buka detail untuk melihat harga. Buka Koleksiku untuk memakai benda yang dimiliki.'],
-      ['Karya Warga','Temukan toko atau susun brief. Salin brief untuk dikirim langsung kepada kreator.'],
-      ['Kotak','Gunakan surat untuk pesan pribadi. Menfess diajukan ke pengurus untuk publikasi.'],
-      ['Museum','Buka Trace untuk melihat kenangan tersimpan.'],
-      ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan data OOC tanpa izin atau mengambil karya orang lain.']]
-      .map(([k,v])=>'<details class="vbrief"><summary>'+k+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p></details>').join('')+'</section>';
+    const topics=[
+      ['Markas dan Story','Pilih + Story dan satu penerima. Story teks berakhir dalam 24 jam. Pilih simpan saat menulis untuk menyimpan salinan privat.'],
+      ['PunkID dan Warga','Edit nama dan bio lewat Profil. Buka Koleksi untuk mengatur desain kartu dan hadiah. Gunakan nama karakter. Hindari data pribadi di profil.'],
+      ['Arena dan poin','Poin Capit dan waktu reaksi hanya berlaku di sesi itu. XP menaikkan level Arena. PSC adalah saldo belanja. Mainkan Memory Rush atau jual ikan untuk menambah PSC sesuai kuota.'],
+      ['Spark dan Duo','Ajakan Spark perlu persetujuan. Tidak ada biaya slot atau kewajiban harian. Untuk bermain tanpa Spark, buka Arena lalu pilih Quick Duel atau Mind Sync. Kedua pemain harus menjawab sebelum hasil dibuka.'],
+      ['Lapak Rongsok','Cari dan urutkan barang. Periksa stok, jumlah, dan total PSC sebelum membeli. Buka Koleksiku untuk memakai benda. Jika koneksi putus, cek riwayat Dompet sebelum mencoba lagi.'],
+      ['Karya Warga','Sepakati harga, revisi, tenggat dan izin pakai. Menyalin brief tidak memindahkan PSC. Simpan bukti untuk melaporkan pelanggaran.'],
+      ['Kotak dan Museum','Surat dan hadiah memiliki pengaturan penerimaan sendiri. Pilih Trace untuk kenangan privat. Menfess yang disetujui akan dibaca publik.'],
+      ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.']
+    ];
+    return '<section class="guide4"><input type="search" data-guide4 placeholder="Cari topik panduan" aria-label="Cari topik panduan">'+topics.map(([k,v])=>'<details class="vbrief"><summary>'+k+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p></details>').join('')+'<p hidden data-no4>Topik tidak ditemukan.</p><button class="btn b2" data-open-feedback>Kirim saran atau laporan</button></section>';
   }
   C.Views.museum = function(){
-    return '<section class="vpanel"><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Buka surat dan hadiah yang kamu simpan.</small></button>'+
-      '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk dirimu pada tanggal pilihan.</small></button>'+
-      '<h3>Arsip komunitas</h3><button data-act="app" data-id="meme"><b>Papan warga</b><small>Buka papan publik komunitas.</small></button></section>';
+    return '<section class="vpanel museum4"><h3>Pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan kenangan favorit.</small></button>'+
+      '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
+      '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk diri sendiri di masa depan.</small></button>'+
+      '<h3>Komunitas</h3><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
+      '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Lihat kiriman publik komunitas.</small></button></section>';
   };
   C.Views.meme = renderMeme;
   C.Views.rules = renderRules;

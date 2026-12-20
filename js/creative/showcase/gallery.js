@@ -26,7 +26,7 @@
     root.innerHTML=`
       <div class="sw-wrap">
         <header class="sw-header">
-          <h2>Showcase</h2>
+          <h2>Galeri karya</h2>
           <button data-sw-close aria-label="Tutup">✕</button>
         </header>
 

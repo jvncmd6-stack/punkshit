@@ -8,13 +8,13 @@
   };
 
   var templates = {
-    absen: 'Absen dulu cuy. Jangan sampai streak gugur karena lupa mampir ke markas.',
-    mabar: 'Pasukan mabar merapat. Absen yang siap turun, jangan jago di lobby doang.',
+    agenda: 'Cek Kalender untuk jadwal acara dan informasi pendaftaran.',
+    mabar: 'Cari partner di Warga atau kirim ajakan Duo lewat Arena.',
     karaoke: 'Open karaoke malam ini. Suara bagus opsional, percaya diri wajib.',
     movie: 'Movie night incoming. Siapkan cemilan dan rekomendasi film kalian.',
     challenge: 'Challenge baru dibuka! Cek ketentuan event dan ajak partner lu.',
     lapak: 'Ada karya baru di Lapak. Mampir dan dukung kreator markas.',
-    briefing: 'Briefing markas: cek agenda, jaga kenyamanan grup, dan jangan lupa absen.'
+    briefing: 'Cek agenda dan jaga kenyamanan grup. Hormati privasi warga lain.'
   };
 
   function templateButtons() {

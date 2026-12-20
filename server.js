@@ -1,3 +1,4 @@
+import {moments36,MomentError} from "./src/services/moments36.js";
 import {installSparkMaintenance} from './src/services/spark/maintenance.js';
 import {districtRouter} from './src/api/districtRoutes.js';
 import {showcaseRouter} from './src/api/showcase/routes.js';
@@ -341,6 +342,19 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRateLimit);
 app.use('/api', authTma);
+const moments=moments36(db);
+moments.purge();
+setInterval(()=>{try{moments.purge()}catch(e){console.error('[Moments]',e.code)}},3600000).unref();
+app.all('/api/moments36/:op',requireUser,(req,res,next)=>{
+  res.set('Cache-Control','private, no-store');
+  const op=req.params.op;
+  if(req.method!==(['list','archive'].includes(op)?'GET':'POST'))return res.sendStatus(405);
+  try{res.json({ok:true,data:moments.run(req,op,req.body||{})})}
+  catch(e){
+    if(e instanceof MomentError)return res.status(400).json({error:e.message});
+    next(e);
+  }
+});
 
 const retired = (req,res) => res.status(410).json({ok:false,error:'Fitur ini sudah ditutup.'});
 app.use(['/api/radio','/api/absen','/api/wallet/buy-shield','/api/missions/claim',

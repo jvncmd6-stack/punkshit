@@ -81,7 +81,7 @@
 
     if(!D.loaded){
       return `<div class="md-empty" role="status">
-        ${error?esc(error):'Memuat member...'}
+        ${error?esc(error):'Memuat warga…'}
       </div>`;
     }
 
@@ -150,7 +150,7 @@
       </article>`;
     }).join('')||`
       <div class="md-empty">
-        <strong>Member tidak ditemukan</strong>
+        <strong>Warga tidak ditemukan</strong>
         <p>Coba kata kunci atau filter lain.</p>
       </div>`;
   }
@@ -225,7 +225,7 @@
         <button type="button"
           class="md-refresh"
           data-md-refresh
-          aria-label="Refresh direktori">
+          aria-label="Muat ulang direktori">
           <svg width="19" height="19"
             viewBox="0 0 24 24"
             fill="none" stroke="currentColor"
@@ -239,12 +239,12 @@
       </header>
 
 
-      <button type="button"
+      <div class="md35"><button type="button"
         class="md-connections-entry"
         data-open-connections>
         <span>
-          <strong>Connections</strong>
-          <small>Friends, bestie & shared moments</small>
+          <strong>Pertemanan</strong>
+          <small>Teman dan momen</small>
         </span>
         <svg width="20" height="20" viewBox="0 0 24 24"
           fill="none" stroke="currentColor" stroke-width="1.6">
@@ -257,26 +257,26 @@
         class="md-connections-entry"
         data-open-discovery>
         <span>
-          <strong>Discover</strong>
-          <small>Kenalan berdasarkan minat yang sama</small>
+          <strong>Cari teman</strong>
+          <small>Lewat minat serupa</small>
         </span>
         <span aria-hidden="true">›</span>
       </button>
 
-      <div class="md-stats">
+      </div><div class="md-stats">
         <div>
           <b data-md-total>${D.loaded?D.items.length:'—'}</b>
-          <small>Member</small>
+          <small>Warga</small>
         </div>
         <div>
           <b data-md-online>${D.loaded
             ?D.items.filter(u=>live().has(u.id)).length:'—'}</b>
-          <small>Online OS</small>
+          <small>Aktif</small>
         </div>
       </div>
 
       <input type="search" aria-label="Cari warga" data-md-search
-        placeholder="Cari nama atau username..."
+        placeholder="Nama atau @username"
         value="${esc(query)}">
 
       <div class="chips md-filters">
@@ -286,9 +286,9 @@
         `).join('')}
       </div>
 
-      <select aria-label="Urutan member" data-md-sort>
+      <select aria-label="Urutan warga" data-md-sort>
         <option value="online"
-          ${sorting==='online'?'selected':''}>Online dahulu</option>
+          ${sorting==='online'?'selected':''}>Aktif dahulu</option>
 
         <option value="name"
           ${sorting==='name'?'selected':''}>Nama A–Z</option>

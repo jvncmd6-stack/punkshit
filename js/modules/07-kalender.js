@@ -11,9 +11,9 @@
   }
 
   function getTodayBdayWarga() {
-    var now = new Date();
-    var dd = String(now.getDate()).padStart(2, '0');
-    var mm = String(now.getMonth() + 1).padStart(2, '0');
+    var now = new Date(Date.now()+7*3600000);
+    var dd = String(now.getUTCDate()).padStart(2, '0');
+    var mm = String(now.getUTCMonth() + 1).padStart(2, '0');
     var todayTag = dd + '-' + mm;
     return (S.onlineUsers || []).filter(function (w) {
       return w.birthday === todayTag;
@@ -25,7 +25,7 @@
     var minDate = getFutureDateStr(1);
     return (
       '<div class="grp" style="margin-bottom:14px">' +
-        '<div class="rw"><div><b>📦 Kapsul Waktu (Time Capsule)</b><small>Simpan pesan atau harapan buat diri sendiri maupun tongkrongan. PUNKSHIT bakal ngingetin pas tanggalnya tiba!</small></div></div>' +
+        '<div class="rw"><div><b>Kapsul waktu</b><small>Simpan pesan atau harapan buat diri sendiri maupun tongkrongan. PUNKSHIT bakal ngingetin pas tanggalnya tiba!</small></div></div>' +
       '</div>' +
       '<label>PILIH DURASI CEPAT ATAU TANGGAL BUKA</label>' +
       '<div class="chips" style="margin-bottom:8px">' +
@@ -43,7 +43,18 @@
 
   function renderKalender() {
     var u = S.user || {};
-    var events = S.events || [];
+    const now=Date.now();
+    const epoch=t=>!t?0:Number.isFinite(Number(t))?Number(t)*(Number(t)<1e11?1000:1):Date.parse(t)||0;
+    const ended=e=>/ended|closed|archived/i.test(e.status||'')||!!epoch(e.endsAt||e.startsAt)&&epoch(e.endsAt||e.startsAt)<now;
+    const events=(S.events||[]).filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||''))
+      .filter(e=>ended(e)===(eventFilter==='PAST'))
+      .sort((a,b)=>((epoch(a.startsAt)||Infinity)-(epoch(b.startsAt)||Infinity))*(eventFilter==='PAST'?-1:1));
+    const today=new Date(now+7*3600000),year=today.getUTCFullYear();
+    const stamps=[[0,1,'Tahun Baru'],[7,17,'Kemerdekaan RI'],[11,25,'Natal']];
+    const holidays=[year,year+1].flatMap(y=>stamps.map(([m,d,t])=>[Date.UTC(y,m,d)-7*3600000,t]))
+      .filter(([time])=>time+86400000>now).slice(0,2);
+    const calendar='<section class="dates4"><small>Tanggal penting · WIB</small>'+holidays.map(([time,t])=>
+      '<div><strong>'+t+'</strong><span>'+new Date(time).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric'})+'</span></div>').join('')+'</section>';
     var bdayToday = getTodayBdayWarga();
 
     var bdayCelebration = bdayToday.length
@@ -68,45 +79,47 @@
 
     var filterChips =
       '<div class="chips" style="margin-bottom:12px">' +
-        '<button class="chip' + (eventFilter === 'ALL' ? ' on' : '') + '" data-act="kl-filter" data-val="ALL">Semua Agenda</button>' +
-        '<button class="chip' + (eventFilter === 'MABAR' ? ' on' : '') + '" data-act="kl-filter" data-val="MABAR">🎮 Mabar & OS</button>' +
-        '<button class="chip' + (eventFilter === 'AWARD' ? ' on' : '') + '" data-act="kl-filter" data-val="AWARD">🏆 Awards & Event</button>' +
+        '<button class="chip' + (eventFilter === 'ALL' ? ' on' : '') + '" data-act="kl-filter" data-val="ALL">Mendatang</button>' +
+        '<button class="chip' + (eventFilter === 'MABAR' ? ' on' : '') + '" data-act="kl-filter" data-val="MABAR">Mabar</button>' +
+        '<button class="chip' + (eventFilter === 'AWARD' ? ' on' : '') + '" data-act="kl-filter" data-val="AWARD">Lomba & hadiah</button>' +
+      '<button class="chip' + (eventFilter === 'PAST' ? ' on' : '') + '" data-act="kl-filter" data-val="PAST">Selesai</button>'+
       '</div>';
 
     return (
+      calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       bdayCelebration +
       '<div class="grp" style="margin-bottom:16px;background:linear-gradient(135deg,#5AC8FA26,#101827)">' +
         '<div class="rw">' +
           '<div>' +
             '<b>Ulang tahun</b>' +
-            '<small>' + (u.birthday ? 'Tercatat: ' + C.esc(u.birthday) + ' (Otomatis dirayain PUNKSHIT)' : 'Simpan tanggal ultah lo buat dapet bonus PSC & ucapan spesial!') + '</small>' +
+            '<small>' + (u.birthday ? 'Tercatat: ' + C.esc(u.birthday) + ' (Otomatis dirayain PUNKSHIT)' : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
           '</div>' +
           '<button class="pill" data-act="kl-bday-sheet">' + (u.birthday ? 'Ubah' : 'Atur tanggal') + '</button>' +
         '</div>' +
       '</div>' +
 
-      '<h3 class="gh">Agenda komunitas</h3>' +
+      '<h3 class="gh">Agenda Markas</h3>' +
       filterChips +
       '<div class="grp">' +
         (filteredEvents.length
           ? filteredEvents.map(function (ev) {
               var isJoined = Boolean(ev.joined);
               return (
-                '<div class="rw" style="flex-direction:column;align-items:flex-start">' +
+                '<div class="rw event35" style="flex-direction:column;align-items:flex-start">' +
                   '<div style="display:flex;justify-content:space-between;width:100%;align-items:center">' +
                     '<b style="font-size:15px">' + C.esc(ev.title) + '</b>' +
                     '<span class="role-tag" style="background:#5AC8FA33;color:#8FC7FF">' + C.esc(ev.type || 'EVENT') + '</span>' +
                   '</div>' +
-                  '<small style="margin-top:4px">🗓️ ' + C.esc(ev.dateText) + ' · Peserta: ' + (ev.rsvpCount || 0) + ' warga</small>' +
+                  '<small style="margin-top:4px">' + C.esc(ev.dateText||(epoch(ev.startsAt)?new Date(epoch(ev.startsAt)).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB':'Jadwal menyusul')) + ' · ' + (ev.rsvpCount || 0) + ' warga</small>' +
                   (ev.description ? '<div style="font-size:13.5px;margin:6px 0;color:#dbe4f6">' + C.esc(ev.description) + '</div>' : '') +
                   '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px">' +
-                    '<small style="color:var(--yel)">Apresiasi: ' + C.esc(ev.rewardText || 'PSC & Street Cred') + '</small>' +
-                    '<button class="pill" style="' + (isJoined ? '' : 'background:#34C759;color:#000;font-weight:800') + '" data-act="kl-rsvp" data-id="' + C.esc(ev.id) + '"' + (isJoined ? ' disabled' : '') + '>' + (isJoined ? '✅ TERDAFTAR' : '🙌 IKUT GABUNG') + '</button>' +
+                    '<small style="color:var(--yel)">' + C.esc(ev.rewardText || '') + '</small>' +
+                    '<button class="pill" style="' + (isJoined ? '' : 'background:#34C759;color:#000;font-weight:800') + '" data-act="kl-rsvp" data-id="' + C.esc(ev.id) + '"' + (ended(ev)||isJoined ? ' disabled' : '') + '>' + (ended(ev)?'Selesai':isJoined?'Terdaftar':'Ikut acara') + '</button>' +
                   '</div>' +
                 '</div>'
               );
             }).join('')
-          : '<div class="rw"><small>Belum ada jadwal event di kategori ini cuy. Pantau terus info dari pengurus ya!</small></div>') +
+          : '<div class="rw"><small>Belum ada agenda di kategori ini.</small></div>') +
       '</div>'
     );
   }
@@ -121,7 +134,7 @@
       '<p class="sub">Opsional & sukarela. Pas hari H, <i>PUNKSHIT</i> bakal ngucapin selamat ulang tahun dan ngirim bonus PSC ke dompet lo.</p>' +
       '<label>TANGGAL ULANG TAHUN (DD-MM)</label>' +
       '<input id="bd-val" placeholder="contoh: 17-08" maxlength="5" value="' + C.esc((S.user && S.user.birthday) || '') + '">' +
-      '<button class="btn" data-act="kl-bday-save">SIMPAN TANGGAL ULTAH</button>'
+      '<button class="btn" data-act="kl-bday-save">Simpan tanggal</button>'
     );
   }
 

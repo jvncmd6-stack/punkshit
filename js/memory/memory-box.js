@@ -55,7 +55,7 @@
     root.innerHTML=`
       <div class="mb-wrap">
         <header class="mb-header">
-          <h2>Memory Box</h2>
+          <h2>Trace</h2>
           <button data-mb-close aria-label="Tutup">✕</button>
         </header>
         <main data-mb-main></main>
@@ -180,8 +180,8 @@
         `:''}
 
         <div class="mb-footnote">
-          <button data-mb-source="letters">Post Office</button>
-          <button data-mb-source="gifts">Gift Studio</button>
+          <button data-mb-source="letters">Surat</button>
+          <button data-mb-source="gifts">Hadiah</button>
         </div>`;
     }
 

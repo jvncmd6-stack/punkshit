@@ -23,7 +23,7 @@
     root.innerHTML=`
       <div class="dc-wrap">
         <header class="dc-header">
-          <h2>Discover</h2>
+          <h2>Temukan</h2>
           <button data-dc-close aria-label="Tutup">✕</button>
         </header>
 

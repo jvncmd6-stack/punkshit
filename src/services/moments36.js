@@ -1,0 +1,100 @@
+import {blocked} from './spark/relations.js';
+import {randomInt} from 'node:crypto';
+
+export class MomentError extends Error {}
+function check(value,msg='Tidak tersedia atau sudah kedaluwarsa.'){
+  if(!value)throw new MomentError(msg);
+}
+const day=86400000;
+export function moments36(db,clock=Date.now){
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS moments36(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, peer TEXT NOT NULL,
+      kind TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL,
+      expires INTEGER NOT NULL, opened INTEGER DEFAULT 0, keep INTEGER DEFAULT 0,
+      accepted INTEGER DEFAULT 0, first TEXT, second TEXT, CHECK(owner<>peer));
+    CREATE INDEX IF NOT EXISTS m36_owner ON moments36(owner,expires);
+    CREATE INDEX IF NOT EXISTS m36_peer ON moments36(peer,expires);
+    CREATE INDEX IF NOT EXISTS m36_expiry ON moments36(expires);
+  `);
+  const get=id=>db.prepare('SELECT id,username,is_frozen FROM users WHERE id=?').get(id);
+  const active=u=>u&&u.username&&!Number(u.is_frozen);
+  const purge=()=>db.prepare('DELETE FROM moments36 WHERE expires<=? AND keep=0').run(clock());
+  function game(kind){
+    if(kind==='sync')return [
+      ['Kalau bikin poster bareng?','Kolase','Minimalis'],['Mampir setelah hujan?','Kedai kopi','Toko kaset'],
+      ['Buat mengenang malam ini?','Foto instan','Surat'],['Pilih tempat manggung?','Atap gedung','Garasi'],
+      ['Kalau punya satu tiket?','Pameran','Konser']
+    ];
+    return Array.from({length:5},(_,i)=>{
+      const a=randomInt(6,21),b=randomInt(2,9),sign=['+','−','×','+','×'][i];
+      const n=sign==='+'?a+b:sign==='−'?a-b:a*b;
+      const correct=randomInt(3);
+      return [a+' '+sign+' '+b+' = ?',...Array.from({length:3},(_,j)=>String(n+j-correct)),correct];
+    });
+  }
+  function display(row,uid){
+    const mine=row.owner===uid;
+    const other=get(mine?row.peer:row.owner);
+    const archived=row.expires<=clock();
+    if(!archived&&(!active(other)||blocked(db,uid,other.id)))return null;
+    const item={id:row.id,kind:row.kind,mine,peer:archived?'':other.username,expires:row.expires};
+    if(row.kind==='story')return {...item,text:row.body,seen:!!row.opened,keep:mine&&!!row.keep};
+    const questions=JSON.parse(row.body),ready=!!(row.first&&row.second);
+    const data={...item,accepted:!!row.accepted,done:!!(mine?row.first:row.second),ready};
+    if(row.accepted)data.questions=questions.map(q=>q.slice(0,row.kind==='sync'?3:4));
+    if(ready){
+      data.me=JSON.parse(mine?row.first:row.second);
+      data.them=JSON.parse(mine?row.second:row.first);
+      if(row.kind==='duel')data.key=questions.map(q=>q[4]);
+    }
+    return data;
+  }
+  const act=db.transaction((req,op,input)=>{
+    const uid=String(req.tgUser?.id||''),now=clock();
+    check(uid&&uid===String(req.dbUser?.id)&&active(get(uid)),'Periksa akun dan username Telegram.');
+    if(op==='list'||op==='archive'){
+      const rows=op==='list'?db.prepare('SELECT * FROM moments36 WHERE (owner=? OR peer=?) AND expires>? ORDER BY id DESC').all(uid,uid,now):
+        db.prepare("SELECT * FROM moments36 WHERE owner=? AND kind='story' AND keep=1 AND expires<=? ORDER BY id DESC LIMIT 100").all(uid,now);
+      return rows.map(r=>display(r,uid)).filter(Boolean);
+    }
+    if(op==='create'){
+      const {kind,text,keep}=input;
+      check(['duel','sync','story'].includes(kind));
+      const name=String(input.peer||'').trim().replace(/^@/,'').toLowerCase();
+      const matches=db.prepare('SELECT id,username,is_frozen FROM users WHERE lower(username)=? LIMIT 2').all(name);
+      const u=matches[0],peer=String(u?.id);
+      check(/^[a-z0-9_]{1,32}$/.test(name)&&matches.length===1&&active(u)&&peer!==uid&&!blocked(db,uid,peer),'Warga tidak tersedia.');
+      const story=kind==='story';
+      check(db.prepare('SELECT count(*) n FROM moments36 WHERE owner=? AND created>?').get(uid,now-60000).n<5,'Tunggu sebentar sebelum mengirim lagi.');
+      if(story)check(typeof text==='string'&&text.trim()&&text.length<=280,'Isi maksimal 280 karakter.');
+      else check(!db.prepare('SELECT id FROM moments36 WHERE kind=? AND expires>? AND ((owner=? AND peer=?) OR (owner=? AND peer=?)) AND (first IS NULL OR second IS NULL)').get(kind,now,uid,peer,peer,uid),'Cek undangan yang sudah ada.');
+      const body=story?text.trim():JSON.stringify(game(kind));
+      db.prepare('INSERT INTO moments36(owner,peer,kind,body,created,expires,keep) VALUES(?,?,?,?,?,?,?)').run(uid,peer,kind,body,now,now+(story?day:1800000),Number(story&&keep===true));
+      return {ok:true};
+    }
+    check(Number.isSafeInteger(input.id));
+    const r=db.prepare('SELECT * FROM moments36 WHERE id=? AND (owner=? OR peer=?)').get(input.id,uid,uid);
+    check(r);
+    const mine=r.owner===uid;
+    if(op==='delete'){
+      check(mine||r.kind!=='story');
+      db.prepare('DELETE FROM moments36 WHERE id=?').run(r.id);
+      return {ok:true};
+    }
+    check(r.expires>now&&display(r,uid));
+    if(op==='seen'){
+      check(!mine&&r.kind==='story');
+      db.prepare('UPDATE moments36 SET opened=1 WHERE id=?').run(r.id);
+    }else if(op==='accept'){
+      check(!mine&&r.kind!=='story'&&!r.accepted);
+      db.prepare('UPDATE moments36 SET accepted=1 WHERE id=?').run(r.id);
+    }else{
+      const a=input.answers;
+      check(op==='answer'&&r.accepted&&!(mine?r.first:r.second)&&Array.isArray(a)&&a.length===5&&a.every(x=>Number.isInteger(x)&&x>=0&&x<(r.kind==='sync'?2:3)));
+      db.prepare('UPDATE moments36 SET '+(mine?'first':'second')+'=? WHERE id=?').run(JSON.stringify(a),r.id);
+    }
+    return {ok:true};
+  });
+  return {purge,run:(req,op,input={})=>['list','archive'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
+}

@@ -28,25 +28,30 @@
       const stock=L.getStockNum(i),qty=owned.map[String(i.id)]?.qty||0;
       const status=mine?(L.isItemEquipped(S.user,i)?'Terpasang':'Dimiliki × '+qty):
         (stock===0?'Habis':Number(i.price||0).toLocaleString('id-ID')+' PSC');
-      return '<button data-act="lp-detail" data-id="'+esc(i.id)+'" data-keyword="'+esc([i.name,i.creatorName,label[i.type]||i.type].join(' ').toLowerCase())+'">'+
+      return '<button data-act="lp-detail" data-price="'+Number(i.price||0)+'" data-available="'+(mine?!!L.isItemEquipped(S.user,i):stock!==0)+'" data-id="'+esc(i.id)+'" data-keyword="'+esc([i.name,i.creatorName,label[i.type]||i.type].join(' ').toLowerCase())+'">'+
         '<div class="vart">'+C.renderItemVisual(i,76,false)+'</div><b>'+esc(i.name)+'</b><small>'+esc(label[i.type]||i.type||'Koleksi')+
         (mine?'':stock>0?' · Sisa '+stock:'')+'</small><strong>'+esc(status)+'</strong></button>';
     }).join('');
-    return '<section class="vshop"><div><small>Saldo tersedia</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3></div>'+
-      tabs([['katalog','Lapak Rongsok'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab')+
-      '<input type="search" data-find-item aria-label="Cari benda" placeholder="Cari benda atau kreator">'+
+    return '<section class="vshop"><div><small>Saldo belanja</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3></div>'+
+      tabs([['katalog','Katalog'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab')+
+      '<input type="search" data-find-item aria-label="Cari benda" placeholder="Cari nama, kreator, atau jenis">'+
+      '<div class="stock4"><label><input type="checkbox" data-stock4> '+(mine?'Terpasang':'Tersedia')+'</label><select aria-label="Urutkan benda" data-sort4><option value="base">Urutan awal</option><option value="az">Nama A–Z</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></div>'+
       (mine?'':tabs([['all','Semua'],...kinds.map(k=>[k,label[k]||k])],filter,'lp-type','type'))+
       '<div class="vshelf">'+cards+'</div><p data-empty-item '+(cards?'hidden':'')+'>Belum ada benda yang cocok.</p></section>';
   }
-  document.addEventListener('input',e=>{
-    if(!e.target.matches('[data-find-item]'))return;
-    const root=e.target.closest('.vshop'),q=e.target.value.trim().toLowerCase();
-    let n=0;
-    for(const b of root.querySelectorAll('[data-keyword]')){
-      b.hidden=!b.dataset.keyword.includes(q);if(!b.hidden)n++;
-    }
-    root.querySelector('[data-empty-item]').hidden=!!n;
-  });
+  function refine(e){
+    if(!e.target.matches('[data-find-item],[data-stock4],[data-sort4]'))return;
+    const root=e.target.closest('.vshop'),q=root.querySelector('[data-find-item]').value.trim().toLowerCase();
+    const only=root.querySelector('[data-stock4]').checked,sort=root.querySelector('[data-sort4]').value;
+    const cards=[...root.querySelectorAll('[data-keyword]')];
+    cards.forEach((b,i)=>{b.dataset.pos??=String(i);b.hidden=!b.dataset.keyword.includes(q)||(only&&b.dataset.available!=='true')});
+    cards.sort((a,b)=>sort==='az'?a.dataset.keyword.localeCompare(b.dataset.keyword,'id'):
+      sort==='base'?a.dataset.pos-b.dataset.pos:(sort==='low'?1:-1)*(a.dataset.price-b.dataset.price));
+    root.querySelector('.vshelf').append(...cards);
+    root.querySelector('[data-empty-item]').hidden=cards.some(b=>!b.hidden);
+  }
+  document.addEventListener('input',refine);
+  document.addEventListener('change',refine);
   C.Views.lapak = (typeof L.renderLapak === 'function') ? L.renderLapak : defaultRenderLapak;
   if (typeof L.renderLapakWarga === 'function') {
     C.Views.lapakwarga = L.renderLapakWarga;
@@ -312,13 +317,13 @@
       var totalCost = (Number(it.price) || 0) * buyQty;
 
       if ((S.user.psc || 0) < totalCost) {
-        C.notify('PUNKSHIT', 'Saldo Kurang', 'Dompet lu lagi cosplay gurun Sahara.');
+        C.notify('PUNKSHIT', 'Saldo Kurang', 'Saldo PSC belum cukup untuk jumlah ini.');
         return;
       }
       t.disabled = true;
       t.textContent = 'Memproses (' + buyQty + 'x)...';
       try {
-        var res = await API.post('/api/shop/buy', { itemId: id, qty: buyQty });
+        var res = await API.post('/api/shop/buy', { requestId:C.checkoutId(t,[id,buyQty]), itemId: id, qty: buyQty });
         if (res.user) S.user = res.user;
         if (res.inv) S.inv = res.inv;
         if (res.catalog) S.catalog = res.catalog;
@@ -344,7 +349,7 @@
       t.disabled = true;
       t.textContent = 'Mengirim...';
       try {
-        var gRes = await API.post('/api/gift/send', { itemId: gid, toUsername: to, message: msg, anonymous: isAnon });
+        var gRes = await API.post('/api/gift/send', { requestId:C.checkoutId(t,[gid,to,msg,isAnon]), itemId: gid, toUsername: to, message: msg, anonymous: isAnon });
         S.user = gRes.user;
         C.shut();
         C.refresh();

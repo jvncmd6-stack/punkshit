@@ -127,6 +127,7 @@
         C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'pid-customize') {
+      document.querySelector('#bd [data-pid38="items"]')?.click();
       const panel=document.querySelector('#bd details.lp-collection');
       if(panel){panel.open=true;panel.querySelector('summary')?.focus();panel.scrollIntoView({block:'start'})}
     } else if (act === 'pid-copy-id') {

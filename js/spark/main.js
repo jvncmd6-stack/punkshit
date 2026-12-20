@@ -21,7 +21,7 @@ import {
   lvl, unl, need, toast,
   saveCurrentPetStyle, doSave, save, load, autoDetectIdentity
 } from "./state.js?v=3301";
-import { renderHub } from "./hub.js?v=3301";
+import { renderHub } from "./hub.js?v=4001";
 const styleTimers = new Map();
 function scheduleStyleSync() {
   const partner = normUsn(store.S.p2);
@@ -391,3 +391,17 @@ const syncTimer = setInterval(() => {
   window.parent && window.parent.postMessage({ type: "SPARK_REQUEST_SYNC" }, window.location.origin);
 }, 600);
 window.parent && window.parent.postMessage({ type: "SPARK_REQUEST_SYNC" }, window.location.origin);
+
+if(window.parent!==window){
+ const row=document.querySelector('.sparkDuo4');
+ if(row){
+  row.hidden=false;
+  row.addEventListener('click',e=>{
+   const game=e.target.closest('[data-duo4]')?.dataset.duo4;
+   const peer=normUsn(store.S.p2);
+   if(!game||!peer)return;
+   document.getElementById('sparkDailyDialog')?.close();
+   window.parent.postMessage({type:'DUO_V4',game,peer},window.location.origin);
+  });
+ }
+}

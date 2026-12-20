@@ -60,7 +60,7 @@
         ${current!==null
           ?'<button data-fest-back>Kembali</button>'
           :''}
-        <button data-fest-close>Close</button>
+        <button data-fest-close>Tutup</button>
 
         <p class="fest-muted" data-fest-status></p>
 

@@ -145,6 +145,23 @@
 #partnerConnectBtn{color:#17253c;background:#ffda96;padding:10px 12px}
 #inviteFormWrap{margin-top:12px}.pg-input-row{display:flex;gap:8px}
 #slotsGrid p{color:#bbcde4;font-size:13px}
+.spark35{display:flex;gap:6px;margin:10px 0;overflow:auto}
+.spark35 button{font:600 13px system-ui;min-height:42px;border:0;border-radius:24px;padding:8px 13px;background:#223451;color:#e9f3ff}
+.spark35 button[aria-pressed=true]{background:#ffda96;color:#142338}
+#pairGate [hidden]{display:none!important}
+#pairGate .vrel{border:1px solid #b8d7ff21;padding:12px 14px}
+#pairGate .vrel button{min-height:44px}
+#pairGate .vhero{padding:13px 15px}
+#pairGate .vhero svg{width:52px}
+#slotsGrid{max-height:43dvh;overflow:auto;overscroll-behavior:contain}
+#pairGate #partnerInput{min-width:0}
+#card .xp,#card #lvc,#card #rare{display:none!important}
+.sparkDuo4:not([hidden]){display:flex;gap:8px;margin:10px 0}
+.sparkDuo4 button{flex:1;background:#30435f;color:#ffdda0;border:0;border-radius:12px;min-height:44px;font-weight:700}
+#pairGate .pg-box{padding:14px;border-radius:16px;background:#17263b}
+#pairGate .pg-box-act{gap:8px}
+#pairGate .vrel span{min-width:0}
+#pairGate input{font-size:16px}
 </style></head><body>
 
 <div class="boot-loader" id="bootLoader">
@@ -159,6 +176,7 @@
     <div id="myUsnBadge"></div></div>
     <svg aria-hidden="true" viewBox="0 0 80 90" width="68"><defs><linearGradient id="fire33" x2=".2" y2="1"><stop stop-color="#ffd986"/><stop offset="1" stop-color="#dd3553"/></linearGradient></defs><path fill="url(#fire33)" d="M40 84Q-4 77 18 29Q20 45 30 42Q44 34 37 3Q72 27 59 51L72 35Q84 77 40 84Z"/><path fill="#fff1bd" d="M40 84Q20 75 40 48Q45 64 53 58Q62 76 40 84Z"/></svg></header>
   <input type="search" id="findSpark" placeholder="Cari relasi atau undangan" aria-label="Cari relasi atau undangan">
+  <nav class="spark35" aria-label="Daftar Spark"><button data-s35="all" aria-pressed="true">Semua</button><button data-s35="pair">Partner</button><button data-s35="invite">Undangan</button></nav>
   <div id="slotsGrid" class="slots-grid"></div>
   <!-- Undangan Masuk -->
   <div id="incomingListWrap"></div>
@@ -197,6 +215,7 @@
   <section class="sd-panel">
     <small>DUO CHALLENGE</small>
     <p id="sdChallenge"></p>
+    <div class="sparkDuo4" hidden><button type="button" data-duo4="duel">Quick Duel</button><button type="button" data-duo4="sync">Mind Sync</button></div>
     <button type="button" id="sdCopyChallenge">Salin tantangan</button>
   </section>
 
@@ -375,7 +394,7 @@
 </script>
 
 <script type="module">
-  import("./js/spark/main.js?v=3301").catch(() => {
+  import("./js/spark/main.js?v=4001").catch(() => {
     const loader = document.getElementById("bootLoader");
     if (!loader) return;
 

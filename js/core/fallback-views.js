@@ -123,11 +123,11 @@ window.PunkCoreFallback = (function () {
 
     if(['rules','pasal','help'].includes(id))return '<p>'+esc(S.rulesHelp?.pasal || 'Buka Panduan di Markas.')+'</p>';
     if (id === 'dalang') {
-      var st = S.adminStats || { totalUsers: 0, totalWaitingRadio: 0, users: [] };
+      var st = S.adminStats || { totalUsers: 0, users: [] };
       var userRows = (st.users || []).map(function (usr) {
         return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
           '<div><b>' + esc(usr.name) + '</b> <small style="opacity:.7">(' + esc(usr.role || 'member') + ')</small>' +
-          '<div style="font-size:11px;color:#FFD633">Saldo: ' + (usr.cred || 0) + ' PSC • ID: ' + esc(usr.id) + '</div></div>' +
+          '<div style="font-size:11px;color:#FFD633">Saldo: ' + (usr.psc || 0) + ' PSC • ID: ' + esc(usr.id) + '</div></div>' +
           '<button class="pill" data-act="core-admin-coin-modal" data-uid="' + esc(usr.id) + '" data-uname="' + esc(usr.name) + '">+/- Koin</button>' +
         '</div>';
       }).join('') || '<p class="sub">Memuat daftar warga...</p>';
@@ -135,7 +135,6 @@ window.PunkCoreFallback = (function () {
       return '<div class="card"><h3>👑 Ruang Dalang (Admin Panel)</h3>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
           '<div style="background:rgba(255,255,255,.05);padding:10px;border-radius:10px"><small>TOTAL WARGA</small><div style="font-size:18px;font-weight:800">' + st.totalUsers + '</div></div>' +
-          '<div style="background:rgba(255,255,255,.05);padding:10px;border-radius:10px"><small>ANTREAN RADIO</small><div style="font-size:18px;font-weight:800">' + st.totalWaitingRadio + '</div></div>' +
         '</div></div>' +
         '<div class="card" style="margin-top:12px"><h3>💰 Kelola Saldo PSC & Warga</h3>' + userRows + '</div>';
     }

@@ -79,9 +79,9 @@
         <header class="fb-header">
           <div>
             <small>PUNKSHIT.OS</small>
-            <h2>Feedback Center</h2>
+            <h2>Pusat bantuan</h2>
           </div>
-          <button data-fb-close>Close</button>
+          <button data-fb-close>Tutup</button>
         </header>
 
         <nav class="fb-tabs">
@@ -123,7 +123,7 @@
           <input name="title" required
             minlength="4" maxlength="80">
 
-          <label>Details</label>
+          <label>Detail</label>
           <textarea name="description"
             required minlength="10" maxlength="2000"
             placeholder="Jelaskan fitur dan masalah yang lu temukan."></textarea>
@@ -165,7 +165,7 @@
             </div>
           `).join('')}
         </div>
-        <button data-fb-tab="diagnostics">Refresh</button>
+        <button data-fb-tab="diagnostics">Muat ulang</button>
       `,true);
 
     }else{
@@ -273,14 +273,14 @@
       return old.apply(this,arguments)+`
         <div class="grp" style="padding:16px;margin:12px 0">
           <h3>${view==='dalang'
-            ?'Feedback & Diagnostics':'Help & Feedback'}</h3>
+            ?'Laporan dan bantuan':'Bantuan warga'}</h3>
 
           <p style="font-size:12px;opacity:.7">
             Laporan, saran dan bantuan PUNKSHIT.OS.
           </p>
 
           <button class="btn b2" data-open-feedback>
-            Open Feedback Center
+            Buka pusat bantuan
           </button>
         </div>`;
     };

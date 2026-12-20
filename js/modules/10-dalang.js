@@ -86,20 +86,20 @@
           '<p class="sub">Pusat kendali markas</p></div>' +
           '<button class="pill" data-act="dl-refresh"' +
           (panelLoading ? ' disabled' : '') + '>' +
-          (panelLoading ? 'Memuat...' : 'Refresh') +
+          (panelLoading ? 'Memuat...' : 'Muat ulang') +
           '</button>' +
         '</div>' +
         (panelError ? '<p class="sub">' + C.esc(panelError) + '</p>' : '') +
       '</div><div class="tabs">';
     tabsHtml += '<button class="tab' +
       (tab === 'overview' ? ' on' : '') +
-      '" data-act="dl-tab" data-tab="overview">Overview</button>';
+      '" data-act="dl-tab" data-tab="overview">Ringkasan</button>';
 
-    tabsHtml += '<button class="tab' + (tab === 'mod' ? ' on' : '') + '" data-act="dl-tab" data-tab="mod">🛡️ Keamanan' + (badgeMod ? ' (' + badgeMod + ')' : '') + '</button>';
+    tabsHtml += '<button class="tab' + (tab === 'mod' ? ' on' : '') + '" data-act="dl-tab" data-tab="mod">Keamanan' + (badgeMod ? ' (' + badgeMod + ')' : '') + '</button>';
     if (isAdminOrOwner()) {
-      tabsHtml += '<button class="tab' + (tab === 'lapak' ? ' on' : '') + '" data-act="dl-tab" data-tab="lapak">🎨 Lapak' + (badgeCol ? ' (' + badgeCol + ')' : '') + '</button>';
-      tabsHtml += '<button class="tab' + (tab === 'event' ? ' on' : '') + '" data-act="dl-tab" data-tab="event">📢 Asisten</button>';
-      tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? '👑 Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
+      tabsHtml += '<button class="tab' + (tab === 'lapak' ? ' on' : '') + '" data-act="dl-tab" data-tab="lapak">Lapak' + (badgeCol ? ' (' + badgeCol + ')' : '') + '</button>';
+      tabsHtml += '<button class="tab' + (tab === 'event' ? ' on' : '') + '" data-act="dl-tab" data-tab="event">Pengumuman</button>';
+      tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? 'Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
     }
     tabsHtml += '</div>';
 
@@ -250,8 +250,7 @@
       var tpl = t.getAttribute('data-tpl');
       var box = document.getElementById('dl-bc-text');
       if (!box) return;
-      if (tpl === 'absen') box.value = '🔥 Absen harian udah dibuka cuy! Jangan lupa mampir ke Markas biar streak aman dan dompet nambah.';
-      else if (tpl === 'event') box.value = '🎮 Warga tongkrongan merapat! Agenda mabar & nongkrong bareng sebentar lagi mulai. Cek detailnya di menu Event ya!';
+      if (tpl === 'event') box.value = '🎮 Warga tongkrongan merapat! Agenda mabar & nongkrong bareng sebentar lagi mulai. Cek detailnya di menu Event ya!';
       else if (tpl === 'lapak') box.value = '🛍️ Etalase Lapak Warga & Lapak Rongsok lagi rame karya baru nih! Yuk mampir dan dukung kreator markas.';
     } else if (act === 'dl-new-item-sheet') {
       openNewItemSheet();
