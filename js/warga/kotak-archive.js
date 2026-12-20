@@ -99,7 +99,7 @@
       state.busy=false;
       redraw();
 
-      if(tab!==state.tab) refresh();
+      if(tab!==state.tab||identity!==state.identity) refresh();
     }
   }
 
@@ -231,9 +231,9 @@
         '<small>BALASAN BARU</small>'+
         '<p style="line-height:1.6">'+esc(r.text)+'</p>'+
         '<div style="display:flex;gap:8px">'+
-        btn('Approve','mf-review-approve',r.id,
+        btn('Setujui','mf-review-approve',r.id,
           'style="background:#276749;color:white"')+
-        btn('Reject','mf-review-reject',r.id,
+        btn('Tolak','mf-review-reject',r.id,
           'style="background:#8b3030;color:white"')+
         '</div></div>';
     }).join('');
@@ -245,7 +245,7 @@
     }
 
     if(state.busy && !state.loaded){
-      return notice('Memuat Kotak Rahasia...');
+      return notice('Memuat Menfess · 7 hari...');
     }
 
     if(state.tab==='mine') return mine();
@@ -277,15 +277,14 @@
 
     return '<div style="margin-top:22px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center">'+
-      '<h3 class="gh">Kotak Rahasia</h3>'+
-      btn('Refresh','mf-refresh')+'</div>'+
+      '<h3 class="gh">Menfess · 7 hari</h3>'+
+      btn('Perbarui','mf-refresh')+'</div>'+
       '<div style="display:flex;gap:6px;overflow-x:auto;margin:10px 0">'+
-      btn('Timeline','mf-tab','timeline')+
-      btn('My Submission','mf-tab','mine')+
-      (staff()?btn('Moderation','mf-tab','moderation'):'')+
+      btn('Terbit','mf-tab','timeline')+
+      btn('Kiriman gua','mf-tab','mine')+
+      (staff()?btn('Balasan masuk','mf-tab','moderation'):'')+
       '</div>'+
       '<div id="mf-archive-box">'+renderContent()+'</div>'+
-      (window.renderSocialHub ? window.renderSocialHub() : '')+
       '</div>';
   };
 
@@ -365,7 +364,7 @@
 
         if(input) input.value='';
 
-        C.notify('Kotak Rahasia','Balasan diterima',
+        C.notify('Menfess · 7 hari','Balasan diterima',
           'Balasan lu masuk antrean moderasi.');
 
       }else if(act==='mf-del'){
@@ -387,7 +386,7 @@
       }
 
     }catch(err){
-      C.notify('Kotak Rahasia','Info',err.message);
+      C.notify('Menfess · 7 hari','Info',err.message);
 
     }finally{
       state.busy=false;

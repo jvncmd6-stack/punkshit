@@ -10,15 +10,11 @@
   }
 
 
-  // Batch 23.3 - Moderation Center
+  // Batch 23.3 - Moderasi warga
 
-  function renderSecurityTab(data) {
+  function renderSecurityTab(data,accounts) {
     var users = data.users || [];
     var messages = data.pendingMenfess || [];
-
-    var frozen = users.filter(function(u) {
-      return Number(u.isFrozen) === 1;
-    }).length;
 
     var categories = Array.from(new Set(
       messages.map(function(m) {
@@ -66,25 +62,8 @@
         '</div></article>';
     }).join('');
 
-    return '<div class="card">' +
-      '<h3>Moderation Center</h3>' +
-      '<p class="sub">Jaga tongkrongan tetap nyaman.</p>' +
-
-      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">' +
-      [
-        [users.length,'Member termuat'],
-        [frozen,'Dibekukan'],
-        [messages.length,'Menfess']
-      ].map(function(v) {
-        return '<div style="background:rgba(128,128,128,.09);padding:12px;border-radius:12px">' +
-          '<b style="display:block;font-size:24px">' +
-          v[0] + '</b><small>' + v[1] +
-          '</small></div>';
-      }).join('') +
-      '</div></div>' +
-
-      '<div class="card" style="margin-top:12px">' +
-      '<h3>Direktori member</h3>' +
+    if(accounts)return       '<div class="card" style="margin-top:12px">' +
+      '<h3>Direktori warga</h3>' +
       '<input type="search" id="dl-user-search" placeholder="Cari nama, username atau ID">' +
       '<select id="dl-user-filter">' +
       '<option value="all">Semua akun</option>' +
@@ -103,10 +82,9 @@
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
       '<button class="btn b2" style="color:#fca5a5" data-act="dl-freeze" data-mode="freeze">Bekukan</button>' +
       '<button class="btn b2" data-act="dl-freeze" data-mode="unfreeze">Pulihkan</button>' +
-      '</div></div>' +
-
-      '<div class="card" style="margin-top:12px">' +
-      '<h3>Kotak Rahasia</h3>' +
+      '</div></div>' ;
+    return       '<div class="card" style="margin-top:12px">' +
+      '<h3>Menfess menunggu keputusan</h3>' +
       '<select id="dl-mf-filter">' +
       '<option value="">Semua kategori</option>' +
       categories.map(function(c) {
@@ -116,13 +94,13 @@
       '</select>' +
       '<small id="dl-mf-count">' + messages.length +
       ' pesan menunggu moderasi</small>' +
-      (mfRows || '<p class="sub">Antrean bersih cuy.</p>') +
+      (mfRows || '<p class="sub">Belum ada Menfess yang perlu ditinjau.</p>') +
       '</div>' +
 
       '<div class="card" style="margin-top:12px">' +
-      '<h3>Wanted Board</h3>' +
-      '<p class="sub">Hapus seluruh postingan Wanted yang sudah tidak diperlukan.</p>' +
-      '<button class="btn b2" data-act="dl-clear-wanted">Bersihkan papan</button>' +
+      '<h3>Ajakan main</h3>' +
+      '<p class="sub">Untuk hapus satu ajakan, pilih Ajakan di atas. Tombol ini menghapus seluruh papan.</p>' +
+      '<button class="btn b2" data-act="dl-clear-wanted">Hapus semua ajakan</button>' +
       '</div>';
   }
 
@@ -318,7 +296,7 @@
 
     var metrics = metric('Member termuat',users.length) +
       metric('Akun dibekukan',frozen) +
-      metric('Menfess pending',menfess);
+      metric('Menfess tertunda',menfess);
 
     if (manager) {
       metrics += metric('Collab pending',collabs) +
@@ -364,7 +342,7 @@
       '</div>' +
 
       '<div class="card" style="margin-top:12px">' +
-      '<h3>Markas Overview</h3>' +
+      '<h3>Ringkasan Markas</h3>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">' +
       metrics + '</div>' +
       '<p class="sub" style="margin-top:10px">Berdasarkan data panel yang terakhir dimuat.</p>' +
@@ -376,7 +354,7 @@
 
       '<div class="card" style="margin-top:12px">' +
       '<h3>Akses cepat</h3>' +
-      '<button class="btn b2" data-act="dl-tab" data-tab="mod">Keamanan markas</button>' +
+      '<button class="btn b2" data-act="dl-tab" data-tab="mod">Moderasi warga</button>' +
       quick + '</div>' + audit +
       window.PunkRaka.render(data,role);
   }

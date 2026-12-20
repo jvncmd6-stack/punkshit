@@ -4,7 +4,7 @@
   window.syncCompactNews = () => {
     const id = C.S.user?.id;
     if (user !== id) { items.length = 0; user = id; unread = 0; }
-    document.getElementById('count').textContent = unread || '';
+    document.getElementById('count').textContent = window.badge45 ? window.badge45() : unread || '';
   };
   window.recordCompact = tag => {
     window.syncCompactNews();
@@ -15,6 +15,7 @@
     window.syncCompactNews();
   };
   C.Views.markas = () => {
+    if(window.news45)return window.news45();
     unread = 0;
     window.syncCompactNews();
     return '<section class="news44"><button class="headline42" data-w41="book"><small>CHRONICLE · EDISI RESMI</small><b data-issue44>Baca Chronicle ↗</b></button>'+

@@ -6,7 +6,7 @@
   const E=v=>C.esc(String(v??''));
   const emojis=['❤️','🔥','😭','😂','🤝'];
 
-  let tab='feed';
+  let tab='inbox';
   let data={};
   let busy=false;
   let identity='';
@@ -71,7 +71,7 @@
           }).join('')
         )+actions(
           '<small>'+E(m.replyCount||0)+' balasan</small>'+
-          button('Report','report',m.id,'menfess')
+          button('Laporkan','report',m.id,'menfess')
         )
       );
     }).join('');
@@ -81,7 +81,7 @@
     const enabled=Boolean(data.enabled);
 
     const settings=card(
-      '<b>Secret Delivery</b>'+
+      '<b>Terima pesan anonim</b>'+
       text(enabled
         ?'Lu menerima pesan rahasia yang lolos moderasi.'
         :'Penerimaan pesan rahasia sedang dinonaktifkan.')+
@@ -95,24 +95,24 @@
       const ready=m.status==='ready';
 
       return card(
-        '<small>Anonymous · '+E(date(m.createdAt))+'</small>'+
+        '<small>Anonim · '+E(date(m.createdAt))+'</small>'+
         text(ready?'Ada pesan rahasia buat lu.':m.text)+
         actions(
           (ready
             ?button('Buka','respond',m.id,'accept')+
              button('Tolak','respond',m.id,'decline')
-            :button('Report','report',m.id,'secret'))+
-          button('Block Sender','block',m.id)
+            :button('Laporkan','report',m.id,'secret'))+
+          button('Blokir pengirim','block',m.id)
         )
       );
-    }).join(''):empty('Inbox masih kosong.'));
+    }).join(''):empty('Belum ada pesan anonim.'));
   }
 
   function compose(){
     const members=data.members||[];
 
     return card(
-      '<b>Send a Secret</b>'+
+      '<b>Tulis pesan anonim</b>'+
       '<p>Pesan anonim untuk member yang mengaktifkan fitur ini. '+
       'Pengurus dapat membaca pesan saat moderasi.</p>'+
       (members.length
@@ -153,14 +153,14 @@
     const secrets=data.secrets||[];
     const reports=data.reports||[];
 
-    return '<h3 class="gh">Secret Review</h3>'+
+    return '<h3 class="gh">Tinjau pesan anonim</h3>'+
       (secrets.length?secrets.map(m=>card(
         text(m.text)+actions(
           button('Approve','secret-review',m.id,'approve')+
           button('Reject','secret-review',m.id,'reject')
         )
       )).join(''):empty('Tidak ada pesan pending.'))+
-      '<h3 class="gh">Reports</h3>'+
+      '<h3 class="gh">Laporan</h3>'+
       (reports.length?reports.map(r=>card(
         '<small>'+E(r.targetType)+' · '+E(r.reason)+'</small>'+
         text(r.targetText||'Konten sudah tidak tersedia.')+
@@ -257,7 +257,7 @@
       identity=uid;
       generation++;
       data={};
-      tab='feed';
+      tab='inbox';
     }
 
     setTimeout(()=>{
@@ -266,17 +266,17 @@
 
     return '<section style="margin-top:20px">'+
       '<div style="display:flex;justify-content:space-between;'+
-      'align-items:center"><h3 class="gh">Social Hub</h3>'+
-      button('Refresh','refresh')+'</div>'+
+      'align-items:center"><h3 class="gh">Pesan anonim</h3>'+
+      button('Perbarui','refresh')+'</div>'+
       '<div style="display:flex;gap:6px;overflow-x:auto;'+
       'padding:8px 0 14px">'+
-      button('Feed','tab','feed')+
-      button('Inbox','tab','inbox')+
-      button('Send','tab','compose')+
-      button('Sent','tab','sent')+
-      (staff()?button('Review','tab','moderation'):'')+
+      button('Reaksi publik','tab','feed')+
+      button('Masuk','tab','inbox')+
+      button('Tulis','tab','compose')+
+      button('Terkirim','tab','sent')+
+      (staff()?button('Tinjau','tab','moderation'):'')+
       '</div><div id="social-hub-content">'+
-      empty('Memuat Social Hub...')+'</div></section>';
+      empty('Memuat Pesan anonim...')+'</div></section>';
   };
 
   async function report(id,type){
@@ -388,7 +388,7 @@
       }
 
     }catch(err){
-      C.notify('Social Hub','Info',err.message);
+      C.notify('Pesan anonim','Info',err.message);
 
     }finally{
       busy=false;

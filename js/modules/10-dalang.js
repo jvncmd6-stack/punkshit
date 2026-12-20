@@ -39,13 +39,24 @@
   var panelLoading = false;
   var panelError = '';
 
+  let staffKey45='',generation45=0;
+  function staff45(){
+    const key=String(S.user?.id)+'/'+S.user?.role;
+    if(key!==staffKey45){
+      staffKey45=key;generation45++;panelLoading=false;panelError='';
+      adminData={pendingMenfess:[],pendingCollabs:[],pscRequests:[],users:[],logs:[],loaded:false};
+    }
+    return generation45;
+  }
   async function fetchAdminPanel() {
+    const token=staff45();
     if (panelLoading) return;
     panelLoading = true;
     panelError = '';
     adminData.loaded = true;
     try {
       var res = await API.get('/api/admin/overview');
+      if(token!==staff45())return;
       adminData.pendingMenfess = res.pendingMenfess || [];
       adminData.pendingCollabs = res.pendingCollabs || [];
       adminData.pscRequests = res.pscRequests || [];
@@ -53,9 +64,11 @@
       adminData.logs = res.logs || [];
       panelError = '';
     } catch (e) {
+      if(token!==staff45())return;
       panelError = e.message || 'Gagal memuat data.';
       C.notify('Mas Raka', 'Ruang Dalang', panelError);
     } finally {
+      if(token!==staff45())return;
       panelLoading = false;
       if (S.curApp === 'dalang') C.refresh();
     }
@@ -67,18 +80,20 @@
       return '<div class="emp">⛔ Akses khusus pengurus PUNKSHIT.OS ya cuy.</div>';
     }
 
+    staff45();
     if (!adminData.loaded) fetchAdminPanel();
 
     var tab = S.curTab.dalang || 'overview';
 
     if (!isAdminOrOwner() &&
-        !['overview','mod'].includes(tab)) {
+        !['overview','accounts','mod'].includes(tab)) {
       tab = 'overview';
     }
     var badgeMod = adminData.pendingMenfess.length;
     var badgeCol = adminData.pendingCollabs.length;
     var badgeReq = adminData.pscRequests.length;
 
+    const tips45={overview:'Mulai dari antrean. Pilih pekerjaan untuk membuka panel terkait.',accounts:'Cari di antara maksimal 100 akun yang dimuat. Periksa identitas sebelum membekukan atau memulihkan akses.',mod:'Periksa hingga 30 Menfess tertua. Persetujuan dapat menerbitkan pesan di grup dan channel Telegram.',lapak:'Terbitkan barang resmi, tinjau usulan kreator dan cek katalog.',event:'Kirim pengumuman, buat agenda atau buka voting. Gunakan pratinjau sebelum menerbitkan.',owner:isOwner()?'Kelola jabatan, permintaan PSC dan riwayat tindakan pengurus.':'Ajukan PSC dengan alasan dan periksa status permintaan.'};
     var tabsHtml =
       '<div class="tools43"><div>' +
           (isAdminOrOwner()?'<button data-w41="book">Redaksi Chronicle ↗</button>':'<b>Moderasi</b>') +
@@ -93,13 +108,16 @@
       (tab === 'overview' ? ' on' : '') +
       '" data-act="dl-tab" data-tab="overview">Ringkasan</button>';
 
-    tabsHtml += '<button class="tab' + (tab === 'mod' ? ' on' : '') + '" data-act="dl-tab" data-tab="mod">Keamanan' + (badgeMod ? ' (' + badgeMod + ')' : '') + '</button>';
+    tabsHtml += '<button class="tab'+(tab==='accounts'?' on':'')+'" data-act="dl-tab" data-tab="accounts">Warga</button>';
+    tabsHtml += '<button class="tab' + (tab === 'mod' ? ' on' : '') + '" data-act="dl-tab" data-tab="mod">Moderasi' + (badgeMod ? ' (' + badgeMod + ')' : '') + '</button>';
     if (isAdminOrOwner()) {
       tabsHtml += '<button class="tab' + (tab === 'lapak' ? ' on' : '') + '" data-act="dl-tab" data-tab="lapak">Lapak' + (badgeCol ? ' (' + badgeCol + ')' : '') + '</button>';
-      tabsHtml += '<button class="tab' + (tab === 'event' ? ' on' : '') + '" data-act="dl-tab" data-tab="event">Pengumuman</button>';
+      tabsHtml += '<button class="tab' + (tab === 'event' ? ' on' : '') + '" data-act="dl-tab" data-tab="event">Komunitas</button>';
       tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? 'Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
     }
-    tabsHtml += '</div>';
+    tabsHtml += '</div><p class="hint45">'+tips45[tab]+'</p>';
+    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-queue45>Pesan · '+badgeMod+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Laporan</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
+    if(tab==='event')tabsHtml+='<div class="links44"><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
 
     if (tab === 'overview') {
       return tabsHtml + window.PunkDalang.renderOverview(
@@ -107,6 +125,7 @@
       );
     }
 
+    if (tab === 'accounts') return tabsHtml + window.PunkDalang.renderSecurityTab(adminData,true);
     if (tab === 'mod') return tabsHtml + window.PunkDalang.renderSecurityTab(adminData);
     if (tab === 'lapak' && isAdminOrOwner()) return tabsHtml + window.PunkDalang.renderCatalogTab(adminData);
     if (tab === 'event' && isAdminOrOwner()) return tabsHtml + window.PunkDalang.renderAssistantTab();
@@ -238,8 +257,8 @@
     } else if (act === 'dl-tab') {
       var nextTab = t.getAttribute('data-tab');
       var allowedTabs = isAdminOrOwner()
-        ? ['overview','mod','lapak','event','owner']
-        : ['overview','mod'];
+        ? ['overview','accounts','mod','lapak','event','owner']
+        : ['overview','accounts','mod'];
       if (!allowedTabs.includes(nextTab)) return;
       S.curTab.dalang = nextTab;
       C.refresh();
@@ -386,7 +405,7 @@
       if (!confirm('Publikasikan polling ini?')) return;
       t.disabled = true;
       try {
-        var pRes = await API.post('/api/admin/polls', { question: q, options: opts });
+        var pRes = await API.post('/api/admin/polls', { question: q, options: opts, hours:Number(document.getElementById('duration45').value) });
         if (pRes.polls) S.polls = pRes.polls;
         document.getElementById('dl-pl-q').value = '';
         document.getElementById('dl-pl-opts').value = '';
@@ -401,7 +420,7 @@
         return fetchAdminPanel();
       }
       var decision = act === 'dl-mf-approve'
-        ? 'Tayangkan pesan ini?'
+        ? 'Setujui dan coba kirim ke grup serta channel Telegram?'
         : 'Tolak pesan ini?';
       if (!confirm(
         decision + '\\n\\n' +
@@ -412,7 +431,7 @@
         var mRes = await API.post('/api/admin/menfess/review', { id: t.getAttribute('data-id'), decision: act === 'dl-mf-approve' ? 'approve' : 'reject' });
         adminData.pendingMenfess = mRes.pendingMenfess || [];
         C.refresh();
-        C.notify('Mas Raka', 'Moderasi', act === 'dl-mf-approve' ? 'Menfess ditayangkan!' : 'Menfess ditolak.');
+        C.notify('Mas Raka', 'Moderasi', act === 'dl-mf-approve' ? 'Disetujui. Telegram '+({sent:'terkirim',partial:'terkirim sebagian',failed:'gagal dikirim',unavailable:'tidak tersedia'}[mRes.delivery]||'belum terkonfirmasi') : 'Menfess ditolak.');
       } catch (err) { t.disabled = false; C.notify('Mas Raka', 'Info', err.message); }
     } else if (act === 'dl-req-psc') {
       var rqUser = (document.getElementById('dl-req-user').value || '').trim();

@@ -2,6 +2,7 @@
  const C=window.PunkCore,S=C.S,A=window.PunkArena;
  const groups=[
   ['Pribadi',[['gue','PunkID','Chapter, kartu dan Story'],['kas','Dompet','Saldo dan riwayat'],['kotak','Kotak','Surat dan hadiah'],['museum','Museum','Trace dan Chronicle']]],
+  ['Tongkrongan',[['menfess','Menfess','Baca atau titip pesan publik'],['sidang','Sidang warga','Pilih dan cek hasil'],['wanted','Cari teman main','Ajak warga lewat grup'],['meme','Papan warga','Karya dan meme komunitas']]],
   ['Komunitas',[['warga','Warga','Direktori dan relasi'],['spark','Spark','Primary, partner dan jurnal'],['event','Kalender','Agenda dan Afterglow'],['markas','Kabar','Kiriman dan aktivitas']]],
   ['Main dan karya',[['arena','Arena','Solo dan Duo'],['lapak','Lapak','Belanja dan koleksi'],['lapakwarga','Karya Warga','Toko dan komisi'],['rules','Panduan','Aturan dan bantuan']]]
  ];

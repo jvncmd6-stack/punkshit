@@ -92,12 +92,12 @@
       '</div>' +
 
       '<div class="card" style="margin-top:12px">' +
-      '<h3>Polling Builder</h3>' +
+      '<h3>Buka Sidang warga</h3>' +
       '<input id="dl-pl-q" maxlength="200" placeholder="Pertanyaan voting">' +
       '<textarea id="dl-pl-opts" rows="3" maxlength="500" ' +
       'placeholder="Pisahkan pilihan dengan koma"></textarea>' +
-      '<small id="dl-poll-count">2–10 pilihan unik</small>' +
-      '<button class="btn b2" data-planner="poll-preview">Preview polling</button>' +
+      '<small id="dl-poll-count">2–10 pilihan unik</small><label for="duration45">Durasi voting</label><select id="duration45"><option value="6">6 jam</option><option selected value="24">24 jam</option><option value="72">3 hari</option><option value="168">7 hari</option></select><p class="sub">Saat diterbitkan, bot mencoba mengumumkan voting ke grup. Tutup lebih awal lewat Sidang warga.</p>' +
+      '<button class="btn b2" data-planner="poll-preview">Pratinjau voting</button>' +
       '<button class="btn" data-act="dl-create-poll">Buka voting</button>' +
       '</div>' +
 

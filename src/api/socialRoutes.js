@@ -228,7 +228,8 @@ socialRouter.post('/polls/vote', requireUser, (req, res) => {
   if (!poll) return res.status(404).json({ error: 'Sidang tidak ditemukan.' });
 
   const opts = JSON.parse(poll.options_json || '[]');
-  if (!opts[idx]) return res.status(400).json({ error: 'Pilihan tidak valid.' });
+  if(db.prepare("SELECT 1 FROM poll_end45 WHERE id=? AND ends<=?").get(pollId,Date.now()))return res.status(409).json({error:"Sidang sudah ditutup."});
+  if (!Number.isInteger(idx)||!opts[idx]) return res.status(400).json({ error: 'Pilihan tidak valid.' });
 
   const voted = db.prepare('SELECT 1 FROM poll_votes WHERE poll_id = ? AND user_id = ?').get(pollId, req.dbUser.id);
   if (voted) return res.status(400).json({ error: 'Lu sudah memberikan suara di sidang ini.' });
@@ -429,4 +430,22 @@ socialRouter.post('/meme', requireUser, uploadMem.single('meme'), async (req, re
     console.error('[Meme Upload Error]:', err);
     res.status(400).json({ error: err.message || 'Gagal memproses file.' });
   }
+});
+
+import {ballot45,notices45,read45} from '../services/community45.mjs';
+function session45(req,res,next){
+ res.set('Cache-Control','private, no-store');
+ if(!req.dbUser?.id||String(req.dbUser.id)!==String(req.tgUser?.id)||Number(req.dbUser.is_frozen))return res.status(403).json({error:'Akun tidak tersedia.'});
+ next();
+}
+socialRouter.get('/community45/notices',requireUser,session45,(req,res)=>{
+ res.json({owner:String(req.dbUser.id),items:notices45(db,req.dbUser)});
+});
+socialRouter.post('/community45/read',requireUser,session45,(req,res)=>{
+ if(!Array.isArray(req.body?.keys)||req.body.keys.length>50)return res.status(400).json({error:'Pilihan tidak valid.'});
+ read45(db,req.dbUser,req.body.keys);
+ res.json({ok:true});
+});
+socialRouter.get('/community45/polls',requireUser,session45,(req,res)=>{
+ res.json({owner:String(req.dbUser.id),items:ballot45(db,req.dbUser.id)});
 });

@@ -1,0 +1,54 @@
+#ph #ban.on{display:flex;pointer-events:auto;align-items:center;background:linear-gradient(110deg,#172e34fa,#101924fa);border:1px solid #cce9eb29;box-shadow:0 12px 38px #0006;border-radius:20px;gap:10px;padding:12px;z-index:9999;color:#f6faf8;max-height:40vh;overflow:auto}
+#ph #ban>div{flex:1;min-width:0}
+#ph #ban b,#ph #ban span{display:block;font:600 14px/1.4 system-ui;white-space:normal;overflow-wrap:anywhere}
+#ph #ban span{font:13px/1.42 system-ui;color:#c5d3d9;margin-top:3px}
+#ph #ban button{width:36px;height:40px;background:none;border:0;font-size:23px;color:#d0dce2}
+#ph .seal45{display:grid;place-items:center;width:38px;height:38px;border-radius:14px;color:#a2e2cf;background:#224841;flex:none}
+#ph .seal45 svg{width:21px;height:21px}
+#ph .seal45:is(.gift,.warn,.queue){color:#ffc2c7;background:#573041}
+#ph .seal45:is(.poll,.closed,.issue){color:#ffda95;background:#443629}
+#ph .seal45.letter{color:#b5dcff;background:#203d5c}
+#ph #av #bd :is(.hub45,.n45,.ballot45,.mf45){color:#eff5f4;min-width:0}
+#ph #av #bd :is(.hub45,.n45,.ballot45) button{border:0;text-align:left;font:600 13px/1.4 system-ui;color:#e6eeee;min-height:42px;cursor:pointer;background:#172c36}
+#ph #av #bd .hub45{display:grid;gap:8px;margin:0 0 14px}
+#ph #av #bd .hub45 button{display:block;padding:15px 16px;border:1px solid #ffffff19;border-radius:17px;background:linear-gradient(110deg,#163134fa,#19243699),url(night42.svg) center/cover}
+#ph #av #bd .hub45 button:nth-child(even){background:linear-gradient(110deg,#482b39,#212637)}
+#ph #av #bd .hub45 b{font:bold 18px Georgia;color:#ffe3af}
+#ph #av #bd .hub45 small{display:block;margin-top:5px;color:#d1dfe5;font:12px/1.5 system-ui}
+#ph #av #bd .hint45{font:13px/1.55 system-ui;color:#bed0d7;margin:10px 0 14px}
+#ph #av #bd .compose45{padding:12px 14px;background:#18323a;border:1px solid #a6d8cb22;border-radius:16px}
+#ph #av #bd .compose45 summary{padding:5px 0;cursor:pointer;font-weight:650;color:#ffdfab}
+#ph #av #bd .compose45[open] summary{margin-bottom:12px}
+#ph #av #bd .compose45 textarea{min-height:124px;box-sizing:border-box}
+#ph #av #bd .mf45 [data-act="mf-tab"]{flex:0 0 auto;min-height:38px;font:600 12px system-ui}
+#ph #av #bd .cap45{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 11px;background:linear-gradient(125deg,#203f42,#182c38);border-radius:15px;margin:10px 0}
+#ph #av #bd .cap45 b{font:700 15px system-ui;color:#fff0ce}
+#ph #av #bd .cap45 button,#ph #av #bd [data-close45]{font:600 12px system-ui;color:#94e7ce;background:none;padding:4px}
+#ph #av #bd .cap45 button:disabled{opacity:.5}
+#ph #av #bd .tabs45{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 15px}
+#ph #av #bd .tabs45 button{font-size:12px;padding:8px 10px;border-radius:20px;min-height:37px}
+#ph #av #bd .tabs45 [aria-pressed=true]{background:#ffdc9c;color:#14242d}
+#ph #av #bd .n45 .links44 button{text-align:center}
+#ph #av #bd .n45 h3{margin:18px 2px 7px;font:600 12px system-ui;color:#a5bebf;letter-spacing:.35px}
+#ph #av #bd .n45 .notice45{display:flex;gap:11px;align-items:center;width:100%;min-width:0;text-align:left;border-radius:0;border-bottom:1px solid #ffffff12;padding:13px 9px;background:none;white-space:normal}
+#ph #av #bd .n45 .fresh45{background:#213d454d;border-radius:14px;margin:4px 0}
+#ph #av #bd .notice45>span{min-width:0;flex:1;overflow-wrap:anywhere}
+#ph #av #bd .notice45 b{display:block;font:650 14px system-ui}
+#ph #av #bd .notice45 b i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbd18b;margin:0 6px 2px 0}
+#ph #av #bd .notice45 span span{display:block;color:#c1d0d5;font:13px/1.45 system-ui;margin:3px 0}
+#ph #av #bd .notice45 small,#ph #av #bd .ballot45 small{font:11px system-ui;color:#a4bac4}
+#ph #av #bd .notice45 em{font:20px system-ui;color:#9bcac6}
+#ph #av #bd .blank45{font:14px/1.6 system-ui;padding:24px 14px;background:#142931;border-radius:16px;text-align:center;color:#bfd6d6}
+#ph #av #bd .ballot45 article{border-radius:18px;padding:16px;background:linear-gradient(120deg,#1b353b,#152031);border:1px solid #fff1;margin-bottom:12px;overflow-wrap:anywhere}
+#ph #av #bd .ballot45 article h3{font:700 18px/1.35 system-ui;margin:9px 0 14px}
+#ph #av #bd .ballot45 article p{font:12px system-ui;color:#acd1c7}
+#ph #av #bd .ballot45 .pick45{display:block;width:100%;padding:12px;border-radius:12px;background:#ffffff0c;border:1px solid #ffffff20;margin:7px 0;white-space:normal;overflow-wrap:anywhere}
+#ph #av #bd .result45{font:14px/1.55 system-ui}
+#ph #av #bd .result45 progress{width:100%;display:block;accent-color:#fed391;height:10px;margin:6px 0 15px}
+#ph #av #bd .dalang-os .links44{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ph #av #bd .dalang-os .dl-mf-row{background:#11262d;border:1px solid #ffffff1c;border-radius:14px}
+#ph #av #bd .dalang-os .dl-mf-row small{color:#ffdba0}
+@media(max-width:360px){#ph #av #bd .n45 .tabs45{display:grid;grid-template-columns:1fr 1fr}#ph #av #bd .n45 .tabs45 button{text-align:center}}
+@media(prefers-reduced-motion:reduce){#ph #ban{transition:none}}
+
+#ph #av #bd .dalang-os .mod45{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -15,6 +15,7 @@ window.PunkCore = (function () {
 
   function notify(who, tag, txt) {
     if (who === 'Mas Raka') who = 'PUNKSHIT';
+    if(window.toast45)return window.toast45(who,tag,txt);
     window.recordCompact?.(tag);
     var b = $('ban');
     if (!b) return;

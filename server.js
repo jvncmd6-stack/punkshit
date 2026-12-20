@@ -63,7 +63,9 @@ process.on('unhandledRejection', (reason) => {
 fs.mkdirSync(ENV.DATA_DIR, { recursive: true });
 fs.mkdirSync(ENV.UPLOAD_DIR, { recursive: true });
 
+import {init45} from "./src/services/community45.mjs";
 initDb();
+init45(db);
 initMissionTracking(db);
 
 db.exec(`

@@ -136,9 +136,13 @@
       ['Kelola undangan Spark','Terima ajakan hanya jika setuju. Relasi aktif tidak mewajibkan aktivitas harian. Pilih partner untuk melihat jurnal bersama.','spark','Spark'],
       ['Atur surat dan hadiah','Periksa pengaturan penerimaan surat dan hadiah secara terpisah. Jika kiriman tidak masuk, cek izin penerimaan sebelum meminta pengiriman ulang.','kotak','Kotak'],
       ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat. Buka Chronicle untuk membaca edisi resmi komunitas. Arsip Story berada di bagian pribadi.','museum','Museum'],
+      ['Titip Menfess','Pilih Tulis Menfess. Pengurus meninjau pesan sebelum tayang. Lihat Kiriman gua untuk mengikuti status. Surat pribadi tetap di Kotak.','menfess','Menfess'],
+      ['Beri suara di Sidang','Pilih satu jawaban dan konfirmasi. Suara terkunci dan memberi 2 Cred. Lihat tab Selesai untuk hasil akhir.','sidang','Sidang'],
+      ['Pahami tanda belum dibaca','Buka Kabar untuk melihat 50 pemberitahuan terbaru dalam 30 hari. Menandai kabar dibaca tidak membuka surat atau hadiah.','markas','Kabar'],
+      ['Cari teman main','Gunakan Tongkrongan untuk memposting ajakan ke grup. Gunakan Warga untuk mencari profil tertentu.','tongkrongan','Tongkrongan'],
       ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.']
     ];
-    return '<section class="guide4"><header><small>PUNKSHIT / 04.3</small><h3>Mau ngapain?</h3></header><input type="search" data-guide4 placeholder="Cari topik, misalnya arsip Story" aria-label="Cari topik panduan">'+topics.map(([k,v,id,label],i)=>'<details class="vbrief"><summary><span>'+String(i+1).padStart(2,'0')+'</span>'+C.esc(k)+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p>'+(id?'<button data-act="app" data-id="'+id+'">Buka '+label+' ↗</button>':'')+'</details>').join('')+'<p hidden data-no4>Topik tidak ditemukan. Coba kata lain.</p></section>';
+    return '<section class="guide4"><header><small>PUNKSHIT / 04.5</small><h3>Mau ngapain?</h3></header><input type="search" data-guide4 placeholder="Cari topik, misalnya arsip Story" aria-label="Cari topik panduan">'+topics.map(([k,v,id,label],i)=>'<details class="vbrief"><summary><span>'+String(i+1).padStart(2,'0')+'</span>'+C.esc(k)+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p>'+(id?'<button data-act="app" data-id="'+id+'">Buka '+label+' ↗</button>':'')+'</details>').join('')+'<p hidden data-no4>Topik tidak ditemukan. Coba kata lain.</p></section>';
 
   }
   C.Views.museum = function(){

@@ -44,7 +44,7 @@
       '<h3 style="line-height:1.5;margin:10px 0">'+
       C.esc(questions[day%questions.length])+'</h3>'+
       '<small>Pakai pertanyaan ini buat mulai obrolan.</small>'+
-      '<button class="btn b2" data-act="app" data-id="kotak">Jawab di Kotak</button>'+
+      '<button class="btn b2" data-act="app" data-id="kotak">Buka Kotak untuk mengirim surat</button>'+
       '</div>';
   }
 
@@ -53,14 +53,13 @@
       ? window.renderBirthdayBannerSlot()
       : '';
 
-    return bdayBanner + window.PunkMemberDirectory.render() + '<details class="vbrief"><summary>Ruang komunitas</summary>'+renderIcebreaker() +
-      '<div class="chips" style="margin-bottom:14px">' +
-        '<button class="chip" data-act="app" data-id="wanted">Cari teman main</button>' +
-        '<button class="chip" data-act="app" data-id="kotak">Kotak</button>' +
-        '<button class="chip" data-act="app" data-id="sidang">Sidang warga</button>' +
-      '</div>' +
-      '</details>';
+    return bdayBanner+'<div class="hub45"><button data-act="app" data-id="tongkrongan"><b>Tongkrongan ↗</b><small>Menfess, voting, ajakan main dan papan warga</small></button></div>'+window.PunkMemberDirectory.render();
   }
+  C.Views.tongkrongan=function(){
+    const cards=[['menfess','Menfess','Baca atau titip pesan publik tanpa nama.'],['sidang','Sidang warga','Ikut voting dan lihat hasil pilihan warga.'],['wanted','Cari teman main','Pasang ajakan ke grup atau gabung aktivitas.'],['meme','Papan warga','Lihat kiriman publik dan unggah meme.']];
+    return '<div class="hub45">'+cards.map(([id,t,d])=>'<button data-act="app" data-id="'+id+'"><b>'+t+' ↗</b><small>'+d+'</small></button>').join('')+'</div>'+renderIcebreaker();
+  };
+  C.Views.menfess=function(){return '<div class="mf45">'+renderKotak()+'</div>'};
 
   // 2. Halaman Wanted Board (Cari Komplotan -> Auto-Post ke Grup, Auto-Expired 24 Jam)
   function renderWanted() {
@@ -88,11 +87,11 @@
     var isStaff = Boolean(S.user && S.user.role && S.user.role !== 'member');
 
     var clearBtn = isStaff
-      ? '<button class="btn b2" style="margin-top:0;margin-bottom:16px" data-act="wg-wanted-clear">🧹 Bersihkan Semua Wanted</button>'
+      ? '<button class="btn b2" style="margin-top:0;margin-bottom:16px" data-act="wg-wanted-clear">🧹 Hapus semua ajakan</button>'
       : '';
 
     return (
-      '<button class="btn" style="margin-top:0;margin-bottom:10px" data-act="wg-wanted-new">+ Pasang Wanted Board (Kirim ke Grup)</button>' +
+      '<button class="btn" style="margin-top:0;margin-bottom:10px" data-act="wg-wanted-new">+ Buat ajakan ke grup</button>' +
       clearBtn + wantedFilters +
       '<p class="bal" style="margin-bottom:12px">Papan cari partner mabar, voice, atau karya (aktif 24 jam)</p>' +
       '<div class="grp">' +
@@ -117,7 +116,7 @@
                       '<button class="pill" data-act="wg-wanted-join" data-id="' +
 C.esc(p.id) + '"' +
 (Number(p.joined||1)>=Number(p.slots) ? ' disabled' : '') +
-'>' + (Number(p.joined||1)>=Number(p.slots) ? 'Penuh' : 'Gas Bareng') +
+'>' + (Number(p.joined||1)>=Number(p.slots) ? 'Penuh' : 'Ikut main') +
 '</button>' +
                     '</div>' +
                   '</div>' +
@@ -135,9 +134,9 @@ C.esc(p.id) + '"' +
       ? window.renderKotakArchiveSection()
       : '';
 
-    return (
+    return '<p class="hint45">Menfess dibaca bersama. Untuk satu orang, pakai surat pribadi di Kotak.</p><details class="compose45"><summary>＋ Tulis Menfess</summary>' + (
       '<div class="grp" style="margin-bottom:16px">' +
-        '<div class="rw"><div><b>📮 Kirim Menfess / Pesan Anonim</b><small>Identitas disembunyikan dari member lain. Pesan diperiksa pengurus sebelum tayang.</small></div></div>' +
+        '<div class="rw"><div><b>Titip pesan publik</b><small>Setelah disetujui, pesan bisa tampil di Mini App, grup dan channel Telegram. Nama disembunyikan dari warga. Sistem menyimpan ID pengirim.</small></div></div>' +
       '</div>' +
       '<label>KATEGORI PESAN</label>' +
       '<select id="mf-cat">' +
@@ -146,16 +145,17 @@ C.esc(p.id) + '"' +
         '<option value="Cerita Random">🌀 Cerita Random</option>' +
         '<option value="Apresiasi">🙌 Apresiasi Warga</option>' +
       '</select>' +
-      '<label>ISI PESAN ANONIM</label>' +
-      '<textarea id="mf-txt" maxlength="280" placeholder="Tulis pesan atau apresiasi lo di sini..."></textarea>' +
+      '<label>ISI PESAN · 5–280 KARAKTER</label>' +
+      '<textarea id="mf-txt" aria-label="Pesan publik 5 sampai 280 karakter" maxlength="280" placeholder="Tulis pesan atau apresiasi lo di sini..."></textarea>' +
       '<button class="btn" data-act="wg-menfess-send">AJUKAN UNTUK DITINJAU</button>' +
-      archiveSection
+      '</details>'+archiveSection
     );
   }
 
   // 4. Halaman Sidang Warga (Polling Komunitas)
 
   function renderSidang(){
+    if(window.ballot45)return window.ballot45();
     var polls=S.polls||[];
 
     return '<p class="bal">COMMUNITY POLL · Suara lu berarti.</p>'+
@@ -193,8 +193,9 @@ C.esc(p.id) + '"' +
       '<button data-open-post-office><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><b>Surat pribadi</b><small>Tulis atau baca surat ›</small></button>' +
       '<button data-open-gift-studio><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6Q2 6 6 2Q10 0 12 6Q22 6 18 2Q14 0 12 6Z"/></svg><b>Hadiah</b><small>Kirim atau buka kado ›</small></button></div>' +
       '<div class="link4"><button data-open-memory-box>Trace privat</button><button data-archive36>Arsip Story</button></div>'+
-      '<details class="mail-public" ><summary>Menfess publik · dimoderasi</summary>' + renderKotak() + '</details>';
+      '<div class="hub45"><button data-act="app" data-id="rahasia"><b>Pesan anonim ↗</b><small>Untuk satu warga, lewat moderasi pengurus.</small></button><button data-act="app" data-id="menfess"><b>Menfess publik ↗</b><small>Baca pesan warga atau cek status kiriman gua.</small></button></div>';
   };
+  C.Views.rahasia=()=>'<p class="hint45">Satu penerima yang mengaktifkan fitur ini. Pengurus membaca isi saat moderasi. Penerima bisa menolak atau memblokir pengirim.</p>'+window.renderSocialHub();
   C.Views.sidang = renderSidang;
 
   if (window.__punkWargaBound) return;
@@ -276,7 +277,7 @@ C.esc(p.id) + '"' +
         if (res.wanted) S.wanted = res.wanted;
         C.shut();
         C.refresh();
-        C.notify('PUNKSHIT', '→ Grup Punkshit', 'Wanted Board baru udah ditempel di grup!');
+        C.notify('PUNKSHIT', '→ Grup Punkshit', 'Ajakan berhasil dikirim ke grup.');
       } catch (err) {
         t.disabled = false;
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
@@ -328,7 +329,8 @@ C.esc(p.id) + '"' +
       t.disabled = true;
       try {
         await API.post('/api/menfess', { category: mCat, text: mTxt });
-        document.getElementById('mf-txt').value = '';
+        const box=document.getElementById('mf-txt');
+        if(box){box.value='';box.closest('details').open=false;document.querySelector('[data-mid="mine"]')?.click()}
         C.notify('PUNKSHIT', 'Menfess Masuk 📮', 'Sip, pesan anonim lo udah masuk antrean pengurus sebelum tayang!');
       } catch (err) {
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
@@ -338,6 +340,7 @@ C.esc(p.id) + '"' +
     } else if (act === 'wg-vote') {
       var pid = t.getAttribute('data-pid');
       var idx = Number(t.getAttribute('data-idx'));
+      if(!confirm('Pilih “'+t.textContent.trim()+'”? Suara tidak bisa diganti.'))return;
       t.disabled = true;
       try {
         var res = await API.post('/api/polls/vote', { pollId: pid, optionIndex: idx });

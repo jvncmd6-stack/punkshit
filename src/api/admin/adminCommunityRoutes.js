@@ -8,6 +8,7 @@ import { requireUser } from '../../middlewares/authTma.js';
 import { getBot, broadcastToTelegram, buildMiniAppUrl, escHtml } from '../../services/syncEngine.js';
 import { isAdminUser, isOwnerUser, logAudit } from './adminHelpers.js';
 
+const editor45=u=>!!u&&(isOwnerUser(u)||u.role==='admin');
 export const adminCommunityRouter = Router();
 
 adminCommunityRouter.get('/admin/overview', requireUser, (req, res) => {
@@ -17,7 +18,7 @@ adminCommunityRouter.get('/admin/overview', requireUser, (req, res) => {
 
   let pendingMenfess = [];
   try {
-    pendingMenfess = db.prepare("SELECT * FROM menfess WHERE status = 'pending' ORDER BY created_at ASC LIMIT 30").all();
+    pendingMenfess = db.prepare("SELECT id,category,text,created_at FROM menfess WHERE status = 'pending' ORDER BY created_at ASC LIMIT 30").all();
   } catch (_) {}
 
   let pendingCollabs = [];
@@ -36,6 +37,7 @@ adminCommunityRouter.get('/admin/overview', requireUser, (req, res) => {
 
   const logs = db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 20').all();
 
+  if(!editor45(req.dbUser))return res.json({pendingMenfess,users:users.map(({psc,...u})=>u),logs:[],pendingCollabs:[],pscRequests:[]});
   res.json({ pendingMenfess, pendingCollabs, pscRequests, users, logs });
 });
 
@@ -83,7 +85,7 @@ adminCommunityRouter.post('/admin/users/freeze', requireUser, (req, res) => {
 });
 
 adminCommunityRouter.post('/admin/broadcast', requireUser, async (req, res) => {
-  if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
+  if (!editor45(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const target = String(req.body?.target || 'both');
   const text = String(req.body?.text || '').trim();
@@ -112,7 +114,7 @@ adminCommunityRouter.post('/admin/broadcast', requireUser, async (req, res) => {
 });
 
 adminCommunityRouter.post('/admin/events', requireUser, async (req, res) => {
-  if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
+  if (!editor45(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const title = String(req.body?.title || '').trim();
   const dateText = String(req.body?.dateText || '').trim();
@@ -148,7 +150,7 @@ adminCommunityRouter.post('/admin/events', requireUser, async (req, res) => {
 });
 
 adminCommunityRouter.post('/admin/polls', requireUser, async (req, res) => {
-  if (!isAdminUser(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
+  if (!editor45(req.dbUser)) return res.status(403).json({ error: 'Akses ditolak.' });
 
   const question = String(req.body?.question || '').trim();
   const options = Array.isArray(req.body?.options)
@@ -173,8 +175,13 @@ adminCommunityRouter.post('/admin/polls', requireUser, async (req, res) => {
   const id = 'pl_' + crypto.randomBytes(4).toString('hex');
   const optsJson = JSON.stringify(options.map((label) => ({ label: String(label), votes: 0 })));
 
-  db.prepare('INSERT INTO polls (id, question, options_json, created_at) VALUES (?, ?, ?, ?)')
-    .run(id, question, optsJson, Date.now());
+  const hours=Number(req.body?.hours??24);
+  if(![6,24,72,168].includes(hours))return res.status(400).json({error:'Durasi tidak valid.'});
+  const now=Date.now();
+  db.transaction(()=>{
+    db.prepare('INSERT INTO polls (id, question, options_json, created_at) VALUES (?, ?, ?, ?)').run(id,question,optsJson,now);
+    db.prepare('INSERT INTO poll_end45(id,ends) VALUES(?,?)').run(id,now+hours*3600000);
+  })();
 
   await broadcastToTelegram({
     target: 'group',
@@ -210,17 +217,22 @@ adminCommunityRouter.post('/admin/menfess/review', requireUser, async (req, res)
   if (!mf) return res.status(404).json({ error: 'Menfess tidak ditemukan.' });
 
   const status = decision === 'approve' ? 'approved' : 'rejected';
-  const reviewed = db.prepare(`
+  const reviewed = db.transaction(()=>{
+  const result=db.prepare(`
     UPDATE menfess SET status = ?
     WHERE id = ? AND status = 'pending'
   `).run(status, id);
 
+  if(result.changes)db.prepare('INSERT INTO review45(id,at,delivery) VALUES(?,?,?)').run(id,Date.now(),status==='approved'?'sending':'none');
+  return result;
+  })();
   if (reviewed.changes !== 1) {
     return res.status(409).json({
       error: 'Menfess sudah diproses.'
     });
   }
 
+  let delivery='none',sent=0;
   if (status === 'approved') {
     addFeed(`Menfess baru di kategori ${mf.category}.`);
 
@@ -229,7 +241,7 @@ adminCommunityRouter.post('/admin/menfess/review', requireUser, async (req, res)
     const targets = [...new Set([menfessCh, ENV.GROUP_ID].filter(Boolean))];
 
     if (bot && targets.length) {
-      const appUrl = buildMiniAppUrl('kotak');
+      const appUrl = buildMiniAppUrl('menfess');
       const kb = /^https?:\/\//i.test(appUrl)
         ? new InlineKeyboard().url('💌 KIRIM MENFESS', appUrl)
         : undefined;
@@ -244,13 +256,24 @@ adminCommunityRouter.post('/admin/menfess/review', requireUser, async (req, res)
             parse_mode: 'HTML',
             reply_markup: kb
           });
+          sent++;
         } catch (err) {
           console.error(`[Menfess Broadcast Error -> ${chatId}]:`, err.message);
         }
       }
     }
+    delivery=!bot||!targets.length?'unavailable':sent===targets.length?'sent':sent?'partial':'failed';
+    db.prepare('UPDATE review45 SET delivery=? WHERE id=?').run(delivery,id);
   }
 
-  const pendingMenfess = db.prepare("SELECT * FROM menfess WHERE status = 'pending' ORDER BY created_at ASC LIMIT 30").all();
-  res.json({ ok: true, pendingMenfess });
+  const pendingMenfess = db.prepare("SELECT id,category,text,created_at FROM menfess WHERE status = 'pending' ORDER BY created_at ASC LIMIT 30").all();
+  res.json({ ok: true, pendingMenfess, delivery });
+});
+
+adminCommunityRouter.post('/admin/polls/close',requireUser,(req,res)=>{
+  if(!editor45(req.dbUser))return res.status(403).json({error:'Khusus admin dan owner.'});
+  const id=String(req.body?.id||'');
+  if(!db.prepare('SELECT 1 FROM polls WHERE id=?').get(id))return res.status(404).json({error:'Sidang tidak ada.'});
+  db.prepare('INSERT INTO poll_end45(id,ends) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET ends=min(ends,excluded.ends)').run(id,Date.now());
+  res.json({ok:true});
 });
