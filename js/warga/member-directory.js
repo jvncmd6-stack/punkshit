@@ -15,7 +15,8 @@
   let filter='all';
   let sorting='online';
   let query='';
-  let generation=0;
+  let generation=0,limit=24;
+  const expanded=new Set();
 
   const esc=C.esc;
 
@@ -31,7 +32,7 @@
     if(uid===owner)return;
 
     owner=uid;
-    generation++;
+    generation++;limit=24;expanded.clear();
     D.items=[];
     D.loaded=false;
     loading=false;
@@ -85,7 +86,8 @@
       </div>`;
     }
 
-    return filtered().map(u=>{
+    const matches=filtered();
+    return matches.slice(0,limit).map(u=>{
       const me=u.id===owner;
       const active=online.has(u.id);
 
@@ -106,7 +108,7 @@
 
           <div class="md-info">
             <strong>${esc(u.name)}
-              ${me?'<em>You</em>':''}
+              ${me?'<em>Lu</em>':''}
             </strong>
 
             <small>${u.username
@@ -129,7 +131,7 @@
         </div>
 
         ${!me?`
-          <div class="md-actions">
+          <details class="actions44" data-key="${esc(u.id)}" ${expanded.has(u.id)?"open":""}><summary aria-label="Aksi untuk ${esc(u.name)}">•••</summary><div class="md-actions">
             <button type="button"
               data-act="wg-sapa"
               data-uid="${esc(u.id)}"
@@ -146,9 +148,9 @@
                 data-act="wg-spark-invite"
                 data-usn="${esc(u.username)}">Spark</button>
             `:''}
-          </div>`:''}
+          </div></details>`:''}
       </article>`;
-    }).join('')||`
+    }).join('')+(matches.length>limit?'<button data-more44>Lihat warga lainnya · '+(matches.length-limit)+'</button>':'')||`
       <div class="md-empty">
         <strong>Warga tidak ditemukan</strong>
         <p>Coba kata kunci atau filter lain.</p>
@@ -217,10 +219,17 @@
 
 
 
-      <header class="md-header">
+      <header class="md-header"><div class="md-stats">
         <div>
-          <h3>Direktori warga</h3>
+          <b data-md-total>${D.loaded?D.items.length:'—'}</b>
+          <small>Warga</small>
         </div>
+        <div>
+          <b data-md-online>${D.loaded
+            ?D.items.filter(u=>live().has(u.id)).length:'—'}</b>
+          <small>Aktif</small>
+        </div>
+      </div>
 
         <button type="button"
           class="md-refresh"
@@ -263,23 +272,11 @@
         <span aria-hidden="true">›</span>
       </button>
 
-      </div><div class="md-stats">
-        <div>
-          <b data-md-total>${D.loaded?D.items.length:'—'}</b>
-          <small>Warga</small>
-        </div>
-        <div>
-          <b data-md-online>${D.loaded
-            ?D.items.filter(u=>live().has(u.id)).length:'—'}</b>
-          <small>Aktif</small>
-        </div>
-      </div>
-
-      <input type="search" aria-label="Cari warga" data-md-search
-        placeholder="Nama atau @username"
+      </div>      <input type="search" aria-label="Cari warga" data-md-search
+        placeholder="Nama, @username, atau PunkID"
         value="${esc(query)}">
 
-      <div class="chips md-filters">
+      <div class="sort44"><div class="chips md-filters">
         ${Object.entries(filters).map(([key,label])=>`
           <button class="chip ${filter===key?'on':''}"
             data-md-filter="${key}">${label}</button>
@@ -293,7 +290,7 @@
         <option value="name"
           ${sorting==='name'?'selected':''}>Nama A–Z</option>
 
-      </select>
+      </select></div>
 
       <div data-md-list>${cards()}</div>
 
@@ -305,7 +302,7 @@
 
   document.addEventListener('input',e=>{
     if(e.target.matches('[data-md-search]')){
-      query=e.target.value;
+      limit=24;query=e.target.value;
       redraw();
     }
   });
@@ -318,10 +315,11 @@
   });
 
   document.addEventListener('click',e=>{
+    if(e.target.closest('[data-more44]')){limit+=24;redraw();return}
     const b=e.target.closest('[data-md-filter]');
 
     if(b){
-      filter=b.dataset.mdFilter;
+      limit=24;filter=b.dataset.mdFilter;
       redraw();
     }
 
@@ -330,6 +328,11 @@
     }
   });
 
+  document.addEventListener('toggle',e=>{
+    if(!e.target.matches?.('.actions44')||!e.target.isConnected)return;
+    const key=e.target.dataset.key;
+    if(e.target.open)expanded.add(key);else expanded.delete(key);
+  },true);
   let fingerprint='';
 
   setInterval(()=>{

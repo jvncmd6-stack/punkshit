@@ -136,10 +136,7 @@ window.PunkCore = (function () {
   function renderHome() {
     var gridList = (CFG.BASE_GRID || []).slice();
     var role = S.user && S.user.role;
-    if ((role === 'owner' || role === 'admin' || role === 'moderator') && gridList.indexOf('dalang') === -1) {
-      gridList.push('dalang');
-    }
-
+    if ($('staff44')) $('staff44').hidden = !['owner','admin','moderator'].includes(role);
     renderPages(gridList);
 
     $('dock').innerHTML = (CFG.DOCK || []).map(function (id) {

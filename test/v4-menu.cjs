@@ -6,7 +6,7 @@ const c=PunkCore,s=c.S;
 s.user={name:'Ken',id:1,role:'member',psc:20};c.refresh();
 const grid=()=>node('grid').innerHTML;
 assert.equal(grid().match(/class="app"/g).length,8);assert.equal(node('dock').innerHTML.match(/<span>/g).length,4);
-assert(!grid().includes('dalang'));s.user.role='admin';c.refresh();assert(grid().includes('dalang'));s.user.role='member';c.refresh();
+assert(!grid().includes('dalang'));s.user.role='admin';c.refresh();assert(!grid().includes('dalang')&&!node('staff44').hidden);s.user.role='member';c.refresh();assert(node('staff44').hidden);
 assert.equal(node('headline').textContent,'Ken');
 s.events=[100000,-120000,50000].map(n=>({title:String(n),startsAt:Date.now()+n}));c.refresh();assert.equal(node('headline').textContent,'50000');
 recordCompact('<test>');assert(!c.Views.markas().includes('<test>'));recordCompact('A');assert.equal(node('count').textContent,1);s.user.id=2;c.refresh();assert.equal(node('count').textContent,'');assert(!c.Views.markas().includes('<div class="rw">A<'));

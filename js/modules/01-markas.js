@@ -17,9 +17,11 @@
   C.Views.markas = () => {
     unread = 0;
     window.syncCompactNews();
-    return '<div class="link4"><button data-rooms36>Undangan Duo</button><button data-act="app" data-id="kotak">Buka Kotak</button></div><button class="headline42" data-w41="book">Chronicle · Baca kabar resmi ›</button><h3 class="gh">Kabar sesi ini</h3><div class="grp">' +
+    return '<section class="news44"><button class="headline42" data-w41="book"><small>CHRONICLE · EDISI RESMI</small><b data-issue44>Baca Chronicle ↗</b></button>'+
+      '<div class="links44"><button data-rooms36>Undangan Duo</button><button data-act="app" data-id="kotak">Kotak</button><button data-act="app" data-id="event">Kalender</button></div>'+
+      '<div data-inbox44="news" aria-live="polite"></div><h3>Aktivitas sesi ini</h3><div class="log44">'+
       (items.map(x => '<div class="rw">' + C.esc(x) + '</div>').join('') ||
-       '<div class="rw">Belum ada notifikasi.</div>') +
-      '</div><button class="btn" data-act="app" data-id="event">Buka Kalender</button>';
+       '<p>Aktivitas baru selama sesi ini akan muncul di sini.</p>') +
+      '</div></section>';
   };
 })();

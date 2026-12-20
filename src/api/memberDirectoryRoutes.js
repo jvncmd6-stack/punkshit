@@ -24,10 +24,10 @@ memberDirectoryRouter.get(
     const online=new Set(livePresence.online());
 
     const rows=db.prepare(`
-      SELECT * FROM users
-      WHERE COALESCE(is_frozen,0)=0
+      SELECT u.* FROM users u
+      WHERE COALESCE(is_frozen,0)=0 AND ${hidden44(db,"u.id")}
       ORDER BY name COLLATE NOCASE,id
-    `).all();
+    `).all({me:String(req.dbUser.id)});
 
     const items=rows.map(row=>{
       const u=formatUser(row);
@@ -56,3 +56,12 @@ memberDirectoryRouter.get(
     });
   }
 );
+
+import {hidden44,inbox44} from '../services/inbox44.mjs';
+memberDirectoryRouter.get('/members/inbox-summary',requireUser,(req,res,next)=>{
+  res.set('Cache-Control','private, no-store');
+  const u=req.dbUser;
+  if(!u?.id||String(u.id)!==String(req.tgUser?.id))return res.sendStatus(401);
+  if(Number(u.is_frozen))return res.sendStatus(403);
+  try{res.json(inbox44(db,u.id))}catch(err){next(err)}
+});
