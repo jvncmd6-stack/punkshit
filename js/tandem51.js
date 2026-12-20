@@ -1,7 +1,7 @@
 (()=>{
  const C=window.PunkCore,A=window.PunkAPI,esc=x=>C.esc(String(x??''))
  document.addEventListener('click',e=>{if(e.target.closest('[data-tandem51]'))window.tandem51()})
- window.tandem51=(id='')=>{
+ window.tandem51=(id='',peer53='')=>{
   const me=String(C.S.user?.id||'')
   if(!me)return
   const p=window.PunkArena.panel('Capit Tandem','<section class="team51"></section><p role="status">Menghubungkan…</p>')
@@ -51,7 +51,7 @@
     const res=await A.get('/api/members/directory')
     if(!live())return
     members=res.items||[];ready=true
-    if(!id)filter()
+    if(!id){filter();if(peer53){const match=members.find(u=>String(u.username||'').replace(/^@/,'').toLowerCase()===peer53.toLowerCase());if(match){q('select').value=String(match.id)}else p.note('Partner belum tersedia di daftar warga.');peer53=''}}
    }catch{if(live())p.note('Daftar warga gagal dimuat. Tekan Perbarui sesi.')}
   }
   async function call(op='list',extra={}){

@@ -24,7 +24,20 @@
     }}).finally(()=>{if(g===generation)waiting=''});
   }
   window.addEventListener?.('pulse47',()=>{if(S.curApp==='event')loadClub()});
-  window.setInterval?.(()=>{if(!document.hidden&&S.curApp==='event')loadClub()},60000);
+  let event53={owner:'',items:[],at:0},loading53=''
+  function loadEvents53(force=false){
+   const id=String(S.user?.id||'')
+   if(!id||loading53===id||!force&&event53.owner===id&&Date.now()-event53.at<60000)return
+   loading53=id
+   Promise.resolve().then(()=>API.get('/api/community/events')).then(r=>{
+    if(String(S.user?.id)!==id)return
+    event53={owner:id,items:Array.isArray(r.events)?r.events.filter(e=>Number.isSafeInteger(e.id)&&Number.isFinite(e.startsAt)&&!['cancelled'].includes(e.phase)).map(e=>({...e,type:({gaming:'MABAR',creative:'LOMBA',hangout:'EVENT'})[e.category]||'EVENT',status:e.phase,rsvpCount:e.joinedCount,structured53:true})):[],at:Date.now()}
+    if(Array.isArray(r.events)&&S.curApp==='event')C.refresh()
+   }).catch(()=>{}).finally(()=>{if(loading53===id)loading53=''})
+  }
+  const all53=()=>[...(S.events||[]),...(event53.owner===String(S.user?.id)?event53.items:[])]
+  window.addEventListener?.('events53',()=>{event53.at=0;if(S.curApp==='event')loadEvents53(true)})
+  window.setInterval?.(()=>{if(!document.hidden&&S.curApp==='event'){loadClub();loadEvents53()}},60000);
   function list50(rows,id){
    return rows.map(r=>'<article><span><b>'+C.esc(r.name||'Warga')+'</b><small>'+(r.birthday===club?.today?'Hari ini':r.birthday===club?.tomorrow?'Besok':r.birthday)+'</small></span>'+
     (r.id===id?'<small>Gue</small>':'<button data-open-post-office data-peer="'+C.esc(r.id)+'">Surat</button><button data-open-gift-studio data-peer="'+C.esc(r.id)+'">Kado</button>')+'</article>').join('');
@@ -60,7 +73,9 @@
       const owner=String(S.user?.id||'')
       const rows=club?.owner===owner?club.people.filter(r=>r.birthday===day.dataset.date52):[]
       box.querySelector('p').textContent=day.dataset.date52+' · '+day.dataset.label
-      box.querySelector('.chosen52').innerHTML=list50(rows,owner)
+      const midnight=Number(day.dataset.time53)
+      const dayItems=event53.owner===owner?event53.items.filter(v=>v.startsAt<midnight+86400000&&v.endsAt>=midnight):[]
+      box.querySelector('.chosen52').innerHTML=list50(rows,owner)+dayItems.map(v=>'<article><span><b>'+C.esc(v.title)+'</b><small>Acara resmi</small></span><button data-open-event-center data-focus-event="'+v.id+'">Detail</button></article>').join('')
     }
     const b=e.target.closest('[data-month42]');
     if(!b||S.curApp!=='event')return;
@@ -90,18 +105,19 @@
   ];
   function plans46(month){
     const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    const row=([m,a,b,title,body])=>'<details><summary><time>'+a+(a===b?'':'–'+b)+' '+months[m-1]+'</time><b>'+title+'</b></summary><p>'+body+'</p></details>';
+    const row=([m,a,b,title,body])=>'<details><summary><time>'+a+(a===b?'':'–'+b)+' '+months[m-1]+'</time><b>'+title+'</b></summary><p>'+body+'</p>'+
+       (['owner','admin','moderator'].includes(S.user?.role)?(Date.UTC(2027,m-1,a,12)>Date.now()+60000&&Date.UTC(2027,m-1,a,12)<Date.now()+90*86400000?'<button data-open-event-center data-preset53="'+C.esc(JSON.stringify({title,description:body,start:'2027-'+String(m).padStart(2,'0')+'-'+String(a).padStart(2,'0')+'T19:00',end:'2027-'+String(m).padStart(2,'0')+'-'+String(b).padStart(2,'0')+'T21:00'}))+'">Siapkan acara ›</button>':'<small>Jadwal resmi dapat dibuat sampai 90 hari sebelumnya.</small>'):'')+'</details>';
     const picked=month?slate46.filter(x=>x[0]===month):slate46.slice(0,1);
     return '<section class="plans46"><div class="heading46"><h3>Ide acara 2027</h3><small>USULAN</small></div><p>Pilih judul untuk lihat aktivitas. Jadwal resmi dan pendaftaran ada di Agenda Markas.</p><div>'+picked.map(row).join('')+'</div><details class="full46"><summary>Lihat 18 ide sepanjang tahun</summary>'+slate46.map(row).join('')+'</details></section>';
   }
   function renderKalender() {
     var u = S.user || {};
-    loadClub();
+    loadClub();loadEvents53();
     const id50=String(u.id||''),people=club?.owner===id50?club.people:(u.birthday?[{name:u.name,id:id50,birthday:u.birthday}]:[]);
     const now=Date.now();
     const epoch=t=>!t?0:Number.isFinite(Number(t))?Number(t)*(Number(t)<1e11?1000:1):Date.parse(t)||0;
-    const ended=e=>/ended|closed|archived/i.test(e.status||'')||!!epoch(e.endsAt||e.startsAt)&&epoch(e.endsAt||e.startsAt)<now;
-    const events=(S.events||[]).filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||''))
+    const ended=e=>/ended|closed|archived|completed/i.test(e.status||'')||!!epoch(e.endsAt||e.startsAt)&&epoch(e.endsAt||e.startsAt)<now;
+    const events=all53().filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||''))
       .filter(e=>ended(e)===(eventFilter==='PAST'))
       .sort((a,b)=>((epoch(a.startsAt)||Infinity)-(epoch(b.startsAt)||Infinity))*(eventFilter==='PAST'?-1:1));
     const today=new Date(now+7*3600000),year=today.getUTCFullYear();
@@ -114,7 +130,7 @@
     const y=month.getUTCFullYear(),m=month.getUTCMonth();
     const cells=Array.from({length:new Date(Date.UTC(y,m+1,0)).getUTCDate()},(_,k)=>{
       const d=k+1,midnight=Date.UTC(y,m,k+1)-25200000;
-      const dayEvents=(S.events||[]).filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch(e.startsAt)>=midnight&&epoch(e.startsAt)<midnight+86400000);
+      const dayEvents=all53().filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch(e.startsAt)>0&&epoch(e.startsAt)<midnight+86400000&&epoch(e.endsAt||e.startsAt)>=midnight);
       const names=stamps.filter(([mm,dd])=>mm===m&&dd===d).map(r=>r[2]).concat(dayEvents.map(e=>e.title));
       const birthdays=people.filter(r=>r.birthday===String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'));
       birthdays.forEach(r=>names.push('Ultah · '+r.name));
@@ -123,7 +139,7 @@
       const idea=y===2027?slate46.filter(([mo,a,b])=>mo===m+1&&d>=a&&d<=b):[];
       const marked=names.length;
       idea.forEach(row=>names.push('Usulan · '+row[3]));
-      return '<button data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
+      return '<button data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
     '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p><section class="chosen52 party50"></section></div>';
@@ -181,7 +197,7 @@
                   (ev.description ? '<div style="font-size:13.5px;margin:6px 0;color:#dbe4f6">' + C.esc(ev.description) + '</div>' : '') +
                   '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px">' +
                     '<small style="color:var(--yel)">' + C.esc(ev.rewardText || '') + '</small>' +
-                    '<button class="pill" style="' + (isJoined ? '' : 'background:#34C759;color:#000;font-weight:800') + '" data-act="kl-rsvp" data-id="' + C.esc(ev.id) + '"' + (ended(ev)||isJoined ? ' disabled' : '') + '>' + (ended(ev)?'Selesai':isJoined?'Terdaftar':'Ikut acara') + '</button>' +
+                    (ev.structured53?'<button class="pill" data-open-event-center data-focus-event="'+ev.id+'">'+(ended(ev)?'Lihat hasil':isJoined?'Detail RSVP':'Buka acara')+'</button>':'<button class="pill" style="' + (isJoined ? '' : 'background:#34C759;color:#000;font-weight:800') + '" data-act="kl-rsvp" data-id="' + C.esc(ev.id) + '"' + (ended(ev)||isJoined ? ' disabled' : '') + '>' + (ended(ev)?'Selesai':isJoined?'Terdaftar':'Ikut acara') + '</button>') +
                   '</div>' +
                 '</div>'
               );

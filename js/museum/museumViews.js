@@ -110,7 +110,7 @@
 
   function renderMeme() {
     return `<section class="post51">
-      <div class="cover51"><small>PUNKSHIT　/　PAPAN WARGA</small><strong>Kirim momen</strong>Terbit ke Grup dan Channel Info. Minta izin orang di foto dulu.</div>
+      <div class="cover51"><small>PUNKSHIT　/　PAPAN WARGA</small><strong>Papan warga</strong>Galeri di Markas dan kiriman ke Telegram.</div><button class="galleryEntry53" data-gallery53><b>Buka galeri warga ›</b><small>Foto, GIF, video, kiriman gua dan apresiasi</small></button><h3>Bagikan langsung ke Telegram</h3><small>Form ini terbit ke Grup dan Channel Info.</small>
       <input type="file" id="mm-file" accept="image/png,image/jpeg,image/webp,image/gif,video/webm" hidden>
       <button data-act="mm-pick"><b id="mm-file-status">＋ Pilih foto, GIF atau video</b><small>JPG · PNG · WebP · GIF · WebM　/　10 MB</small></button>
       <div id="mm-prev-wrap" style="display:none"></div>
@@ -135,7 +135,7 @@
       ['Cek agenda dan ulang tahun','Ketuk tanggal bertitik untuk melihat ringkasan. Pilih kategori di Agenda Markas untuk membuka acara. Gunakan Ubah di bagian Ulang tahun untuk mengganti tanggal.','event','Kalender'],
       ['Kelola undangan Spark','Terima ajakan hanya jika setuju. Relasi aktif tidak mewajibkan aktivitas harian. Pilih partner untuk melihat jurnal bersama.','spark','Spark'],
       ['Atur surat dan hadiah','Periksa pengaturan penerimaan surat dan hadiah secara terpisah. Jika kiriman tidak masuk, cek izin penerimaan sebelum meminta pengiriman ulang.','kotak','Kotak'],
-      ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat. Buka Chronicle untuk membaca edisi resmi komunitas. Arsip Story berada di bagian pribadi.','museum','Museum'],
+      ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat, Chronicle untuk edisi resmi, dan Galeri Warga untuk momen komunitas. Arsip Story berada di bagian pribadi.','museum','Museum'],
       ['Titip Menfess','Pilih Tulis Menfess. Pengurus meninjau pesan sebelum tayang. Lihat Kiriman gua untuk mengikuti status. Surat pribadi tetap di Kotak.','menfess','Menfess'],
       ['Beri suara di Sidang','Pilih satu jawaban dan konfirmasi. Suara terkunci dan memberi 2 Cred. Lihat tab Selesai untuk hasil akhir.','sidang','Sidang'],
       ['Pahami tanda belum dibaca','Buka Kabar untuk melihat 50 pemberitahuan terbaru dalam 30 hari. Menandai kabar dibaca tidak membuka surat atau hadiah.','markas','Kabar'],
@@ -161,7 +161,7 @@
       '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
       '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk diri sendiri di masa depan.</small></button>'+
       '<h3>Untuk warga</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
-      '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Lihat kiriman publik komunitas.</small></button></section>';
+      '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Galeri warga dan publikasi Telegram.</small></button></section>';
   };
   C.Views.meme = renderMeme;
   C.Views.rules = renderRules;

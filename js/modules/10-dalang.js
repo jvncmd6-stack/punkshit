@@ -116,8 +116,8 @@
       tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? 'Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
     }
     tabsHtml += '</div><p class="hint45">'+tips45[tab]+'</p>';
-    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-queue45>Pesan · '+badgeMod+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Laporan</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
-    if(tab==='event')tabsHtml+='<div class="links44"><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
+    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-gallery53="review">Laporan galeri</button><button data-queue45>Pesan · '+badgeMod+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Laporan</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
+    if(tab==='event')tabsHtml+='<div class="links44"><button data-open-event-center>Kelola event &amp; RSVP</button><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
 
     if (tab === 'overview') {
       return tabsHtml + (isOwner()?'<button class="monitor47" data-admin50>December Afterglow <small>Atur papan ↗</small></button><button class="monitor47" data-health47>Kondisi server <small>API · SQLite · Memori ↗</small></button>':'') + window.PunkDalang.renderOverview(

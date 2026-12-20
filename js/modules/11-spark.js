@@ -186,10 +186,12 @@
     var me = buildUserPayload();
     var apiBase = getApiBase();
     var initData = getInitData();
+    var focus=window.sparkFocus53;window.sparkFocus53=null;
     var qs =
       '?v=4201&_ts=' + Date.now() +
       (me.username ? '&usn=' + encodeURIComponent(me.username) : '') +
-      (apiBase ? '&api=' + encodeURIComponent(apiBase) : '');
+      (apiBase ? '&api=' + encodeURIComponent(apiBase) : '') +
+      (focus?.owner===String(S.user?.id)&&/^[a-z0-9_]{1,32}$/i.test(focus.peer)?'&ideas='+encodeURIComponent(focus.peer):'');
 
     return (
       '<iframe id="spark-frame" src="./spark.html' + qs + '" ' +
@@ -208,6 +210,7 @@
       if (!trustedFrame || ev.source !== trustedFrame.contentWindow) return;
       var d = ev.data;
       if (!d || typeof d !== 'object') return;
+      if(d.type==='DUO_V4'&&d.game==='tandem'&&/^[a-z0-9_]{1,32}$/i.test(d.peer)){window.tandem51?.('',d.peer);return;}
       if(d.type==='DUO_V4'&&['duel','sync'].includes(d.game)&&/^[a-z0-9_]{1,32}$/i.test(d.peer)){
         window.inviteDuo4?.(d.game,d.peer);return;
       }

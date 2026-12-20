@@ -380,6 +380,33 @@ app.post('/api/tandem51',requireUser,(req,res,next)=>{
   res.json({data})
  }catch(e){next(e)}
 })
+import {gallery53} from './src/services/gallery53.mjs'
+import {media53} from './src/services/media53.mjs'
+const posts53=gallery53(db)
+const preview53=multer41({storage:multer41.memoryStorage(),limits:{fileSize:10485760,files:1,fields:1,fieldSize:512}}).single('file')
+function guard53(req,res,next){
+ res.set('Cache-Control','private, no-store')
+ if(!req.dbUser?.id||String(req.tgUser?.id)!==String(req.dbUser.id)||Number(req.dbUser.is_frozen))return res.sendStatus(403)
+ next()
+}
+let processing53=false
+app.post('/api/gallery53/upload',requireUser,guard53,(req,res)=>{
+ preview53(req,res,async err=>{
+  if(err)return res.status(400).json({error:'Pilih satu media maksimal 10 MB.'})
+  if(processing53)return res.status(429).json({error:'Galeri sedang memproses media, coba beberapa saat lagi.'})
+  processing53=true
+  try{
+   const file=await media53(req.file?.buffer)
+   res.json(posts53(req.dbUser.id,{op:'publish',caption:req.body.caption||''},file))
+  }catch(e){res.status(400).json({error:e.message||'Media gagal disimpan.'})}
+  finally{processing53=false}
+ })
+})
+app.post('/api/gallery53',requireUser,guard53,(req,res)=>{
+ if(req.body?.op==='publish')return res.sendStatus(400)
+ try{res.json(posts53(req.dbUser.id,req.body||{}))}
+ catch(e){res.status(400).json({error:e.message})}
+})
 mount47(app,db,requireUser);
 import {quiz48} from "./src/services/quiz48.mjs";
 const play48=quiz48(db);

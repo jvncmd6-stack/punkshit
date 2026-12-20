@@ -6,6 +6,7 @@ function check(v,msg='Papan atau kiriman tidak tersedia.'){if(!v)throw new Momen
 const marks=['surat','kado','foto']
 export function board50(db,winter,link){
  db.exec(`CREATE TABLE IF NOT EXISTS board50(owner TEXT PRIMARY KEY,token TEXT UNIQUE);
+ CREATE TABLE IF NOT EXISTS discover53(owner TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS keeps50(id INTEGER PRIMARY KEY AUTOINCREMENT,recipient TEXT,sender TEXT,kind TEXT,body TEXT,photo BLOB,at INTEGER,UNIQUE(recipient,sender,kind));
  CREATE INDEX IF NOT EXISTS mail50 ON keeps50(recipient,at);
  CREATE TABLE IF NOT EXISTS visits50(recipient TEXT,visitor TEXT,at INTEGER,PRIMARY KEY(recipient,visitor));
@@ -26,12 +27,31 @@ export function board50(db,winter,link){
     boards:db.prepare('SELECT count(*) n FROM board50').get().n,deliveries:db.prepare('SELECT count(*) n FROM keeps50').get().n,visits:db.prepare('SELECT count(*) n FROM visits50').get().n}
   }
   if(b.token!=null)check(['view','send'].includes(b.op))
+  if(b.op==='directory'){
+   check(!paused&&phase!=='closed','Kunjungan sudah ditutup.')
+   const search=typeof b.q==='string'?b.q.trim().slice(0,64):''
+   const visible=hidden44(db,'u.id',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])
+   const rows=db.prepare(`SELECT b.token,u.name,coalesce(s.scarf,'ceri') scarf,coalesce(s.hat,'kupluk') hat,
+     coalesce(x.face,'tenang') face,coalesce(x.badge,'none') badge FROM discover53 l
+     JOIN board50 b ON b.owner=l.owner JOIN users u ON u.id=l.owner
+     LEFT JOIN snow49 s ON s.owner=l.owner LEFT JOIN snow52 x ON x.owner=l.owner
+     WHERE u.id<>@me AND coalesce(u.is_frozen,0)=0 AND instr(lower(u.name),lower(@search))>0 AND `+visible+
+     ' ORDER BY lower(u.name),u.id LIMIT 30').all({me,search})
+   return {owner:me,items:rows}
+  }
+  if(b.op==='discover'){
+   check(typeof b.on==='boolean')
+   if(b.on){
+    check(!paused&&phase!=='closed'&&board(me),'Buat tautan papan terlebih dahulu.')
+    db.prepare('INSERT OR IGNORE INTO discover53 VALUES(?)').run(me)
+   }else db.prepare('DELETE FROM discover53 WHERE owner=?').run(me)
+  }
   if(b.op==='share'){
    check(typeof b.on==='boolean')
    if(b.on){
     check(phase!=='closed'&&!paused)
     db.prepare('INSERT OR IGNORE INTO board50 VALUES(?,?)').run(me,randomUUID().replaceAll('-',''))
-   }else db.prepare('DELETE FROM board50 WHERE owner=?').run(me)
+   }else{db.prepare('DELETE FROM discover53 WHERE owner=?').run(me);db.prepare('DELETE FROM board50 WHERE owner=?').run(me)}
   }
   if(b.op==='remove'){
    check(Number.isSafeInteger(b.id))
@@ -43,7 +63,7 @@ export function board50(db,winter,link){
    check(r&&who(r.sender)&&!blocked(db,me,r.sender))
    return {owner:me,name:who(r.sender).name,body:r.body,kind:r.kind,photo:r.photo?'data:image/webp;base64,'+Buffer.from(r.photo).toString('base64'):null}
   }
-  check(['share','remove','view','send'].includes(b.op))
+  check(['share','remove','view','send','discover'].includes(b.op))
   if(b.token!=null)check(typeof b.token==='string'&&/^[a-f0-9]{32}$/.test(b.token))
   const target=b.token?db.prepare('SELECT owner FROM board50 WHERE token=?').get(b.token)?.owner:me
   check(target&&who(target))
@@ -69,7 +89,7 @@ export function board50(db,winter,link){
   check(b.op!=='send')
   const token=board(me)
   const items=db.prepare('SELECT d.id,d.kind,d.at FROM keeps50 d JOIN users u ON u.id=d.sender WHERE d.recipient=@me AND coalesce(u.is_frozen,0)=0 AND '+hidden44(db,'d.sender',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])+' ORDER BY d.at DESC').all({me})
-  return {owner:me,mine,open,phase,look,name:u.name,paused,items,url:token?link('snow50_'+token):'',visits:db.prepare('SELECT count(*) n FROM visits50 WHERE recipient=?').get(me).n}
+  return {owner:me,mine,open,phase,look,name:u.name,paused,items,discover:!!db.prepare('SELECT 1 FROM discover53 WHERE owner=?').get(me),url:token?link('snow50_'+token):'',visits:db.prepare('SELECT count(*) n FROM visits50 WHERE recipient=?').get(me).n}
  })
  return (req,b)=>transaction.immediate(req,b,winter(req,'bag',{}).phase)
 }

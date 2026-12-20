@@ -53,6 +53,16 @@
      el('small','Warga yang punya tautan bisa melihat nama dan desain lu. Isi kiriman tetap privat.')
      btn('Buat tautan kunjungan',async()=>paint(await call({op:'share',on:true})))
     }
+    if(d.phase!=='closed'&&!d.paused){
+     if(d.url){
+      el('small',d.discover?'Papan tercantum dalam daftar kunjungan warga.':'Papan hanya tersedia melalui tautan yang lu bagikan.')
+      btn(d.discover?'Sembunyikan dari daftar':'Tampilkan di daftar Snowman',async()=>{
+       if(!d.discover&&!await window.ask49('Tampilkan papan?', 'Warga dapat menemukan nama dan desain lu tanpa menerima tautan pribadi. Isi titipan tetap privat.','Tampilkan'))return
+       paint(await call({op:'discover',on:!d.discover}))
+      })
+     }
+     btn('Jelajahi Snowman warga ›',directory)
+    }
     const rail=document.createElement('nav');rail.className='pins50';root.querySelector('.scene41').append(rail)
     el('h3','Titipan pribadi')
     if(!d.items.length)el('small',d.open?'Bagikan tautan papan untuk menerima surat, kado simbolis, atau Polaroid.':'Surat, kado simbolis dan Polaroid akan muncul di sini.')
@@ -78,8 +88,35 @@
      if(d.sent.includes(kind))el('p',labels[kind]+' · Terkirim')
      else if(d.open)btn(labels[kind],()=>compose(kind,d))
     }
+    btn('Jelajahi Snowman warga',directory)
     btn('Papan gue',()=>window.board50())
    }
+  }
+  async function directory(){
+   root.replaceChildren()
+   el('h3','Kampung salju')
+   el('small','Papan warga yang memilih tampil dalam daftar. Cari nama untuk menemukan teman.')
+   const input=el('input','');input.type='search';input.placeholder='Cari nama warga';input.setAttribute('aria-label','Cari Snowman')
+   btn('Cari / perbarui',()=>fetchList(input.value))
+   btn('Papan gue',()=>window.board50())
+   const list=el('div','');list.className='village53'
+   let seq=0,timer
+   async function fetchList(q){
+    const n=++seq
+    list.textContent='Memuat…'
+    try{
+     const data=await call({op:'directory',q})
+     if(!live()||n!==seq||!input.isConnected)return
+     list.replaceChildren()
+     if(!data.items.length)list.textContent='Belum ada papan warga yang cocok.'
+     for(const row of data.items){
+      const b=document.createElement('button');b.type='button';b.innerHTML=window.scene52(row)+'<b>'+esc(row.name)+'</b><small>Kunjungi ›</small>'
+      b.onclick=()=>window.board50(row.token);list.append(b)
+     }
+    }catch(e){if(live()&&n===seq)list.textContent=e.message}
+   }
+   input.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>fetchList(input.value),450)}
+   await fetchList('')
   }
   function compose(kind,d){
    root.replaceChildren()

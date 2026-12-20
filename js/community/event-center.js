@@ -11,7 +11,7 @@
   let history=false;
   let data={events:[],staff:false};
   let owner='';
-  let generation=0;
+  let generation=0,focus53=0,preset53=null;
 
   const labels={
     hangout:'Nongkrong',
@@ -70,7 +70,7 @@
       }
     }
 
-    return `<article class="ec-card">
+    return `<article class="ec-card" data-event53="${Number(e.id)}">
 
       <small>${esc(labels[e.category]||e.category)}</small>
 
@@ -199,6 +199,11 @@
       data={...data,...result};
 
       render();
+      if(preset53&&data.staff){const preset=preset53;preset53=null;editor();
+       const f=root.querySelector('.ec-form');for(const k of ['title','description','start','end'])f.elements[k].value=String(preset[k]||'')
+       f.scrollIntoView({block:'start'})
+      }else preset53=null
+      if(focus53){root.querySelector('[data-event53="'+focus53+'"]')?.scrollIntoView({block:"start"});focus53=0}
 
     }catch(e){
       if(root===target&&version===generation){
@@ -215,7 +220,7 @@
   function editor(){
     root.querySelector('[data-ec-editor]').innerHTML=`
       <form class="ec-card ec-form">
-        <h3>Create Event</h3>
+        <h3>Buat acara</h3>
         <input name="title" maxlength="80"
           placeholder="Judul event" required>
 
@@ -240,7 +245,7 @@
         <input type="datetime-local"
           name="end" required>
 
-        <button type="submit">Publish Event</button>
+        <button type="submit">Terbitkan acara</button>
       </form>`;
   }
 
@@ -250,10 +255,11 @@
     root=null;
   }
 
-  function open(){
+  function open(focus=0,preset=null){
     if(root || !S.user)return;
 
     owner=String(S.user.id);
+    preset53=preset;focus53=Number.isSafeInteger(focus)?focus:0;
     history=false;
     data={events:[],staff:false};
 
@@ -332,6 +338,7 @@
         );
 
         await load();
+        window.dispatchEvent(new Event("events53"));
 
       }catch(err){
         message(err.message);
@@ -361,6 +368,7 @@
         });
 
         await load();
+        window.dispatchEvent(new Event("events53"));
 
       }catch(err){
         message(err.message);
@@ -374,8 +382,10 @@
   }
 
   document.addEventListener('click',e=>{
-    if(e.target.closest('[data-open-event-center]')){
-      open();
+    const b=e.target.closest('[data-open-event-center]');
+    if(b){
+      let preset=null;try{preset=JSON.parse(b.dataset.preset53||'null')}catch{}
+      open(Number(b.dataset.focusEvent)||0,preset);
     }
   });
 
@@ -386,11 +396,11 @@
       margin-bottom:12px">
 
       <small>COMMUNITY EVENTS</small>
-      <h3 style="margin:7px 0">What's Happening?</h3>
+      <h3 style="margin:7px 0">Agenda warga</h3>
       <small>Event, kompetisi, dan agenda tongkrongan.</small>
 
       <button class="btn b2" data-open-event-center>
-        Explore Events
+        Jelajahi acara
       </button>
     </div>`+old.apply(this,arguments);
   };

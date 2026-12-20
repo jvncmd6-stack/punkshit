@@ -1,9 +1,9 @@
 import {store} from './state.js?v=3301'
 import {SPARK_DAILY} from './config.js?v=3301'
 const el=id=>document.getElementById(id),dialog=el('sparkDailyDialog'),root=el('answers52')
-let epoch=0
+let epoch=0,timer53
 function clear(){
- epoch++;root.replaceChildren();el('answerNote52').textContent=''
+ clearInterval(timer53);epoch++;root.replaceChildren();el('answerNote52').textContent=''
 }
 dialog.addEventListener('close',clear)
 window.addEventListener('ideas52',()=>{
@@ -13,17 +13,19 @@ window.addEventListener('ideas52',()=>{
  const note=t=>el('answerNote52').textContent=t
  const add=(tag,text,parent=root)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
  let busy=false,data
- async function run(op='view',answer){
+ async function run(op='view',answer,quiet=false){
   if(!live()||busy)return
-  busy=true;note('Menyinkronkan…')
+  busy=true;if(!quiet)note('Menyinkronkan…')
   try{
    if(!token)throw Error('Buka lewat Telegram untuk menjawab.')
    const r=await fetch('https://punkshit-os.eastasia.cloudapp.azure.com/api/ideas52',{method:'POST',cache:'no-store',headers:{Authorization:'tma '+token,'Content-Type':'application/json'},body:JSON.stringify({partner,op,day:data?.day,pair:data?.pair,answer}),signal:AbortSignal.timeout(15000)})
    const result=await r.json()
    if(!live())return
    if(!r.ok)throw Error(result.error||'Buka ulang Spark untuk memeriksa akses.')
+   if(quiet&&JSON.stringify(data)===JSON.stringify(result))return
+   if(quiet&&root.querySelector('textarea')?.value.trim())return
    data=result;paint();note('')
-  }catch(e){if(live()){note(e.message);if(!root.childElementCount)add('button','Coba lagi').onclick=()=>run()}}
+  }catch(e){if(live()&&!quiet){note(e.message);if(!root.childElementCount)add('button','Coba lagi').onclick=()=>run()}}
   finally{busy=false}
  }
  function paint(){
@@ -60,7 +62,18 @@ window.addEventListener('ideas52',()=>{
   }
  }
  run()
+ timer53=setInterval(()=>{if(!live()){clearInterval(timer53);return}if(!document.hidden&&!root.querySelector('textarea')?.value.trim())run('view',undefined,true)},8000)
 })
 el('gotoJournal52').onclick=()=>el('journalOpen').click()
 el('gotoStudio52').onclick=()=>el('studioOpen').click()
 el('gotoGame52').onclick=()=>el('sdChallenge').closest('section').scrollIntoView({block:'center'})
+
+const target53=(new URLSearchParams(location.search).get('ideas')||'').toLowerCase()
+if(/^[a-z0-9_]{1,32}$/.test(target53)){
+ const open53=()=>{
+  const slot=[...el('slotsGrid').querySelectorAll('[data-open-slot]')].find(b=>b.dataset.name.replace(/^@/,'').toLowerCase()===target53)
+  if(slot&&!el('pairGate').hidden){observer53.disconnect();slot.click();if(el('pairGate').hidden)el('sparkDailyOpen').click()}
+ }
+ const observer53=new MutationObserver(open53)
+ observer53.observe(el('slotsGrid'),{childList:true});open53();setTimeout(()=>observer53.disconnect(),20000)
+}
