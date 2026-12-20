@@ -46,9 +46,10 @@
  };
  function words(r){
   switch(r.type){
+   case 'idea52':return ['Ide bersama','@'+r.partner+' sudah menjawab. Buka Spark dan pilih partner ini.']
    case 'tandem':return ['Capit Tandem',r.phase==='done'?'Lihat hasil tim':r.phase==='invite'?'Ajakan baru · Terima atau tolak':'Giliran lu membidik']
-   case 'today50':return ['Ulang tahun hari ini','Buka Kalender untuk mengirim ucapan.'];
-   case 'tomorrow50':return ['Besok ada yang ulang tahun','Siapkan surat atau kado di Kalender.'];
+   case 'today50':return ['Ulang tahun hari ini',r.names||'Buka Kalender untuk mengirim ucapan.'];
+   case 'tomorrow50':return ['Besok ada yang ulang tahun',r.names||'Siapkan surat atau kado di Kalender.'];
    case 'snow':return ['Titipan untuk Snowman','Buka papan privat untuk melihatnya.'];
    case 'visit':return ['Snowman dikunjungi','Ada warga yang mampir ke papan lu.'];
    case 'bday':return ['Selamat ulang tahun!','Cek hadiah tahunan di Dompet.'];
@@ -136,7 +137,8 @@
   if('notice45'in d){
    const r=rows.find(x=>x.key===d.notice45);if(!r)return;
    if(!r.read)read([r.key]);
-   if(r.type==='tandem')window.tandem51(r.id);
+   if(r.type==='idea52')C.openApp('spark');
+   else if(r.type==='tandem')window.tandem51(r.id);
    else if(['snow','visit'].includes(r.type))window.board50();
    else if(['tomorrow50','today50'].includes(r.type))C.openApp('event');
    else if(r.type==='bday')C.openApp('kas');

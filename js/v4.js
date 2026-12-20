@@ -8,7 +8,7 @@
  ];
  function menu(){
   const all=groups.slice();
-  all.unshift(['Akses langsung',[['team51','Capit Tandem','Undang partner · Duo online'],['gift51','Hadiah','Katalog, kiriman dan privasi'],['rooms51','Sesi Duo','Quick Duel dan Mind Sync'],['book51','Chronicle','Kabar resmi warga']]]);
+  all.unshift(['Akses langsung',[['snow52','Build a Snowman','Rakit, bagikan papan & buka titipan'],['team51','Capit Tandem','Undang partner · Duo online'],['gift51','Hadiah','Katalog, kiriman dan privasi'],['rooms51','Sesi Duo','Quick Duel dan Mind Sync'],['book51','Chronicle','Kabar resmi warga']]]);
   if(['owner','admin','moderator'].includes(S.user?.role))all.push(['Pengurus',[['dalang','Ruang Dalang','Kelola komunitas']]]);
   C.sheet('<section class="menuSheet4"><h2>Semua menu</h2><input data-filter4 type="search" placeholder="Cari aplikasi atau fitur" aria-label="Cari menu">'+all.map(([name,rows])=>'<section><h3>'+name+'</h3><div>'+rows.map(([id,title,sub])=>'<button data-go4="'+id+'"><b>'+title+'</b><small>'+sub+'</small></button>').join('')+'</div></section>').join('')+'<p hidden data-no4>Menu tidak ditemukan.</p></section>');
  }
@@ -84,9 +84,9 @@
     const route=b.dataset.go4;
     if(route==='team51')return window.tandem51();
     if(route==='gift51')return window.PunkGiftStudio.open();
-    if(route==='rooms51'||route==='book51'){
+    if(route==='rooms51'||route==='book51'||route==='snow52'){
      const link=document.createElement('button');
-     link.setAttribute(route==='rooms51'?'data-rooms36':'data-w41','book');
+     link.setAttribute(route==='rooms51'?'data-rooms36':'data-w41',route==='snow52'?'snow':'book');
      link.hidden=true;document.body.append(link);link.click();link.remove();return
     }
     if(S.curApp!==b.dataset.go4)C.openApp(b.dataset.go4);

@@ -48,7 +48,7 @@ export function board50(db,winter,link){
   const target=b.token?db.prepare('SELECT owner FROM board50 WHERE token=?').get(b.token)?.owner:me
   check(target&&who(target))
   const mine=me===target
-  const look=db.prepare('SELECT scarf,hat FROM snow49 WHERE owner=?').get(target)||{scarf:'ceri',hat:'kupluk'}
+  const look=db.prepare('SELECT scarf,hat,face,badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?').get(target)||{scarf:'ceri',hat:'kupluk'}
   if(!mine){
    check(!blocked(db,me,target)&&!paused&&phase!=='closed')
    if(open&&b.op==='view')db.prepare('INSERT OR IGNORE INTO visits50 VALUES(?,?,?)').run(target,me,now)

@@ -168,7 +168,7 @@
 #pairGate .vrel span{flex:1}
 #pairGate .vrel{background:linear-gradient(120deg,#27233c,#152337)}
 </style><link rel="stylesheet" href="./css/polish47.css?v=4701">
-<link rel="stylesheet" href="./css/depth49.css?v=4901"><link rel="stylesheet" href="./css/festival50.css?v=5001"></head><body>
+<link rel="stylesheet" href="./css/depth49.css?v=4901"><link rel="stylesheet" href="./css/festival50.css?v=5001"><link rel="stylesheet" href="./css/finish52.css?v=5201"></head><body>
 
 <div class="boot-loader" id="bootLoader">
   <div class="boot-flame">🔥</div>
@@ -182,7 +182,7 @@
     <div id="myUsnBadge"></div></div>
     <svg aria-hidden="true" viewBox="0 0 80 90" width="68"><defs><linearGradient id="fire33" x2=".2" y2="1"><stop stop-color="#ffd986"/><stop offset="1" stop-color="#dd3553"/></linearGradient></defs><path fill="url(#fire33)" d="M40 84Q-4 77 18 29Q20 45 30 42Q44 34 37 3Q72 27 59 51L72 35Q84 77 40 84Z"/><path fill="#fff1bd" d="M40 84Q20 75 40 48Q45 64 53 58Q62 76 40 84Z"/></svg></header>
   <details class="ideas50" id="ideas50" open>
-    <summary><span><b>Ide bersama</b><small>Pertanyaan hari ini · Tantangan · Jurnal</small></span><i>＋</i></summary>
+    <summary><span><b>Ide bersama</b><small>Tukar jawaban · Tantangan · Jurnal</small></span><i>＋</i></summary>
     <p id="prompt50"></p><small id="help50"></small><div id="partners50"></div>
   </details>
   <input type="search" id="findSpark" placeholder="Cari relasi atau undangan" aria-label="Cari relasi atau undangan">
@@ -213,31 +213,31 @@
     <button type="button" id="sparkDailyClose" aria-label="Tutup">×</button>
   </div>
 
-  <p id="sdPair" class="sd-muted"></p>
+  <p id="sdPair" class="sd-muted"></p><nav class="quick52"><button id="gotoJournal52">Jurnal bersama</button><button id="gotoStudio52">Studio foto</button><button id="gotoGame52">Tantangan ↓</button></nav>
 
   <section class="sd-panel">
     <small id="sdDate"></small>
     <h3 id="sdTitle"></h3>
-    <p id="sdQuestion"></p>
+    <p id="sdQuestion"></p><div id="answers52"></div><p id="answerNote52" role="status"></p>
     <button type="button" id="sdCopyQuestion">Salin pertanyaan</button>
   </section>
 
   <section class="sd-panel">
     <small>DUO CHALLENGE</small>
-    <p id="sdChallenge"></p>
+    <p id="sdChallenge"></p><button id="challenge52" disabled>Menyiapkan tantangan…</button>
     <div class="sparkDuo4" hidden><button type="button" data-duo4="duel">Quick Duel<small>5 soal hitung</small></button><button type="button" data-duo4="sync">Mind Sync<small>5 pilihan berdua</small></button></div>
     <button type="button" id="sdCopyChallenge">Salin tantangan</button>
   </section>
 
 
   <section class="sd-panel">
-    <h3>Keterangan Spark</h3>
+    <h3>Caption untuk dibagikan</h3>
     <textarea id="sdCaption" rows="3" readonly aria-label="Caption Spark"></textarea>
     <button type="button" id="sdCopyCaption">Salin keterangan</button>
   </section>
 
   <p class="sd-muted">
-    Aktivitas dilakukan bersama partner di grup.
+    Jawaban hanya untuk kalian berdua. Tantangan ditandai sendiri oleh setiap partner.
     Tidak menambah XP secara otomatis.
   </p>
 
@@ -404,14 +404,17 @@
     }
   }
   $("ideas50").ontoggle=menu50;
+  menu50();
   new MutationObserver(()=>{if($("ideas50").open)menu50()}).observe($("slotsGrid"),{childList:true});
   new MutationObserver(()=>{if(!$("pairGate").hidden&&dialog.open)dialog.close()}).observe($("pairGate"),{attributes:true,attributeFilter:['hidden']});
   $("sparkDailyOpen").onclick = () => {
     if (!$("pairGate").hidden) return;
     renderDaily();
+    $("challenge52").disabled=true;
 
     if (!dialog.open) {
       dialog.showModal();
+      if(typeof window!=="undefined")window.dispatchEvent(new Event("ideas52"));
     }
   };
 
@@ -505,4 +508,4 @@
 <script type="module" src="./js/spark/studio.js?v=3301"></script>
 <script type="module" src="./js/spark/journal.js?v=3301"></script>
 <script type="module" src="./js/spark/album.js?v=3301"></script>
-</body></html>
+<script type="module" src="./js/spark/ideas52.js?v=5201"></script></body></html>

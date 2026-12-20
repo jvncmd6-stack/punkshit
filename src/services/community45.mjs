@@ -54,11 +54,22 @@ export function notices45(db,user,now=Date.now()){
  }
  if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='birthday_share50'").get()){
   const visible=hidden44(db,'u.id',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])
-  const dates=db.prepare("SELECT u.birthday FROM birthday_share50 s JOIN users u ON u.id=s.uid WHERE u.id<>@me AND coalesce(u.is_frozen,0)=0 AND "+visible).all({me}).map(r=>normal50(r.birthday))
+  const dates=db.prepare("SELECT u.name,u.birthday FROM birthday_share50 s JOIN users u ON u.id=s.uid WHERE u.id<>@me AND coalesce(u.is_frozen,0)=0 AND "+visible).all({me})
   const midnight=Math.floor((now+25200000)/DAY)*DAY-25200000
   for(const [type,delta] of [['tomorrow50',DAY],['today50',0]]){
-   if(dates.includes(date50(now+delta).tag))rows.push({key:type+':'+midnight,type,at:midnight})
+   const names=dates.filter(r=>normal50(r.birthday)===date50(now+delta).tag).map(r=>r.name||'Warga')
+   if(names.length)rows.push({names:names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):''),key:type+':'+midnight,type,at:midnight})
   }
+ }
+ if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='ideas52'").get()&&process.env.PUNKSHIT_SPARK_V34!=='0'){
+  const visible=hidden44(db,'u.id',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])
+  const incoming=db.prepare(`SELECT i.pair,i.at,u.username FROM ideas52 i JOIN v34_pairs p ON p.id=i.pair
+    JOIN users u ON u.id=i.author JOIN users m ON m.id=i.recipient
+    WHERE i.recipient=@me AND i.day=@day AND p.status='paired' AND coalesce(u.is_frozen,0)=0
+    AND ((u.id=p.a_id AND m.id=p.b_id AND lower(u.username)=lower(p.user1) AND lower(m.username)=lower(p.user2))
+      OR (u.id=p.b_id AND m.id=p.a_id AND lower(u.username)=lower(p.user2) AND lower(m.username)=lower(p.user1)))
+    AND `+visible).all({me,day:Math.floor((now+25200000)/DAY)})
+  for(const r of incoming)rows.push({key:'idea:'+r.pair+':'+r.at,at:r.at,type:'idea52',partner:r.username})
  }
  const seen=new Set(db.prepare('SELECT k FROM notice_read45 WHERE owner=? AND seen>=?').all(me,since).map(r=>r.k));
  return rows.sort((a,b)=>b.at-a.at||a.key.localeCompare(b.key)).slice(0,50).map(r=>({...r,read:seen.has(r.key)}));

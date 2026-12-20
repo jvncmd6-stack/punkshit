@@ -8,6 +8,8 @@ export function mount47(app,db,guard){
  `)
  // A rolled-back delivery also rolls back its hint. Never store content.
  for(const [i,[table,event,key]] of [
+  ['ideas52','INSERT',"'u'||NEW.recipient"],
+  ['ideas52','DELETE',"'u'||OLD.recipient"],
   ['tandem51','INSERT',"'u'||NEW.a"],
   ['tandem51','INSERT',"'u'||NEW.b"],
   ['tandem51','UPDATE',"'u'||NEW.a"],

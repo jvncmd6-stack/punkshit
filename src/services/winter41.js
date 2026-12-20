@@ -8,6 +8,7 @@ export function award41(db,owner,code,now=Date.now()){
 }
 export function winter41(db,clock=Date.now){
  db.exec(`
+ CREATE TABLE IF NOT EXISTS snow52(owner TEXT PRIMARY KEY,face TEXT,badge TEXT);
  CREATE TABLE IF NOT EXISTS snow49(owner TEXT PRIMARY KEY,scarf TEXT NOT NULL,hat TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS prizes41(owner TEXT,code TEXT,created INTEGER,PRIMARY KEY(owner,code));
  CREATE TABLE IF NOT EXISTS chapters41(id INTEGER PRIMARY KEY AUTOINCREMENT,owner TEXT,title TEXT,body TEXT,created INTEGER);
@@ -47,9 +48,12 @@ export function winter41(db,clock=Date.now){
    if(b.save===true){
     check(phase!=='closed','Waktu menghias sudah berakhir.')
     check(['ceri','cemara','senja'].includes(b.scarf)&&['kupluk','silinder','tanpa'].includes(b.hat),'Pilih syal dan topi dari daftar.')
-    db.prepare('INSERT INTO snow49 VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET scarf=excluded.scarf,hat=excluded.hat').run(uid,b.scarf,b.hat)
+    const face=b.face??'tenang',badge=b.badge??'none'
+    check(['tenang','ceria'].includes(face)&&['none','star'].includes(badge),'Pilih ekspresi dan pin.')
+     db.prepare('INSERT OR REPLACE INTO snow49 VALUES(?,?,?)').run(uid,b.scarf,b.hat)
+     db.prepare('INSERT OR REPLACE INTO snow52 VALUES(?,?,?)').run(uid,face,badge)
    }
-   return {phase,owner:uid,look:db.prepare('SELECT scarf,hat FROM snow49 WHERE owner=?').get(uid)||null}
+   return {phase,owner:uid,look:db.prepare("SELECT scarf,hat,coalesce(face,'tenang') face,coalesce(badge,'none') badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?").get(uid)||null}
   }
   if(op==='claim'){check(phase==='open','Di luar jadwal event.');return award41(db,uid,'snow',now)}
   if(op==='bag')return {phase,owned:db.prepare('SELECT code FROM prizes41 WHERE owner=?').all(uid).map(x=>x.code)};

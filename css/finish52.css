@@ -1,0 +1,44 @@
+#ph #sh .winter52.scene41{position:relative;aspect-ratio:auto;height:auto;min-height:0;padding:12px 0 0;text-align:center;overflow:hidden;border:1px solid #c3eaff33;background:linear-gradient(#101d37ab,#24294736),url(afterglow41.svg) center/cover}
+#ph #sh .winter52 h3{font:italic 23px Georgia;margin:3px auto;color:#fff1d7}
+#ph #sh .winter52 small{font:700 10px system-ui;letter-spacing:1.1px;color:#ffe4bd}
+.snow52{display:block;width:100%;max-height:245px;margin:auto}
+#ph #sh .winter52:has(.pins50:not(:empty)){padding-bottom:47px;background-color:#14243c}
+#ph #sh .work52 [data-note49]{display:block;color:#badedb;font:13px/1.45 system-ui;padding:9px 0}
+#ph #sh .build52>div{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid #bad9ff14}
+#ph #sh .build52 b{font-size:12px;width:60px}
+#ph #sh .build52 button[data-part]{font-size:12px;min-height:41px;min-width:0;width:auto;flex:1;background:#203450;padding:4px 1px;margin:0;border-radius:12px;text-transform:capitalize;color:#dbe8fa}
+#ph #sh .build52 button[data-part][aria-pressed=true]{background:#ffe0aa;color:#392436}
+#ph #sh .build52 .a35go,#ph #sh .board50 button[data-w41=snow]{background:linear-gradient(120deg,#ffde9f,#ffc29c);color:#261d32;min-height:46px}
+#ph #sh .board50 .paper52{padding:20px;background:#fff3dd;color:#402938;font:17px/1.6 Georgia;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:5px;transform:rotate(-1deg)}
+#ph #sh .board50 img{max-width:96%;max-height:44vh;object-fit:contain;border:8px solid ivory;border-bottom-width:22px;box-sizing:border-box}
+#ph #bd .party50.now52{background:linear-gradient(105deg,#381d32,#53253fab),url(post48.svg) center/cover}
+#ph #bd .party50.now52 h3{color:#ffe4b0}
+#ph #bd .month42 .days42 button{min-width:0;min-height:43px;height:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding:3px 0;aspect-ratio:auto}
+#ph #bd .month42 button.cake50{box-shadow:inset 0 0 0 1px #ffcb88;background:#5c3149;color:#ffedcc}
+#ph #bd .month42 button.cake50:after{display:none}
+#ph #bd .days42 button .name52{display:block;width:95%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:inherit;font:600 10px/1.2 system-ui}
+#ph #bd .chosen52:empty{display:none}
+#ph #bd .party50 article{cursor:auto}
+#ph #bd .party50 article button{min-height:41px}
+#pairGate .ideas50{background:linear-gradient(114deg,#291b32f5,#693e4db8),url(night48.svg) center/cover;color:#fff0db;padding:14px}
+#ideas50[open] summary i{transform:rotate(45deg)}
+#ideas50 #prompt50{font:italic 17px/1.35 Georgia;color:#ffdfb2;margin:9px 0}
+#partners50{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+#ideas50 #partners50 button{flex:1 1 122px;min-height:43px;width:auto;font:650 13px system-ui;overflow-wrap:anywhere;margin:0;border:0;border-radius:13px;background:#ffdbab;color:#332337}
+#sparkDailyDialog{max-height:92dvh;padding:0 13px 26px;background:linear-gradient(155deg,#322037,#121e32 42%,#0e1a2a);overscroll-behavior:contain;border:1px solid #f5c8b631}
+#sparkDailyDialog .sd-header{position:sticky;top:0;z-index:4;padding:12px;background:#302038 url(night48.svg) center 45%/cover;background-blend-mode:soft-light;margin:0 -13px 7px}
+#sparkDailyDialog .sd-header h2{font:700 23px Georgia;color:#fff2d7}
+#sparkDailyDialog .sd-panel{margin:9px 0;padding:12px;border-radius:16px;background:#ffffff09;border:1px solid #d7eeff1a}
+#sparkDailyDialog .quick52{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#sparkDailyDialog :is(.quick52,.sd-panel) button{padding:8px 5px;min-height:42px;border:0;border-radius:11px;background:#2b405e;color:#e2efff;font:600 12px system-ui}
+#sparkDailyDialog #sdQuestion{font:italic 19px/1.35 Georgia;color:#ffe7bc}
+#sparkDailyDialog #answers52 textarea{display:block;box-sizing:border-box;width:100%;padding:10px;margin-top:8px;border:1px solid #ffc89450;border-radius:12px;resize:vertical;background:#0d1829;color:white;font:16px/1.4 system-ui}
+#sparkDailyDialog #answers52 p{white-space:pre-wrap;overflow-wrap:anywhere;background:#182a41;border-radius:13px;padding:10px}
+#sparkDailyDialog #answers52 textarea+button,#sparkDailyDialog #challenge52{background:#ffd49e;color:#332035}
+#sparkDailyDialog button:disabled{opacity:.6}
+#sparkDailyDialog #answerNote52{color:#ffcc9d}
+#sparkDailyDialog #answers52 summary{cursor:pointer;padding:10px 0}
+#sparkDailyDialog #answers52 small{display:block;color:#c9deee}
+#sparkDailyDialog #sdPair{margin:7px 0;font-weight:700}
+#ph #sh .balls52 button{flex:1;min-width:0;padding:7px 0;font-size:12px;display:grid;place-items:center;gap:4px;grid-template-rows:42px auto;background:linear-gradient(#293e59,#1c2b44);border-radius:16px}
+.balls52 i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#d8f6ff 45%,#769dd2);box-shadow:0 3px 8px #040b24}

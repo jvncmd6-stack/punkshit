@@ -57,7 +57,10 @@
     if(day){
       const box=day.closest('.month42');
       box.querySelectorAll('[data-day42]').forEach(x=>x.setAttribute('aria-pressed',String(x===day)));
-      box.querySelector('p').textContent=day.dataset.day42+' · '+day.dataset.label;
+      const owner=String(S.user?.id||'')
+      const rows=club?.owner===owner?club.people.filter(r=>r.birthday===day.dataset.date52):[]
+      box.querySelector('p').textContent=day.dataset.date52+' · '+day.dataset.label
+      box.querySelector('.chosen52').innerHTML=list50(rows,owner)
     }
     const b=e.target.closest('[data-month42]');
     if(!b||S.curApp!=='event')return;
@@ -120,15 +123,17 @@
       const idea=y===2027?slate46.filter(([mo,a,b])=>mo===m+1&&d>=a&&d<=b):[];
       const marked=names.length;
       idea.forEach(row=>names.push('Usulan · '+row[3]));
-      return '<button data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+'</button>';
+      return '<button data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
-    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p></div>';
+    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p><section class="chosen52 party50"></section></div>';
     const current50=club?.owner===id50?club:null;
     const soon=people.filter(r=>r.birthday===current50?.today||r.birthday===current50?.tomorrow);
     const month50=people.filter(r=>r.birthday?.slice(-2)===String(m+1).padStart(2,'0')&&!soon.includes(r)&&Number(r.birthday.slice(0,2))<=new Date(Date.UTC(y,m+1,0)).getUTCDate()).sort((a,b)=>a.birthday.localeCompare(b.birthday));
-    const bdayCelebration='<section class="party50"><small>BIRTHDAY CLUB · WIB</small><h3>Ulang tahun warga</h3>'+
-      list50([...soon,...month50],id50)+(!soon.length&&!month50.length?'<p>'+(current50?'Belum ada tanggal yang dibagikan bulan ini.':'Menyinkronkan kalender…')+'</p>':'')+'</section>';
+    const today52=soon.filter(r=>r.birthday===current50?.today)
+    const todayCard=today52.length?'<section class="party50 now52"><small>HARI INI · WIB</small><h3>Selamat ulang tahun</h3>'+list50(today52,id50)+'</section>':''
+    const bdayCelebration='<section class="party50"><small>BIRTHDAY CLUB · WIB</small><h3>Besok &amp; bulan pilihan</h3>'+
+      list50([...soon.filter(r=>!today52.includes(r)),...month50],id50)+(soon.length===today52.length&&!month50.length?'<p>'+(current50?'Belum ada ulang tahun lain yang dibagikan.':'Menyinkronkan kalender…')+'</p>':'')+'</section>';
 
     var filteredEvents = events.filter(function (ev) {
       if (eventFilter === 'ALL') return true;
@@ -147,14 +152,14 @@
       '</div>';
 
     return (
-      monthGrid+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
+      todayCard+monthGrid+bdayCelebration+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       '<button class="boardLink50" data-board50>Snowman · Papan & arsip pribadi ↗</button>'+
-      bdayCelebration +
+
       '<div class="grp birth43">' +
         '<div class="rw">' +
           '<div>' +
             '<b>Ulang tahun</b>' +
-            '<small>' + (u.birthday ? C.esc(u.birthday) + (current50?.share?' · Dibagikan':' · Hadiah otomatis') : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
+            '<small>' + (u.birthday ? C.esc(u.birthday) + (current50?.share?' · Dibagikan':' · Privat') : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
           '</div>' +
           '<button class="pill" data-act="kl-bday-sheet">' + (u.birthday ? 'Ubah' : 'Atur tanggal') + '</button>' +
         '</div>' +

@@ -28,32 +28,17 @@
     }else{
      const model=await call('snow49'),own=()=>p.live()&&String(C.S.user?.id)===String(model.owner);
      if(!own())return;
-     const look=model.look||{scarf:'ceri',hat:'kupluk'},locked=model.phase==='closed';
-     const choices=(k,items)=>'<fieldset><legend>'+(k==='hat'?'Topi':'Syal')+'</legend>'+items.map(v=>'<button data-look49="'+k+'" value="'+v+'" '+(locked?'disabled':'')+'>'+v+'</button>').join('')+'</fieldset>';
-     box.classList.add('studio49');
-     box.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="snow47" aria-hidden="true"><i></i><b></b></div></div>'+
-      choices('scarf',['ceri','cemara','senja'])+choices('hat',['kupluk','silinder','tanpa'])+
-      (locked?'': '<button class="a35go" data-save49>Simpan ke akun</button>')+
-      '<small data-note49 role="status"></small>'+
-      (phase==='open'?'<p>Titipkan kabar atau pilih satu hadiah buat teman lu.</p><button data-open-post-office>Tinggalkan surat</button><button data-open-gift-studio>Taruh kado</button>'+(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>❄ Ambil Kristal senja · Gratis</button>'):'<p>'+(phase==='soon'?'Dibuka 24 Desember pukul 00.00 WIB.':'Event sudah selesai.')+'</p>')+'<button data-board50>Buka papan &amp; arsip pribadi ↗</button><button data-w41="bag">Lihat koleksi</button>';
-     const notice=box.querySelector('[data-note49]'), buttons=box.querySelectorAll('[data-look49]');
-     function paint(msg){
-      box.dataset.hat=look.hat;
-      box.style.setProperty('--scarf',{ceri:'#b5314b',cemara:'#188376',senja:'#dc801d'}[look.scarf]);
-      buttons.forEach(b=>b.setAttribute('aria-pressed',String(look[b.dataset.look49]===b.value)));
-      notice.textContent=msg;
-     }
-     paint(model.look?'Desain pribadi tersimpan.':locked?'Event telah selesai.':'Pilih aksesori. Hanya lu yang bisa melihat desain ini.');
-     buttons.forEach(b=>b.onclick=()=>{look[b.dataset.look49]=b.value;paint('Perubahan belum disimpan.')});
-     act('[data-save49]',async()=>{
-      if(!own())return;
-      buttons.forEach(b=>b.disabled=true);
-      try{
-       const saved=await call('snow49',{save:true,...look});
-       if(own()&&saved.owner===model.owner)paint('Tersimpan · '+saved.look.hat+' dan syal '+saved.look.scarf);
-      }finally{buttons.forEach(b=>b.disabled=false)}
-     });
-     act('[data-claim]',async()=>{await call('claim');if(p.live())open(key)});
+     box.classList.add('studio49','work52')
+     box.innerHTML='<div class="scene41 winter52"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="art52"></div></div><small data-note49 role="status"></small><div class="build52"></div>'+
+      '<button data-board52>Papan, tautan &amp; titipan pribadi ›</button>'+
+      (model.phase==='open'?(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>Ambil Kristal senja · Gratis</button>'):'<p>'+(model.phase==='soon'?'Rakit dan bagikan tautan sekarang. Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai. Titipan lama bisa dibaca di papan.')+'</p>')+'<button data-w41="bag">Koleksi permanen</button>'
+     const dirty=window.build52(box,model,async look=>{
+      if(!own())throw Error('Akun berubah.')
+      const r=await call('snow49',{save:true,...look})
+      if(!own()||r.owner!==model.owner)throw Error('Akun berubah.')
+     },()=>window.board50())
+     act('[data-board52]',async()=>{if((!dirty()||await window.ask49('Buka papan?','Perubahan yang belum disimpan akan hilang.','Lanjut'))&&own())window.board50()})
+     act('[data-claim]',async()=>{await call('claim');if(own())box.querySelector('[data-claim]').replaceWith('Kristal senja tersimpan di koleksi.')})
     }
    }else if(key==='book'){
     const {issues,staff}=await call('book');

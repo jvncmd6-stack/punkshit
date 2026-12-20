@@ -361,6 +361,16 @@ app.post('/api/board50',requireUser,(req,res,next)=>{
 })
 import {tandem51} from './src/services/tandem51.mjs'
 const turn51=tandem51(db)
+import {ideas52} from "./src/services/ideas52.mjs"
+const respond52=ideas52(db)
+app.post("/api/ideas52",requireUser,(req,res,next)=>{
+ res.set("Cache-Control","private, no-store")
+ if(String(req.tgUser?.id)!==String(req.dbUser.id))return res.sendStatus(403)
+ if(process.env.PUNKSHIT_SPARK_V34==="0")return res.status(503).json({error:"Spark sedang dirawat."})
+ try{const data=respond52(req.dbUser.id,req.body||{})
+ if(!data)return res.status(409).json({error:"Cek status partner atau muat ulang ide hari ini."})
+ res.json(data)}catch(e){next(e)}
+})
 app.post('/api/tandem51',requireUser,(req,res,next)=>{
  res.set('Cache-Control','private, no-store')
  try{

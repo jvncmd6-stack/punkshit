@@ -38,7 +38,7 @@
    }
    root.dataset.hat=d.look.hat
    root.style.setProperty('--scarf',colors[d.look.scarf]||colors.ceri)
-   root.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>'+esc(d.name)+'</h3><div class="snow47" aria-hidden="true"><i></i><b></b></div></div>'
+   root.innerHTML='<div class="scene41 winter52"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>'+esc(d.name)+'</h3>'+window.scene52(d.look)+'</div>'
    if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
    if(d.mine){
     const edit=el('button','Hias Snowman & lihat Kristal');edit.dataset.w41='snow'
@@ -54,14 +54,18 @@
      btn('Buat tautan kunjungan',async()=>paint(await call({op:'share',on:true})))
     }
     const rail=document.createElement('nav');rail.className='pins50';root.querySelector('.scene41').append(rail)
+    el('h3','Titipan pribadi')
+    if(!d.items.length)el('small',d.open?'Bagikan tautan papan untuk menerima surat, kado simbolis, atau Polaroid.':'Surat, kado simbolis dan Polaroid akan muncul di sini.')
     d.items.forEach((r,i)=>{
      const read=async()=>{
       const item=await call({op:'read',id:r.id});if(!live())return
       root.replaceChildren()
       el('small',labels[item.kind]+' · Dari '+item.name)
       if(item.photo){const image=el('img','');image.alt='Polaroid dari '+item.name;image.src=item.photo}
-      if(item.kind==='kado')el('div','🎁').className='unwrap50'
-      el('p',item.body)
+      if(item.kind==='kado'){
+       const surprise=el('p',item.body);surprise.hidden=true
+       btn('Buka kado ✦',b=>{surprise.hidden=false;b.remove()})
+      }else el('p',item.body).className='paper52'
       btn('Kembali ke papan',load)
       btn('Hapus titipan',async()=>{if(await window.ask49('Hapus titipan?','Isi tidak dapat dipulihkan.','Hapus',true))paint(await call({op:'remove',id:r.id}))})
      }
@@ -83,13 +87,26 @@
    if(kind==='kado')el('small','Kado simbolis gratis berisi pesan kejutan. Tanpa item Lapak atau PSC.')
    let photo
    if(kind==='foto'){photo=el('input','');photo.type='file';photo.accept='image/jpeg,image/png,image/webp';el('small','JPG, PNG atau WebP · maksimal 16 MB sebelum kompresi.')}
+   if(photo){
+    const preview=el('img','');preview.hidden=true;preview.alt='Pratinjau Polaroid'
+    photo.onchange=()=>{
+     preview.hidden=true
+     const f=photo.files[0]
+     if(!f||f.size>16777216||!['image/jpeg','image/png','image/webp'].includes(f.type)){photo.value='';p.note('Pilih JPG, PNG atau WebP maksimal 16 MB.');return}
+     const reader=new FileReader()
+     reader.onload=()=>{if(live()&&photo.files[0]===f){preview.src=reader.result;preview.hidden=false;p.note('')}}
+     reader.readAsDataURL(f)
+    }
+   }
    const msg=el('textarea','');msg.maxLength=360;msg.rows=5;msg.placeholder=photo?'Caption opsional':'Tulis pesan pribadi…'
+   const count=el('small','0 / 360 · Privat')
+   msg.oninput=()=>count.textContent=msg.value.length+' / 360 · Privat'
    btn('Kirim titipan',async()=>{
     if(photo?(!photo.files[0]||photo.files[0].size>16777216):!msg.value.trim())throw Error(photo?'Pilih foto maksimal 16 MB.':'Tulis pesan terlebih dulu.')
     if(!await window.ask49('Kirim ke '+d.name+'?','Penerima dapat melihat nama lu dan menyimpan kiriman.','Kirim'))return
     let b={op:'send',kind,token,text:msg.value}
     if(photo){b=new FormData();b.append('file',photo.files[0]);b.append('kind','polaroid50');b.append('token',token);b.append('text',msg.value)}
-    paint(await call(b))
+    paint(await call(b));if(live())p.note(labels[kind]+' terkirim ke '+d.name)
    })
    btn('Batal',()=>paint(d))
   }
