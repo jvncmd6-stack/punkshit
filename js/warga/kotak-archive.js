@@ -41,7 +41,7 @@
   }
 
   function notice(text){
-    return '<p class="sub" style="padding:12px">'+
+    return '<p class="note46" role="status">'+
       esc(text)+'</p>';
   }
 
@@ -54,7 +54,9 @@
   function redraw(){
     var root=document.getElementById('mf-archive-box');
 
-    if(root) root.innerHTML=renderContent();
+    if(!root)return;
+    root.innerHTML=renderContent();
+    document.querySelectorAll('.mf45 [data-act="mf-tab"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mid===state.tab)));
   }
 
   async function refresh(){
@@ -90,16 +92,15 @@
         state.pending=r.pending||[];
       }
 
-      state.loaded=true;
+      state.loaded=tab===state.tab;
 
     }catch(err){
-      state.error=err.message;
+      if(identity===state.identity)state.error=err.message;
 
     }finally{
       state.busy=false;
-      redraw();
-
       if(tab!==state.tab||identity!==state.identity) refresh();
+      redraw();
     }
   }
 
@@ -121,6 +122,7 @@
       }
     });
 
+    if(!categories.includes(state.category))state.category='ALL';
     var list=state.items.filter(function(m){
       var categoryOk=state.category==='ALL' ||
         m.category===state.category;
@@ -132,22 +134,13 @@
       return categoryOk && textOk;
     });
 
-    var filters='<div style="display:flex;gap:6px;'+
-      'overflow-x:auto;padding:8px 0 14px">'+
-      categories.map(function(cat){
-        return btn(
-          cat==='ALL'?'Semua':cat,
-          'mf-filter',cat,
-          cat===state.category
-            ?'style="background:var(--yel);color:#111;flex-shrink:0"'
-            :'style="flex-shrink:0"'
-        );
-      }).join('')+'</div>';
-
-    return '<input id="mf-search" placeholder="Cari menfess..." value="'+
-      esc(state.query)+'" maxlength="80">'+filters+
-      (list.length?list.map(postCard).join(''):
-        notice('Belum ada menfess yang sesuai.'));
+    if(!state.items.length && !state.query){
+      return '<div class="empty46 post46"><i aria-hidden="true"></i><b>Belum ada pesan minggu ini</b><p>Titip apresiasi atau cerita singkat. Pesan tampil setelah ditinjau pengurus.</p><button data-write46>Tulis pesan pertama ↗</button></div>';
+    }
+    const filters=categories.length>2?'<div class="cats46">'+categories.map(cat=>
+      btn(cat==='ALL'?'Semua':cat,'mf-filter',cat,'aria-pressed="'+(cat===state.category)+'"')).join('')+'</div>':'';
+    return '<input type="search" id="mf-search" aria-label="Cari Menfess" placeholder="Cari isi pesan" value="'+esc(state.query)+'" maxlength="80">'+filters+
+      (list.length?list.map(postCard).join(''):notice('Pesan tidak ditemukan. Coba kata lain.')+'<button data-clear46>Hapus filter</button>');
   }
 
   function postCard(m){
@@ -158,7 +151,7 @@
       '<b style="font-size:12px;color:var(--yel)">'+
       esc(m.category)+'</b>'+
       '<small>'+esc(date(m.createdAt))+'</small></div>'+
-      '<small style="display:block;margin-top:10px">Anonymous</small>'+
+      '<small style="display:block;margin-top:10px">Anonim</small>'+
       '<p style="font-size:15px;line-height:1.65;'+
       'white-space:pre-wrap;overflow-wrap:anywhere">'+
       esc(m.text)+'</p>'+
@@ -167,12 +160,12 @@
       (staff()?btn('Hapus','mf-del',m.id):'')+
       '</div>'+
       '<div>'+replies.map(replyCard).join('')+'</div>'+
-      '<textarea id="mf-rep-inp-'+esc(m.id)+'" maxlength="160" '+
+      '<details class="reply46"><summary>Balas pesan</summary><textarea id="mf-rep-inp-'+esc(m.id)+'" maxlength="160" '+
       'placeholder="Tulis balasan anonim..." '+
       'style="margin-top:12px;min-height:65px"></textarea>'+
       btn('Kirim Balasan','mf-rep-send',m.id)+
       '<small style="display:block;margin-top:8px">'+
-      'Balasan tayang setelah disetujui pengurus.</small>'+
+      'Balasan tayang setelah disetujui pengurus.</small></details>'+
       '</div>';
   }
 
@@ -202,13 +195,13 @@
   }
 
   function mine(){
-    return '<h3 class="gh">Menfess Saya</h3>'+
+    return '<h3 class="gh">Menfess gua</h3>'+
       (state.posts.length
         ?state.posts.map(function(m){
           return submissionCard(m,m.category);
         }).join('')
         :notice('Belum ada pengajuan menfess.'))+
-      '<h3 class="gh">Balasan Saya</h3>'+
+      '<h3 class="gh">Balasan gua</h3>'+
       (state.replies.length
         ?state.replies.map(function(m){
           return submissionCard(m,'Balasan anonim');
@@ -245,7 +238,7 @@
     }
 
     if(state.busy && !state.loaded){
-      return notice('Memuat Menfess · 7 hari...');
+      return '<div class="skeleton46" role="status">Memuat pesan…<i></i><i></i></div>';
     }
 
     if(state.tab==='mine') return mine();
@@ -275,20 +268,17 @@
       refresh();
     }
 
-    return '<div style="margin-top:22px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center">'+
-      '<h3 class="gh">Menfess · 7 hari</h3>'+
-      btn('Perbarui','mf-refresh')+'</div>'+
-      '<div style="display:flex;gap:6px;overflow-x:auto;margin:10px 0">'+
-      btn('Terbit','mf-tab','timeline')+
-      btn('Kiriman gua','mf-tab','mine')+
-      (staff()?btn('Balasan masuk','mf-tab','moderation'):'')+
-      '</div>'+
+    return '<div class="stream46">'+
+      '<div class="rail46"><span>Pesan warga · 7 hari</span>'+btn('Perbarui','mf-refresh')+'</div>'+
+      '<div class="switch46">'+[['timeline','Terbit'],['mine','Kiriman gua'],...(staff()?[['moderation','Moderasi']]:[])].map(([id,title])=>btn(title,'mf-tab',id,'aria-pressed="'+(state.tab===id)+'"')).join('')+'</div>'+
       '<div id="mf-archive-box">'+renderContent()+'</div>'+
       '</div>';
   };
 
   document.addEventListener('input',function(e){
+    if(e.target?.id==='mf-txt'){
+      const n=document.getElementById('counter46');if(n)n.textContent=e.target.value.length+' / 280';return;
+    }
     if(e.target?.id!=='mf-search') return;
 
     state.query=e.target.value;
@@ -306,6 +296,10 @@
   });
 
   document.addEventListener('click',async function(e){
+    if(e.target.closest('[data-write46]')){
+      const box=document.querySelector('.compose45');box.open=true;document.getElementById('mf-txt').focus();return;
+    }
+    if(e.target.closest('[data-clear46]')){state.query='';state.category='ALL';redraw();return}
     var t=e.target.closest('[data-act]');
 
     if(!t || t.disabled) return;

@@ -9,7 +9,7 @@
  const key=()=>String(S.user?.id||'')+'/'+String(S.user?.role||'');
  const time=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';
  const date=t=>new Date(t+25200000).toISOString().slice(0,10);
- const paths={letter:'M3 5H21V19H3Z M3 6L12 13L21 6',gift:'M3 9H21V20H3Z M12 9V20 M3 13H21 M12 9Q2 9 6 4Q10 2 12 9Q14 2 18 4Q22 9 12 9',poll:'M4 20V10 M12 20V4 M20 20V14',issue:'M3 4H10L12 6L14 4H21V19H14L12 21L10 19H3Z M12 6V20',review:'M4 4H20V17H11L5 21V17H4Z M8 9H16 M8 13H13',ok:'M4 12L10 18L20 6',warn:'M12 4L22 21H2Z M12 10V14 M12 17V18'};
+ const paths={wave:'M4 13l3 5a7 7 0 0 0 12-3V8a1.4 1.4 0 0 0-2.8 0v3-6a1.4 1.4 0 0 0-2.8 0v6-8a1.4 1.4 0 0 0-2.8 0v8-6a1.4 1.4 0 0 0-2.8 0v9L6 11a1.5 1.5 0 0 0-2 2M3 5l1 2M21 3l-1 2',letter:'M3 5H21V19H3Z M3 6L12 13L21 6',gift:'M3 9H21V20H3Z M12 9V20 M3 13H21 M12 9Q2 9 6 4Q10 2 12 9Q14 2 18 4Q22 9 12 9',poll:'M4 20V10 M12 20V4 M20 20V14',issue:'M3 4H10L12 6L14 4H21V19H14L12 21L10 19H3Z M12 6V20',review:'M4 4H20V17H11L5 21V17H4Z M8 9H16 M8 13H13',ok:'M4 12L10 18L20 6',warn:'M12 4L22 21H2Z M12 10V14 M12 17V18'};
  const glyph=t=>'<i class="seal45 '+t+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[t]||paths.ok)+'"/></svg></i>';
  const count=()=>rows.filter(r=>!r.read).length;
  function account(){
@@ -32,9 +32,17 @@
   account();
   const box=q('#ban');
   if(!box)return;
-  const bad=/gagal|error|belum berhasil|ditolak|salah|gangguan|terganggu|tidak bisa/i.test(title+' '+body);
-  box.innerHTML=glyph(bad?'warn':'review')+'<div><b>'+esc(title||who)+'</b><span>'+esc(body)+'</span></div><button aria-label="Tutup pemberitahuan" data-dismiss45>×</button>';
-  box.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove('on'),bad?7500:5000);
+  const label=String(title||who||'PUNKSHIT').replace(/^→\s*/,'');
+  const bad=/gagal|error|belum berhasil|ditolak|salah|gangguan|terganggu|tidak bisa|tidak valid|belum tersedia/i.test(label+' '+body);
+  const kind=bad?'warn':/sapaan/i.test(label)?'wave':/berhasil|tercatat|disimpan|terkirim|selesai/i.test(label)?'ok':'review';
+  const duration=bad?7500:4800;
+  box.dataset.kind=kind;
+  box.style.setProperty('--life46',duration+'ms');
+  box.innerHTML=glyph(kind)+'<div><b>'+esc(label)+'</b><span>'+esc(body)+'</span></div><button aria-label="Tutup pemberitahuan" data-dismiss45>×</button><i class="timer46" aria-hidden="true"></i>';
+  box.classList.add('on');clearTimeout(toastTimer);
+  box.onfocusin=()=>clearTimeout(toastTimer);
+  box.onfocusout=()=>{clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove('on'),duration)};
+  toastTimer=setTimeout(()=>box.classList.remove('on'),duration);
  };
  function words(r){
   switch(r.type){
@@ -60,7 +68,7 @@
   return '<div class="cap45"><b>'+count()+' belum dibaca</b><button data-read45 '+(count()?'':'disabled')+'>Tandai semua dibaca</button></div>'+
    '<div class="tabs45">'+[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['group','Komunitas']].map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
-   (list||'<p class="blank45">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':'Belum ada kabar di sini.')+'</p>')+
+   (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':'Belum ada kabar di sini.')+'</p>')+
    '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado.</p>';
  }
  async function sync(force=false){
@@ -104,7 +112,7 @@
       return r.closed||r.mine!=null?'<div class="result45">'+pick+esc(o.label)+' · '+Number(o.votes)+' suara ('+pct+'%)<progress max="100" value="'+pct+'"></progress></div>':'<button class="pick45" data-act="wg-vote" data-pid="'+esc(r.id)+'" data-idx="'+i+'">'+esc(o.label)+'</button>';
      }).join('');
      return '<article><small>'+(r.ends?(r.closed?'Selesai ':'Tutup ')+time(r.ends):'Sidang lama · ditutup pengurus')+'</small><h3>'+esc(r.question)+'</h3>'+options+'<p>'+total+' suara'+(r.mine!=null?' · Pilihan lu ditandai ✓':'')+'</p>'+(!r.closed&&['admin','owner'].includes(S.user.role)?'<button data-close45="'+esc(r.id)+'">Tutup voting sekarang</button>':'')+'</article>';
-    }).join('')||'<p class="blank45">Belum ada voting di bagian ini.</p>');
+    }).join('')||'<p class="blank45 note46">Belum ada voting di bagian ini.</p>');
    focus='';
   }catch{if(root.isConnected)root.innerHTML='<button data-retry45>Gagal memuat. Coba lagi</button>'}
  }

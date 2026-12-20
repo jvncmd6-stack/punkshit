@@ -21,6 +21,7 @@
    if(!el.hidden)n++;
   });
   root.querySelectorAll('section').forEach(el=>el.hidden=!el.querySelector('button:not([hidden])'));
+  root.querySelectorAll('.chapter46').forEach(group=>group.hidden=!group.querySelector('details:not([hidden])'));
   root.querySelector('[data-no4]').hidden=n>0;
  });
  const bank=[

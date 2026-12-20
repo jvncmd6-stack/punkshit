@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 150" fill="none">
+<defs><linearGradient id="a" x2=".9" y2=".85"><stop stop-color="#4b8577"/><stop offset="1" stop-color="#1b4848"/></linearGradient></defs>
+<circle cx="93" cy="80" r="62" stroke="#f3cd90" stroke-dasharray="1 5" opacity=".42"/>
+<g transform="rotate(14 90 75)"><rect x="55" y="22" width="78" height="106" rx="7" fill="#10222a"/>
+<rect x="51" y="14" width="79" height="108" rx="6" fill="#a77a4f"/>
+<rect x="51" y="14" width="76" height="105" rx="6" fill="#f8deb6"/><path d="M57 112h68M58 116h67" stroke="#ba936a"/>
+<path d="M93 103h13v28l-6-6-7 6z" fill="#bb4956"/>
+<rect x="49" y="11" width="78" height="100" rx="6" fill="url(#a)"/><path d="M60 12v98" stroke="#103833" stroke-width="3"/>
+<path d="M66 18h54v85H66zM71 26h44m-44 69h44" stroke="#eed7a4" opacity=".7"/>
+<circle cx="93" cy="59" r="18" stroke="#edcf99"/><path d="m93 34 4 21 20 4-20 4-4 21-4-21-20-4 20-4z" fill="#ffe5b7"/>
+</g><path d="m30 52 2 7 6 2-6 1-2 8-2-8-6-1 6-2zM138 94l2 5 5 2-5 1-2 6-1-6-5-1 5-2z" fill="#ffe9c5"/></svg>

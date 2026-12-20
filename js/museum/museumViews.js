@@ -142,7 +142,18 @@
       ['Cari teman main','Gunakan Tongkrongan untuk memposting ajakan ke grup. Gunakan Warga untuk mencari profil tertentu.','tongkrongan','Tongkrongan'],
       ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.']
     ];
-    return '<section class="guide4"><header><small>PUNKSHIT / 04.5</small><h3>Mau ngapain?</h3></header><input type="search" data-guide4 placeholder="Cari topik, misalnya arsip Story" aria-label="Cari topik panduan">'+topics.map(([k,v,id,label],i)=>'<details class="vbrief"><summary><span>'+String(i+1).padStart(2,'0')+'</span>'+C.esc(k)+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p>'+(id?'<button data-act="app" data-id="'+id+'">Buka '+label+' ↗</button>':'')+'</details>').join('')+'<p hidden data-no4>Topik tidak ditemukan. Coba kata lain.</p></section>';
+    const groups=[
+      ['Identitas dan relasi',[0,1,2,7]],
+      ['Pesan dan privasi',[8,10,12,9]],
+      ['Komunitas dan acara',[13,6,11,14]],
+      ['Arena dan belanja',[3,4,5]]
+    ];
+    const icons=['M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M4 21a8 7 0 0 1 16 0','M3 5h18v14H3z M3 6l9 7 9-7','M4 6h16v15H4z M4 11h16 M8 3v5 M16 3v5','M5 7h14l2 14H3z M9 10V6a3 3 0 0 1 6 0v4'];
+    return '<section class="guide4 guide46"><header><small>PUSAT BANTUAN</small><h3>Mau cari apa?</h3></header><input type="search" data-guide4 placeholder="Cari topik, misalnya arsip Story" aria-label="Cari panduan">'+groups.map(([name,ids],i)=>
+     '<div class="chapter46"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+name+'</h3><div>'+ids.map(j=>{
+       const [title,body,id,label]=topics[j];
+       return '<details><summary><span>'+C.esc(title)+'</span></summary><div><p>'+C.esc(body)+'</p>'+(id?'<button data-act="app" data-id="'+id+'">Buka '+C.esc(label)+' ↗</button>':'')+'</div></details>';
+     }).join('')+'</div></div>').join('')+'<p hidden data-no4 class="note46">Topik belum ketemu. Coba nama fitur atau kata lain.</p></section>';
 
   }
   C.Views.museum = function(){

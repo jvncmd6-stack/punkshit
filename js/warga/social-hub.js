@@ -28,7 +28,7 @@
   }
 
   function empty(text){
-    return '<p style="padding:12px;color:var(--mut)">'+
+    return '<p class="note46">'+
       E(text)+'</p>';
   }
 
@@ -159,7 +159,7 @@
           button('Approve','secret-review',m.id,'approve')+
           button('Reject','secret-review',m.id,'reject')
         )
-      )).join(''):empty('Tidak ada pesan pending.'))+
+      )).join(''):empty('Tidak ada pesan yang perlu ditinjau.'))+
       '<h3 class="gh">Laporan</h3>'+
       (reports.length?reports.map(r=>card(
         '<small>'+E(r.targetType)+' · '+E(r.reason)+'</small>'+

@@ -123,7 +123,7 @@ C.esc(p.id) + '"' +
                 '</div>'
               );
             }).join('')
-          : '<div class="rw"><small>Belum ada lowongan partner nih cuy. Bikin satu yuk biar rame!</small></div>') +
+          : '<div class="rw"><small>Belum ada ajakan. Tulis aktivitas dan jumlah teman yang lu cari.</small></div>') +
       '</div>'
     );
   }
@@ -134,7 +134,7 @@ C.esc(p.id) + '"' +
       ? window.renderKotakArchiveSection()
       : '';
 
-    return '<p class="hint45">Menfess dibaca bersama. Untuk satu orang, pakai surat pribadi di Kotak.</p><details class="compose45"><summary>＋ Tulis Menfess</summary>' + (
+    return '<details class="compose45"><summary><span class="eyebrow46">POS WARGA</span><b>Pesan tanpa nama</b><span>Terbuka untuk semua warga.</span><strong>＋ Tulis Menfess</strong></summary>' + (
       '<div class="grp" style="margin-bottom:16px">' +
         '<div class="rw"><div><b>Titip pesan publik</b><small>Setelah disetujui, pesan bisa tampil di Mini App, grup dan channel Telegram. Nama disembunyikan dari warga. Sistem menyimpan ID pengirim.</small></div></div>' +
       '</div>' +
@@ -145,9 +145,9 @@ C.esc(p.id) + '"' +
         '<option value="Cerita Random">🌀 Cerita Random</option>' +
         '<option value="Apresiasi">🙌 Apresiasi Warga</option>' +
       '</select>' +
-      '<label>ISI PESAN · 5–280 KARAKTER</label>' +
+      '<label>Isi pesan · minimal 5 karakter <span id="counter46">0 / 280</span></label>' +
       '<textarea id="mf-txt" aria-label="Pesan publik 5 sampai 280 karakter" maxlength="280" placeholder="Tulis pesan atau apresiasi lo di sini..."></textarea>' +
-      '<button class="btn" data-act="wg-menfess-send">AJUKAN UNTUK DITINJAU</button>' +
+      '<button class="btn" data-act="wg-menfess-send">Ajukan untuk ditinjau</button>' +
       '</details>'+archiveSection
     );
   }
@@ -242,7 +242,7 @@ C.esc(p.id) + '"' +
       t.disabled = true;
       try {
         await API.post('/api/social/greet', { targetUserId: targetId });
-        C.notify('PUNKSHIT', '→ Grup Punkshit', S.user.name + ' nyapa ' + targetName + ' di markas! 👋');
+        C.notify('PUNKSHIT','Sapaan di Markas','Lu menyapa '+targetName+'.');
       } catch (err) {
         C.notify('PUNKSHIT', 'Info', err.message);
       } finally {
@@ -250,8 +250,8 @@ C.esc(p.id) + '"' +
       }
     } else if (act === 'wg-wanted-new') {
       C.sheet(
-        '<h2>🔎 Pasang Wanted Board</h2>' +
-        '<p class="sub">Cari partner mabar, voice, atau ngobrol. Langsung diposting ke Grup dengan tombol join!</p>' +
+        '<h2>Buat ajakan main</h2>' +
+        '<p class="sub">Tulis aktivitas dan jumlah peserta. Ajakan akan dipublikasikan ke grup.</p>' +
         '<label>KATEGORI</label>' +
         '<select id="wt-cat"><option>Gas Mabar</option><option>Nongki Voice</option><option>Movie Night</option><option>Partner RP</option><option>Duo Mission</option></select>' +
         '<label>JUMLAH SLOT</label>' +
@@ -260,7 +260,7 @@ C.esc(p.id) + '"' +
         '<input id="wt-note" maxlength="90" placeholder="Santai aja, yang penting asik dan kompak...">' +
         '<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px">' +
           '<button class="btn b2" style="margin:0" data-act="shut">BATAL</button>' +
-          '<button class="btn" style="margin:0" data-act="wg-wanted-submit">POSTING KE GRUP</button>' +
+          '<button class="btn" style="margin:0" data-act="wg-wanted-submit">Kirim ke grup</button>' +
         '</div>'
       );
     } else if (act === 'wg-wanted-submit') {
@@ -277,7 +277,7 @@ C.esc(p.id) + '"' +
         if (res.wanted) S.wanted = res.wanted;
         C.shut();
         C.refresh();
-        C.notify('PUNKSHIT', '→ Grup Punkshit', 'Ajakan berhasil dikirim ke grup.');
+        C.notify('PUNKSHIT', 'Ajakan main', 'Ajakan lu sudah tercatat di papan warga.');
       } catch (err) {
         t.disabled = false;
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
@@ -302,7 +302,7 @@ C.esc(p.id) + '"' +
         var dRes = await API.post('/api/wanted/delete', { wantedId: delWid });
         if (dRes.wanted) S.wanted = dRes.wanted;
         C.refresh();
-        C.notify('PUNKSHIT', 'Dihapus', 'Wanted Board berhasil dihapus.');
+        C.notify('PUNKSHIT', 'Dihapus', 'Ajakan sudah dihapus.');
       } catch (err) {
         t.disabled = false;
         C.notify('PUNKSHIT', 'Info', err.message);
@@ -314,7 +314,7 @@ C.esc(p.id) + '"' +
         var cRes = await API.post('/api/wanted/clear', {});
         S.wanted = cRes.wanted || [];
         C.refresh();
-        C.notify('PUNKSHIT', 'Wanted Bersih', cRes.message || 'Semua Wanted Board sudah dibersihkan.');
+        C.notify('PUNKSHIT', 'Papan dibersihkan', cRes.message || 'Semua ajakan sudah dihapus.');
       } catch (err) {
         t.disabled = false;
         C.notify('PUNKSHIT', 'Info', err.message);
@@ -330,8 +330,8 @@ C.esc(p.id) + '"' +
       try {
         await API.post('/api/menfess', { category: mCat, text: mTxt });
         const box=document.getElementById('mf-txt');
-        if(box){box.value='';box.closest('details').open=false;document.querySelector('[data-mid="mine"]')?.click()}
-        C.notify('PUNKSHIT', 'Menfess Masuk 📮', 'Sip, pesan anonim lo udah masuk antrean pengurus sebelum tayang!');
+        if(box){box.value='';document.getElementById('counter46').textContent='0 / 280';box.closest('details').open=false;document.querySelector('[data-mid="mine"]')?.click()}
+        C.notify('PUNKSHIT', 'Menfess menunggu tinjauan', 'Cek statusnya di Kiriman gua.');
       } catch (err) {
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       } finally {
@@ -346,7 +346,7 @@ C.esc(p.id) + '"' +
         var res = await API.post('/api/polls/vote', { pollId: pid, optionIndex: idx });
         if (res.polls) S.polls = res.polls;
         C.refresh();
-        C.notify('PUNKSHIT', 'Suara Tercatat 🗳️', 'Makasih udah ikut voting bareng warga tongkrongan!');
+        C.notify('PUNKSHIT', 'Suara tercatat', 'Pilihan lu terkunci. Lihat perolehan suara di Sidang.');
       } catch (err) {
         t.disabled = false;
         C.notify('PUNKSHIT', 'Info', err.message);

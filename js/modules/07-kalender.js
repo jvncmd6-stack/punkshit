@@ -54,6 +54,33 @@
     offset42=b.dataset.month42==='0'?0:offset42+Number(b.dataset.month42);
     C.refresh();
   });
+  // Drafts only. Never mixed with S.events, registration, rewards or scheduled messages.
+  const slate46=[
+    [1,1,1,'New Chapter','Segel surat untuk diri sendiri. Tentukan tanggal saat lu ingin membacanya lagi.'],
+    [2,14,14,'Love Actually','Kirim cokelat atau surat pengagum rahasia ke warga yang bersedia.'],
+    [3,10,11,'Pulang','Tulis pesan saling memaafkan atau bagikan THR PSC secara sukarela.'],
+    [3,14,14,'Return the Favor','Balas perhatian saat Valentine dengan kartu atau kado pilihan lu.'],
+    [4,1,1,'Trust Issues','Ikuti lelucon dalam permainan dan pecahkan petunjuk detektif.'],
+    [4,14,14,'Single Society','Ikut pencocokan acak atas persetujuan bersama, lalu main berdua.'],
+    [5,20,20,'520','Titip pengakuan perasaan tanpa nama melalui pesan yang dimoderasi.'],
+    [6,8,8,'Partners in Crime','Tantang sahabat menyelesaikan satu misi Duo bersama.'],
+    [7,30,30,'The Friendship Club','Rancang gelang virtual dan tukarkan dengan teman.'],
+    [8,1,1,'For Her','Pilih kado kecil dan tulis satu hal yang lu hargai dari dia.'],
+    [8,17,17,'Pesta Warga','Ikuti lomba antarpengguna untuk merayakan kemerdekaan.'],
+    [9,1,1,'Dear Someone','Kirim surat untuk seseorang yang sudah lama ingin lu sapa.'],
+    [10,3,3,'For Him','Tulis surat apresiasi dan sertakan hadiah pilihan lu.'],
+    [10,31,31,'After Midnight','Jelajahi pintu trick or treat, pecahkan misteri dan kumpulkan suvenir.'],
+    [11,11,11,'One Is Enough','Main solo di festival jomlo dan jelajahi diskon Lapak.'],
+    [12,3,3,'Heather','Pilih sweater virtual untuk ditukar dengan teman.'],
+    [12,24,31,'December Afterglow','Rakit snowman, jepit Polaroid, lalu titip kado atau surat Natal.'],
+    [12,31,31,'Before We Leave','Buka rekap pribadi setahun dan pilih sendiri kenangan yang mau dibagikan.']
+  ];
+  function plans46(month){
+    const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const row=([m,a,b,title,body])=>'<details><summary><time>'+a+(a===b?'':'–'+b)+' '+months[m-1]+'</time><b>'+title+'</b></summary><p>'+body+'</p></details>';
+    const picked=month?slate46.filter(x=>x[0]===month):slate46.slice(0,1);
+    return '<section class="plans46"><div class="heading46"><h3>Ide acara 2027</h3><small>USULAN</small></div><p>Pilih judul untuk lihat aktivitas. Jadwal resmi dan pendaftaran ada di Agenda Markas.</p><div>'+picked.map(row).join('')+'</div><details class="full46"><summary>Lihat 18 ide sepanjang tahun</summary>'+slate46.map(row).join('')+'</details></section>';
+  }
   function renderKalender() {
     var u = S.user || {};
     const now=Date.now();
@@ -76,10 +103,13 @@
       const names=stamps.filter(([mm,dd])=>mm===m&&dd===d).map(r=>r[2]).concat(dayEvents.map(e=>e.title));
       const winter=midnight>=Date.parse('2026-12-23T17:00Z')&&midnight<Date.parse('2027-01-01T17:00Z');
       if(winter)names.push('December Afterglow');
-      return '<button data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+(names.length?'marked':'')+'">'+d+'</button>';
+      const idea=y===2027?slate46.filter(([mo,a,b])=>mo===m+1&&d>=a&&d<=b):[];
+      const marked=names.length;
+      idea.forEach(row=>names.push('Usulan · '+row[3]));
+      return '<button data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
-    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Titik emas menandai agenda</p></div>';
+    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p></div>';
     var bdayToday = getTodayBdayWarga();
 
     var bdayCelebration = bdayToday.length
@@ -111,7 +141,7 @@
       '</div>';
 
     return (
-      monthGrid+'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>'+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
+      monthGrid+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       bdayCelebration +
       '<div class="grp birth43">' +
         '<div class="rw">' +
@@ -145,7 +175,7 @@
               );
             }).join('')
           : '<div class="empty43"><b>Belum ada acara di sini</b><button data-open-event-center>Lihat acara warga ↗</button></div>') +
-      '</div>'
+      '</div>'+(y===2027?plans46(m+1):y===2026?plans46(0):'')
     );
   }
 
