@@ -103,7 +103,7 @@
     });
 
     var filterChips =
-      '<div class="chips" style="margin-bottom:12px">' +
+      '<div class="chips filters43">' +
         '<button class="chip' + (eventFilter === 'ALL' ? ' on' : '') + '" data-act="kl-filter" data-val="ALL">Mendatang</button>' +
         '<button class="chip' + (eventFilter === 'MABAR' ? ' on' : '') + '" data-act="kl-filter" data-val="MABAR">Mabar</button>' +
         '<button class="chip' + (eventFilter === 'AWARD' ? ' on' : '') + '" data-act="kl-filter" data-val="AWARD">Lomba & hadiah</button>' +
@@ -113,17 +113,17 @@
     return (
       monthGrid+'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>'+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       bdayCelebration +
-      '<div class="grp" style="margin-bottom:16px;background:linear-gradient(135deg,#5AC8FA26,#101827)">' +
+      '<div class="grp birth43">' +
         '<div class="rw">' +
           '<div>' +
             '<b>Ulang tahun</b>' +
-            '<small>' + (u.birthday ? 'Tercatat: ' + C.esc(u.birthday) + ' (Otomatis dirayain PUNKSHIT)' : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
+            '<small>' + (u.birthday ? C.esc(u.birthday) + ' · Perayaan otomatis' : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
           '</div>' +
           '<button class="pill" data-act="kl-bday-sheet">' + (u.birthday ? 'Ubah' : 'Atur tanggal') + '</button>' +
         '</div>' +
       '</div>' +
 
-      '<h3 class="gh">Agenda Markas</h3>' +
+      '<h3 class="gh agenda43">Agenda Markas <small>'+filteredEvents.length+' acara</small></h3>' +
       filterChips +
       '<div class="grp">' +
         (filteredEvents.length
@@ -144,7 +144,7 @@
                 '</div>'
               );
             }).join('')
-          : '<div class="rw"><small>Belum ada agenda di kategori ini.</small></div>') +
+          : '<div class="empty43"><b>Belum ada acara di sini</b><button data-open-event-center>Lihat acara warga ↗</button></div>') +
       '</div>'
     );
   }

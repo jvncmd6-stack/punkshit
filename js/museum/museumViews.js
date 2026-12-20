@@ -126,19 +126,20 @@
 
   function renderRules(){
     const topics=[
-      ['Markas dan Story','Pilih + Story dan satu penerima. Story teks berakhir dalam 24 jam. Pilih simpan saat menulis untuk menyimpan salinan privat.'],
-      ['PunkID dan Warga','Edit nama dan bio lewat Profil. Buka Koleksi untuk mengatur desain kartu dan hadiah. Gunakan nama karakter. Hindari data pribadi di profil.'],
-      ['Arena dan poin','Poin Capit dan waktu reaksi hanya berlaku di sesi itu. XP menaikkan level Arena. PSC adalah saldo belanja. Mainkan Memory Rush atau jual ikan untuk menambah PSC sesuai kuota.'],
-      ['Story foto dan video','Di Markas, pilih + Story. Pilih satu warga atau semua warga. Maksimal 16 MB dan 30 detik. Story berakhir setelah 24 jam. Aktifkan arsip sebelum membagikan jika ingin menyimpan.'],
-      ['Chapter dan primary Spark','Buka PunkID → Ruang pribadi. Simpan catatan identitas IC atau pilih satu relasi aktif. Keduanya hanya terlihat oleh lu.'],
-      ['Chronicle dan Trace','Chronicle memuat edisi resmi untuk warga. Trace menyimpan kenangan privat. Buka keduanya lewat Museum.'],
-      ['Spark dan Duo','Ajakan Spark perlu persetujuan. Tidak ada biaya slot atau kewajiban harian. Untuk bermain tanpa Spark, buka Arena lalu pilih Quick Duel atau Mind Sync. Kedua pemain harus menjawab sebelum hasil dibuka.'],
-      ['Lapak Rongsok','Cari dan urutkan barang. Periksa stok, jumlah, dan total PSC sebelum membeli. Buka Koleksiku untuk memakai benda. Jika koneksi putus, cek riwayat Dompet sebelum mencoba lagi.'],
-      ['Karya Warga','Sepakati harga, revisi, tenggat dan izin pakai. Menyalin brief tidak memindahkan PSC. Simpan bukti untuk melaporkan pelanggaran.'],
-      ['Kotak dan Museum','Surat dan hadiah memiliki pengaturan penerimaan sendiri. Pilih Trace untuk kenangan privat. Menfess yang disetujui akan dibaca publik.'],
+      ['Ganti tampilan PunkID','Buka PunkID → Edit profil untuk mengganti bio dan sampul. Buka Lapak → Koleksiku untuk memilih bingkai. Centang Terpasang untuk mengecek benda aktif.','gue','PunkID'],
+      ['Story foto dan video · Simpan arsip','Pilih + Story di Markas atau PunkID. Periksa penerima sebelum membagikan. Untuk foto atau video, pilih satu warga atau semua warga. Batas media 16 MB dan video 30 detik. Aktifkan arsip sebelum mengirim. Story hilang setelah 24 jam.','museum','Arsip di Museum'],
+      ['Catat Chapter dan pilih Primary Spark','Buka Ruang pribadi di PunkID. Pilih Chapter untuk mencatat perubahan identitas IC atau Primary Spark untuk memilih partner aktif.','gue','PunkID'],
+      ['Main Solo atau Duo','Pilih permainan di Arena. Untuk main berdua, buka Quick Duel atau Mind Sync. Keduanya bisa dimainkan tanpa Spark. Poin sesi berbeda dari XP Arena dan saldo PSC.','arena','Arena'],
+      ['Belanja dan cek transaksi','Di Katalog, centang Tersedia dan pilih urutan harga. Buka barang lalu periksa stok, jumlah dan total PSC. Jika koneksi putus, cek riwayat Dompet sebelum mengulang pembelian.','kas','Dompet'],
+      ['Pesan karya atau buka toko','Cari portofolio lewat Galeri warga. Susun brief dengan tenggat, biaya, revisi dan izin pakai. Menyalin brief tidak mengirim pesanan atau memotong PSC. Buka Toko saya untuk mengelola karya.','lapakwarga','Karya Warga'],
+      ['Cek agenda dan ulang tahun','Ketuk tanggal bertitik untuk melihat ringkasan. Pilih kategori di Agenda Markas untuk membuka acara. Gunakan Ubah di bagian Ulang tahun untuk mengganti tanggal.','event','Kalender'],
+      ['Kelola undangan Spark','Terima ajakan hanya jika setuju. Relasi aktif tidak mewajibkan aktivitas harian. Pilih partner untuk melihat jurnal bersama.','spark','Spark'],
+      ['Atur surat dan hadiah','Periksa pengaturan penerimaan surat dan hadiah secara terpisah. Jika kiriman tidak masuk, cek izin penerimaan sebelum meminta pengiriman ulang.','kotak','Kotak'],
+      ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat. Buka Chronicle untuk membaca edisi resmi komunitas. Arsip Story berada di bagian pribadi.','museum','Museum'],
       ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.']
     ];
-    return '<section class="guide4"><input type="search" data-guide4 placeholder="Cari topik panduan" aria-label="Cari topik panduan">'+topics.map(([k,v])=>'<details class="vbrief"><summary>'+k+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p></details>').join('')+'<p hidden data-no4>Topik tidak ditemukan.</p><button class="btn b2" data-open-feedback>Kirim saran atau laporan</button></section>';
+    return '<section class="guide4"><header><small>PUNKSHIT / 04.3</small><h3>Mau ngapain?</h3></header><input type="search" data-guide4 placeholder="Cari topik, misalnya arsip Story" aria-label="Cari topik panduan">'+topics.map(([k,v,id,label],i)=>'<details class="vbrief"><summary><span>'+String(i+1).padStart(2,'0')+'</span>'+C.esc(k)+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p>'+(id?'<button data-act="app" data-id="'+id+'">Buka '+label+' ↗</button>':'')+'</details>').join('')+'<p hidden data-no4>Topik tidak ditemukan. Coba kata lain.</p></section>';
+
   }
   C.Views.museum = function(){
     return '<section class="vpanel museum4"><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan kenangan favorit.</small></button>'+

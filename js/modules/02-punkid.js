@@ -222,7 +222,7 @@
       '<section class="pid38">'+
       '<div class="pc id42 lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:10px;overflow:visible">' +
         '<div class="cv" style="'+(u.bannerUrl?bannerStyle:'')+'"><span>PUNKSHIT &nbsp; / &nbsp; ID</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
-          '<div class="pb"><div class="identity42"><div class="av-slot">'+C.renderAvatar(u,'full')+'</div>'+
+          '<div class="pb"><div class="identity42"><div class="portrait43"><div class="av-slot">'+C.renderAvatar(u,'full')+'</div></div>'+
           '<div class="name42"><div class="nm">'+C.esc(u.name)+' '+roleBadge+'</div>'+
           '<div class="hd">'+(u.username?'@'+C.esc(u.username):'')+'</div><span class="title42">'+C.esc(tier.title)+'</span></div></div>'+
           (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +

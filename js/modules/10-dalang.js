@@ -80,10 +80,8 @@
     var badgeReq = adminData.pscRequests.length;
 
     var tabsHtml =
-      '<div class="card" style="margin-bottom:12px">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">' +
-          '<div><h3>Ruang Dalang</h3>' +
-          '<p class="sub">Pusat kendali markas</p></div>' +
+      '<div class="tools43"><div>' +
+          (isAdminOrOwner()?'<button data-w41="book">Redaksi Chronicle ↗</button>':'<b>Moderasi</b>') +
           '<button class="pill" data-act="dl-refresh"' +
           (panelLoading ? ' disabled' : '') + '>' +
           (panelLoading ? 'Memuat...' : 'Muat ulang') +
@@ -204,8 +202,7 @@
   }
   // Batch 23.7
   C.Views.dalang = function () {
-    return '<section class="dalang-os">'+(['owner','admin'].includes(S.user?.role)?'<button class="headline42" data-w41="book">Redaksi Chronicle ›</button>':'') +
-      renderDalang() + '</section>';
+    return '<section class="dalang-os">' + renderDalang() + '</section>';
   };
   if (window.__punkDalangBound) return;
   window.__punkDalangBound = true;

@@ -49,6 +49,20 @@
         <button type="submit">Cari</button>
       </form>
 
+      <div class="mv-categories">
+        ${['all',...data.categories].map(c=>`
+          <button type="button"
+            class="${c===category?'active':''}"
+            data-mv-category="${esc(c)}">
+            ${esc(c==='all'?'Semua':c)}
+          </button>
+        `).join('')}
+      </div>
+
+      ${section(
+        q||category!=='all'?'Hasil pencarian':'Karya terbaru',
+        U.grid(items,saved)
+      )}
       ${!q&&category==='all'?`
         ${section(
           'Jelajahi toko',
@@ -76,20 +90,6 @@
         }</div>`
       ):''}
 
-      <div class="mv-categories">
-        ${['all',...data.categories].map(c=>`
-          <button type="button"
-            class="${c===category?'active':''}"
-            data-mv-category="${esc(c)}">
-            ${esc(c==='all'?'Semua':c)}
-          </button>
-        `).join('')}
-      </div>
-
-      ${section(
-        q||category!=='all'?'Hasil pencarian':'Karya terbaru',
-        U.grid(items,saved)
-      )}
     `;
   }
 
