@@ -23,7 +23,7 @@
 
     C.sheet(
       '<h2 style="margin-bottom:4px">Edit profil</h2>' +
-      '<p class="sub">Atur nama, bio, banner, dan lagu profil lu.</p>' +
+      '<div class="preview42"><b></b><span></span></div>' +
 
       '<label>Banner profil</label>' +
       '<div class="up-box" id="bn-drop">' +
@@ -37,7 +37,7 @@
       '<input id="ed-name" maxlength="24" value="' + C.esc(u.name) + '">' +
 
       '<label>Bio</label>' +
-      '<input id="ed-bio" maxlength="90" value="' + C.esc(u.bio || '') + '" placeholder="Tulis bio lo...">' +
+      '<textarea rows="2" id="ed-bio" maxlength="90" placeholder="Tulis bio karakter…">' + C.esc(u.bio || '') + '</textarea>' +
 
       '<label>Link Spotify (opsional)</label>' +
       '<input id="ed-sp" value="' + C.esc(u.spotifyUrl || '') + '" placeholder="https://open.spotify.com/track/...">' +
@@ -52,6 +52,15 @@
       '<button class="btn" data-act="pid-save-profile">Simpan perubahan</button>'
     );
 
+    const preview=document.querySelector('#sh .preview42');
+    const name=document.getElementById('ed-name'),bio=document.getElementById('ed-bio');
+    function updatePreview(){
+      preview.querySelector('b').textContent=name.value||'Nama karakter';
+      preview.querySelector('span').textContent=bio.value||'Bio karakter';
+    }
+    name.addEventListener('input',updatePreview);
+    bio.addEventListener('input',updatePreview);
+    updatePreview();
     var box = document.getElementById('bn-drop');
     var inp = document.getElementById('bn-file');
     var prev = document.getElementById('bn-prev');

@@ -151,22 +151,18 @@
       var roleBadge = (u.role && u.role !== 'member') ? '<span class="role-tag">' + C.esc(u.role) + '</span>' : '';
 
       C.sheet(
-        '<div class="pc lp-profile lp-public-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:12px;overflow:visible">' +
-          '<div class="cv" style="' + bannerStyle + '"></div>' +
-          '<div class="pb">' +
-            '<div class="av-slot">' +
-              C.renderAvatar(u, 'full') +
-            '</div>' +
-            '<div class="nm">' + C.esc(u.name) + ' ' + roleBadge + '</div>' +
-            '<div class="hd">' + C.esc(u.memberNo || 'ID belum tersedia') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(rk.display) + '</div>' +
-            (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
+        '<div class="pc id42 lp-profile lp-public-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:12px;overflow:visible">' +
+          '<div class="cv" style="'+(u.bannerUrl?bannerStyle:'')+'"><span>PUNKSHIT &nbsp; / &nbsp; ID</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
+          '<div class="pb"><div class="identity42"><div class="av-slot">'+C.renderAvatar(u,'full')+'</div>'+
+          '<div class="name42"><div class="nm">'+C.esc(u.name)+' '+roleBadge+'</div>'+
+          '<div class="hd">'+(u.username?'@'+C.esc(u.username):'')+'</div><span class="title42">'+C.esc(rk.display)+'</span></div></div>'+
+          (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
             renderPublicGifts(u) +
             (u.spotifyUrl ? renderPublicSpotify(u.spotifyUrl) : '') +
             '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="' +
               C.esc(u.id) + '"></div>' +
           '</div>' +
         '</div>' +
-        '<details class="vbrief"><summary>Kartu PunkID</summary>'+renderPublicCard(u,res.itemCount)+'</details>'+
         '<div class="lp-social-actions">' +
         '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +
         '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Relasi</button>' +
@@ -175,7 +171,8 @@
           '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Sapa</button>' +
           '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Transfer PSC</button>' +
           '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Kirim hadiah</button>' +
-        '</div>'
+        '</div>' +
+        '<details class="vbrief"><summary>Kartu PunkID</summary>'+renderPublicCard(u,res.itemCount)+'</details>'
       );
     } catch (err) {
       if (!current()) return;

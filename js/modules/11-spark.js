@@ -187,7 +187,7 @@
     var apiBase = getApiBase();
     var initData = getInitData();
     var qs =
-      '?v=4001&_ts=' + Date.now() +
+      '?v=4201&_ts=' + Date.now() +
       (me.username ? '&usn=' + encodeURIComponent(me.username) : '') +
       (apiBase ? '&api=' + encodeURIComponent(apiBase) : '');
 

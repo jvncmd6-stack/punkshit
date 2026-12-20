@@ -32,7 +32,7 @@
         '<div class="vart">'+C.renderItemVisual(i,76,false)+'</div><b>'+esc(i.name)+'</b><small>'+esc(label[i.type]||i.type||'Koleksi')+
         (mine?'':stock>0?' · Sisa '+stock:'')+'</small><strong>'+esc(status)+'</strong></button>';
     }).join('');
-    return '<section class="vshop"><div><small>Saldo belanja</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3></div>'+
+    return '<section class="vshop"><div class="shop42"><small>LAPAK RONGSOK · Saldo</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3></div>'+
       tabs([['katalog','Katalog'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab')+
       (mine?'<button data-w41="bag">Koleksi permanen ›</button>':'')+
       '<input type="search" data-find-item aria-label="Cari benda" placeholder="Cari nama, kreator, atau jenis">'+

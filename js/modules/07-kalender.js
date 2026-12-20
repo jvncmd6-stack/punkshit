@@ -41,6 +41,19 @@
     );
   }
 
+  let offset42=0;
+  document.addEventListener('click',e=>{
+    const day=e.target.closest('[data-day42]');
+    if(day){
+      const box=day.closest('.month42');
+      box.querySelectorAll('[data-day42]').forEach(x=>x.setAttribute('aria-pressed',String(x===day)));
+      box.querySelector('p').textContent=day.dataset.day42+' · '+day.dataset.label;
+    }
+    const b=e.target.closest('[data-month42]');
+    if(!b||S.curApp!=='event')return;
+    offset42=b.dataset.month42==='0'?0:offset42+Number(b.dataset.month42);
+    C.refresh();
+  });
   function renderKalender() {
     var u = S.user || {};
     const now=Date.now();
@@ -55,6 +68,18 @@
       .filter(([time])=>time+86400000>now).slice(0,2);
     const calendar='<section class="dates4"><small>Tanggal penting · WIB</small>'+holidays.map(([time,t])=>
       '<div><strong>'+t+'</strong><span>'+new Date(time).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric'})+'</span></div>').join('')+'</section>';
+    const month=new Date(Date.UTC(year,today.getUTCMonth()+offset42,1));
+    const y=month.getUTCFullYear(),m=month.getUTCMonth();
+    const cells=Array.from({length:new Date(Date.UTC(y,m+1,0)).getUTCDate()},(_,k)=>{
+      const d=k+1,midnight=Date.UTC(y,m,k+1)-25200000;
+      const dayEvents=(S.events||[]).filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch(e.startsAt)>=midnight&&epoch(e.startsAt)<midnight+86400000);
+      const names=stamps.filter(([mm,dd])=>mm===m&&dd===d).map(r=>r[2]).concat(dayEvents.map(e=>e.title));
+      const winter=midnight>=Date.parse('2026-12-23T17:00Z')&&midnight<Date.parse('2027-01-01T17:00Z');
+      if(winter)names.push('December Afterglow');
+      return '<button data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+(names.length?'marked':'')+'">'+d+'</button>';
+    }).join('');
+    const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
+    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Titik emas menandai agenda</p></div>';
     var bdayToday = getTodayBdayWarga();
 
     var bdayCelebration = bdayToday.length
@@ -86,7 +111,7 @@
       '</div>';
 
     return (
-      calendar+'<div class="link4"><button data-w41="snow">❄ December Afterglow</button><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
+      monthGrid+'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>'+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       bdayCelebration +
       '<div class="grp" style="margin-bottom:16px;background:linear-gradient(135deg,#5AC8FA26,#101827)">' +
         '<div class="rw">' +

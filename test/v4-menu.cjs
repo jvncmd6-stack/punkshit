@@ -38,3 +38,27 @@ for (const f of ['index.html','spark.html']){
  for(const [,asset] of body.matchAll(/(?:href|src)="(?:[.]\/)?((?:js|css)\/[^"?]+)/g))assert(fs.existsSync(asset),asset);
 }
 console.log('OK V4 menu + local assets');
+assert(html.includes('identity42')&&html.includes('data-owner42="1"'));
+for(const attr of ['data-ch42','data-sp42','data-bag42','pid-edit','pid-copy-id','pid-customize','data-archive36'])assert(html.includes(attr));
+const publicSource=fs.readFileSync('js/warga/profile-modal.js','utf8');
+assert(publicSource.includes('identity42')&&!/data-owner42|data-ch42|data-sp42|winter41/.test(publicSource));
+s.user.name='<b>Test</b>';s.user.bio='<script>bad</script>';assert(!v.gue().includes('<script>bad</script>')&&!v.gue().includes('<b>Test</b>'));
+s.events=[{title:'<img src=x>',startsAt:Date.now()},{title:'Hidden event',status:'draft',startsAt:Date.now()}];
+const cal=v.event();assert(cal.includes('data-month42')&&!cal.includes('Hidden event')&&!cal.includes('<img src=x>'));
+assert.equal((cal.match(/data-day42=/g)||[]).length,new Date(Date.UTC(new Date(Date.now()+25200000).getUTCFullYear(),new Date(Date.now()+25200000).getUTCMonth()+1,0)).getUTCDate());
+assert(v.rules().includes('Story foto dan video')&&v.museum().includes('Chronicle'));
+const elements={};let listener;
+const card={isConnected:true,dataset:{owner42:'1'},querySelector:k=>elements[k]??={}};
+s.curApp='gue';node('bd').querySelector=()=>card;
+global.MutationObserver=class{constructor(fn){listener=fn}observe(){}};
+PunkAPI.post=async ep=>({data:ep.endsWith('bag')?{owned:['fish']}:{chapters:[{title:'Ken'}],pairs:[{id:7,name:'rio'}],primary:7}});
+vm.runInThisContext(fs.readFileSync('js/interior42.js','utf8'));
+setImmediate(async()=>{
+ assert.equal(elements['[data-ch42]'].textContent,'Ken');
+ assert.equal(elements['[data-sp42]'].textContent,'@rio');
+ assert.equal(elements['[data-bag42]'].textContent,'Pin ombak');
+ PunkAPI.post=async()=>({data:{owned:['snow']}});
+ const pending=listener();s.user.id=2;await pending;
+ assert.equal(elements['[data-bag42]'].textContent,'Pin ombak');
+ console.log('OK V4.2 profile, private data, account switch, month, guide');
+});

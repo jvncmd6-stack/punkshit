@@ -214,54 +214,36 @@
 
     if(profileOwner!==u.id){profileOwner=u.id;profileTab='profile'}
     const page=k=>'<section data-page38="'+k+'"'+(profileTab===k?'':' hidden')+'>';
-    const display=pinnedIds.map(id=>C.findItem(id)).filter(Boolean).slice(0,5);
+    const display=pinnedIds.map(id=>C.findItem(id)).filter(Boolean).slice(0,6);
     const shelf=display.length?'<div class="shelf38">'+display.map(it=>
       '<div>'+C.renderItemVisual(it,42,false)+'<small>'+C.esc(it.name)+'</small></div>').join('')+'</div>':
       '<button class="empty38" data-act="pid-customize">Pilih hadiah untuk dipajang ›</button>';
     return (
       '<section class="pid38">'+
-      '<div class="pc lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:10px;overflow:visible">' +
-        '<div class="cv" style="' + bannerStyle + '"></div>' +
-        '<div class="pb">' +
-          '<div class="av-slot">' +
-            C.renderAvatar(u, 'full') +
-          '</div>' +
-          '<div class="nm">' + C.esc(u.name) + ' ' + roleBadge + '</div>' +
-          '<div class="hd">' + C.esc(u.memberNo || 'ID belum tersedia') + (u.username ? ' · @' + C.esc(u.username) : '') + ' · ' + C.esc(tier.title) + '</div>' +
+      '<div class="pc id42 lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:10px;overflow:visible">' +
+        '<div class="cv" style="'+(u.bannerUrl?bannerStyle:'')+'"><span>PUNKSHIT &nbsp; / &nbsp; ID</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
+          '<div class="pb"><div class="identity42"><div class="av-slot">'+C.renderAvatar(u,'full')+'</div>'+
+          '<div class="name42"><div class="nm">'+C.esc(u.name)+' '+roleBadge+'</div>'+
+          '<div class="hd">'+(u.username?'@'+C.esc(u.username):'')+'</div><span class="title42">'+C.esc(tier.title)+'</span></div></div>'+
           (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
           (u.spotifyUrl && M.renderSpotifyCard ? M.renderSpotifyCard(u.spotifyUrl) : '') +
-          '<div class="pid-actions lp-primary-actions">' +
-            '<button class="btn b2" data-act="pid-edit">Edit profil</button>' +
-            '<button class="btn b2" data-act="pid-customize">Personalisasi</button>' +
-            '<button class="btn b2" data-act="pid-copy-id">Salin ID</button>' +
-            '<button hidden data-act="pid-sync-tele">Sinkron foto</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
+          '<div class="quick42"><button data-new36>＋ Story</button><button data-act="pid-edit">Edit profil</button><button data-act="pid-copy-id" aria-label="Salin ID">Salin ID</button></div>'+
+          '<button hidden data-act="pid-sync-tele">Sinkron foto</button>'+
+        '</div></div>'+
 
       '<nav aria-label="Bagian PunkID">'+[['profile','Profil'],['card','Kartu'],['items','Koleksi']].map(([key,label])=>
         '<button data-pid38="'+key+'" aria-pressed="'+(key===profileTab)+'">'+label+'</button>').join('')+'</nav>'+
       page('profile')+
-      '<div class="links38"><button data-new36>＋ Buat Story</button><button data-act="app" data-id="spark">Spark ›</button></div>'+
-      '<div class="links38"><button data-w41="profile">Chapter & Spark</button><button data-w41="bag">Koleksi permanen</button></div><h3 class="gh">Pajangan</h3>'+shelf+
-      '<h3 class="gh">Gelar aktif</h3>' +
-      '<div class="grp" style="margin-bottom:18px">' +
-        '<div class="rw">' +
-          '<div>' +
-            '<b>' + C.esc(tier.title) + '</b>' +
-            '<small>' + (tier.isCustom ? 'Label aktif · Level: ' + C.esc(tier.rankTitle) : 'Level keaktifan (' + (u.cred || 0) + ' Cred)') + '</small>' +
-          '</div>' +
-          '<button class="pill" data-act="pid-titles-sheet">Lihat koleksi</button>' +
-        '</div>' +
-      '</div>' +
-
-      '<h3 class="gh">Status di Markas</h3>' +
-      '<div class="grp" style="margin-bottom:18px">' +
-        '<div class="rw">' +
-          '<div><b>' + C.esc((u.presence || '☕ Nongki Santai').replace(/undefined/gi, '').trim() || '☕ Nongki Santai') + '</b><small>Tampil di daftar warga aktif (otomatis reset 6 jam)</small></div>' +
-          '<button class="pill" data-act="pid-presence-sheet">Ganti</button>' +
-        '</div>' +
-      '</div>' +
+      '<div class="tray42"><div><h3>Pajangan</h3><button data-act="pid-customize">Atur profil ›</button></div>'+shelf+'</div>'+
+      '<div class="private42" data-owner42="'+C.esc(u.id)+'"><div><h3>Ruang pribadi</h3><small>Hanya lu</small></div>'+
+      '<button data-w41="profile"><small>Chapter terbaru</small><b data-ch42>Riwayat identitas ›</b></button>'+
+      '<button data-w41="profile"><small>Primary Spark</small><b data-sp42>Pilih partner ›</b></button>'+
+      '<button data-w41="bag"><small>Koleksi permanen</small><b data-bag42>Lihat koleksi ›</b></button>'+
+      '<button data-archive36><small>Story</small><b>Buka arsip ›</b></button></div>'+
+      '<div class="settings42"><button data-act="pid-presence-sheet">Status <strong>'+C.esc(u.presence||'Atur status')+' ›</strong></button>'+
+      '<button data-act="pid-titles-sheet">Gelar <strong>'+C.esc(tier.title)+' ›</strong></button>'+
+      '<button data-act="app" data-id="spark">Spark <strong>Buka relasi ›</strong></button>'+
+      '<button data-open-memory-box>Trace <strong>Kenangan ›</strong></button></div>'+
 
       '</section>'+page('card')+
       '<h3 class="gh">Kartu PunkID</h3>' +

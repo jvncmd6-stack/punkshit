@@ -1,6 +1,6 @@
 (()=>{
  const C=window.PunkCore,api=window.PunkAPI,esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
- const call=async(op,b={})=>(await api.post('/api/winter41/'+op,b)).data;
+ const call=async(op,b={})=>{const r=await api.post('/api/winter41/'+op,b);if(['primary','chapter','remove','claim'].includes(op))window.dispatchEvent(new Event('private42'));return r.data};
  const date=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
  let news;
  window.refresh41=async render=>{try{news=await call('news');render()}catch{}};

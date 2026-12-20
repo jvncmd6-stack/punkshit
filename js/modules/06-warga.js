@@ -189,7 +189,7 @@ C.esc(p.id) + '"' +
   C.Views.warga = renderWarga;
   C.Views.wanted = renderWanted;
   C.Views.kotak = function () {
-    return '<div class="mail-options">' +
+    return '<div class="mail-options mail42">' +
       '<button data-open-post-office><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><b>Surat pribadi</b><small>Tulis surat atau buka percakapan</small></button>' +
       '<button data-open-gift-studio><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6Q2 6 6 2Q10 0 12 6Q22 6 18 2Q14 0 12 6Z"/></svg><b>Hadiah</b><small>Pilih kado atau buka kiriman warga</small></button></div>' +
       '<div class="link4"><button data-open-memory-box>Trace · Arsip pribadi</button><button data-archive36>Arsip Story</button></div>'+

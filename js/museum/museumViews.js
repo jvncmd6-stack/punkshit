@@ -129,6 +129,9 @@
       ['Markas dan Story','Pilih + Story dan satu penerima. Story teks berakhir dalam 24 jam. Pilih simpan saat menulis untuk menyimpan salinan privat.'],
       ['PunkID dan Warga','Edit nama dan bio lewat Profil. Buka Koleksi untuk mengatur desain kartu dan hadiah. Gunakan nama karakter. Hindari data pribadi di profil.'],
       ['Arena dan poin','Poin Capit dan waktu reaksi hanya berlaku di sesi itu. XP menaikkan level Arena. PSC adalah saldo belanja. Mainkan Memory Rush atau jual ikan untuk menambah PSC sesuai kuota.'],
+      ['Story foto dan video','Di Markas, pilih + Story. Pilih satu warga atau semua warga. Maksimal 16 MB dan 30 detik. Story berakhir setelah 24 jam. Aktifkan arsip sebelum membagikan jika ingin menyimpan.'],
+      ['Chapter dan primary Spark','Buka PunkID → Ruang pribadi. Simpan catatan identitas IC atau pilih satu relasi aktif. Keduanya hanya terlihat oleh lu.'],
+      ['Chronicle dan Trace','Chronicle memuat edisi resmi untuk warga. Trace menyimpan kenangan privat. Buka keduanya lewat Museum.'],
       ['Spark dan Duo','Ajakan Spark perlu persetujuan. Tidak ada biaya slot atau kewajiban harian. Untuk bermain tanpa Spark, buka Arena lalu pilih Quick Duel atau Mind Sync. Kedua pemain harus menjawab sebelum hasil dibuka.'],
       ['Lapak Rongsok','Cari dan urutkan barang. Periksa stok, jumlah, dan total PSC sebelum membeli. Buka Koleksiku untuk memakai benda. Jika koneksi putus, cek riwayat Dompet sebelum mencoba lagi.'],
       ['Karya Warga','Sepakati harga, revisi, tenggat dan izin pakai. Menyalin brief tidak memindahkan PSC. Simpan bukti untuk melaporkan pelanggaran.'],
@@ -138,10 +141,10 @@
     return '<section class="guide4"><input type="search" data-guide4 placeholder="Cari topik panduan" aria-label="Cari topik panduan">'+topics.map(([k,v])=>'<details class="vbrief"><summary>'+k+'</summary><p style="white-space:pre-wrap">'+C.esc(v)+'</p></details>').join('')+'<p hidden data-no4>Topik tidak ditemukan.</p><button class="btn b2" data-open-feedback>Kirim saran atau laporan</button></section>';
   }
   C.Views.museum = function(){
-    return '<section class="vpanel museum4"><h3>Pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan kenangan favorit.</small></button>'+
+    return '<section class="vpanel museum4"><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan kenangan favorit.</small></button>'+
       '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
       '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk diri sendiri di masa depan.</small></button>'+
-      '<h3>Komunitas</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
+      '<h3>Untuk warga</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
       '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Lihat kiriman publik komunitas.</small></button></section>';
   };
   C.Views.meme = renderMeme;

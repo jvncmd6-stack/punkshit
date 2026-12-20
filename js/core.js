@@ -203,6 +203,7 @@ window.PunkCore = (function () {
       }).catch(function () {});
     }
 
+    $('bd').dataset.room42=id;
     $('bd').innerHTML = Views[id] ? Views[id]() : FB.getFallbackView(id);
     bindDrag($('bd'));
     $('sc').scrollTop = 0;
@@ -213,6 +214,7 @@ window.PunkCore = (function () {
 
   function refresh() {
     if (S.curApp) {
+      $('bd').dataset.room42=S.curApp;
       $('bd').innerHTML = Views[S.curApp] ? Views[S.curApp]() : FB.getFallbackView(S.curApp);
       bindDrag($('bd'));
     }

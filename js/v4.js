@@ -1,8 +1,8 @@
 (()=>{
  const C=window.PunkCore,S=C.S,A=window.PunkArena;
  const groups=[
-  ['Pribadi',[['gue','PunkID','Profil dan kartu'],['kas','Dompet','Saldo dan riwayat'],['kotak','Kotak','Surat dan hadiah'],['museum','Museum','Trace dan arsip']]],
-  ['Komunitas',[['warga','Warga','Direktori dan relasi'],['spark','Spark','Partner dan jurnal'],['event','Kalender','Agenda dan acara'],['markas','Kabar','Notifikasi sesi']]],
+  ['Pribadi',[['gue','PunkID','Chapter, kartu dan Story'],['kas','Dompet','Saldo dan riwayat'],['kotak','Kotak','Surat dan hadiah'],['museum','Museum','Trace dan Chronicle']]],
+  ['Komunitas',[['warga','Warga','Direktori dan relasi'],['spark','Spark','Primary, partner dan jurnal'],['event','Kalender','Agenda dan Afterglow'],['markas','Kabar','Notifikasi sesi']]],
   ['Main dan karya',[['arena','Arena','Solo dan Duo'],['lapak','Lapak','Belanja dan koleksi'],['lapakwarga','Karya Warga','Toko dan komisi'],['rules','Panduan','Aturan dan bantuan']]]
  ];
  function menu(){

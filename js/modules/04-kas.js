@@ -23,13 +23,14 @@
     if (!txLoaded) loadTransactions();
 
     return (
-      '<div class="wallet35"><small>Saldo tersedia</small><strong>' + Number(u.psc||0).toLocaleString('id-ID') + ' PSC</strong><small>' + C.esc(u.name||'Warga') + '</small></div>' +
+      '<div class="wallet35"><small>DOMPET &nbsp; / &nbsp; Saldo tersedia</small><strong>' + Number(u.psc||0).toLocaleString('id-ID') + ' PSC</strong><small>' + C.esc(u.name||'Warga') + '</small></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' +
         '<button class="btn" style="margin-top:0" data-act="kas-sawer-sheet">Bagikan PSC</button>' +
         '<button class="btn b2" style="margin-top:0" data-act="kas-refresh">Perbarui</button>' +
       '</div>' +
 
 
+      (txHistory.length?'<div class="flow42">'+[true,false].map(plus=>'<div><small>'+(plus?'Masuk':'Keluar')+' · '+txHistory.length+' transaksi terakhir</small><b>'+txHistory.reduce((sum,t)=>sum+Math.max(0,(plus?1:-1)*(Number(t.amount)||0)),0).toLocaleString('id-ID')+' PSC</b></div>').join('')+'</div>':'')+
       '<h3 class="gh">Riwayat transaksi</h3>' +
       '<div class="filters4" data-fin4><button aria-pressed="true" data-kind="all">Semua</button><button aria-pressed="false" data-kind="in">Masuk</button><button aria-pressed="false" data-kind="out">Keluar</button></div>'+
       '<div class="grp" data-ledger4>' +

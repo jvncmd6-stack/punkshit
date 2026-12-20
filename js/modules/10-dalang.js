@@ -204,7 +204,7 @@
   }
   // Batch 23.7
   C.Views.dalang = function () {
-    return '<section class="dalang-os"><button data-w41="book">Redaksi Chronicle</button>' +
+    return '<section class="dalang-os">'+(['owner','admin'].includes(S.user?.role)?'<button class="headline42" data-w41="book">Redaksi Chronicle ›</button>':'') +
       renderDalang() + '</section>';
   };
   if (window.__punkDalangBound) return;
