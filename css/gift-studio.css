@@ -1,6 +1,12 @@
 .gs-shell {
   background:#191d22;
   color:#eef0eb;
+
+  display:block;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
 }
 
 .gs-wrap {

@@ -1,3 +1,5 @@
+import {calendar50,pay50,status50} from '../services/birthday50.mjs'
+import {congratulate50} from '../services/party50.mjs'
 import { registerKotakSocial } from './kotakSocial.js';
 import { initKotakEngine, registerKotakEngine } from './kotakEngine.js';
 import { Router } from 'express';
@@ -23,15 +25,6 @@ db.exec(`
     PRIMARY KEY (user_id, year_key)
   );
 `);
-
-function todayWibParts() {
-  const now = new Date(Date.now() + 7 * 3600 * 1000);
-  const iso = now.toISOString().slice(0, 10);
-  return {
-    year: iso.slice(0, 4),
-    mmdd: iso.slice(5, 10)
-  };
-}
 
 function isStaffMember(u) {
   const ownerIds = (ENV.OWNER_IDS || []).map(String);
@@ -110,84 +103,15 @@ kotakBirthdayRouter.post('/wanted/clear', requireUser, (req, res) => {
 });
 
 // 6. GET /api/birthday/status -> Cek apakah hari ini ulang tahun warga & status klaim kadonya
-kotakBirthdayRouter.get('/birthday/status', requireUser, (req, res) => {
-  const u = req.dbUser;
-  const { year, mmdd } = todayWibParts();
-  const rawBday = String(u.birthday || '').trim();
-
-  let normalizedMmDd = '';
-  if (/^\d{2}-\d{2}$/.test(rawBday)) {
-    const parts = rawBday.split('-');
-    if (Number(parts[1]) <= 12 && Number(parts[0]) > 12) {
-      normalizedMmDd = `${parts[1]}-${parts[0]}`;
-    } else {
-      normalizedMmDd = rawBday;
-    }
-  }
-
-  const isBirthdayToday = Boolean(normalizedMmDd && normalizedMmDd === mmdd);
-  const claimedRow = db.prepare('SELECT 1 FROM birthday_claims WHERE user_id = ? AND year_key = ?')
-    .get(String(u.id), year);
-
-  res.json({
-    isBirthdayToday,
-    alreadyClaimed: Boolean(claimedRow),
-    rewardPsc: 150
-  });
-});
-
-// 7. POST /api/birthday/claim -> Klaim kado ulang tahun otomatis (+150 PSC & pengumuman grup)
-kotakBirthdayRouter.post('/birthday/claim', requireUser, async (req, res) => {
-  const u = req.dbUser;
-  const { year, mmdd } = todayWibParts();
-  const rawBday = String(u.birthday || '').trim();
-
-  let normalizedMmDd = '';
-  if (/^\d{2}-\d{2}$/.test(rawBday)) {
-    const parts = rawBday.split('-');
-    normalizedMmDd = (Number(parts[1]) <= 12 && Number(parts[0]) > 12)
-      ? `${parts[1]}-${parts[0]}`
-      : rawBday;
-  }
-
-  if (!normalizedMmDd || normalizedMmDd !== mmdd) {
-    return res.status(400).json({ error: 'Hari ini bukan tanggal ulang tahun kamu (cek format DD-MM di profil).' });
-  }
-
-  const already = db.prepare('SELECT 1 FROM birthday_claims WHERE user_id = ? AND year_key = ?')
-    .get(String(u.id), year);
-  if (already) {
-    return res.status(400).json({ error: 'Kado ulang tahun tahun ini sudah kamu klaim!' });
-  }
-
-  const now = Date.now();
-  const bonusPsc = 150;
-
-  const tx = db.transaction(() => {
-    db.prepare('INSERT INTO birthday_claims (user_id, year_key, claimed_at) VALUES (?, ?, ?)')
-      .run(String(u.id), year, now);
-    db.prepare('UPDATE users SET psc = psc + ?, cred = cred + 5 WHERE id = ?')
-      .run(bonusPsc, u.id);
-    db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
-      .run(u.id, 'birthday', bonusPsc, `Kado ulang tahun PUNKSHIT.OS (${year})`, now);
-  });
-  tx();
-
-  await broadcastToTelegram({
-    target: 'group',
-    text:
-      `🎂 <b>SELAMAT ULANG TAHUN WARGA!</b>\n` +
-      `HBD buat <b>${escHtml(u.name)}</b>! Semoga makin gacor di markas.\n` +
-      `Mas Raka ngasih kado <b>+${bonusPsc} PSC</b> & <b>+5 Street Cred</b>!`,
-    buttonText: '🎉 BUKA PUNKSHIT.OS',
-    startParam: 'warga',
-    feedText: `Selamat ulang tahun buat ${u.name}! (+${bonusPsc} PSC)`
-  });
-
-  const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(u.id);
-  res.json({
-    ok: true,
-    message: `HBD ${u.name}! Kado +${bonusPsc} PSC & +5 Cred sudah masuk!`,
-    user: formatUser(updated)
-  });
-});
+kotakBirthdayRouter.get('/birthday/calendar',requireUser,(req,res)=>{
+ res.set('Cache-Control','private, no-store').json(calendar50(db,req.dbUser.id))
+})
+kotakBirthdayRouter.get('/birthday/status',requireUser,(req,res)=>{
+ res.set('Cache-Control','private, no-store').json(status50(db,req.dbUser.id))
+})
+kotakBirthdayRouter.post('/birthday/claim',requireUser,(req,res)=>{
+ const u=pay50(db,req.dbUser.id)
+ if(!u)return res.status(400).json({error:'Belum waktunya atau hadiah tahun ini sudah masuk.'})
+ void congratulate50(u)
+ res.json({ok:true,user:formatUser(u),message:'Selamat ulang tahun! 150 PSC dan 5 Cred sudah masuk.'})
+})

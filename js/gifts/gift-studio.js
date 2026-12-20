@@ -55,6 +55,18 @@
     const $=s=>root.querySelector(s);
     const body=$('[data-gs-body]');
 
+    const viewport=window.visualViewport;
+    const resize50=()=>{
+      if(!root.isConnected)return;
+      if(viewport?.height){
+       root.style.setProperty('--gift-height',Math.round(viewport.height)+'px');
+       root.style.setProperty('--gift-top',Math.round(viewport.offsetTop||0)+'px');
+      }
+      const field=document.activeElement;
+      if(root.contains(field)&&field.matches('textarea,input,select'))field.scrollIntoView({block:'nearest'});
+    };
+    viewport?.addEventListener('resize',resize50);
+    resize50();
     let tab='shop';
     let catalog=null;
     let inbox=null;
@@ -77,6 +89,7 @@
 
     function close(){
       closing=true;
+      viewport?.removeEventListener('resize',resize50);
       clearTimeout(animationTimer);
       root.remove();
       if(overlay===root)overlay=null;
@@ -104,6 +117,7 @@
     }
 
     function compose(item){
+      root.scrollTop=0;
       chosen=item;
       pending=null;
 
@@ -241,6 +255,7 @@
     }
 
     function paint(){
+      root.scrollTop=0;
       pending=null;
 
       root.querySelectorAll('[data-gs-tab]')

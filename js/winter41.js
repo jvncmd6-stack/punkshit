@@ -35,7 +35,7 @@
       choices('scarf',['ceri','cemara','senja'])+choices('hat',['kupluk','silinder','tanpa'])+
       (locked?'': '<button class="a35go" data-save49>Simpan ke akun</button>')+
       '<small data-note49 role="status"></small>'+
-      (phase==='open'?'<p>Titipkan kabar atau pilih satu hadiah buat teman lu.</p><button data-open-post-office>Tinggalkan surat</button><button data-open-gift-studio>Taruh kado</button>'+(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>❄ Ambil Kristal senja · Gratis</button>'):'<p>'+(phase==='soon'?'Dibuka 24 Desember pukul 00.00 WIB.':'Event sudah selesai.')+'</p>')+'<button data-w41="bag">Lihat koleksi</button>';
+      (phase==='open'?'<p>Titipkan kabar atau pilih satu hadiah buat teman lu.</p><button data-open-post-office>Tinggalkan surat</button><button data-open-gift-studio>Taruh kado</button>'+(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>❄ Ambil Kristal senja · Gratis</button>'):'<p>'+(phase==='soon'?'Dibuka 24 Desember pukul 00.00 WIB.':'Event sudah selesai.')+'</p>')+'<button data-board50>Buka papan &amp; arsip pribadi ↗</button><button data-w41="bag">Lihat koleksi</button>';
      const notice=box.querySelector('[data-note49]'), buttons=box.querySelectorAll('[data-look49]');
      function paint(msg){
       box.dataset.hat=look.hat;

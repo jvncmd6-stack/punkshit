@@ -168,7 +168,7 @@
 #pairGate .vrel span{flex:1}
 #pairGate .vrel{background:linear-gradient(120deg,#27233c,#152337)}
 </style><link rel="stylesheet" href="./css/polish47.css?v=4701">
-<link rel="stylesheet" href="./css/depth49.css?v=4901"></head><body>
+<link rel="stylesheet" href="./css/depth49.css?v=4901"><link rel="stylesheet" href="./css/festival50.css?v=5001"></head><body>
 
 <div class="boot-loader" id="bootLoader">
   <div class="boot-flame">🔥</div>
@@ -181,6 +181,10 @@
   <header class="vhero"><div><small>PUNKSHIT.OS</small><h2>Spark</h2>
     <div id="myUsnBadge"></div></div>
     <svg aria-hidden="true" viewBox="0 0 80 90" width="68"><defs><linearGradient id="fire33" x2=".2" y2="1"><stop stop-color="#ffd986"/><stop offset="1" stop-color="#dd3553"/></linearGradient></defs><path fill="url(#fire33)" d="M40 84Q-4 77 18 29Q20 45 30 42Q44 34 37 3Q72 27 59 51L72 35Q84 77 40 84Z"/><path fill="#fff1bd" d="M40 84Q20 75 40 48Q45 64 53 58Q62 76 40 84Z"/></svg></header>
+  <details class="ideas50" id="ideas50">
+    <summary><span><b>Ide bersama</b><small>Pertanyaan hari ini · Tantangan · Jurnal</small></span><i>＋</i></summary>
+    <p id="prompt50"></p><small id="help50"></small><div id="partners50"></div>
+  </details>
   <input type="search" id="findSpark" placeholder="Cari relasi atau undangan" aria-label="Cari relasi atau undangan">
   <nav class="spark35" aria-label="Daftar Spark"><button data-s35="all" aria-pressed="true">Semua</button><button data-s35="pair">Partner</button><button data-s35="invite">Undangan</button></nav>
   <div id="slotsGrid" class="slots-grid"></div>
@@ -378,6 +382,30 @@
     }
   }
 
+  function menu50(){
+    const buttons=[...document.querySelectorAll('#slotsGrid [data-open-slot]')];
+    $("prompt50").textContent=SPARK_DAILY[dailyIndex()%SPARK_DAILY.length][1];
+    $("help50").textContent=buttons.length?'Pilih partner untuk membuka kegiatan berdua.':'Belum ada partner aktif. Kirim ajakan di bawah untuk memulai.';
+    const root=$("partners50");root.replaceChildren();
+    for(const slot of buttons){
+      const b=document.createElement('button');
+      b.textContent='Buka bersama @'+slot.dataset.name.replace(/^@/,'');
+      b.onclick=()=>{
+       if(!slot.isConnected)return menu50();
+       slot.click();
+       if($("pairGate").hidden)$("sparkDailyOpen").click();
+       else $("help50").textContent='Spark sedang menyinkronkan data. Coba lagi.';
+      };
+      root.append(b);
+    }
+    if(!buttons.length){
+     const b=document.createElement('button');b.textContent='Undang warga';
+     b.onclick=()=>{document.querySelector('[data-s35="all"]').click();$("partnerInput").focus();$("partnerInput").scrollIntoView({block:'center'})};root.append(b);
+    }
+  }
+  $("ideas50").ontoggle=menu50;
+  new MutationObserver(()=>{if($("ideas50").open)menu50()}).observe($("slotsGrid"),{childList:true});
+  new MutationObserver(()=>{if(!$("pairGate").hidden&&dialog.open)dialog.close()}).observe($("pairGate"),{attributes:true,attributeFilter:['hidden']});
   $("sparkDailyOpen").onclick = () => {
     if (!$("pairGate").hidden) return;
     renderDaily();

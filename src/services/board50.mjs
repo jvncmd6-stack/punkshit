@@ -1,0 +1,75 @@
+import {hidden44} from './inbox44.mjs'
+import {randomUUID} from 'node:crypto'
+import {blocked} from './spark/relations.js'
+import {MomentError} from './moments36.js'
+function check(v,msg='Papan atau kiriman tidak tersedia.'){if(!v)throw new MomentError(msg)}
+const marks=['surat','kado','foto']
+export function board50(db,winter,link){
+ db.exec(`CREATE TABLE IF NOT EXISTS board50(owner TEXT PRIMARY KEY,token TEXT UNIQUE);
+ CREATE TABLE IF NOT EXISTS keeps50(id INTEGER PRIMARY KEY AUTOINCREMENT,recipient TEXT,sender TEXT,kind TEXT,body TEXT,photo BLOB,at INTEGER,UNIQUE(recipient,sender,kind));
+ CREATE INDEX IF NOT EXISTS mail50 ON keeps50(recipient,at);
+ CREATE TABLE IF NOT EXISTS visits50(recipient TEXT,visitor TEXT,at INTEGER,PRIMARY KEY(recipient,visitor));
+ CREATE TABLE IF NOT EXISTS season50(id INTEGER PRIMARY KEY,paused INTEGER);
+ INSERT OR IGNORE INTO season50 VALUES(1,0);`)
+ const who=id=>db.prepare('SELECT id,name,role FROM users WHERE id=? AND coalesce(is_frozen,0)=0').get(id)
+ const board=id=>db.prepare('SELECT token FROM board50 WHERE owner=?').get(id)?.token
+ const transaction=db.transaction((req,b,phase)=>{
+  const me=String(req.dbUser?.id),u=who(me)
+  check(u&&String(req.tgUser?.id)===me)
+  const paused=Boolean(db.prepare('SELECT paused FROM season50 WHERE id=1').get().paused)
+  const open=phase==='open'&&!paused
+  const now=Date.now()
+  if(b.op==='admin'){
+   check(u.role==='owner')
+   if(typeof b.pause==='boolean')db.prepare('UPDATE season50 SET paused=? WHERE id=1').run(+b.pause)
+   return {owner:me,paused:!!db.prepare('SELECT paused FROM season50 WHERE id=1').get().paused,
+    boards:db.prepare('SELECT count(*) n FROM board50').get().n,deliveries:db.prepare('SELECT count(*) n FROM keeps50').get().n,visits:db.prepare('SELECT count(*) n FROM visits50').get().n}
+  }
+  if(b.token!=null)check(['view','send'].includes(b.op))
+  if(b.op==='share'){
+   check(typeof b.on==='boolean')
+   if(b.on){
+    check(phase!=='closed'&&!paused)
+    db.prepare('INSERT OR IGNORE INTO board50 VALUES(?,?)').run(me,randomUUID().replaceAll('-',''))
+   }else db.prepare('DELETE FROM board50 WHERE owner=?').run(me)
+  }
+  if(b.op==='remove'){
+   check(Number.isSafeInteger(b.id))
+   db.prepare('DELETE FROM keeps50 WHERE id=? AND recipient=?').run(b.id,me)
+  }
+  if(b.op==='read'){
+   check(Number.isSafeInteger(b.id))
+   const r=db.prepare('SELECT sender,kind,body,photo FROM keeps50 WHERE id=? AND recipient=?').get(b.id,me)
+   check(r&&who(r.sender)&&!blocked(db,me,r.sender))
+   return {owner:me,name:who(r.sender).name,body:r.body,kind:r.kind,photo:r.photo?'data:image/webp;base64,'+Buffer.from(r.photo).toString('base64'):null}
+  }
+  check(['share','remove','view','send'].includes(b.op))
+  if(b.token!=null)check(typeof b.token==='string'&&/^[a-f0-9]{32}$/.test(b.token))
+  const target=b.token?db.prepare('SELECT owner FROM board50 WHERE token=?').get(b.token)?.owner:me
+  check(target&&who(target))
+  const mine=me===target
+  const look=db.prepare('SELECT scarf,hat FROM snow49 WHERE owner=?').get(target)||{scarf:'ceri',hat:'kupluk'}
+  if(!mine){
+   check(!blocked(db,me,target)&&!paused&&phase!=='closed')
+   if(open&&b.op==='view')db.prepare('INSERT OR IGNORE INTO visits50 VALUES(?,?,?)').run(target,me,now)
+   if(b.op==='send'){
+    check(open&&marks.includes(b.kind)&&typeof b.text==='string'&&b.text.length<=360,'Periksa jadwal atau isi kiriman.')
+    const pic=b.kind==='foto'
+    check(pic?req.storyFile?.mime==='image/webp':!req.storyFile&&b.text.trim(),'Pilih foto atau isi pesan dulu.')
+    if(pic){
+     check(req.storyFile.data.length<=1500000,'Foto terlalu besar. Pilih gambar lebih kecil.')
+     const size=db.prepare('SELECT coalesce(sum(length(photo)),0) n FROM keeps50').get().n
+     check(size+req.storyFile.data.length<=128000000,'Ruang Polaroid penuh.')
+    }
+    check(db.prepare('SELECT count(*) n FROM keeps50 WHERE sender=? AND at>?').get(me,now-3600000).n<15,'Batas 15 kiriman per jam.')
+    check(db.prepare('INSERT OR IGNORE INTO keeps50(recipient,sender,kind,body,photo,at) VALUES(?,?,?,?,?,?)').run(target,me,b.kind,b.text.trim(),pic?req.storyFile.data:null,now).changes,'Jenis ini sudah dititipkan.')
+   }
+   return {owner:me,mine,open,phase,look,name:who(target).name,sent:db.prepare('SELECT kind FROM keeps50 WHERE recipient=? AND sender=?').all(target,me).map(r=>r.kind)}
+  }
+  check(b.op!=='send')
+  const token=board(me)
+  const items=db.prepare('SELECT d.id,d.kind,d.at FROM keeps50 d JOIN users u ON u.id=d.sender WHERE d.recipient=@me AND coalesce(u.is_frozen,0)=0 AND '+hidden44(db,'d.sender',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])+' ORDER BY d.at DESC').all({me})
+  return {owner:me,mine,open,phase,look,name:u.name,paused,items,url:token?link('snow50_'+token):'',visits:db.prepare('SELECT count(*) n FROM visits50 WHERE recipient=?').get(me).n}
+ })
+ return (req,b)=>transaction.immediate(req,b,winter(req,'bag',{}).phase)
+}

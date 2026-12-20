@@ -10,14 +10,24 @@
     return d.toISOString().slice(0, 10);
   }
 
-  function getTodayBdayWarga() {
-    var now = new Date(Date.now()+7*3600000);
-    var dd = String(now.getUTCDate()).padStart(2, '0');
-    var mm = String(now.getUTCMonth() + 1).padStart(2, '0');
-    var todayTag = dd + '-' + mm;
-    return (S.onlineUsers || []).filter(function (w) {
-      return w.birthday === todayTag;
-    });
+  let club=null,lastClub=0,waiting='',generation=0;
+  function loadClub(){
+    const id=String(S.user?.id||'');
+    if(!id||!API?.get||waiting===id||club?.owner===id&&Date.now()-lastClub<60000)return;
+    waiting=id;const g=++generation;
+    Promise.resolve().then(()=>API.get('/api/birthday/calendar')).then(r=>{
+      if(g!==generation||r?.owner!==id||String(S.user?.id)!==id)return;
+      club=r;lastClub=Date.now();
+      if(S.curApp==='event')C.refresh();
+    }).catch(()=>{if(g===generation&&S.curApp==='event'){
+      const wait=document.querySelector?.('.party50 p');if(wait)wait.textContent='Kalender belum sinkron. Buka lagi untuk mencoba ulang.';
+    }}).finally(()=>{if(g===generation)waiting=''});
+  }
+  window.addEventListener?.('pulse47',()=>{if(S.curApp==='event')loadClub()});
+  window.setInterval?.(()=>{if(!document.hidden&&S.curApp==='event')loadClub()},60000);
+  function list50(rows,id){
+   return rows.map(r=>'<article><span><b>'+C.esc(r.name||'Warga')+'</b><small>'+(r.birthday===club?.today?'Hari ini':r.birthday===club?.tomorrow?'Besok':r.birthday)+'</small></span>'+
+    (r.id===id?'<small>Gue</small>':'<button data-open-post-office data-peer="'+C.esc(r.id)+'">Surat</button><button data-open-gift-studio data-peer="'+C.esc(r.id)+'">Kado</button>')+'</article>').join('');
   }
 
   // Komponen Terpadu Time Capsule (dipakai oleh Kalender & Museum)
@@ -83,6 +93,8 @@
   }
   function renderKalender() {
     var u = S.user || {};
+    loadClub();
+    const id50=String(u.id||''),people=club?.owner===id50?club.people:(u.birthday?[{name:u.name,id:id50,birthday:u.birthday}]:[]);
     const now=Date.now();
     const epoch=t=>!t?0:Number.isFinite(Number(t))?Number(t)*(Number(t)<1e11?1000:1):Date.parse(t)||0;
     const ended=e=>/ended|closed|archived/i.test(e.status||'')||!!epoch(e.endsAt||e.startsAt)&&epoch(e.endsAt||e.startsAt)<now;
@@ -101,28 +113,22 @@
       const d=k+1,midnight=Date.UTC(y,m,k+1)-25200000;
       const dayEvents=(S.events||[]).filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch(e.startsAt)>=midnight&&epoch(e.startsAt)<midnight+86400000);
       const names=stamps.filter(([mm,dd])=>mm===m&&dd===d).map(r=>r[2]).concat(dayEvents.map(e=>e.title));
+      const birthdays=people.filter(r=>r.birthday===String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'));
+      birthdays.forEach(r=>names.push('Ultah · '+r.name));
       const winter=midnight>=Date.parse('2026-12-23T17:00Z')&&midnight<Date.parse('2027-01-01T17:00Z');
       if(winter)names.push('December Afterglow');
       const idea=y===2027?slate46.filter(([mo,a,b])=>mo===m+1&&d>=a&&d<=b):[];
       const marked=names.length;
       idea.forEach(row=>names.push('Usulan · '+row[3]));
-      return '<button data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+'</button>';
+      return '<button data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
     '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p></div>';
-    var bdayToday = getTodayBdayWarga();
-
-    var bdayCelebration = bdayToday.length
-      ? '<div class="grp" style="margin-bottom:14px;border:1px solid rgba(255,214,51,.35);background:linear-gradient(135deg,#FFD63322,#101827)">' +
-          '<div class="rw">' +
-            '<div>' +
-              '<b style="color:#FFD633">🎉 Lagi Ultah Hari Ini!</b>' +
-              '<small>' + bdayToday.map(function (w) { return C.esc(w.name); }).join(', ') + ' — yuk kasih ucapan di grup!</small>' +
-            '</div>' +
-            '<span style="font-size:22px">🥳</span>' +
-          '</div>' +
-        '</div>'
-      : '';
+    const current50=club?.owner===id50?club:null;
+    const soon=people.filter(r=>r.birthday===current50?.today||r.birthday===current50?.tomorrow);
+    const month50=people.filter(r=>r.birthday?.slice(-2)===String(m+1).padStart(2,'0')&&!soon.includes(r)&&Number(r.birthday.slice(0,2))<=new Date(Date.UTC(y,m+1,0)).getUTCDate()).sort((a,b)=>a.birthday.localeCompare(b.birthday));
+    const bdayCelebration='<section class="party50"><small>BIRTHDAY CLUB · WIB</small><h3>Ulang tahun warga</h3>'+
+      list50([...soon,...month50],id50)+(!soon.length&&!month50.length?'<p>'+(current50?'Belum ada tanggal yang dibagikan bulan ini.':'Menyinkronkan kalender…')+'</p>':'')+'</section>';
 
     var filteredEvents = events.filter(function (ev) {
       if (eventFilter === 'ALL') return true;
@@ -142,12 +148,13 @@
 
     return (
       monthGrid+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
+      '<button class="boardLink50" data-board50>Snowman · Papan & arsip pribadi ↗</button>'+
       bdayCelebration +
       '<div class="grp birth43">' +
         '<div class="rw">' +
           '<div>' +
             '<b>Ulang tahun</b>' +
-            '<small>' + (u.birthday ? C.esc(u.birthday) + ' · Perayaan otomatis' : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
+            '<small>' + (u.birthday ? C.esc(u.birthday) + (current50?.share?' · Dibagikan':' · Hadiah otomatis') : 'Atur kalau ingin dirayakan bersama warga.') + '</small>' +
           '</div>' +
           '<button class="pill" data-act="kl-bday-sheet">' + (u.birthday ? 'Ubah' : 'Atur tanggal') + '</button>' +
         '</div>' +
@@ -184,11 +191,13 @@
   }
 
   function openBirthdaySheet() {
+    const ready=club?.owner===String(S.user?.id);
     C.sheet(
       '<h2>Ulang tahun</h2>' +
-      '<p class="sub">Opsional & sukarela. Pas hari H, <i>PUNKSHIT</i> bakal ngucapin selamat ulang tahun dan ngirim bonus PSC ke dompet lo.</p>' +
+      '<p class="sub">Opsional & sukarela. Hadiah tahunan 150 PSC dan 5 Cred otomatis mulai pukul 08.00 WIB. Hadiah yang sudah masuk tahun ini tidak diulang.</p>' +
       '<label>TANGGAL ULANG TAHUN (DD-MM)</label>' +
       '<input id="bd-val" placeholder="contoh: 17-08" maxlength="5" value="' + C.esc((S.user && S.user.birthday) || '') + '">' +
+      '<label class="share50"><input type="checkbox" id="share50" '+(!ready?'disabled':club.share?'checked':'')+'> Tampilkan di kalender warga dan rayakan di grup</label>'+
       '<button class="btn" data-act="kl-bday-save">Simpan tanggal</button>'
     );
   }
@@ -218,7 +227,10 @@
       }
       t.disabled = true;
       try {
-        var res = await API.post('/api/profile/birthday', { birthday: val });
+        const actor=S.user.id;
+        var res = await API.post('/api/profile/birthday', { birthday: val,share:document.getElementById('share50').disabled?undefined:document.getElementById('share50').checked });
+        if(actor!==S.user?.id)return;
+        club=null;waiting='';generation++;
         S.user = res.user;
         C.shut();
         C.refresh();

@@ -438,12 +438,16 @@ userRouter.post('/profile/equip', requireUser, (req, res) => {
   res.json({ user: attachExtraUserFields(updated) });
 });
 
+import {normal50} from '../services/birthday50.mjs';
 userRouter.post('/profile/birthday', requireUser, (req, res) => {
   const bday = String(req.body?.birthday || '').trim();
-  if (!/^\d{2}-\d{2}$/.test(bday)) {
-    return res.status(400).json({ error: 'Format tanggal harus DD-MM ya.' });
+  if (!normal50(bday,false)) {
+    return res.status(400).json({ error: 'Tanggal tidak valid. Gunakan format DD-MM, contoh 17-08.' });
   }
-  db.prepare('UPDATE users SET birthday = ? WHERE id = ?').run(bday, req.dbUser.id);
+  db.transaction(()=>{
+    db.prepare('UPDATE users SET birthday = ? WHERE id = ?').run(bday,req.dbUser.id)
+    if(typeof req.body.share==='boolean')db.prepare(req.body.share?'INSERT OR IGNORE INTO birthday_share50(uid) VALUES(?)':'DELETE FROM birthday_share50 WHERE uid=?').run(String(req.dbUser.id))
+  })();
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(req.dbUser.id);
   res.json({ user: attachExtraUserFields(updated) });
 });
@@ -476,6 +480,7 @@ userRouter.get('/users/profile/:target', (req, res) => {
   const itemCount = db.prepare('SELECT COUNT(*) AS c FROM inventory WHERE user_id = ?').get(row.id).c;
   const pubUser = attachExtraUserFields(row);
   delete pubUser.psc;
+  delete pubUser.birthday;
 
   res.json({
     user: pubUser,

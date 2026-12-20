@@ -46,6 +46,11 @@
  };
  function words(r){
   switch(r.type){
+   case 'today50':return ['Ulang tahun hari ini','Buka Kalender untuk mengirim ucapan.'];
+   case 'tomorrow50':return ['Besok ada yang ulang tahun','Siapkan surat atau kado di Kalender.'];
+   case 'snow':return ['Titipan untuk Snowman','Buka papan privat untuk melihatnya.'];
+   case 'visit':return ['Snowman dikunjungi','Ada warga yang mampir ke papan lu.'];
+   case 'bday':return ['Selamat ulang tahun!','Cek hadiah tahunan di Dompet.'];
    case 'letter':return ['Surat masuk','Buka Kotak untuk membaca dan membalas.'];
    case 'gift':return ['Ada kado buat lu','Lihat kirimannya di bagian Hadiah.'];
    case 'issue':return ['Chronicle terbit',r.title];
@@ -130,7 +135,10 @@
   if('notice45'in d){
    const r=rows.find(x=>x.key===d.notice45);if(!r)return;
    if(!r.read)read([r.key]);
-   if(r.type==='queue'){S.curTab.dalang='mod';C.openApp('dalang')}
+   if(['snow','visit'].includes(r.type))window.board50();
+   else if(['tomorrow50','today50'].includes(r.type))C.openApp('event');
+   else if(r.type==='bday')C.openApp('kas');
+   else if(r.type==='queue'){S.curTab.dalang='mod';C.openApp('dalang')}
    else if(r.type==='review'){C.openApp('menfess');q('[data-mid="mine"]')?.click()}
    else if(r.type==='issue'){const a=document.createElement('button');a.dataset.w41='issue';a.dataset.num=r.id;a.hidden=true;document.body.appendChild(a);a.click();a.remove()}
    else if(['letter','gift'].includes(r.type)){C.openApp('kotak');q(r.type==='letter'?'[data-open-post-office]':'[data-open-gift-studio]')?.click()}

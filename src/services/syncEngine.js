@@ -201,7 +201,7 @@ export function getOnlineUsers() {
   const cutoff = Date.now() - 6 * 3600 * 1000;
   const rows = db.prepare('SELECT * FROM users WHERE presence_at >= ? ORDER BY presence_at DESC LIMIT 40')
     .all(cutoff);
-  return rows.map(formatUser);
+  return rows.map(r=>{const u=formatUser(r);delete u.birthday;return u});
 }
 
 export async function broadcastToTelegram({ target = 'group', text = '', buttonText = '🪪 BUKA MARKAS', startParam = '', feedText = '' }) {

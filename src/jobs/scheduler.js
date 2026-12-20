@@ -1,3 +1,4 @@
+import {schedule50} from '../services/party50.mjs';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -41,30 +42,7 @@ export function startScheduler(bot) {
     }
   }, { timezone: 'Asia/Jakarta' });
 
-  // 1. Setiap pukul 08.00 WIB -> Cek Birthday Club
-  cron.schedule('0 8 * * *', async () => {
-    const nowWib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-    const dd = String(nowWib.getDate()).padStart(2, '0');
-    const mm = String(nowWib.getMonth() + 1).padStart(2, '0');
-    const todayDdMm = `${dd}-${mm}`;
-
-    const bdayUsers = db.prepare('SELECT * FROM users WHERE birthday = ?').all(todayDdMm);
-    for (const u of bdayUsers) {
-      db.prepare('UPDATE users SET psc = psc + 50 WHERE id = ?').run(u.id);
-      db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
-        .run(u.id, 'birthday', 50, 'Kado Ulang Tahun dari Markas', Date.now());
-
-      await broadcastToTelegram({
-        target: 'both',
-        text:
-          `🎂 <b>LEVEL UP: AGE EDITION!</b>\n` +
-          `Happy Birthday, <b>${escHtml(u.name)}</b>! 🎉\n\n` +
-          `Selamat bertambah umur dan berhasil survive satu season lagi. <b>+50 PSC</b> udah ditransfer ke dompet lo!`,
-        buttonText: '🎂 UCAPIN DI MARKAS',
-        feedText: `🎂 Happy Birthday ${u.name}! (+50 PSC kado markas).`
-      });
-    }
-  }, { timezone: 'Asia/Jakarta' });
+  schedule50();
 
   // 2. Setiap pukul 09.00 WIB -> Buka Time Capsule yang sudah jatuh tempo
   cron.schedule('0 9 * * *', async () => {

@@ -66,6 +66,8 @@ fs.mkdirSync(ENV.UPLOAD_DIR, { recursive: true });
 import {init45} from "./src/services/community45.mjs";
 initDb();
 init45(db);
+import {schedule50} from './src/services/party50.mjs';
+schedule50();
 initMissionTracking(db);
 
 db.exec(`
@@ -349,6 +351,14 @@ import {encode41} from './src/services/media41.js';
 import {winter41} from './src/services/winter41.js';
 const winter=winter41(db);
 import {mount47} from "./src/services/live47.mjs";
+import {board50} from './src/services/board50.mjs'
+import {buildMiniAppUrl as link50} from './src/services/syncEngine.js'
+const festival50=board50(db,winter,link50)
+app.post('/api/board50',requireUser,(req,res,next)=>{
+ res.set('Cache-Control','private, no-store')
+ try{res.json({data:festival50(req,req.body||{})})}
+ catch(e){if(e instanceof MomentError)return res.status(400).json({error:e.message});next(e)}
+})
 mount47(app,db,requireUser);
 import {quiz48} from "./src/services/quiz48.mjs";
 const play48=quiz48(db);
@@ -379,6 +389,7 @@ app.post('/api/moments36/upload',requireUser,(req,res,next)=>{
       if(err||!req.file)throw new MomentError('Pilih satu file maksimal 16 MB.');
       if(req.body.kind==='draft'&&!['owner','admin'].includes(req.dbUser.role))throw new MomentError('Khusus editor.');
       req.storyFile=await encode41(req.file.buffer);
+      if(req.body.kind==='polaroid50')return res.json({data:festival50(req,{op:'send',kind:'foto',token:req.body.token,text:req.body.text||''})});
       if(req.body.kind==='draft')return res.json({data:winter(req,'draft',req.body)});
       res.json({ok:true,data:moments.run(req,'create',{kind:'story',text:req.body.text||'',peer:req.body.peer,audience:req.body.audience,keep:req.body.keep==='true'})});
     }catch(e){if(e instanceof MomentError)return res.status(400).json({error:e.message});next(e)}

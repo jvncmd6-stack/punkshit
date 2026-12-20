@@ -1,0 +1,26 @@
+body .ps-p-shell.gs-shell{position:fixed!important;inset:var(--gift-top,0px) 0 auto!important;display:block!important;height:100vh;height:var(--gift-height,100dvh)!important;max-height:var(--gift-height,100dvh)!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body .gs-shell .gs-wrap{height:auto!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;min-height:100%;padding-bottom:max(118px,calc(92px + env(safe-area-inset-bottom)))}
+body .gs-shell .gs-tabs{touch-action:pan-x pan-y}
+body .gs-shell main[data-gs-body]{min-height:0;height:auto;overflow:visible}
+#pairGate .ideas50,#ph #bd .party50,#ph #bd .boardLink50{border:1px solid #efc09436;box-sizing:border-box;width:100%;margin:10px 0 14px;padding:15px;border-radius:20px;background:linear-gradient(110deg,#231d33fa,#18283ab8),url(night48.svg) center 64%/cover;color:#fff1d3;text-align:left}
+#pairGate .ideas50 summary,#ph #bd .party50 article{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;min-height:45px}
+.ideas50 summary span,.party50 article span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ideas50 summary b,#ph #bd .party50 h3{font:bold 21px Georgia;margin:4px 0}
+.ideas50 summary i{font:24px system-ui;color:#ffc980}
+.ideas50[open] summary i{transform:rotate(45deg)}
+.ideas50 small,#ph #bd .party50 small{display:block;font:500 12px/1.5 system-ui;color:#bfdbec}
+#partners50 button,#ph #bd .party50 button{background:#ffe0a2;color:#302534;border-radius:13px;border:none;font:700 13px system-ui;min-height:40px;padding:8px 11px;margin-top:5px;overflow-wrap:anywhere}
+#partners50 button{display:block;width:100%}
+#ph #av #bd .days42 button.cake50{box-shadow:inset 0 -3px #ff90ac;background-color:#713b59;color:white}
+#ph #sh .share50{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.5;margin:10px 0}
+#ph #sh #share50{width:20px;height:20px;flex:none}
+#ph #sh .board50{display:grid;gap:9px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#ph #sh .board50 .scene41 h3{max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ph #sh .board50 .scene41{min-height:270px}
+#ph #sh .board50 .snow47{bottom:18%}
+#ph #sh .pins50{position:absolute;bottom:6px;left:5%;width:90%;display:flex;justify-content:center;gap:5px}
+#ph #sh .pins50 button{margin:0;padding:0;width:41px;min-height:41px;color:#ffe6ac;background:#27192ce6;border:1px solid #fedca855;font-size:20px;border-radius:50%}
+#ph #sh .board50 img{box-sizing:border-box;width:96%;max-height:48dvh;object-fit:contain;background:#fff7eb;border:9px solid #fff7eb;border-bottom-width:30px;transform:rotate(-1deg)}
+#ph #sh .board50 p{white-space:pre-wrap;line-height:1.6}
+.board50 .unwrap50{font-size:68px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.unwrap50{animation:pop50 .48s ease-out}@keyframes pop50{from{transform:scale(.45) rotate(-15deg);opacity:0}}}

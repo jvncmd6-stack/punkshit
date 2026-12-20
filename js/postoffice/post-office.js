@@ -401,6 +401,10 @@
     try{
       main.textContent='Memuat korespondensi...';
       await load();
+      if(alive()&&initialPeer&&members.some(m=>String(m.id)===initialPeer)){
+        if(draft)status('Ada draf pribadi. Buka Tulis surat untuk memeriksa penerima sebelum mengirim.');
+        else compose({peerId:initialPeer});
+      }
     }catch(err){
       status(err.message||'Surat belum tersedia.');
     }

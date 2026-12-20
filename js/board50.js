@@ -1,0 +1,107 @@
+(()=>{
+ const C=window.PunkCore,A=window.PunkAPI,esc=v=>C.esc(String(v??''))
+ const labels={surat:'✉ Surat',kado:'✦ Kado',foto:'▣ Polaroid'}
+ const colors={ceri:'#bf3653',cemara:'#148275',senja:'#e09026'}
+ window.board50=(token,admin=false)=>{
+  const id=String(C.S.user?.id||'')
+  if(!id)return
+  const p=window.PunkArena.panel(admin?'Ruang Dalang':'December Afterglow','<div class="board50 studio49"><p class="load47">Memuat papan…</p></div><p role="status"></p>')
+  const root=p.querySelector('.board50'),live=()=>p.live()&&id===String(C.S.user?.id)
+  const guard=setInterval(()=>{
+   if(!p.live())return clearInterval(guard)
+   if(!live()){clearInterval(guard);root.replaceChildren();C.shut()}
+  },500)
+  const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;root.append(n);return n}
+  const btn=(text,action)=>{
+   const b=el('button',text);b.type='button'
+   b.onclick=async()=>{if(!live()||p.busy)return
+    b.disabled=p.busy=true;p.note('')
+    try{await action(b)}catch(e){if(live())p.note(e.message)}finally{p.busy=b.disabled=false}
+   };return b
+  }
+  const call=async b=>{
+   if(!live())return
+   const r=b instanceof FormData?await A.upload('/api/moments36/upload',b):await A.post('/api/board50',b)
+   if(!live()||r.data?.owner!==id)throw Error('Akun berubah. Buka ulang papan.')
+   return r.data
+  }
+  const load=async()=>paint(await call(admin?{op:'admin'}:{op:'view',token}))
+  function paint(d){
+   if(!live()||!d)return
+   root.replaceChildren()
+   if(admin){
+    el('h3',d.paused?'Papan dijeda':'Papan diizinkan sesuai jadwal')
+    el('p',d.boards+' tautan aktif · '+d.visits+' kunjungan unik per papan · '+d.deliveries+' titipan tersimpan')
+    el('small','Jeda menutup kunjungan dan pengiriman. Arsip pribadi tetap bisa dibuka.')
+    btn(d.paused?'Aktifkan lagi':'Jeda papan',async()=>{if(await window.ask49('Ubah akses papan?','Berlaku untuk semua warga.','Lanjut'))paint(await call({op:'admin',pause:!d.paused}))})
+    return
+   }
+   root.dataset.hat=d.look.hat
+   root.style.setProperty('--scarf',colors[d.look.scarf]||colors.ceri)
+   root.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>'+esc(d.name)+'</h3><div class="snow47" aria-hidden="true"><i></i><b></b></div></div>'
+   if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
+   if(d.mine){
+    const edit=el('button','Hias Snowman & lihat Kristal');edit.dataset.w41='snow'
+    el('small',d.visits+' pengunjung unik · '+d.items.length+' titipan pribadi')
+    if(d.url){
+     if(d.phase!=='closed'&&!d.paused){
+      const link=el('input','');link.readOnly=true;link.value=d.url;link.setAttribute('aria-label','Tautan Snowman')
+      btn('Salin tautan',async()=>{link.select();try{await navigator.clipboard.writeText(d.url);p.note('Tautan disalin.')}catch{p.note('Tahan teks tautan untuk menyalin.')}})
+     }
+     btn('Cabut tautan',async()=>{if(await window.ask49('Cabut tautan?','Kiriman lama tetap ada. Tautan ini tidak bisa digunakan lagi.','Cabut',true))paint(await call({op:'share',on:false}))})
+    }else if(d.phase!=='closed'&&!d.paused){
+     el('small','Warga yang punya tautan bisa melihat nama dan desain lu. Isi kiriman tetap privat.')
+     btn('Buat tautan kunjungan',async()=>paint(await call({op:'share',on:true})))
+    }
+    const rail=document.createElement('nav');rail.className='pins50';root.querySelector('.scene41').append(rail)
+    d.items.forEach((r,i)=>{
+     const read=async()=>{
+      const item=await call({op:'read',id:r.id});if(!live())return
+      root.replaceChildren()
+      el('small',labels[item.kind]+' · Dari '+item.name)
+      if(item.photo){const image=el('img','');image.alt='Polaroid dari '+item.name;image.src=item.photo}
+      if(item.kind==='kado')el('div','🎁').className='unwrap50'
+      el('p',item.body)
+      btn('Kembali ke papan',load)
+      btn('Hapus titipan',async()=>{if(await window.ask49('Hapus titipan?','Isi tidak dapat dipulihkan.','Hapus',true))paint(await call({op:'remove',id:r.id}))})
+     }
+     if(i<4){const pin=btn(labels[r.kind].split(' ')[0],read);pin.setAttribute('aria-label','Buka '+labels[r.kind]);rail.append(pin)}
+     btn(labels[r.kind]+' · '+new Date(r.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB',read)
+    })
+   }else{
+    el('small','Kunjungan saat event dihitung sekali. Nama dan titipan lu hanya terlihat oleh penerima. Satu titipan per jenis.')
+    for(const kind in labels){
+     if(d.sent.includes(kind))el('p',labels[kind]+' · Terkirim')
+     else if(d.open)btn(labels[kind],()=>compose(kind,d))
+    }
+    btn('Papan gue',()=>window.board50())
+   }
+  }
+  function compose(kind,d){
+   root.replaceChildren()
+   el('h3',labels[kind]+' untuk '+d.name)
+   if(kind==='kado')el('small','Kado simbolis gratis berisi pesan kejutan. Tanpa item Lapak atau PSC.')
+   let photo
+   if(kind==='foto'){photo=el('input','');photo.type='file';photo.accept='image/jpeg,image/png,image/webp';el('small','JPG, PNG atau WebP · maksimal 16 MB sebelum kompresi.')}
+   const msg=el('textarea','');msg.maxLength=360;msg.rows=5;msg.placeholder=photo?'Caption opsional':'Tulis pesan pribadi…'
+   btn('Kirim titipan',async()=>{
+    if(photo?(!photo.files[0]||photo.files[0].size>16777216):!msg.value.trim())throw Error(photo?'Pilih foto maksimal 16 MB.':'Tulis pesan terlebih dulu.')
+    if(!await window.ask49('Kirim ke '+d.name+'?','Penerima dapat melihat nama lu dan menyimpan kiriman.','Kirim'))return
+    let b={op:'send',kind,token,text:msg.value}
+    if(photo){b=new FormData();b.append('file',photo.files[0]);b.append('kind','polaroid50');b.append('token',token);b.append('text',msg.value)}
+    paint(await call(b))
+   })
+   btn('Batal',()=>paint(d))
+  }
+  load().catch(e=>{if(live()){root.textContent=e.message;btn('Coba lagi',load)}})
+ }
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-board50]'))window.board50()
+  if(e.target.closest('[data-admin50]')&&C.S.user?.role==='owner')window.board50(undefined,true)
+ })
+ const token=/^snow50_([a-f0-9]{32})$/.exec(window.PUNK_CONFIG.INITIAL_ROUTE||'')?.[1]
+ if(token){
+  let n=0
+  const timer=setInterval(()=>{if(++n>=120)clearInterval(timer);if(C.S.user?.id){clearInterval(timer);window.board50(token)}},500)
+ }
+})()
