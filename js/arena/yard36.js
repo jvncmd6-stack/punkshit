@@ -41,7 +41,7 @@
   <p role="status"></p><div class="desk37"><button class="joy37" aria-label="Joystick"><i></i></button>
   <div class="meter37"><span>POSISI</span><div><i></i></div></div><button class="push37">DROP</button></div>
   <footer><button class="reset37">Isi ulang</button><button class="sound37">Suara mati</button><small>Tanpa PSC</small></footer>
-  <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Duo bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Skor hanya berlaku selama sesi ini.</details></div>`);
+  <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Duo bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Bonus berturut-turut mulai benda kedua sebesar 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Skor hanya berlaku selama sesi ini.</details></div>`);
   const $=s=>p.querySelector(s),can=$('canvas'),ctx=can.getContext('2d'),btn=$('.push37'),joy=$('.joy37'),modes=[...p.querySelectorAll('nav button')];
   can.width=720;can.height=760;ctx.scale(2,2);
   const sprites=pieces.map((_,i)=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '));return im});
@@ -57,7 +57,7 @@
    if(!ac&&window.AudioContext)ac=new AudioContext();
    sound=!!ac&&!sound;$('.sound37').textContent=sound?'Suara aktif':'Suara mati';beep(650);
   };
-  let mode=1,x,y,vx,vy,jx,jy,goal,phase,age,items,held,aim,depth,swing,omega,grip,accuracy,score,turn,won,target,msg,belt,depthGoal,keys={},lastTime=performance.now();
+  let combo=0,bestCombo=0,missed=0,mode=1,x,y,vx,vy,jx,jy,goal,phase,age,items,held,aim,depth,swing,omega,grip,accuracy,score,turn,won,target,msg,belt,depthGoal,keys={},lastTime=performance.now();
   const hole={x:62,y:305};
   function set(s,t){phase=s;age=0;msg=t;goal=null;vx=vy=0;btn.disabled=!['aim','depth','carry','end'].includes(s);
    btn.textContent=s==='carry'?'LEPAS':s==='end'?'ULANG':s==='aim'&&mode===2?'P2 →':s==='depth'||s==='aim'?'DROP':'···';
@@ -67,12 +67,13 @@
   }
   function next(t){
    if((mode===1&&turn>=6)||!items.length){
-    set('end',t+' Hasil akhir '+score+' poin.');return;
+    set('end',score+' poin · '+won+'/'+turn+' berhasil · Kombo terbaik ×'+bestCombo);return;
    }
    set('aim',t+(mode===2?' P1 · Atur kiri–kanan, lalu tekan P2.':' Bidik pusat benda lalu DROP.'));
   }
   function reset(n){
    mode=n;modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)));
+   combo=bestCombo=missed=0;
    belt=0;x=184;y=237;depth=swing=omega=turn=won=score=jx=jy=0;grip=1;held=aim=null;keys={};
    items=Array.from({length:14},(_,k)=>{
     const i=k%8,r=[22,23,23,24,22,20,24,22][i];
@@ -97,9 +98,12 @@
    const ok=drop&&dist(it.x-hole.x,it.y-hole.y)<29;
    held=null;
    if(ok){
-    score+=100+Math.round(50*accuracy)+(target&&target.i===it.i?100:0);won++;
+    combo++;bestCombo=Math.max(bestCombo,combo);
+    const bonus=Math.min(3,combo-1)*25;
+    score+=100+Math.round(50*accuracy)+(target&&target.i===it.i?100:0)+bonus;won++;
+    missed=turn-won;
     if(mode===1&&target?.i===it.i)target=items[Math.floor(Math.random()*items.length)];
-    aim=it;beep(960,.24);set('prize',pieces[it.i][0]+' masuk!');return;
+    aim=it;beep(960,.24);set('prize',pieces[it.i][0]+' masuk!'+(bonus?' Kombo ×'+combo+' · +'+bonus+' poin':''));return;
    }
    items.push(it);beep(165,.2);set('return',drop?'Di luar lubang.':'Terlepas! Kurangi ayunan.');
   }
@@ -108,6 +112,7 @@
    if(phase==='carry'){release(true);return}
    if(phase==='aim'&&mode===2){set('depth','P2 · Atur jauh–dekat dan tekan DROP.');return}
    if(!['aim','depth'].includes(phase))return;
+   if(turn-won>missed){combo=0;missed=turn-won}
    turn++;aim=nearest();depthGoal=y-110;beep(420);set('lower','Capit turun…');
   }
   btn.onclick=action;

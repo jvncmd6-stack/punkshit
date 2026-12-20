@@ -55,16 +55,22 @@
   if(story)p.querySelector('textarea').value=text.slice(0,280);
   if(story){
    window.preview41(p);
+   const caption=p.querySelector('textarea'),count=document.createElement('small');
+   count.className='meter49';caption.after(count);
+   const meter=()=>{count.textContent=caption.value.length+' / 280 · '+(p.querySelector('select').value==='single'?'Satu warga':'Semua warga')};
+   caption.addEventListener('input',meter);p.querySelector('select').addEventListener('change',meter);meter();
    p.querySelector('select').onchange=e=>{p.querySelector('[type=text]').parentElement.style.display=e.target.value==='community'?'none':''};
   }
   if(peer)p.querySelector('[type=text]').value=peer;
-  p.querySelector('.a35go').onclick=()=>{
+  const creator=C.S.user?.id;
+  p.querySelector('.a35go').onclick=async()=>{
    const audience=p.querySelector('select')?.value||'single',all=audience==='community';
    const peer=all?'':p.querySelector('[type=text]').value.trim();
    const body={audience,peer,kind,text:p.querySelector('textarea')?.value.trim(),keep:!!p.querySelector('[type=checkbox]')?.checked};
    if(story)body.file=p.querySelector('[type=file]').files[0];
    if(!all&&!peer||story&&!body.text&&!body.file)return p.note('Lengkapi isian dulu.');
-   if(all&&!confirm('Bagikan Story ke semua warga selama 24 jam?'))return;
+   if(all&&!await window.ask49('Bagikan ke semua warga?',body.keep?'Tayang 24 jam. Salinan akan masuk arsip privat.':'Tayang 24 jam tanpa salinan arsip.','Bagikan'))return;
+   if(!p.live()||creator!==C.S.user?.id)return;
    submit(p,'create',body,()=>{
     if(story)sheet('Story dibagikan',all?'<p>Terlihat oleh warga selama 24 jam.</p><button data-act="shut">Selesai</button>':'<p>Hanya @'+esc(peer.replace(/^@/,''))+' dan lu yang bisa melihatnya.</p><button data-act="shut">Selesai</button>');
     else rooms();
@@ -84,14 +90,26 @@
 
  }
  async function archive(){
-  const p=sheet('Arsip privat','<div></div>');
+  const id=C.S.user?.id,p=sheet('Arsip privat','<div class="album49"><p class="load47">Memuat arsip…</p></div>');
   try{
-   const rows=await call('archive');if(!p.live())return;
-   const area=p.querySelector('div');
-   if(!rows.length)p.note('Story yang lu pilih untuk disimpan muncul di sini setelah 24 jam.');
-   for(const r of rows){
-    const b=document.createElement('button');b.textContent=r.text.slice(0,48)||(r.media==="video/mp4"?"Video":"Foto");b.onclick=()=>view(r,true);area.append(b);
-   }
+   const rows=await call('archive');if(!p.live()||C.S.user?.id!==id)return;
+   const area=p.querySelector('.album49');
+   area.innerHTML='<div class="summary49"><small>HANYA LU</small><strong>'+rows.length+' Story di arsip</strong></div>';
+   if(!rows.length)return p.note('Centang Simpan ke arsip privat saat membuat Story. Setelah 24 jam, salinannya muncul di sini.');
+   if(rows.length===100)p.note('Menampilkan 100 Story terbaru.');
+   const search=document.createElement('input');search.type='search';search.placeholder='Cari teks, foto, video atau tanggal';search.setAttribute('aria-label','Cari arsip Story');area.append(search);
+   const entries=rows.map(r=>{
+    const b=document.createElement('button'),kind=r.media==='video/mp4'?'Video':r.media?'Foto':'Teks';
+    const date=new Date(r.expires-86400000).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+    b.innerHTML='<small>'+kind+' · '+date+'</small><b>'+esc(r.text.slice(0,64)||'Tanpa caption')+'</b>';
+    b.onclick=()=>{if(id===C.S.user?.id)view(r,true)};area.append(b);
+    return {b,text:(kind+' '+date+' '+r.text).toLowerCase()};
+   });
+   search.oninput=()=>{
+    const q=search.value.trim().toLowerCase();let found=0;
+    for(const {b,text} of entries){b.hidden=!text.includes(q);if(!b.hidden)found++}
+    p.note(found?'':'Tidak ada Story yang cocok.');
+   };
   }catch(e){if(p.live())p.note(e.message)}
  }
  async function rooms(){
@@ -111,21 +129,27 @@
  function session(r){
   const p=sheet(title(r.kind),'<small>Bersama @'+esc(r.peer)+'</small><div class="rooms36"></div><button data-rooms36>Kembali ke sesi</button><button data-stop>Akhiri sesi</button>');
   const area=p.querySelector('.rooms36');
-  p.querySelector('[data-stop]').onclick=()=>{
-   if(confirm('Tutup sesi dan hapus jawaban kedua pemain?'))submit(p,'delete',{id:r.id},rooms);
+  p.querySelector('[data-stop]').onclick=async()=>{
+   if(await window.ask49('Akhiri sesi Duo?','Jawaban kedua pemain akan dihapus.','Akhiri',true)&&p.live())submit(p,'delete',{id:r.id},rooms);
   };
   if(!r.accepted){
    if(r.mine)return p.note('Menunggu partner menerima ajakan. Buka lagi sesi untuk memperbarui.');
    area.innerHTML='<button class="a35go">Terima ajakan</button>';
    area.firstChild.onclick=()=>submit(p,'accept',{id:r.id},rooms);return;
   }
+  area.classList.add('duo49');
   if(r.ready){
+   if(!r.key){
+    const same=r.me.filter((v,j)=>v===r.them[j]).length;
+    area.innerHTML='<div class="summary49"><small>MIND SYNC</small><strong>'+same+' dari '+r.questions.length+' pilihan sama</strong><span>Bahan obrolan, bukan nilai hubungan.</span></div>';
+   }
    if(r.key){
     const score=a=>a.filter((v,j)=>v===r.key[j]).length;
-    area.innerHTML='<b>Lu '+score(r.me)+' · Partner '+score(r.them)+'</b>';
+    area.innerHTML='<div class="summary49"><small>QUICK DUEL</small><strong>Lu '+score(r.me)+' · Partner '+score(r.them)+'</strong><span>'+(score(r.me)===score(r.them)?'Seri':score(r.me)>score(r.them)?'Lu menang':'Partner menang')+'</span></div>';
    }
    r.questions.forEach((q,j)=>{
     const div=document.createElement('div');
+    div.className='answer49';div.dataset.same=String(r.key?r.me[j]===r.key[j]:r.me[j]===r.them[j]);
     div.innerHTML='<b>'+esc(q[0])+'</b><small>Lu · '+esc(q[1+r.me[j]])+'<br>Partner · '+esc(q[1+r.them[j]])+(r.key?'<br>Jawaban benar · '+esc(q[1+r.key[j]]):'')+'</small>';
     area.append(div);
    });return;
@@ -135,10 +159,17 @@
   function step(){
    const q=r.questions[answers.length];
    if(!q){
-    area.innerHTML='<button class="a35go">Kirim 5 jawaban</button>';
-    area.firstChild.onclick=()=>submit(p,'answer',{id:r.id,answers},rooms);return;
+    area.innerHTML='<b>Periksa jawaban lu</b><small>Ketuk satu jawaban untuk mengubahnya. Setelah dikirim, pilihan terkunci.</small>'+
+     r.questions.map((v,i)=>'<button data-review49="'+i+'"><small>'+esc(v[0])+'</small>'+esc(v[1+answers[i]])+' ↗</button>').join('')+'<button class="a35go">Kirim 5 jawaban</button>';
+    area.querySelectorAll('[data-review49]').forEach(b=>b.onclick=()=>{
+     if(p.busy)return;
+     const i=Number(b.dataset.review49),v=r.questions[i];
+     area.innerHTML='<h3>'+esc(v[0])+'</h3>';
+     v.slice(1).forEach((label,k)=>{const edit=document.createElement('button');edit.textContent=label;edit.onclick=()=>{answers[i]=k;step()};area.append(edit)});
+    });
+    area.querySelector('.a35go').onclick=()=>submit(p,'answer',{id:r.id,answers:answers.slice()},rooms);return;
    }
-   area.innerHTML='<small>Ronde '+(answers.length+1)+' / 5</small><h2>'+esc(q[0])+'</h2>';
+   area.innerHTML='<progress max="5" value="'+(answers.length+1)+'"></progress><small>Ronde '+(answers.length+1)+' / 5</small><h2>'+esc(q[0])+'</h2>';
    q.slice(1).forEach((v,j)=>{
     const b=document.createElement('button');b.textContent=v;
     b.onclick=()=>{answers.push(j);step()};area.append(b);

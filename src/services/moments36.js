@@ -28,11 +28,28 @@ export function moments36(db,clock=Date.now){
     return db.prepare('DELETE FROM moments36 WHERE expires<=? AND keep=0').run(clock());
   });
   function game(kind){
-    if(kind==='sync')return [
+    if(kind==='sync'){const pool=[
       ['Kalau bikin poster bareng?','Kolase','Minimalis'],['Mampir setelah hujan?','Kedai kopi','Toko kaset'],
       ['Buat mengenang malam ini?','Foto instan','Surat'],['Pilih tempat manggung?','Atap gedung','Garasi'],
-      ['Kalau punya satu tiket?','Pameran','Konser']
+      ['Kalau punya satu tiket?','Pameran','Konser'],
+      ['Bikin mixtape buat perjalanan?','Akustik','Punk rock'],
+      ['Kado tanpa nama?','Kaset','Buku sketsa'],
+      ['Tempat nongkrong setelah konser?','Warung mi','Taman kota'],
+      ['Satu kamera berdua?','Potret candid','Foto berpose'],
+      ['Hari pertama liburan?','Bikin rencana','Jalan spontan'],
+      ['Buka lapak bareng?','Jual stiker','Jual kaus'],
+      ['Malam Natal di markas?','Tukar surat','Main bareng'],
+      ['Pilih warna lampu kamar?','Kuning hangat','Biru malam'],
+      ['Bikin band berdua?','Main gitar','Main drum'],
+      ['Cara merayakan kemenangan?','Traktir makan','Foto bareng'],
+      ['Biar akrab di perjalanan?','Tukar playlist','Cerita masa kecil'],
+      ['Kalau ada panggung kosong?','Nyanyi duet','Baca puisi'],
+      ['Satu halaman terakhir zine?','Pesan rahasia','Kolase foto'],
+      ['Pilih teman begadang?','Cokelat panas','Kopi susu'],
+      ['Mau pulang lewat mana?','Jalan tercepat','Jalan penuh lampu']
     ];
+    return Array.from({length:5},()=>pool.splice(randomInt(pool.length),1)[0])
+    }
     return Array.from({length:5},(_,i)=>{
       const a=randomInt(6,21),b=randomInt(2,9),sign=['+','−','×','+','×'][i];
       const n=sign==='+'?a+b:sign==='−'?a-b:a*b;

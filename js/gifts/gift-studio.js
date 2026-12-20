@@ -357,7 +357,7 @@
             const total=Number(chosen.price)+Number(pack?.price??0);
             if(!pack||!Number.isFinite(total)||total<0)throw new Error('Periksa harga dan kemasan.');
             const name=$('[data-gs-peer]').selectedOptions[0].textContent.trim();
-            if(!confirm('Kirim '+chosen.name+' kepada '+name+'? Total '+total+' PSC termasuk kemasan.'))return;
+            if(!await window.ask49('Kirim hadiah?',chosen.name+' → '+name+'\nHadiah · '+chosen.price+' PSC\nKemasan · '+pack.price+' PSC\nTotal · '+total+' PSC','Kirim')||!active()||!b.isConnected)return;
             pending={
               peerId:peer,
               itemId:chosen.id,

@@ -238,7 +238,7 @@
       : Math.min(stockNum, Math.max(1, Math.floor(myPsc / Math.max(1, price))));
     var stockInfo = archived
       ? 'Edisi Terbatas · Sudah Ditarik dari Toko'
-      : (stockNum < 0 ? 'Stok: Unlimited' : (isOutOfStock ? 'STOK HABIS' : ('Sisa Stok: ' + stockNum)));
+      : (stockNum < 0 ? 'Stok tidak terbatas' : (isOutOfStock ? 'STOK HABIS' : ('Sisa Stok: ' + stockNum)));
 
     var qtySelectorHtml = (!isOutOfStock && price > 0 && it.type !== 'theme')
       ? '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 6px">' +
@@ -311,7 +311,7 @@
 
     C.sheet(
       themePreview +
-      '<div style="display:grid;place-items:center;padding:20px 0;background:radial-gradient(ellipse,#263f60,transparent 72%)">' + C.renderItemVisual(it, 110, true) + '</div>' +
+      '<div class="display49">' + C.renderItemVisual(it, 110, true) + '</div>' +
       '<div style="text-align:center">' +
         '<span class="pill">' + C.esc(typeLabel) + ' · ' + C.esc(it.rarity || 'Rare') + '</span>' +
         (limited ? ' <span class="lim-tag">Terbatas</span>' : '') +
@@ -320,6 +320,7 @@
         '<div style="color:#FFD633;font-size:16px;font-weight:800;margin:4px 0">' + (price > 0 ? price + ' PSC ' : '') + '<small style="color:' + (isOutOfStock ? '#FCA5A5' : 'var(--mut)') + ';font-weight:600">(' + stockInfo + ')</small></div>' +
         '<p class="sub">' + C.esc(it.desc || 'Koleksi PUNKSHIT.OS') + '</p>' +
       '</div>' +
+      (!isOutOfStock&&price>0?'<div class="balance49"><span>Saldo '+myPsc.toLocaleString('id-ID')+' PSC</span><strong id="after49" aria-live="polite">'+(myPsc>=price?'Sisa '+(myPsc-price).toLocaleString('id-ID'):'Kurang '+(price-myPsc).toLocaleString('id-ID'))+' PSC</strong></div>':'')+
       actionBtn +
       '<button class="btn b2" data-act="shut">Tutup</button>'
     );
@@ -335,9 +336,15 @@
         var q = Math.max(1, Math.min(maxQ, nextQty));
         qtyEl.textContent = String(q);
         var total = q * unitPrice;
+        minusBtn.disabled=q===1;plusBtn.disabled=q===maxQ;
+        const after=document.getElementById('after49');
+        if(after)after.textContent=(total>myPsc?'Kurang ':'Sisa ')+Math.abs(myPsc-total).toLocaleString('id-ID')+' PSC';
         buyBtn.disabled = myPsc < total;
         buyBtn.textContent = (owned ? 'Beli lagi (' : 'Beli (') + q + 'x) · ' + total + ' PSC';
       };
+      minusBtn.setAttribute('aria-label','Kurangi jumlah');
+      plusBtn.setAttribute('aria-label','Tambah jumlah');
+      updateQtyUi(1);
       minusBtn.onclick = function () { updateQtyUi((Number(qtyEl.textContent) || 1) - 1); };
       plusBtn.onclick = function () { updateQtyUi((Number(qtyEl.textContent) || 1) + 1); };
     }

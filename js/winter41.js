@@ -4,7 +4,7 @@
  const date=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
  let news;
  window.refresh41=async render=>{try{news=await call('news');render()}catch{}};
- window.rings41=()=>news?news.stories.map(r=>'<button data-w41="official" data-num="'+r.id+'"><i class="fresh">PS</i>Official</button>').join('')+(news.phase==='open'?'<button data-w41="snow"><i>❄</i>Event</button>':''):'';
+ window.rings41=()=>news?news.stories.map(r=>'<button data-w41="official" data-num="'+r.id+'"><i class="fresh">PS</i>Official</button>').join('')+(['soon','open'].includes(news.phase)?'<button data-w41="snow"><i>❄</i>Snowman</button>':''):'';
  const names={snow:'December Afterglow',profile:'Chapter & Spark',bag:'Koleksi permanen',book:'Chronicle',draft:'Meja redaksi',issue:'Chronicle',official:'PUNKSHIT · Official'};
  async function open(key,id){
   const p=window.PunkArena.panel(names[key],'<div class="w41">Memuat…</div><p role="status"></p>'),box=p.querySelector('.w41');
@@ -20,15 +20,39 @@
     box.querySelector('input').value=C.S.user.name||'';
     act('[data-pin]',async()=>{await call('primary',{id:Number(box.querySelector('select').value)});p.note('Pilihan tersimpan.')});
     act('[data-save]',async()=>{await call('chapter',{title:box.querySelector('input').value,body:box.querySelector('textarea').value});if(p.live())open(key)});
-    for(const b of box.querySelectorAll('[data-del]'))act('[data-del="'+b.dataset.del+'"]',async()=>{if(confirm('Hapus Chapter?')){await call('remove',{id:+b.dataset.del});if(p.live())open(key)}});
+    for(const b of box.querySelectorAll('[data-del]'))act('[data-del="'+b.dataset.del+'"]',async()=>{if(await window.ask49('Hapus Chapter?','Catatan ini akan dihapus dari akun lu.','Hapus',true)&&p.live()){await call('remove',{id:+b.dataset.del});if(p.live())open(key)}});
    }else if(key==='bag'||key==='snow'){
     const {phase,owned}=await call('bag');
     if(key==='bag'){
      box.innerHTML='<small>Satu per akun · Tidak bisa dijual atau ditukar.</small>'+[['memory','◈','Prisma ingatan','Selesaikan Memory Rush'],['fish','≈','Pin ombak','Dapatkan ikan'],['snow','❄','Kristal senja','Klaim saat December Afterglow']].map(([k,icon,t,h])=>'<article class="prize41"><b>'+icon+'</b><div>'+t+'<small>'+(owned.includes(k)?'Dimiliki':h)+'</small></div></article>').join('');
     }else{
-     box.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="snow47" aria-hidden="true"><i></i></div></div><div class="fitting47"><small>Pratinjau syal · Pilihan hanya di layar ini</small><button data-scarf47="#b5314b">Ceri</button><button data-scarf47="#188376">Cemara</button></div>'+
+     const model=await call('snow49'),own=()=>p.live()&&String(C.S.user?.id)===String(model.owner);
+     if(!own())return;
+     const look=model.look||{scarf:'ceri',hat:'kupluk'},locked=model.phase==='closed';
+     const choices=(k,items)=>'<fieldset><legend>'+(k==='hat'?'Topi':'Syal')+'</legend>'+items.map(v=>'<button data-look49="'+k+'" value="'+v+'" '+(locked?'disabled':'')+'>'+v+'</button>').join('')+'</fieldset>';
+     box.classList.add('studio49');
+     box.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="snow47" aria-hidden="true"><i></i><b></b></div></div>'+
+      choices('scarf',['ceri','cemara','senja'])+choices('hat',['kupluk','silinder','tanpa'])+
+      (locked?'': '<button class="a35go" data-save49>Simpan ke akun</button>')+
+      '<small data-note49 role="status"></small>'+
       (phase==='open'?'<p>Titipkan kabar atau pilih satu hadiah buat teman lu.</p><button data-open-post-office>Tinggalkan surat</button><button data-open-gift-studio>Taruh kado</button>'+(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>❄ Ambil Kristal senja · Gratis</button>'):'<p>'+(phase==='soon'?'Dibuka 24 Desember pukul 00.00 WIB.':'Event sudah selesai.')+'</p>')+'<button data-w41="bag">Lihat koleksi</button>';
-     box.querySelectorAll('[data-scarf47]').forEach(b=>b.onclick=()=>box.querySelector('.scene41').style.setProperty('--scarf',b.dataset.scarf47));
+     const notice=box.querySelector('[data-note49]'), buttons=box.querySelectorAll('[data-look49]');
+     function paint(msg){
+      box.dataset.hat=look.hat;
+      box.style.setProperty('--scarf',{ceri:'#b5314b',cemara:'#188376',senja:'#dc801d'}[look.scarf]);
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(look[b.dataset.look49]===b.value)));
+      notice.textContent=msg;
+     }
+     paint(model.look?'Desain pribadi tersimpan.':locked?'Event telah selesai.':'Pilih aksesori. Hanya lu yang bisa melihat desain ini.');
+     buttons.forEach(b=>b.onclick=()=>{look[b.dataset.look49]=b.value;paint('Perubahan belum disimpan.')});
+     act('[data-save49]',async()=>{
+      if(!own())return;
+      buttons.forEach(b=>b.disabled=true);
+      try{
+       const saved=await call('snow49',{save:true,...look});
+       if(own()&&saved.owner===model.owner)paint('Tersimpan · '+saved.look.hat+' dan syal '+saved.look.scarf);
+      }finally{buttons.forEach(b=>b.disabled=false)}
+     });
      act('[data-claim]',async()=>{await call('claim');if(p.live())open(key)});
     }
    }else if(key==='book'){
@@ -74,7 +98,7 @@
     if(!p.live())return;
     box.classList.add('article48');
     box.innerHTML='<div class="scene48 pressArt48"><small>PUNKSHIT · CHRONICLE</small><strong>'+(r.published?'Edisi resmi':'Draf')+'</strong></div><small>'+(r.published?date(r.published):'Draf privat redaksi')+'</small><h3>'+esc(r.title)+'</h3><div class="preview41"></div><p>'+esc(r.body)+'</p>'+(staff?(!r.published?'<button data-publish>Terbitkan + Official Story 24 jam</button>':'')+'<button data-withdraw>Tarik edisi</button>':'')+'<button data-w41="book">Semua edisi</button>';
-    for(const op of ['publish','withdraw'])act('[data-'+op+']',async()=>{if(!confirm(op==='publish'?'Terbitkan untuk seluruh warga?':'Tarik edisi dan hapus sampul?'))return;await call(op,{id});window.reload41();if(p.live())open('book')});
+    for(const op of ['publish','withdraw'])act('[data-'+op+']',async()=>{if(!await window.ask49(op==='publish'?'Terbitkan untuk seluruh warga?':'Tarik edisi dan hapus sampul?',r.title,op==='publish'?'Terbitkan':'Tarik',op!=='publish')||!p.live())return;await call(op,{id});window.reload41();if(p.live())open('book')});
     if(r.mime){const m=document.createElement(r.mime.startsWith('video')?'video':'img');m.controls=m.playsInline=true;m.src=await call('cover',{id});box.querySelector('.preview41').append(m)}
    }
   }catch(e){if(p.live()){if(box.textContent==='Memuat…')box.textContent='';p.note(e.message)}}

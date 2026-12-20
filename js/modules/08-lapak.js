@@ -321,6 +321,7 @@
         C.notify('PUNKSHIT', 'Saldo Kurang', 'Saldo PSC belum cukup untuk jumlah ini.');
         return;
       }
+      if(!await window.ask49('Beli '+it.name+'?',buyQty+' × '+Number(it.price)+' PSC\nTotal · '+totalCost+' PSC\nSisa saldo · '+(Number(S.user.psc||0)-totalCost)+' PSC','Beli')||!t.isConnected)return;
       t.disabled = true;
       t.textContent = 'Memproses (' + buyQty + 'x)...';
       try {
@@ -347,6 +348,7 @@
       if (to.length < 3) return C.notify('PUNKSHIT', 'Validasi', 'Masukkan @username penerima.');
       if ((S.user.psc || 0) < git.price) return C.notify('PUNKSHIT', 'Saldo Kurang', 'Saldo PSC lu belum cukup.');
 
+      if(!await window.ask49('Kirim '+git.name+'?',to+'\n'+(isAnon?'Anonim':'Dengan nama')+' · '+git.price+' PSC','Kirim')||!t.isConnected)return;
       t.disabled = true;
       t.textContent = 'Mengirim...';
       try {

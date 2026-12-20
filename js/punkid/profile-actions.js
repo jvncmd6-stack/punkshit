@@ -23,7 +23,7 @@
 
     C.sheet(
       '<h2 style="margin-bottom:4px">Edit profil</h2>' +
-      '<div class="preview42"><b></b><span></span></div>' +
+      '<div class="preview42"><b></b><span></span><small class="meter49"></small></div>' +
 
       '<label>Banner profil</label>' +
       '<div class="up-box" id="bn-drop">' +
@@ -55,6 +55,7 @@
     const preview=document.querySelector('#sh .preview42');
     const name=document.getElementById('ed-name'),bio=document.getElementById('ed-bio');
     function updatePreview(){
+      preview.querySelector('small').textContent='Nama '+name.value.length+'/24 · Bio '+bio.value.length+'/90';
       preview.querySelector('b').textContent=name.value||'Nama karakter';
       preview.querySelector('span').textContent=bio.value||'Bio karakter';
     }

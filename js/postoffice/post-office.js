@@ -297,7 +297,7 @@
             }
 
             const recipient=$('[data-peer]').selectedOptions[0].textContent.trim();
-            if(!confirm('Kirim surat kepada '+recipient+' dengan biaya '+selected().price+' PSC?'))return;
+            if(!await window.ask49('Kirim surat?',recipient+'\n'+p.subject+'\nBiaya kertas · '+selected().price+' PSC','Kirim')||!alive()||!b.isConnected)return;
 
             pending={...p,requestId:crypto.randomUUID()};
           }

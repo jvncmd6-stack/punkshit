@@ -66,7 +66,7 @@
    foot.append(el('small',archive?'Arsip':new Date(i.expires-86400000).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB'));
    if(i.mine)icon(btn(foot,'Hapus',async()=>{
     pause(true);
-    if(confirm('Hapus Story termasuk arsipnya?'))try{await erase(i.id);d.close()}catch(e){alert(e.message)}
+    if(await window.ask49('Hapus Story?','Story dan salinan arsipnya akan dihapus. Tindakan ini tidak bisa dibatalkan.','Hapus',true)&&live())try{await erase(i.id);d.close()}catch(e){alert(e.message)}
    }),'Hapus Story','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5');
    icon(btn(foot,'›',()=>change(n+1)),n+1===rows.length?'Selesai':'Berikutnya',n+1===rows.length?'M5 13l4 4L20 6':'M9 5l7 7-7 7');
    d.replaceChildren(bar,head,stage,caption,foot);
