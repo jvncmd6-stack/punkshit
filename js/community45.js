@@ -63,9 +63,9 @@
    const d=date(r.at),group=d===today?'Hari ini':d===yesterday?'Kemarin':'Sebelumnya';
    if(group!==last){list+='<h3>'+group+'</h3>';last=group}
    const [t,sub]=words(r);
-   list+='<button class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small>'+time(r.at)+'</small></span><em>›</em></button>';
+   list+='<button data-kind48="'+esc(r.type)+'" class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small>'+time(r.at)+'</small></span><em>›</em></button>';
   }
-  return '<div class="cap45"><b>'+count()+' belum dibaca</b><button data-read45 '+(count()?'':'disabled')+'>Tandai semua dibaca</button></div>'+
+  return '<div class="cap45 scene48 post48"><div><small>POS MARKAS</small><b>'+(!loaded?(error?'Belum sinkron':'Memuat kabar…'):count()?count()+' belum dibaca':'Semua terbaca')+'</b><button data-read45 '+(count()?'':'disabled')+'>Tandai semua dibaca</button></div></div>'+
    '<div class="tabs45">'+[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['group','Komunitas']].map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':'Belum ada kabar di sini.')+'</p>')+
@@ -94,7 +94,7 @@
  }
  window.news45=()=>{
   account();queueMicrotask(()=>sync(true));
-  return '<section class="n45"><div class="links44"><button data-rooms36>Undangan Duo</button><button data-w41="book">Chronicle</button><button data-act="app" data-id="event">Kalender</button></div><div data-feed45>'+feed()+'</div></section>';
+  return '<section class="n45"><div class="links44 shortcuts48"><button data-rooms36><i aria-hidden="true">⚄</i> Duo</button><button data-w41="book"><i aria-hidden="true">▤</i> Chronicle</button><button data-act="app" data-id="event"><i aria-hidden="true">◷</i> Kalender</button></div><div data-feed45>'+feed()+'</div></section>';
  };
  async function polls(){
   const root=q('[data-polls45]'),gen=epoch;

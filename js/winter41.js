@@ -33,8 +33,25 @@
     }
    }else if(key==='book'){
     const {issues,staff}=await call('book');
-    box.innerHTML=(staff?'<button data-w41="draft">＋ Tulis edisi</button>':'')+(issues.length?'<input type="search" placeholder="Cari judul">'+issues.map(r=>'<button data-w41="issue" data-num="'+r.id+'"><small>'+(r.published?date(r.published):'Draf')+'</small>'+esc(r.title)+'</button>').join(''):'<p>Belum ada edisi terbit.</p>');
-    const q=box.querySelector('input');if(q)q.oninput=()=>box.querySelectorAll('[data-num]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q.value.toLowerCase()));
+    if(!p.live())return;
+    const pub=issues.filter(r=>r.published).sort((a,b)=>b.published-a.published);
+    const drafts=issues.filter(r=>!r.published),lead=pub[0];
+    box.classList.add('press48');
+    const row=(r,i)=>'<button class="edition48 '+(r===lead?'lead48':'')+'" data-w41="issue" data-num="'+Number(r.id)+'"><small>'+(r.published?(i===0?'EDISI TERBARU':'EDISI '+String(pub.length-i).padStart(2,'0'))+' · '+date(r.published):'DRAF REDAKSI')+'</small><strong>'+esc(r.title)+'</strong>'+(r===lead?'<span>Baca edisi ↗</span>':'')+'</button>';
+    box.innerHTML='<div class="scene48 pressArt48"><small>PUNKSHIT · PERS WARGA</small><strong>Chronicle</strong><span>'+pub.length+' edisi terbit</span></div>'+
+      (staff?'<button data-w41="draft">＋ Tulis edisi</button>':'')+
+      (issues.length?'<input type="search" aria-label="Cari judul edisi" placeholder="Cari judul edisi">':'')+
+      (pub.length?pub.map(row).join(''):'<p class="quiet48">Redaksi belum menerbitkan edisi. Terbitan baru akan muncul di Kabar.</p>')+
+      (drafts.length?'<details><summary>Draf redaksi · '+drafts.length+'</summary>'+drafts.map(row).join('')+'</details>':'')+
+      '<p class="quiet48" hidden data-none48>Judul itu belum ditemukan. Coba kata lain.</p>';
+    const q=box.querySelector('input');
+    if(q)q.oninput=()=>{
+     let found=0;const term=q.value.toLowerCase().trim();
+     box.querySelectorAll('[data-num]').forEach(b=>{b.hidden=!b.querySelector('strong').textContent.toLowerCase().includes(term);if(!b.hidden)found++});
+     const group=box.querySelector('details');
+     if(group){group.hidden=!group.querySelector('[data-num]:not([hidden])');group.open=!!term&&!group.hidden}
+     box.querySelector('[data-none48]').hidden=!!found;
+    };
    }else if(key==='draft'){
     box.innerHTML='<input type="text" maxlength="80" placeholder="Judul edisi"><textarea rows="6" maxlength="4000" placeholder="Isi editorial"></textarea><small>Sampul Official · Foto atau video ≤30 detik · 16 MB. Pastikan izin publikasi.</small><input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"><div class="preview41"></div><button data-save>Simpan dan pratinjau</button>';
     window.preview41(p);
@@ -54,7 +71,9 @@
      return window.viewer41([{id,peer:'PUNKSHIT',seen:true,media:r.mime,text:r.title,expires:r.published+86400000,source:()=>open('issue',id)}],0,()=>call('cover',{id}));
     }
     const {staff}=await call('book');
-    box.innerHTML='<small>'+(r.published?date(r.published):'Draf privat redaksi')+'</small><h3>'+esc(r.title)+'</h3><div class="preview41"></div><p>'+esc(r.body)+'</p>'+(staff?(!r.published?'<button data-publish>Terbitkan + Official Story 24 jam</button>':'')+'<button data-withdraw>Tarik edisi</button>':'')+'<button data-w41="book">Semua edisi</button>';
+    if(!p.live())return;
+    box.classList.add('article48');
+    box.innerHTML='<div class="scene48 pressArt48"><small>PUNKSHIT · CHRONICLE</small><strong>'+(r.published?'Edisi resmi':'Draf')+'</strong></div><small>'+(r.published?date(r.published):'Draf privat redaksi')+'</small><h3>'+esc(r.title)+'</h3><div class="preview41"></div><p>'+esc(r.body)+'</p>'+(staff?(!r.published?'<button data-publish>Terbitkan + Official Story 24 jam</button>':'')+'<button data-withdraw>Tarik edisi</button>':'')+'<button data-w41="book">Semua edisi</button>';
     for(const op of ['publish','withdraw'])act('[data-'+op+']',async()=>{if(!confirm(op==='publish'?'Terbitkan untuk seluruh warga?':'Tarik edisi dan hapus sampul?'))return;await call(op,{id});window.reload41();if(p.live())open('book')});
     if(r.mime){const m=document.createElement(r.mime.startsWith('video')?'video':'img');m.controls=m.playsInline=true;m.src=await call('cover',{id});box.querySelector('.preview41').append(m)}
    }

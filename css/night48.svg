@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#142537"/><stop offset=".44" stop-color="#20384b"/><stop offset=".76" stop-color="#603747"/><stop offset="1" stop-color="#12182b"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#f8b373" stop-opacity=".55"/><stop offset="1" stop-color="#ea6b87" stop-opacity="0"/></radialGradient>
+<pattern id="snow" width="107" height="139" patternUnits="userSpaceOnUse"><path fill="#fff3cb" d="M17 27h2v2h-2zm57 68h1v1h-1zm-21 29h2v2h-2zM88 9h1v1h-1zM7 104h1v1H7z"/><circle cx="40" cy="66" r="1.5" fill="#c4eaff"/></pattern>
+<pattern id="lights" width="42" height="34" patternUnits="userSpaceOnUse"><rect width="42" height="34" fill="#192537"/><path stroke="#ebba7c" stroke-width="4" d="M8 6v6m16 9v6m9-19v6" opacity=".45"/></pattern>
+<g id="pine"><path fill="#0a1821" d="M0 0l-18 47 9-3-22 40 14-3-25 48h84L17 81l14 3L9 44l9 3Z"/><path fill="#99afc5" opacity=".44" d="M0 0l-18 47 16-12 20 12L0 0M-10 48l-21 36 26-18 36 18-20-32-12 7Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h400v760H0z"/>
+<circle cx="321" cy="165" r="180" fill="url(#halo)"/><circle cx="321" cy="165" r="34" fill="#ffdeb5" opacity=".75"/>
+<path d="M0 192q195-91 400-19M0 177q215-82 400-10" fill="none" stroke="#101a29" stroke-width="2"/>
+<path d="M0 192q195-91 400-19" fill="none" stroke="#ffd69c" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 27"/>
+<path d="M0 448l77-78 40 38 29-23 68 44 111-94 75 89v336H0" fill="#1b2c42"/>
+<path d="M0 442h41v78h30v-45h40v31h28v-75h35v74h36v-29h54v51h24v-95h30v47h38v-31h44v312H0" fill="url(#lights)"/>
+<path d="M0 610l75-54 39 22 113-51 68 33 105-28v228H0" fill="#0c1926"/>
+<path d="M0 610l75-54 39 22 113-51 68 33 105-28" fill="none" stroke="#899cbd" stroke-width="6"/>
+<use href="#pine" x="30" y="492"/><use href="#pine" x="374" y="454"/><use href="#pine" x="348" y="523"/>
+<path fill="url(#snow)" opacity=".52" d="M0 0h400v760H0z"/>
+</svg>

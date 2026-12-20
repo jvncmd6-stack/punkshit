@@ -350,6 +350,14 @@ import {winter41} from './src/services/winter41.js';
 const winter=winter41(db);
 import {mount47} from "./src/services/live47.mjs";
 mount47(app,db,requireUser);
+import {quiz48} from "./src/services/quiz48.mjs";
+const play48=quiz48(db);
+app.post("/api/arena48/quiz",requireUser,(req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  const data=play48(req.dbUser.id,req.body||{});
+  if(!data)return res.status(409).json({error:"Sesi berubah. Muat ulang kuis."});
+  res.json({data});
+});
 app.post('/api/winter41/:op',requireUser,(req,res,next)=>{
   res.set('Cache-Control','private, no-store');
   try{res.json({data:winter(req,req.params.op,req.body||{})})}

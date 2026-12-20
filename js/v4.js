@@ -24,40 +24,53 @@
   root.querySelectorAll('.chapter46').forEach(group=>group.hidden=!group.querySelector('details:not([hidden])'));
   root.querySelector('[data-no4]').hidden=n>0;
  });
- const bank=[
-  ['Apa arti IC dalam RP?','In Character','In Community','Identity Check','IC berarti berbicara atau bertindak sebagai karakter.'],
-  ['Kapan boleh membagikan foto OOC teman?','Setelah izin spesifik','Setelah kenal lama','Kalau grup privat','Izin harus sesuai tujuan dan audiens.'],
-  ['Apa fungsi soundcheck?','Menguji suara sebelum tampil','Memilih nama band','Mencetak tiket','Pemain dan kru memeriksa suara instrumen dan mikrofon.'],
-  ['Format mana yang mendukung latar transparan?','PNG','JPEG','MP3','PNG mendukung kanal alfa untuk transparansi.'],
-  ['Berapa senar bas elektrik standar?','Empat','Dua','Delapan','Setelan umum bas empat senar adalah E, A, D, G.'],
-  ['Apa itu zine?','Publikasi kecil mandiri','Efek gitar','Ruang konser','Zine sering memuat tulisan, foto, atau kolase yang diterbitkan mandiri.'],
-  ['Apa arti DIY?','Do It Yourself','Dance In Youth','Drive It Yesterday','DIY berarti membuat atau mengerjakan sesuatu secara mandiri.'],
-  ['Di mana surat dan hadiah yang disimpan bisa dilihat?','Trace','Galeri karya','Lapak','Trace memuat arsip pribadi.'],
-  ['Berapa lama Story aktif?','24 jam','7 hari','12 jam','Setelah 24 jam hanya salinan arsip pilihan penulis yang tersisa.'],
-  ['Apa arti BPM dalam musik?','Ketukan per menit','Jumlah anggota band','Durasi album','Beats per minute adalah ukuran tempo.']
- ];
- function shuffle(a){
-  for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-  return a;
- }
  function quiz(){
-  const p=A.panel('Punk Quiz','<div class="rooms36"></div><p role="status"></p>');
-  const rows=shuffle(bank.slice()),area=p.querySelector('div');let n=0,score=0;
-  function next(){
-   if(n===rows.length){p.shareable=true;A.end(p,score+' dari 10 benar · Punk Quiz',quiz);return}
-   p.note('Skor sesi · Tanpa PSC');
-   const q=rows[n++];
-   area.innerHTML='<small>Soal '+n+' / 10 · Benar '+score+'</small><h2>'+q[0]+'</h2>';
-   for(const j of shuffle([1,2,3])){
-    const b=document.createElement('button');b.textContent=q[j];
-    b.onclick=()=>{
-     if(j===1)score++;
-     area.innerHTML='<b>'+(j===1?'Tepat!':'Jawaban benar · '+q[1])+'</b><p>'+q[4]+'</p><button class="a35go">'+(n===10?'Lihat hasil':'Soal berikutnya')+'</button>';
-     area.querySelector('button').onclick=next;
-    };
-    area.append(b);
+  const id=S.user?.id,p=A.panel('Punk Quiz','<div class="quiz48"></div><p role="status"></p>'),root=p.querySelector('.quiz48');
+  const labels={mix:'Campuran',rp:'RP & Markas',stage:'Backstage'};
+  const esc=v=>C.esc(String(v));
+  function button(label,fn){
+   const b=document.createElement('button');b.textContent=label;b.onclick=fn;root.append(b);
+  }
+  function home(d){
+   root.innerHTML='<div class="scene48 arcade48"><small>30 SOAL · 3 MODE</small><strong>Pilih set lu</strong></div>';
+   for(const [k,label] of Object.entries(labels)){
+    const r=d.records[k];
+    button(label+'  ·  '+(r?'Rekor '+r.best+'/10 · '+r.games+' sesi':'Belum dimainkan'),()=>send({op:'start',mode:k}));
    }
-  }next();
+   p.note('10 soal per sesi. Jawaban dan rekor tersimpan di akun lu. Tanpa PSC atau XP.');
+  }
+  function draw(d){
+   if(id!==S.user?.id||!p.live())return;
+   if(!d.run){
+    if(d.n!==10)return home(d);
+    const title=labels[d.mode]+' · '+d.score+'/10';
+    root.innerHTML='<div class="scene48 arcade48"><small>HASIL TERAKHIR</small><strong>'+title+'</strong></div>';
+    p.note('Rekor '+d.records[d.mode].best+'/10 · '+d.records[d.mode].games+' sesi selesai');
+    button('Pilih mode lagi',()=>home(d));
+    if(window.writeStory36)button('Buat Story',()=>window.writeStory36('Punk Quiz · '+title));
+    return;
+   }
+   root.innerHTML='<small>'+labels[d.mode]+' · Soal '+(d.n+1)+'/10</small><progress max="10" value="'+d.n+'"></progress><h3>'+esc(d.question)+'</h3>';
+   p.note(d.score+' benar · Bisa ditutup dan dilanjutkan');
+   d.options.forEach((v,i)=>button(v,()=>send({op:'answer',run:d.run,n:d.n,choice:i})));
+  }
+  async function send(body){
+   if(!p.live()||S.user?.id!==id)return;
+   root.innerHTML='<p class="load47">Menyinkronkan sesi…</p>';p.note('');
+   try{
+    const {data:d}=await window.PunkAPI.post('/api/arena48/quiz',body);
+    if(!p.live()||S.user?.id!==id)return;
+    if(!d.feedback)return draw(d);
+    root.innerHTML='<small>'+(d.feedback.right?'TEPAT':'JAWABAN BENAR')+'</small><h3>'+esc(d.feedback.answer)+'</h3><p>'+esc(d.feedback.why)+'</p>';
+    p.note(d.score+' benar dari '+d.n+' soal');
+    button(d.run?'Soal berikutnya':'Lihat hasil',()=>draw(d));
+   }catch{
+    if(!p.live()||S.user?.id!==id)return;
+    root.textContent='Sesi belum sinkron. Cek jawaban terakhir di server.';
+    button('Muat ulang sesi',()=>send({op:'state'}));
+   }
+  }
+  send({op:'state'});
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;

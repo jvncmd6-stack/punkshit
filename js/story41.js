@@ -42,31 +42,42 @@
    bar.className='bars41';
    rows.forEach((_,j)=>bar.append(el('i')));
    const btn=(where,label,fn)=>{const b=el('button',label);b.onclick=fn;where.append(b);return b};
-   head.append(el('strong',archive?'Arsip privat':i.mine?(i.community?'Gue · Semua warga':'Gue → @'+i.peer):'@'+i.peer));
+   const name=archive?'Arsip privat':i.mine?'Gue':i.source?'PUNKSHIT':'@'+i.peer;
+   const audience=archive?'Hanya gue':i.source?'Chronicle':i.community?'Semua warga':i.mine?'Untuk @'+i.peer:'Untuk lu';
+   const monogram=el('span',Array.from(name.replace(/^@/,'').trim())[0]?.toUpperCase()||'•');
+   monogram.className='avatar48';monogram.setAttribute('aria-hidden','true');
+   const info=el('div');info.append(el('strong',name),el('small',audience));head.append(monogram,info);
+   function icon(b,label,path){
+    b.setAttribute('aria-label',label);b.title=label;
+    b.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+    return b;
+   }
    let last=performance.now(),ms=0;
    const video=i.media==='video/mp4';
    const toggle=btn(head,'Jeda',()=>pause(!paused));
+   icon(toggle,'Jeda','M8 5v14M16 5v14');
    pause=value=>{
-    paused=value;last=performance.now();toggle.textContent=value?'Putar':'Jeda';
+    paused=value;last=performance.now();icon(toggle,value?'Putar':'Jeda',value?'M7 4l12 8-12 8Z':'M8 5v14M16 5v14');
     if(video&&media){if(value)media.pause();else media.play().catch(()=>{if(live())pause(true)})}
    };
-   btn(head,'Tutup',()=>d.close());
-   btn(foot,'‹',()=>change(n-1));
+   icon(btn(head,'Tutup',()=>d.close()),'Tutup','M6 6l12 12M18 6L6 18');
+   icon(btn(foot,'‹',()=>change(n-1)),'Sebelumnya','M15 5l-7 7 7 7').disabled=n===0;
    if(i.source)btn(foot,'Baca edisi',()=>{d.close();i.source()});
-   foot.append(el('small',archive?'Hanya gue':new Date(i.expires-86400000).toLocaleString('id-ID')));
-   if(i.mine)btn(foot,'Hapus',async()=>{
+   foot.append(el('small',archive?'Arsip':new Date(i.expires-86400000).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB'));
+   if(i.mine)icon(btn(foot,'Hapus',async()=>{
     pause(true);
     if(confirm('Hapus Story termasuk arsipnya?'))try{await erase(i.id);d.close()}catch(e){alert(e.message)}
-   });
-   btn(foot,'›',()=>change(n+1));
+   }),'Hapus Story','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5');
+   icon(btn(foot,'›',()=>change(n+1)),n+1===rows.length?'Selesai':'Berikutnya',n+1===rows.length?'M5 13l4 4L20 6':'M9 5l7 7-7 7');
    d.replaceChildren(bar,head,stage,caption,foot);
    stage.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,t:Date.now(),was:paused};stage.setPointerCapture(e.pointerId);pause(true)};
-   stage.onpointercancel=()=>pause(!!down?.was);
+   stage.onpointercancel=()=>{pause(!!down?.was);down=null};
    stage.onpointerup=e=>{
     if(!down)return;
     if(e.clientY-down.y>75)return d.close();
     if(Date.now()-down.t>220)return pause(down.was);
-    change(n+(e.clientX<innerWidth*.33?-1:1));
+    const rect=stage.getBoundingClientRect();
+    change(n+(e.clientX-rect.left<rect.width*.33?-1:1));
    };
    const tick=t=>{
     if(!live())return;
@@ -90,7 +101,12 @@
      }
      await new Promise((resolve,reject)=>{m.onerror=reject;m[video?'onloadeddata':'onload']=resolve;m.src=src;stage.replaceChildren(m)});
      if(!live())return;
-    }else{stage.textContent=i.text;caption.textContent=''}
+     // One small frame for the backdrop. Never duplicate a video player.
+     try{
+      const bg=el('canvas');bg.width=48;bg.height=72;bg.setAttribute('aria-hidden','true');
+      bg.getContext('2d').drawImage(m,0,0,48,72);stage.prepend(bg);
+     }catch{}
+    }else{stage.className='type48';stage.textContent=i.text;caption.textContent=''}
     if(!i.mine&&!i.seen)api('seen',{id:i.id}).catch(()=>{});
     pause(paused||document.hidden);frame=requestAnimationFrame(tick);
    }catch{if(live()){stage.textContent='Story tidak tersedia.';btn(foot,'Coba lagi',()=>show(n))}}

@@ -268,9 +268,9 @@
   btn.onclick=()=>{
    if(!start){A.end(p,'Terlalu cepat. Tunggu hijau.',reaction);return}
    times.push(Math.round(performance.now()-start));btn.classList.remove('green');btn.textContent='Tunggu…';
-   p.note(times.join(' · ')+' ms');
+   p.note('Ronde '+times.length+'/5 · '+times.at(-1)+' ms · Terbaik '+Math.min(...times)+' ms');
    if(times.length===5)p.shareable=true;
-   if(times.length===5)A.end(p,'Rata-rata '+Math.round(times.reduce((a,b)=>a+b)/5)+' ms',reaction);
+   if(times.length===5)A.end(p,'Rata-rata '+Math.round(times.reduce((a,b)=>a+b)/5)+' ms · Terbaik '+Math.min(...times)+' ms · Terlama '+Math.max(...times)+' ms',reaction);
    else round();
   };round();
  }
