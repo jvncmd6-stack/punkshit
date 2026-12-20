@@ -1,5 +1,6 @@
 import {date50,normal50} from './birthday50.mjs'
 import {hidden44} from './inbox44.mjs';
+import {sessions51} from './tandem51.mjs'
 const DAY=86400000;
 export function init45(db){
  db.exec(`
@@ -19,6 +20,10 @@ export function ballot45(db,me,now=Date.now()){
 export function notices45(db,user,now=Date.now()){
  const me=String(user.id),since=now-30*DAY;
  const rows=[];
+ if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='tandem51'").get()){
+  for(const r of sessions51(db,me,now))if(r.mine||r.phase==='done')
+   rows.push({type:'tandem',key:'t:'+r.id+':'+r.rev,id:r.id,phase:r.phase,at:r.at})
+ }
  const allow=hidden44(db,'d.sender_id',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks']);
  for(const [type,table,extra] of [['letter','post_letters',' AND NOT EXISTS (SELECT 1 FROM post_archive a WHERE a.user_id=@me AND a.letter_id=d.id)'],['gift','studio_gift_deliveries','']]){
   for(const r of db.prepare('SELECT d.id,d.created_at FROM '+table+' d WHERE d.recipient_id=@me AND d.created_at>=@since AND '+allow+extra+' ORDER BY d.created_at DESC LIMIT 50').all({me,since}))

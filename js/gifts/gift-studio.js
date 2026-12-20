@@ -45,8 +45,8 @@
           <button data-gs-tab="history">Riwayat</button>
           <button data-gs-tab="privacy">Privasi</button>
         </nav>
-        <main data-gs-body></main>
-        <p data-gs-status role="status"></p>
+        <div class="gs-scroll51" tabindex="0" aria-label="Isi hadiah"><main data-gs-body></main>
+        <p data-gs-status role="status"></p></div>
       </div>`;
 
     overlay=root;
@@ -55,6 +55,8 @@
     const $=s=>root.querySelector(s);
     const body=$('[data-gs-body]');
 
+    const scroll=$('.gs-scroll51');
+    let saved51=0;
     const viewport=window.visualViewport;
     const resize50=()=>{
       if(!root.isConnected)return;
@@ -84,6 +86,7 @@
     function status(message){
       if(active()){
         $('[data-gs-status]').textContent=message;
+        if(message)scroll.scrollTop=scroll.scrollHeight;
       }
     }
 
@@ -117,18 +120,18 @@
     }
 
     function compose(item){
-      root.scrollTop=0;
+      scroll.scrollTop=0;
       chosen=item;
       pending=null;
 
       body.innerHTML=`
         <button data-gs-back>Kembali</button>
 
-        <div class="gs-compose-art">
+        <div class="summary51"><div class="gs-compose-art">
           ${A.visual(item)}
         </div>
 
-        <h2>${esc(item.name)}</h2>
+        <div><h2>${esc(item.name)}</h2><small>${Number(item.price)} PSC · sebelum kemasan</small><button data-down51>Lihat total ↓</button></div></div>
 
         <label>Penerima
           <select data-gs-peer>
@@ -255,7 +258,7 @@
     }
 
     function paint(){
-      root.scrollTop=0;
+      scroll.scrollTop=0;
       pending=null;
 
       root.querySelectorAll('[data-gs-tab]')
@@ -329,17 +332,22 @@
       status('');
 
       try{
-        if(b.dataset.gsTab){
+        if(b.hasAttribute('data-down51')){
+          scroll.scrollTop=scroll.scrollHeight;
+        }else if(b.dataset.gsTab){
+          saved51=0;
           tab=b.dataset.gsTab;
           await load();
 
         }else if(b.dataset.gsItem){
+          saved51=scroll.scrollTop;
           compose(
             catalog.items.find(i=>i.id===b.dataset.gsItem)
           );
 
         }else if(b.hasAttribute('data-gs-back')){
           await load();
+          scroll.scrollTop=saved51;
 
         }else if(b.dataset.gsWrap){
           pending=null;

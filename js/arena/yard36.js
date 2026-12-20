@@ -35,13 +35,13 @@
   .jc37 .meter37 i{display:block;background:#74e6d3;height:100%;transition:width .1s}
   .jc37 footer{margin-top:10px}.jc37 footer button{flex:1}.jc37 footer small{font-size:11px;color:#a7bbd7}
   .jc37 details{margin:8px 0;color:#c4d3e9}.jc37 summary{cursor:pointer}
-  </style><div class="jc37"><nav><button>Tantangan</button><button>Duo lokal</button></nav>
+  </style><div class="jc37"><nav><button>Tantangan</button><button>Latihan 2 sumbu</button></nav><button class="link51" data-tandem51>Capit Tandem · Undang partner online ›</button>
   <div class="bar37"><b></b><span></span></div>
   <canvas tabindex="0" aria-label="Mesin capit. Gunakan panah untuk mengarahkan dan spasi untuk menjepit atau melepas."></canvas>
   <p role="status"></p><div class="desk37"><button class="joy37" aria-label="Joystick"><i></i></button>
   <div class="meter37"><span>POSISI</span><div><i></i></div></div><button class="push37">DROP</button></div>
   <footer><button class="reset37">Isi ulang</button><button class="sound37">Suara mati</button><small>Tanpa PSC</small></footer>
-  <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Duo bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Bonus berturut-turut mulai benda kedua sebesar 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Skor hanya berlaku selama sesi ini.</details></div>`);
+  <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Latihan dua sumbu bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Bonus berturut-turut mulai benda kedua sebesar 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Skor hanya berlaku selama sesi ini.</details></div>`);
   const $=s=>p.querySelector(s),can=$('canvas'),ctx=can.getContext('2d'),btn=$('.push37'),joy=$('.joy37'),modes=[...p.querySelectorAll('nav button')];
   can.width=720;can.height=760;ctx.scale(2,2);
   const sprites=pieces.map((_,i)=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '));return im});
@@ -62,7 +62,7 @@
   function set(s,t){phase=s;age=0;msg=t;goal=null;vx=vy=0;btn.disabled=!['aim','depth','carry','end'].includes(s);
    btn.textContent=s==='carry'?'LEPAS':s==='end'?'ULANG':s==='aim'&&mode===2?'P2 →':s==='depth'||s==='aim'?'DROP':'···';
    $('.bar37 b').textContent=score+' poin · '+won+' benda';
-   $('.bar37 span').textContent=mode===1?(6-turn)+' giliran · '+(target?pieces[target.i][0]:'Selesai'):'Duo · '+turn+' giliran';
+   $('.bar37 span').textContent=mode===1?(6-turn)+' giliran · '+(target?pieces[target.i][0]:'Selesai'):'Latihan · '+turn+' giliran';
    p.note(msg);
   }
   function next(t){
@@ -245,7 +245,7 @@
    }
    rect(x-15,cy-34,30,17,6,grad(cy-34,17,'#ffb5a0','#d24157'));oval(x,cy-26,4,4,'#ffd786');
    c.save();c.globalAlpha=.06;line(53,82,25,215,13,'white');line(69,82,41,215,5,'white');line(327,138,277,335,24,'white');c.restore();
-   rect(70,354,220,15,6,'#461c39');label(over?'LEPAS SEKARANG':held?'←  BAWA KE OUT':mode===2?'DUO   /   CO-OP':mode===1?'MOVING BELT   /   06':'SKILL CRANE   •   01',180,365,9,'#ffdf9b');
+   rect(70,354,220,15,6,'#461c39');label(over?'LEPAS SEKARANG':held?'←  BAWA KE OUT':mode===2?'LATIHAN':mode===1?'MOVING BELT   /   06':'SKILL CRANE   •   01',180,365,9,'#ffdf9b');
    if(phase==='prize'||phase==='end'){
     rect(39,128,282,135,18,'#10172bf5');
     if(phase==='prize'){

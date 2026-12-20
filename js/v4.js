@@ -3,11 +3,12 @@
  const groups=[
   ['Pribadi',[['gue','PunkID','Chapter, kartu dan Story'],['kas','Dompet','Saldo dan riwayat'],['kotak','Kotak','Surat dan hadiah'],['museum','Museum','Trace dan Chronicle']]],
   ['Tongkrongan',[['menfess','Menfess','Baca atau titip pesan publik'],['sidang','Sidang warga','Pilih dan cek hasil'],['wanted','Cari teman main','Ajak warga lewat grup'],['meme','Papan warga','Karya dan meme komunitas']]],
-  ['Komunitas',[['warga','Warga','Direktori dan relasi'],['spark','Spark','Primary, partner dan jurnal'],['event','Kalender','Agenda dan Afterglow'],['markas','Kabar','Kiriman dan aktivitas']]],
+  ['Komunitas',[['warga','Warga','Direktori dan relasi'],['spark','Spark','Ide bersama, partner dan jurnal'],['event','Kalender','Agenda dan Afterglow'],['markas','Kabar','Kiriman dan aktivitas']]],
   ['Main dan karya',[['arena','Arena','Solo dan Duo'],['lapak','Lapak','Belanja dan koleksi'],['lapakwarga','Karya Warga','Toko dan komisi'],['rules','Panduan','Aturan dan bantuan']]]
  ];
  function menu(){
   const all=groups.slice();
+  all.unshift(['Akses langsung',[['team51','Capit Tandem','Undang partner · Duo online'],['gift51','Hadiah','Katalog, kiriman dan privasi'],['rooms51','Sesi Duo','Quick Duel dan Mind Sync'],['book51','Chronicle','Kabar resmi warga']]]);
   if(['owner','admin','moderator'].includes(S.user?.role))all.push(['Pengurus',[['dalang','Ruang Dalang','Kelola komunitas']]]);
   C.sheet('<section class="menuSheet4"><h2>Semua menu</h2><input data-filter4 type="search" placeholder="Cari aplikasi atau fitur" aria-label="Cari menu">'+all.map(([name,rows])=>'<section><h3>'+name+'</h3><div>'+rows.map(([id,title,sub])=>'<button data-go4="'+id+'"><b>'+title+'</b><small>'+sub+'</small></button>').join('')+'</div></section>').join('')+'<p hidden data-no4>Menu tidak ditemukan.</p></section>');
  }
@@ -79,6 +80,14 @@
     C.shut();
     if(S.curApp==='spark'&&b.dataset.go4!=='spark'){
      document.querySelector('#av .bk').click();
+    }
+    const route=b.dataset.go4;
+    if(route==='team51')return window.tandem51();
+    if(route==='gift51')return window.PunkGiftStudio.open();
+    if(route==='rooms51'||route==='book51'){
+     const link=document.createElement('button');
+     link.setAttribute(route==='rooms51'?'data-rooms36':'data-w41','book');
+     link.hidden=true;document.body.append(link);link.click();link.remove();return
     }
     if(S.curApp!==b.dataset.go4)C.openApp(b.dataset.go4);
   }

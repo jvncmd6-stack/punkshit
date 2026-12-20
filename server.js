@@ -359,6 +359,17 @@ app.post('/api/board50',requireUser,(req,res,next)=>{
  try{res.json({data:festival50(req,req.body||{})})}
  catch(e){if(e instanceof MomentError)return res.status(400).json({error:e.message});next(e)}
 })
+import {tandem51} from './src/services/tandem51.mjs'
+const turn51=tandem51(db)
+app.post('/api/tandem51',requireUser,(req,res,next)=>{
+ res.set('Cache-Control','private, no-store')
+ try{
+  if(String(req.tgUser?.id)!==String(req.dbUser.id))return res.sendStatus(403)
+  const data=turn51(req.dbUser.id,req.body||{})
+  if(!data)return res.status(409).json({error:'Cek giliran atau sesi aktif. Maksimal 5 ajakan per 10 menit.'})
+  res.json({data})
+ }catch(e){next(e)}
+})
 mount47(app,db,requireUser);
 import {quiz48} from "./src/services/quiz48.mjs";
 const play48=quiz48(db);

@@ -109,20 +109,20 @@
   }
 
   function renderMeme() {
-    return (
-      '<div class="grp" style="margin-bottom:14px">' +
-        '<div class="rw"><div><b>🖼️ Meme & Galeri Board</b><small>Bagikan meme atau momen seru tongkrongan (Gambar, GIF, atau WebM). Otomatis dikirim ke Grup & Channel Info!</small></div></div>' +
-      '</div>' +
-      '<input type="file" id="mm-file" accept="image/png,image/jpeg,image/webp,image/gif,video/webm,.gif,.webm" hidden>' +
-      '<div class="up-box" data-act="mm-pick" style="margin-bottom:12px">' +
-        '<div id="mm-file-status" style="font-size:13px;font-weight:600;color:var(--gblue)">📁 Tap di Sini untuk Pilih File (Belum ada file)</div>' +
-        '<small style="color:var(--mut);font-size:11px">Mendukung JPG, PNG, WEBP, GIF & WEBM (Maks. 10MB)</small>' +
-      '</div>' +
-      '<div id="mm-prev-wrap" style="display:none;margin-bottom:12px;text-align:center"></div>' +
-      '<input id="mm-cap" maxlength="90" placeholder="Caption singkat (opsional)">' +
-      '<button class="btn" data-act="mm-upload">UNGGAH KE GRUP & CHANNEL</button>'
-    );
+    return `<section class="post51">
+      <div class="cover51"><small>PUNKSHIT　/　PAPAN WARGA</small><strong>Kirim momen</strong>Terbit ke Grup dan Channel Info. Minta izin orang di foto dulu.</div>
+      <input type="file" id="mm-file" accept="image/png,image/jpeg,image/webp,image/gif,video/webm" hidden>
+      <button data-act="mm-pick"><b id="mm-file-status">＋ Pilih foto, GIF atau video</b><small>JPG · PNG · WebP · GIF · WebM　/　10 MB</small></button>
+      <div id="mm-prev-wrap" style="display:none"></div>
+      <button hidden data-act="mm-clear">Lepas media</button>
+      <label for="mm-cap">Keterangan <output id="count51">0 / 90</output></label>
+      <textarea rows="2" id="mm-cap" maxlength="90" placeholder="Ada cerita di baliknya?"></textarea>
+      <button class="btn" disabled data-act="mm-upload">Kirim ke Grup &amp; Channel</button>
+      <p role="status" id="note51">Pratinjau hanya terlihat oleh lu sampai pengiriman dikonfirmasi.</p></section>`;
   }
+  document.addEventListener('input',e=>{
+    if(e.target.id==='mm-cap')document.getElementById('count51').textContent=e.target.value.length+' / 90'
+  });
 
   function renderRules(){
     const topics=[
@@ -197,9 +197,16 @@
       var mFile = e.target.files && e.target.files[0];
       var statusEl = document.getElementById('mm-file-status');
       var prevWrap = document.getElementById('mm-prev-wrap');
+      if(prevWrap.dataset.url)URL.revokeObjectURL(prevWrap.dataset.url);
+      prevWrap.replaceChildren();
+      var invalid=mFile&&(!mFile.size||mFile.size>10485760||!['image/png','image/jpeg','image/webp','image/gif','video/webm'].includes(mFile.type));
+      if(invalid){e.target.value='';mFile=null}
+      document.querySelector('[data-act="mm-upload"]').disabled=!mFile;
+      document.querySelector('[data-act="mm-clear"]').hidden=!mFile;
+      document.getElementById('note51').textContent=invalid?'File kosong, format salah atau lebih dari 10 MB.':mFile?'Pratinjau pribadi · tekan nama file untuk mengganti.':'Pilih media untuk mulai.';
       if (!mFile) {
         if (statusEl) {
-          statusEl.textContent = '📁 Tap di Sini untuk Pilih File (Belum ada file)';
+          statusEl.textContent = '＋ Pilih media';
           statusEl.style.color = 'var(--gblue)';
         }
         if (prevWrap) prevWrap.style.display = 'none';
@@ -211,10 +218,10 @@
         statusEl.style.color = '#34C759';
       }
       if (prevWrap) {
-        var objUrl = URL.createObjectURL(mFile);
+        var objUrl = prevWrap.dataset.url = URL.createObjectURL(mFile);
         prevWrap.style.display = 'block';
         if (/\.webm$/i.test(mFile.name) || mFile.type === 'video/webm') {
-          prevWrap.innerHTML = '<video src="' + objUrl + '" autoplay loop muted playsinline style="max-height:180px;border-radius:12px;border:1px solid rgba(255,255,255,.15)"></video>';
+          prevWrap.innerHTML = '<video src="' + objUrl + '" controls muted playsinline style="max-height:180px;border-radius:12px;border:1px solid rgba(255,255,255,.15)"></video>';
         } else {
           prevWrap.innerHTML = '<img src="' + objUrl + '" style="max-height:180px;border-radius:12px;border:1px solid rgba(255,255,255,.15)">';
         }
@@ -307,6 +314,7 @@
         C.notify('PUNKSHIT', 'Pilih Foto Dulu', 'Pilih foto dulu sebelum kirim hasil Photobooth ke Board!');
         return;
       }
+      if(!await window.ask49('Bagikan Photobooth?', 'Foto dikirim ke Grup dan Channel Info.','Bagikan')||!t.isConnected)return;
       var cvBoard = document.getElementById('pb-cv');
       if (!cvBoard) return;
       t.disabled = true;
@@ -320,8 +328,8 @@
         var capLabel = tVal ? (tVal + (aVal ? ' — ' + aVal : '')) : ((S.user && S.user.name) || 'Warga Markas');
         fd.append('caption', '🎵 Photobooth: ' + capLabel);
         fd.append('target', 'both');
-        await API.upload('/api/meme', fd);
-        C.notify('PUNKSHIT', '→ Grup & CH Info 📸', 'Mantap! Hasil Photobooth lo udah dikirim ke Grup & Channel Info!');
+        const receipt=await API.upload('/api/meme', fd);
+        C.notify('PUNKSHIT', 'Konfirmasi Telegram', 'Terkonfirmasi di '+(receipt.delivered||[]).join(' dan ')+'.'+(receipt.delivered?.length===2?'':' Tujuan lain belum terkonfirmasi.'));
       } catch (err) {
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       } finally {
@@ -331,6 +339,9 @@
     } else if (act === 'mm-pick') {
       var mf = document.getElementById('mm-file');
       if (mf) mf.click();
+    } else if (act === 'mm-clear') {
+      var file=document.getElementById('mm-file');
+      file.value='';file.dispatchEvent(new Event('change',{bubbles:true}));
     } else if (act === 'mm-upload') {
       var mInp = document.getElementById('mm-file');
       var mFile = mInp && mInp.files && mInp.files[0];
@@ -339,19 +350,28 @@
         return;
       }
       t.disabled = true;
-      t.textContent = 'Mengunggah...';
+      var account=String(S.user?.id),cap=document.getElementById('mm-cap'),box=t.closest('.post51');
+      var lock=flag=>box.querySelectorAll('input,textarea,button').forEach(b=>b.disabled=flag);
+      lock(true);
+      if(!await window.ask49('Terbitkan ke dua tempat?',mFile.name+' · '+(cap.value||'Tanpa keterangan')+' — Grup dan Channel Info dapat melihat kiriman ini.','Terbitkan')||!t.isConnected||account!==String(S.user?.id)){lock(false);return}
+      t.textContent = 'Mengunggah…';
       try {
         var fd = new FormData();
         fd.append('meme', mFile);
         fd.append('caption', (document.getElementById('mm-cap').value || '').trim());
         fd.append('target', 'both');
-        await API.upload('/api/meme', fd);
+        const receipt=await API.upload('/api/meme', fd);
+        if(!t.isConnected||account!==String(S.user?.id))return;
+        URL.revokeObjectURL(document.getElementById('mm-prev-wrap').dataset.url);
         mInp.value = '';
         C.refresh();
-        C.notify('PUNKSHIT', '→ Grup & CH Info 🖼️', 'Mantap! Karya lo udah meluncur ke Grup & Channel Info!');
+        C.notify('PUNKSHIT', 'Konfirmasi Telegram', 'Terkonfirmasi di '+(receipt.delivered||[]).join(' dan ')+'.'+(receipt.delivered?.length===2?'':' Tujuan lain belum terkonfirmasi.'));
       } catch (err) {
         t.disabled = false;
-        t.textContent = 'UNGGAH KE GRUP & CHANNEL';
+        if(!t.isConnected||account!==String(S.user?.id))return;
+        lock(false);
+        document.getElementById('note51').textContent='Cek Grup dan Channel sebelum mengulang agar kiriman tidak ganda.';
+        t.textContent = 'Coba kirim lagi';
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       }
     }

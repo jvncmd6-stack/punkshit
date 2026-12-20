@@ -373,8 +373,8 @@ socialRouter.post('/meme', requireUser, uploadMem.single('meme'), async (req, re
     const caption = String(req.body?.caption || '').trim().slice(0, 90);
     const target = String(req.body?.target || 'both').trim();
 
-    addFeed(`${req.dbUser.name} ngirim momen ke Meme & Galeri Board${caption ? ': ' + caption : '.'}`);
-
+    const delivered=[];
+    if(!['both','group','channel'].includes(target))return res.status(400).json({error:'Tujuan tidak tersedia.'});
     const bot = getBot();
     if (bot) {
       const uploadBase = ENV.UPLOAD_DIR || path.join(process.cwd(), 'data', 'uploads');
@@ -419,13 +419,16 @@ socialRouter.post('/meme', requireUser, uploadMem.single('meme'), async (req, re
               reply_markup: kb
             });
           }
+          delivered.push(chatId===ENV.GROUP_ID?'Grup':'Channel Info');
         } catch (botErr) {
           console.error(`[Meme Broadcast Error -> ${chatId}]:`, botErr.message);
         }
       }
     }
 
-    res.json({ ok: true, imageUrl: publicPath });
+    if(!delivered.length)return res.status(502).json({error:'Telegram belum mengonfirmasi pengiriman. Cek tujuan sebelum mengulang.'});
+    if(target==='both')try{addFeed(`${req.dbUser.name} ngirim momen ke Meme & Galeri Board${caption ? ': ' + caption : '.'}`);}catch{console.warn('Feed papan gagal diperbarui')}
+    res.json({ ok: true, imageUrl: publicPath, delivered });
   } catch (err) {
     console.error('[Meme Upload Error]:', err);
     res.status(400).json({ error: err.message || 'Gagal memproses file.' });

@@ -113,7 +113,7 @@
   }catch(e){if(p.live())p.note(e.message)}
  }
  async function rooms(){
-  const p=sheet('Sesi Duo','<button data-reload>Perbarui sesi</button><div class="rooms36"></div>');
+  const p=sheet('Sesi Duo','<button data-tandem51 class="cover51">Capit Tandem · Ajakan &amp; sesi ›</button><h3>Quick Duel &amp; Mind Sync</h3><button data-reload>Perbarui sesi</button><div class="rooms36"></div>');
   p.querySelector('button').onclick=rooms;
   try{
    await load();if(!p.live())return;
