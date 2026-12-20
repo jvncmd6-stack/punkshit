@@ -243,7 +243,7 @@
         '<button data-pid38="'+key+'" aria-pressed="'+(key===profileTab)+'">'+label+'</button>').join('')+'</nav>'+
       page('profile')+
       '<div class="links38"><button data-new36>＋ Buat Story</button><button data-act="app" data-id="spark">Spark ›</button></div>'+
-      '<h3 class="gh">Pajangan</h3>'+shelf+
+      '<div class="links38"><button data-w41="profile">Chapter & Spark</button><button data-w41="bag">Koleksi permanen</button></div><h3 class="gh">Pajangan</h3>'+shelf+
       '<h3 class="gh">Gelar aktif</h3>' +
       '<div class="grp" style="margin-bottom:18px">' +
         '<div class="rw">' +

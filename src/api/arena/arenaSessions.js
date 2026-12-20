@@ -1,3 +1,4 @@
+import {award41} from '../../services/winter41.js';
 import express from 'express';
 import crypto from 'crypto';
 import { db } from '../../database/db.js';
@@ -380,6 +381,7 @@ arenaSessionRouter.post('/arena/session/finish', async (req, res) => {
   try {
     db.transaction(()=>{
       runTx();
+      if(session.game==='memory'||result.caught)award41(db,user.id,session.game);
       updatedProfile=updateArcadeProgress(user.id,{
         addXp:xpEarned,statsInc,newBest
       });

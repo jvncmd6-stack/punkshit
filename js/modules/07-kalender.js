@@ -86,7 +86,7 @@
       '</div>';
 
     return (
-      calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
+      calendar+'<div class="link4"><button data-w41="snow">❄ December Afterglow</button><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       bdayCelebration +
       '<div class="grp" style="margin-bottom:16px;background:linear-gradient(135deg,#5AC8FA26,#101827)">' +
         '<div class="rw">' +

@@ -3,17 +3,25 @@
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
  const title=k=>k==='sync'?'Mind Sync':'Quick Duel';
- const call=async(op,body)=>(await (body?api.post('/api/moments36/'+op,body):api.get('/api/moments36/'+op))).data;
+ const call=async(op,body)=>{
+  if(body?.file){
+   const form=new FormData();
+   for(const key of ['peer','text','keep','file','audience'])form.append(key,body[key]);
+   return (await api.upload('/api/moments36/upload',form)).data;
+  }
+  return (await (body?api.post('/api/moments36/'+op,body):api.get('/api/moments36/'+op))).data;};
  const sheet=(t,h)=>A.panel(t,h+'<p role="status"></p>');
  let items=[],owner='',stamp=0;
  function render(){
   const box=$('moments');if(!box)return;
   const stories=items.filter(i=>i.kind==='story'&&i.expires>Date.now());
   const active=items.filter(i=>i.kind!=='story'&&i.expires>Date.now()&&(!i.mine&&!i.accepted||i.accepted&&!i.done));
+  const groups=new Map();
+  for(const i of stories){const key=i.mine?'':i.peer;if(!groups.has(key)||i.mine||!i.seen||groups.get(key).seen)groups.set(key,i)}
   window.duoCount4=active.length;
   window.renderCompact?.();
   box.hidden=false;
-  box.innerHTML='<button data-new36><i>+</i>Story</button>'+stories.map(i=>'<button data-story36="'+i.id+'"><i class="'+(!i.seen&&!i.mine?'fresh':'')+'">'+esc((i.mine?'Gue':i.peer).slice(0,2).toUpperCase())+'</i>'+esc(i.mine?'Gue':i.peer)+'</button>').join('')+
+  box.innerHTML='<button data-new36><i>+</i>Story</button>'+(window.rings41?.()||'')+[...groups.values()].map(i=>'<button data-story36="'+i.id+'"><i class="'+(!i.seen&&!i.mine?'fresh':'')+'">'+esc((i.mine?'Gue':i.peer).slice(0,2).toUpperCase())+'</i>'+esc(i.mine?'Gue':i.peer)+'</button>').join('')+
     (active.length?'<button data-rooms36><i>'+active.length+'</i>Duo</button>':'')+'<button data-archive36><i>⌑</i>Arsip</button><button data-refresh36><i>↻</i>Perbarui</button>';
  }
  async function load(){
@@ -23,11 +31,12 @@
   if(owner!==uid){owner=uid;items=[];render()}
   const data=await call('list');
   if(n!==stamp||uid!==String(C.S.user?.id||''))return;
-  items=data;render();
+  items=data;render();window.refresh41?.(render);
  }
  async function submit(p,op,data,after){
   if(p.busy)return;p.busy=true;
   try{
+   if(data.file){p.querySelector('video')?.pause();p.note('Mengolah media…')}
    await call(op,data);
    if(p.live())after();
    if(data.kind==="story"||op==="delete")load().catch(()=>{});
@@ -37,33 +46,42 @@
  window.inviteDuo4=(kind,peer)=>compose(kind,'',peer);
  function compose(kind,text='',peer=''){
   const story=kind==='story';
-  const p=sheet(story?'Buat Story':title(kind),'<small>'+(story?'Terlihat selama 24 jam oleh satu warga pilihan.':'Undangan berlaku 30 menit. Bisa main tanpa Spark atau biaya PSC.')+'</small>'+
-    (story?'<textarea rows="4" maxlength="280" aria-label="Isi Story" placeholder="Ada cerita apa hari ini?"></textarea>':'<p>'+(kind==='sync'?'Pilih jawaban masing-masing. Setelah keduanya selesai, buka pilihan bersama tanpa penilaian hubungan.':'Jawab lima soal hitung yang sama. Setiap jawaban benar bernilai satu poin.')+'</p>')+
+  const p=sheet(story?'Buat Story':title(kind),'<small>'+(story?'Tayang 24 jam. Pilih siapa yang boleh melihat.':'Undangan berlaku 30 menit. Bisa main tanpa Spark atau biaya PSC.')+'</small>'+
+    (story?'<label class="pick41">＋ Foto atau video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"></label><small>16 MB · video hingga 30 detik</small><div class="preview41"></div><textarea rows="2" maxlength="280" aria-label="Isi Story" placeholder="Caption opsional atau tulis Story…"></textarea>':'<p>'+(kind==='sync'?'Pilih jawaban masing-masing. Setelah keduanya selesai, buka pilihan bersama tanpa penilaian hubungan.':'Jawab lima soal hitung yang sama. Setiap jawaban benar bernilai satu poin.')+'</p>')+
+    (story?'<select aria-label="Audiens Story"><option value="single">Satu warga</option><option value="community">Semua warga</option></select>':'')+
     '<label>Username warga<input type="text" maxlength="33" placeholder="@username" autocapitalize="none"></label>'+
     (story?'<label><input type="checkbox"> Simpan ke arsip privat setelah 24 jam</label>':'')+
     '<button class="a35go">'+(story?'Bagikan Story':'Kirim ajakan')+'</button>');
   if(story)p.querySelector('textarea').value=text.slice(0,280);
-  if(peer)p.querySelector('input').value=peer;
-  p.querySelector('button').onclick=()=>{
-   const peer=p.querySelector('input').value.trim();
-   const body={peer,kind,text:p.querySelector('textarea')?.value.trim(),keep:!!p.querySelector('[type=checkbox]')?.checked};
-   if(!peer||story&&!body.text)return p.note('Lengkapi isian dulu.');
+  if(story){
+   window.preview41(p);
+   p.querySelector('select').onchange=e=>{p.querySelector('[type=text]').parentElement.style.display=e.target.value==='community'?'none':''};
+  }
+  if(peer)p.querySelector('[type=text]').value=peer;
+  p.querySelector('.a35go').onclick=()=>{
+   const audience=p.querySelector('select')?.value||'single',all=audience==='community';
+   const peer=all?'':p.querySelector('[type=text]').value.trim();
+   const body={audience,peer,kind,text:p.querySelector('textarea')?.value.trim(),keep:!!p.querySelector('[type=checkbox]')?.checked};
+   if(story)body.file=p.querySelector('[type=file]').files[0];
+   if(!all&&!peer||story&&!body.text&&!body.file)return p.note('Lengkapi isian dulu.');
+   if(all&&!confirm('Bagikan Story ke semua warga selama 24 jam?'))return;
    submit(p,'create',body,()=>{
-    if(story)sheet('Story dibagikan','<p>Hanya @'+esc(peer.replace(/^@/,''))+' dan lu yang bisa melihatnya.</p><button data-act="shut">Selesai</button>');
+    if(story)sheet('Story dibagikan',all?'<p>Terlihat oleh warga selama 24 jam.</p><button data-act="shut">Selesai</button>':'<p>Hanya @'+esc(peer.replace(/^@/,''))+' dan lu yang bisa melihatnya.</p><button data-act="shut">Selesai</button>');
     else rooms();
    });
   };
  }
  window.writeStory36=text=>compose('story',text);
  function view(i,archived=false){
-  const p=sheet(archived?'Arsip privat':i.mine?'Story gue':'@'+i.peer,
-   '<div class="story36">'+esc(i.text)+'</div><small>'+(archived?'Hanya lu yang bisa melihatnya.':(i.mine?'Untuk @'+esc(i.peer)+' · ':'')+'Berakhir '+new Date(i.expires).toLocaleString('id-ID'))+'</small>'+
-   (i.mine?'<button data-remove>Hapus Story</button>':''));
-  if(!archived)setTimeout(()=>{if(p.live())C.shut();render()},Math.max(0,i.expires-Date.now()));
-  if(!i.mine&&!i.seen)call('seen',{id:i.id}).then(()=>{i.seen=true;render()}).catch(()=>{});
-  if(i.mine)p.querySelector('[data-remove]').onclick=()=>{
-   if(confirm('Hapus Story ini termasuk arsipnya?'))submit(p,'delete',{id:i.id},()=>C.shut());
-  };
+  const rows=archived?[i]:items.filter(r=>r.kind==='story'&&r.expires>Date.now()&&r.mine===i.mine&&(i.mine||r.peer===i.peer)).reverse();
+  if(!rows.includes(i))return;
+  C.shut();
+  window.viewer41(rows,rows.indexOf(i),async(op,b)=>{
+   const result=await call(op,b);
+   if(op==='seen'){const row=items.find(r=>r.id===b.id);if(row){row.seen=true;render()}}
+   return result;
+  },async id=>{await call('delete',{id});load().catch(()=>{})},archived);
+
  }
  async function archive(){
   const p=sheet('Arsip privat','<div></div>');
@@ -72,7 +90,7 @@
    const area=p.querySelector('div');
    if(!rows.length)p.note('Story yang lu pilih untuk disimpan muncul di sini setelah 24 jam.');
    for(const r of rows){
-    const b=document.createElement('button');b.textContent=r.text.slice(0,48);b.onclick=()=>view(r,true);area.append(b);
+    const b=document.createElement('button');b.textContent=r.text.slice(0,48)||(r.media==="video/mp4"?"Video":"Foto");b.onclick=()=>view(r,true);area.append(b);
    }
   }catch(e){if(p.live())p.note(e.message)}
  }
@@ -149,5 +167,6 @@
   if($('moments'))$('moments').hidden=true;
   if(id)load().catch(()=>{});
  };
+ window.reload41=()=>load().catch(()=>{});
  window.check36();
 })();

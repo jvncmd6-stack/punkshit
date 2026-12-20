@@ -13,13 +13,20 @@ export function moments36(db,clock=Date.now){
       kind TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL,
       expires INTEGER NOT NULL, opened INTEGER DEFAULT 0, keep INTEGER DEFAULT 0,
       accepted INTEGER DEFAULT 0, first TEXT, second TEXT, CHECK(owner<>peer));
+    CREATE TABLE IF NOT EXISTS views41(story INTEGER REFERENCES moments36(id) ON DELETE CASCADE,viewer TEXT,PRIMARY KEY(story,viewer));
+    CREATE TRIGGER IF NOT EXISTS clearviews41 AFTER DELETE ON moments36 BEGIN DELETE FROM views41 WHERE story=OLD.id; END;
+    CREATE TABLE IF NOT EXISTS media41(id INTEGER PRIMARY KEY REFERENCES moments36(id) ON DELETE CASCADE,mime TEXT,bytes BLOB);
+    CREATE TRIGGER IF NOT EXISTS clean41 AFTER DELETE ON moments36 BEGIN DELETE FROM media41 WHERE id=OLD.id; END;
     CREATE INDEX IF NOT EXISTS m36_owner ON moments36(owner,expires);
     CREATE INDEX IF NOT EXISTS m36_peer ON moments36(peer,expires);
     CREATE INDEX IF NOT EXISTS m36_expiry ON moments36(expires);
   `);
   const get=id=>db.prepare('SELECT id,username,is_frozen FROM users WHERE id=?').get(id);
   const active=u=>u&&u.username&&!Number(u.is_frozen);
-  const purge=()=>db.prepare('DELETE FROM moments36 WHERE expires<=? AND keep=0').run(clock());
+  const purge=db.transaction(()=>{
+    db.prepare('DELETE FROM views41 WHERE story IN (SELECT id FROM moments36 WHERE expires<=?)').run(clock());
+    return db.prepare('DELETE FROM moments36 WHERE expires<=? AND keep=0').run(clock());
+  });
   function game(kind){
     if(kind==='sync')return [
       ['Kalau bikin poster bareng?','Kolase','Minimalis'],['Mampir setelah hujan?','Kedai kopi','Toko kaset'],
@@ -35,11 +42,12 @@ export function moments36(db,clock=Date.now){
   }
   function display(row,uid){
     const mine=row.owner===uid;
-    const other=get(mine?row.peer:row.owner);
+    const community=row.peer==='*'&&row.kind==='story';
+    const other=get(mine&&!community?row.peer:row.owner);
     const archived=row.expires<=clock();
-    if(!archived&&(!active(other)||blocked(db,uid,other.id)))return null;
+    if(!archived&&(!active(other)||!(mine&&community)&&blocked(db,uid,other.id)))return null;
     const item={id:row.id,kind:row.kind,mine,peer:archived?'':other.username,expires:row.expires};
-    if(row.kind==='story')return {...item,text:row.body,seen:!!row.opened,keep:mine&&!!row.keep};
+    if(row.kind==='story')return {...item,community,media:db.prepare('SELECT mime FROM media41 WHERE id=?').get(row.id)?.mime,text:row.body,seen:community?!!db.prepare("SELECT 1 FROM views41 WHERE story=? AND viewer=?").get(row.id,uid):!!row.opened,keep:mine&&!!row.keep};
     const questions=JSON.parse(row.body),ready=!!(row.first&&row.second);
     const data={...item,accepted:!!row.accepted,done:!!(mine?row.first:row.second),ready};
     if(row.accepted)data.questions=questions.map(q=>q.slice(0,row.kind==='sync'?3:4));
@@ -54,29 +62,42 @@ export function moments36(db,clock=Date.now){
     const uid=String(req.tgUser?.id||''),now=clock();
     check(uid&&uid===String(req.dbUser?.id)&&active(get(uid)),'Periksa akun dan username Telegram.');
     if(op==='list'||op==='archive'){
-      const rows=op==='list'?db.prepare('SELECT * FROM moments36 WHERE (owner=? OR peer=?) AND expires>? ORDER BY id DESC').all(uid,uid,now):
+      const rows=op==='list'?db.prepare("SELECT * FROM moments36 WHERE (owner=? OR peer=? OR (kind='story' AND peer='*')) AND expires>? ORDER BY id DESC").all(uid,uid,now):
         db.prepare("SELECT * FROM moments36 WHERE owner=? AND kind='story' AND keep=1 AND expires<=? ORDER BY id DESC LIMIT 100").all(uid,now);
       return rows.map(r=>display(r,uid)).filter(Boolean);
     }
     if(op==='create'){
       const {kind,text,keep}=input;
       check(['duel','sync','story'].includes(kind));
+      const community=kind==='story'&&input.audience==='community'&&input.peer==='';
       const name=String(input.peer||'').trim().replace(/^@/,'').toLowerCase();
       const matches=db.prepare('SELECT id,username,is_frozen FROM users WHERE lower(username)=? LIMIT 2').all(name);
-      const u=matches[0],peer=String(u?.id);
-      check(/^[a-z0-9_]{1,32}$/.test(name)&&matches.length===1&&active(u)&&peer!==uid&&!blocked(db,uid,peer),'Warga tidak tersedia.');
+      const u=matches[0],peer=community?"*":String(u?.id);
+      check(community||/^[a-z0-9_]{1,32}$/.test(name)&&matches.length===1&&active(u)&&peer!==uid&&!blocked(db,uid,peer),'Warga tidak tersedia.');
       const story=kind==='story';
       check(db.prepare('SELECT count(*) n FROM moments36 WHERE owner=? AND created>?').get(uid,now-60000).n<5,'Tunggu sebentar sebelum mengirim lagi.');
-      if(story)check(typeof text==='string'&&text.trim()&&text.length<=280,'Isi maksimal 280 karakter.');
+      if(story)check(typeof text==='string'&&(text.trim()||req.storyFile)&&text.length<=280,'Isi maksimal 280 karakter.');
       else check(!db.prepare('SELECT id FROM moments36 WHERE kind=? AND expires>? AND ((owner=? AND peer=?) OR (owner=? AND peer=?)) AND (first IS NULL OR second IS NULL)').get(kind,now,uid,peer,peer,uid),'Cek undangan yang sudah ada.');
       const body=story?text.trim():JSON.stringify(game(kind));
-      db.prepare('INSERT INTO moments36(owner,peer,kind,body,created,expires,keep) VALUES(?,?,?,?,?,?,?)').run(uid,peer,kind,body,now,now+(story?day:1800000),Number(story&&keep===true));
+      const insert=db.prepare('INSERT INTO moments36(owner,peer,kind,body,created,expires,keep) VALUES(?,?,?,?,?,?,?)').run(uid,peer,kind,body,now,now+(story?day:1800000),Number(story&&keep===true));
+      if(story&&req.storyFile){
+        const {mime,data}=req.storyFile;
+        check(db.prepare('SELECT coalesce(sum(length(bytes)),0) n FROM media41 JOIN moments36 USING(id) WHERE owner=?').get(uid).n+data.length<=32000000,'Ruang Story 32 MB penuh. Hapus arsip lama.');
+        check(db.prepare('SELECT coalesce(sum(length(bytes)),0) n FROM media41').get().n+data.length<=512000000,'Ruang media komunitas penuh.');
+        db.prepare('INSERT INTO media41 VALUES(?,?,?)').run(insert.lastInsertRowid,mime,data);
+      }
       return {ok:true};
     }
     check(Number.isSafeInteger(input.id));
-    const r=db.prepare('SELECT * FROM moments36 WHERE id=? AND (owner=? OR peer=?)').get(input.id,uid,uid);
+    const r=db.prepare("SELECT * FROM moments36 WHERE id=? AND (owner=? OR peer=? OR (peer='*' AND kind='story'))").get(input.id,uid,uid);
     check(r);
     const mine=r.owner===uid;
+    if(op==='media'){
+      check(r.kind==='story'&&(r.expires>now||mine&&r.keep)&&display(r,uid));
+      const f=db.prepare('SELECT * FROM media41 WHERE id=?').get(r.id);
+      check(f);
+      return 'data:'+f.mime+';base64,'+Buffer.from(f.bytes).toString('base64');
+    }
     if(op==='delete'){
       check(mine||r.kind!=='story');
       db.prepare('DELETE FROM moments36 WHERE id=?').run(r.id);
@@ -85,7 +106,8 @@ export function moments36(db,clock=Date.now){
     check(r.expires>now&&display(r,uid));
     if(op==='seen'){
       check(!mine&&r.kind==='story');
-      db.prepare('UPDATE moments36 SET opened=1 WHERE id=?').run(r.id);
+      if(r.peer==='*')db.prepare('INSERT OR IGNORE INTO views41 VALUES(?,?)').run(r.id,uid);
+      else db.prepare('UPDATE moments36 SET opened=1 WHERE id=?').run(r.id);
     }else if(op==='accept'){
       check(!mine&&r.kind!=='story'&&!r.accepted);
       db.prepare('UPDATE moments36 SET accepted=1 WHERE id=?').run(r.id);
@@ -96,5 +118,5 @@ export function moments36(db,clock=Date.now){
     }
     return {ok:true};
   });
-  return {purge,run:(req,op,input={})=>['list','archive'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
+  return {purge,run:(req,op,input={})=>['list','archive','media'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
 }

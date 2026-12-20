@@ -39,7 +39,7 @@
       '<div class="duo36"><button data-reaction>'+A.icon(1)+'Reaction Rush<small>5 ronde · Refleks</small></button><button data-quiz4>'+A.icon(5)+'Punk Quiz<small>10 soal · Kuis</small></button></div></section>'+
       panel('duo')+'<div class="a35meta"><b>Main Duo</b><small>2 pemain · 5 ronde</small></div><div class="duo36"><button data-mode36="duel">'+A.icon(1)+'Quick Duel<small>Adu hitung</small></button><button data-mode36="sync">'+A.icon(4)+'Mind Sync<small>Pilih lalu ungkap</small></button></div>'+
       '<button data-rooms36>Undangan dan sesi Duo</button><p>Ajakan berlaku 30 menit. Jawaban dibuka setelah keduanya mengirim.</p><button data-vcap>Duo lokal · Pilih Duo di mesin Capit</button></section>'+
-      panel('bag')+'<div class="a35bag">'+
+      panel('bag')+'<button data-w41="bag">Koleksi permanen ›</button><div class="a35bag">'+
       (s.loaded?'<small>Sisa kuota penjualan dan hadiah hari ini · '+left+' PSC</small>'+(goods||'<p>Hasil pancingan lu bakal muncul di sini.</p>'):'Memuat koleksi…')+'</div></section>'+
       '<details class="rules4"><summary>Skor, XP, dan PSC</summary><p>Skor Capit, kuis, refleks, dan Duo hanya untuk sesi bermain. XP menaikkan level Arena.</p><p>Memory Rush memberi 4 PSC untuk skor minimal 100, atau 1 PSC di bawahnya. Ikan masuk ke koleksi dan baru menghasilkan PSC saat dijual. Keduanya mengikuti kuota harian.</p></details>'+
       (s.failed?'<button data-vretry>Koneksi gagal · Coba lagi</button>':'')+'</section>';

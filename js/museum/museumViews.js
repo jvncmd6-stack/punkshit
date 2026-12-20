@@ -141,7 +141,7 @@
     return '<section class="vpanel museum4"><h3>Pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan kenangan favorit.</small></button>'+
       '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
       '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk diri sendiri di masa depan.</small></button>'+
-      '<h3>Komunitas</h3><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
+      '<h3>Komunitas</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
       '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Lihat kiriman publik komunitas.</small></button></section>';
   };
   C.Views.meme = renderMeme;

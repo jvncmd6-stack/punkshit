@@ -34,6 +34,7 @@
     }).join('');
     return '<section class="vshop"><div><small>Saldo belanja</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3></div>'+
       tabs([['katalog','Katalog'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab')+
+      (mine?'<button data-w41="bag">Koleksi permanen ›</button>':'')+
       '<input type="search" data-find-item aria-label="Cari benda" placeholder="Cari nama, kreator, atau jenis">'+
       '<div class="stock4"><label><input type="checkbox" data-stock4> '+(mine?'Terpasang':'Tersedia')+'</label><select aria-label="Urutkan benda" data-sort4><option value="base">Urutan awal</option><option value="az">Nama A–Z</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></div>'+
       (mine?'':tabs([['all','Semua'],...kinds.map(k=>[k,label[k]||k])],filter,'lp-type','type'))+
