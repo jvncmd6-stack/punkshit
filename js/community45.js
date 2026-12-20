@@ -71,15 +71,17 @@
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':'Belum ada kabar di sini.')+'</p>')+
    '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado.</p>';
  }
+ let again47=false;
+ window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){
-  account();if(!S.user?.id||pending||document.hidden||(!force&&Date.now()-stamp<40000))return;
+  account();if(!S.user?.id||pending||document.hidden||(!force&&Date.now()-stamp<(Date.now()-A.lastPulse47<45000?120000:40000)))return;
   const gen=epoch,v=version;pending=true;stamp=Date.now();
   try{
    const res=await A.get('/api/community45/notices');
    if(gen!==epoch||identity!==key()||String(res.owner)!==String(S.user?.id)||v!==version)return;
    rows=res.items;loaded=true;error=false;
   }catch{if(gen===epoch)error=true}
-  finally{if(gen===epoch){pending=false;paint()}}
+  finally{if(gen===epoch){pending=false;paint();if(again47){again47=false;sync(true)}}}
  }
  async function read(keys){
   if(!keys.length)return;

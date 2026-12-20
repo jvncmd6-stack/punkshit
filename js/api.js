@@ -115,6 +115,7 @@ window.PunkAPI = (function () {
   }
 
   async function request(endpoint, method, body, multipart) {
+    if(method!=='GET')reads47.clear();
     var initData = getInitData();
 
     if (!initData) {
@@ -219,6 +220,7 @@ window.PunkAPI = (function () {
         );
       }
 
+      if(method!=='GET')reads47.clear();
       return data;
 
     } catch (error) {
@@ -270,10 +272,50 @@ window.PunkAPI = (function () {
     return request(endpoint, 'POST', formData, true);
   }
 
+  const reads47=new Map();
+  let session47='', uid47;
+  function get47(ep){
+    const ttl={'/api/rules-help':20000,'/api/community/events':5000,
+      '/api/members/directory':0,'/api/community45/notices':0,'/api/members/inbox-summary':0};
+    if(!Object.prototype.hasOwnProperty.call(ttl,ep))return request(ep,'GET');
+    const user=window.PunkCore?.S?.user?.id, auth=getInitData();
+    if(user!==uid47||auth!==session47){reads47.clear();uid47=user;session47=auth}
+    let row=reads47.get(ep);
+    if(!row||row.until<=Date.now()){
+      row={until:Infinity};
+      reads47.set(ep,row);
+      const drop=()=>{if(reads47.get(ep)===row)reads47.delete(ep)};
+      row.promise=request(ep,'GET').then(data=>{
+        if(ttl[ep])row.until=Date.now()+ttl[ep];else drop();
+        return data;
+      },err=>{drop();throw err});
+    }
+    return row.promise.then(data=>JSON.parse(JSON.stringify(data)));
+  }
+  async function live47(signal,pulse){
+    const auth=getInitData();
+    if(!auth)return;
+    const r=await fetch(buildEndpoint('/api/system47/live'),{
+      headers:{Authorization:'tma '+auth,Accept:'text/event-stream'},signal,
+      cache:'no-store',credentials:'omit',redirect:'error'
+    });
+    if(!r.ok||!r.body?.getReader||!r.headers.get('content-type')?.startsWith('text/event-stream'))return;
+    const reader=r.body.getReader(),decoder=new TextDecoder();
+    let buf='';
+    try{
+      while(!signal.aborted){
+        const {value,done}=await reader.read();
+        if(done)break;
+        pulse('tick');
+        buf+=decoder.decode(value,{stream:true});
+        const parts=buf.split('\n\n');buf=parts.pop();
+        if(buf.length>1024)break;
+        for(const frame of parts)if(/^data: (ready|refresh)$/.test(frame))pulse(frame.slice(6));
+      }
+    }finally{await reader.cancel()}
+  }
   return {
-    get: function (ep) {
-      return request(ep, 'GET');
-    },
+    live47, get:get47,
 
     post: function (ep, body) {
       return request(ep, 'POST', body);

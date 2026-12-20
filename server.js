@@ -348,6 +348,8 @@ import multer41 from 'multer';
 import {encode41} from './src/services/media41.js';
 import {winter41} from './src/services/winter41.js';
 const winter=winter41(db);
+import {mount47} from "./src/services/live47.mjs";
+mount47(app,db,requireUser);
 app.post('/api/winter41/:op',requireUser,(req,res,next)=>{
   res.set('Cache-Control','private, no-store');
   try{res.json({data:winter(req,req.params.op,req.body||{})})}

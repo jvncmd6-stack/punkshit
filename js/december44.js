@@ -12,12 +12,14 @@
    if(issue)issue.textContent='Baca Chronicle ↗';
    if(active)active.textContent='';
  }
+ let again47=false;
+ window.addEventListener?.('pulse47',()=>{if(loading)again47=true;else update(true)});
  function update(force=false){
    const root=bd.querySelector('[data-inbox44]'),id=owner();
    if(root!==active||account!==id){
      reset();active=root;account=id;seq++;last=0;loading=false;reset();
    }
-   if(!root||!id||document.hidden||loading||(!force&&Date.now()-last<30000))return;
+   if(!root||!id||document.hidden||loading||(!force&&Date.now()-last<(Date.now()-window.PunkAPI.lastPulse47<45000?120000:30000)))return;
    const token=++seq;
    const valid=()=>token===seq&&id===owner()&&root.isConnected;
    last=Date.now();loading=true;
@@ -35,7 +37,7 @@
        '<button class="entry44" '+attr+'><i>'+Number(r.n)+'</i><b>'+label+'</b><small>'+C.esc(when(r.latest))+'</small>›</button>').join('');
    }).catch(()=>{
      if(valid()){reset();root.innerHTML='<div class="bar44">Ringkasan belum tersedia<button data-reload44>Coba lagi</button></div>'}
-   }).finally(()=>{if(token===seq)loading=false});
+   }).finally(()=>{if(token===seq){loading=false;if(again47){again47=false;update(true)}}});
  }
  const sync=window.syncCompactNews;
  window.syncCompactNews=()=>{sync();if(account!==owner())update()};

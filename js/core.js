@@ -171,6 +171,8 @@ window.PunkCore = (function () {
 
     if(id==='dalang'&&!['moderator','admin','owner'].includes(S.user.role))return;
     window.PunkNavigation?.beforeApp(id);
+    if(S.curApp!==id&&window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)
+      $('bd').animate?.([{opacity:.65,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});
     S.curApp = id;
     $('av').dataset.screen=id;
     document.documentElement.classList.toggle('lg', id === 'arena');

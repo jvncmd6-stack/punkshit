@@ -34,17 +34,17 @@
       '<h3 class="gh">Riwayat transaksi</h3>' +
       '<div class="filters4" data-fin4><button aria-pressed="true" data-kind="all">Semua</button><button aria-pressed="false" data-kind="in">Masuk</button><button aria-pressed="false" data-kind="out">Keluar</button></div>'+
       '<div class="grp" data-ledger4>' +
-        (notice ? '<div class="rw" role="status">'+notice+'</div>' : txHistory.length
+        (notice ? '<div class="rw '+(notice.startsWith('Memuat')?'load47':'')+'" role="status">'+notice+'</div>' : txHistory.length
           ? txHistory.map(function (tx) {
               var isPlus = Number(tx.amount) >= 0;
               var sign = isPlus ? '+' : '';
               var col = isPlus ? '#6df0a0' : '#ff857d';
               var time = new Date(tx.createdAt).toLocaleString('id-ID', { timeZone:'Asia/Jakarta',day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
               return (
-                '<div class="rw tx35" data-flow="'+(isPlus?'in':'out')+'">' +
+                '<details class="receipt47" data-flow="'+(isPlus?'in':'out')+'"><summary class="rw tx35">' +
                   '<div><b>' + C.esc(tx.note || tx.type) + '</b><small>' + time + ' WIB · #' + C.esc(String(tx.id).slice(-6)) + '</small></div>' +
                   '<b style="color:' + col + ';font-size:14px">' + sign + Number(tx.amount).toLocaleString('id-ID') + ' PSC</b>' +
-                '</div>'
+                '</summary><div><b>'+(isPlus?'PSC masuk':'PSC keluar')+'</b> · '+C.esc(String(tx.type||''))+'<br>Referensi '+C.esc(String(tx.id))+'<br>'+new Date(tx.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB</div></details>'
               );
             }).join('')
           : '<div class="rw"><small>Belum ada transaksi PSC.</small></div>') +

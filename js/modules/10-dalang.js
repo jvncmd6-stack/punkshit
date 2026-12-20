@@ -120,7 +120,7 @@
     if(tab==='event')tabsHtml+='<div class="links44"><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
 
     if (tab === 'overview') {
-      return tabsHtml + window.PunkDalang.renderOverview(
+      return tabsHtml + (isOwner()?'<button class="monitor47" data-health47>Kondisi server <small>API · SQLite · Memori ↗</small></button>':'') + window.PunkDalang.renderOverview(
         adminData,u.role,panelLoading,panelError
       );
     }

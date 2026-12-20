@@ -26,8 +26,9 @@
     if(key==='bag'){
      box.innerHTML='<small>Satu per akun · Tidak bisa dijual atau ditukar.</small>'+[['memory','◈','Prisma ingatan','Selesaikan Memory Rush'],['fish','≈','Pin ombak','Dapatkan ikan'],['snow','❄','Kristal senja','Klaim saat December Afterglow']].map(([k,icon,t,h])=>'<article class="prize41"><b>'+icon+'</b><div>'+t+'<small>'+(owned.includes(k)?'Dimiliki':h)+'</small></div></article>').join('');
     }else{
-     box.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Hangat di balik jendela</h3></div>'+
+     box.innerHTML='<div class="scene41"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="snow47" aria-hidden="true"><i></i></div></div><div class="fitting47"><small>Pratinjau syal · Pilihan hanya di layar ini</small><button data-scarf47="#b5314b">Ceri</button><button data-scarf47="#188376">Cemara</button></div>'+
       (phase==='open'?'<p>Titipkan kabar atau pilih satu hadiah buat teman lu.</p><button data-open-post-office>Tinggalkan surat</button><button data-open-gift-studio>Taruh kado</button>'+(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>❄ Ambil Kristal senja · Gratis</button>'):'<p>'+(phase==='soon'?'Dibuka 24 Desember pukul 00.00 WIB.':'Event sudah selesai.')+'</p>')+'<button data-w41="bag">Lihat koleksi</button>';
+     box.querySelectorAll('[data-scarf47]').forEach(b=>b.onclick=()=>box.querySelector('.scene41').style.setProperty('--scarf',b.dataset.scarf47));
      act('[data-claim]',async()=>{await call('claim');if(p.live())open(key)});
     }
    }else if(key==='book'){
