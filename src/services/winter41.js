@@ -11,6 +11,7 @@ export function winter41(db,clock=Date.now){
  db.exec(`
  CREATE TABLE IF NOT EXISTS snow52(owner TEXT PRIMARY KEY,face TEXT,badge TEXT);
  CREATE TABLE IF NOT EXISTS snow49(owner TEXT PRIMARY KEY,scarf TEXT NOT NULL,hat TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS tree63(owner TEXT PRIMARY KEY,style TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS prizes41(owner TEXT,code TEXT,created INTEGER,PRIMARY KEY(owner,code));
  CREATE TABLE IF NOT EXISTS chapters41(id INTEGER PRIMARY KEY AUTOINCREMENT,owner TEXT,title TEXT,body TEXT,created INTEGER);
  CREATE TABLE IF NOT EXISTS primary41(owner TEXT PRIMARY KEY,pair INTEGER);
@@ -60,6 +61,13 @@ export function winter41(db,clock=Date.now){
   }
   if(op==='book')return {staff,issues:issues()};
   if(op==='workshop58')return workshop58.run(uid,phase,now,b);
+  if(op==='tree63'){
+   check(phase!=='closed','Waktu menghias sudah berakhir.');
+   const style=b.style;
+   check(['gold','berry','frost'].includes(style),'Pilih satu koleksi ornamen.');
+   db.prepare('INSERT INTO tree63(owner,style) VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET style=excluded.style').run(uid,style);
+   return {owner:uid,tree:style};
+  }
   if(op==='snow49'){
    if(b.save===true){
     check(phase!=='closed','Waktu menghias sudah berakhir.')
@@ -69,7 +77,7 @@ export function winter41(db,clock=Date.now){
      db.prepare('INSERT OR REPLACE INTO snow49 VALUES(?,?,?)').run(uid,b.scarf,b.hat)
      db.prepare('INSERT OR REPLACE INTO snow52 VALUES(?,?,?)').run(uid,face,badge)
    }
-   return {phase,owner:uid,unlocks:workshop58.unlocks(uid),look:db.prepare("SELECT scarf,hat,coalesce(face,'tenang') face,coalesce(badge,'none') badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?").get(uid)||null}
+   return {phase,owner:uid,tree:db.prepare('SELECT style FROM tree63 WHERE owner=?').get(uid)?.style||'gold',unlocks:workshop58.unlocks(uid),look:db.prepare("SELECT scarf,hat,coalesce(face,'tenang') face,coalesce(badge,'none') badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?").get(uid)||null}
   }
   if(op==='claim'){check(phase==='open','Di luar jadwal event.');return award41(db,uid,'snow',now)}
   if(op==='bag')return {phase,owned:db.prepare('SELECT code FROM prizes41 WHERE owner=?').all(uid).map(x=>x.code)};

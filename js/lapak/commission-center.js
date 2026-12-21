@@ -30,7 +30,7 @@
     </button>`;
   }
 
-  function open(initial='list'){
+  function open(initial='list',preferredCreator=''){
     if(root)return;
 
     const el=document.createElement('div');
@@ -145,13 +145,14 @@
       body.innerHTML=`
         <h3>Butuh Karya</h3>
         <p>Ceritakan kebutuhan ke kreator pilihan lu. Ini permintaan penawaran, bukan pembelian.</p>
+        ${preferredCreator&&!stores.some(s=>String(s.id)===preferredCreator)?'<p role="status">Kreator ini tidak tersedia untuk penawaran. Lu bisa memilih kreator lain.</p>':''}
 
         <form data-com-create>
           <label for="com-seller55">Pilih kreator</label>
 
           <select id="com-seller55" name="sellerId" required><option value="">Pilih toko</option>
             ${stores.map(s=>`
-              <option value="${esc(s.id)}">
+              <option value="${esc(s.id)}"${String(s.id)===preferredCreator?' selected':''}>
                 ${esc(s.name)}
               </option>`).join('')}
           </select>
@@ -428,7 +429,7 @@
     const market=typeof previous==='function'?previous.apply(this,arguments):
       window.PunkCoreFallback?.getFallbackView('lapakwarga')||'';
     return `<section class="economyRongsok55">
-      <small>KARYA WARGA</small><strong>Butuh karya sesuai brief?</strong>
+      <small>JALUR KUSTOM</small><strong>Butuh karya sesuai brief?</strong>
       <small>Pilih kreator dan minta penawaran. PSC baru ditahan jika lu menyetujui penawaran.</small>
       <button type="button" data-open-commission="create">Minta penawaran ›</button>
       <button type="button" data-open-commission="list">Status pesanan ›</button>
@@ -437,6 +438,6 @@
 
   document.addEventListener('click',e=>{
     const target=e.target.closest('[data-open-commission]');
-    if(target)open(target.dataset.openCommission);
+    if(target)open(target.dataset.openCommission,target.dataset.commissionCreator||'');
   });
 })();

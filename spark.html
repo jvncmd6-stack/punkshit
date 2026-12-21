@@ -171,7 +171,7 @@
 <link rel="stylesheet" href="./css/depth49.css?v=4901"><link rel="stylesheet" href="./css/festival50.css?v=5001"><link rel="stylesheet" href="./css/finish52.css?v=5201"><link rel="stylesheet" href="./css/final53.css?v=5301"><link rel="stylesheet" href="./css/refine54.css?v=5401">
 <link rel="stylesheet" href="./css/play55.css?v=5501">
 <link rel="stylesheet" href="./css/spark57.css?v=5701">
-<link rel="stylesheet" href="./css/spark61.css?v=6201">
+<link rel="stylesheet" href="./css/spark61.css?v=6301">
 </head><body>
 
 <div class="boot-loader" id="bootLoader">
@@ -415,7 +415,7 @@
 </script>
 
 <script type="module">
-  import("./js/spark/main.js?v=6201").catch(() => {
+  import("./js/spark/main.js?v=6301").catch(() => {
     const loader = document.getElementById("bootLoader");
     if (!loader) return;
 
@@ -441,8 +441,8 @@
   <div class="studio-preview"><canvas id="studioCanvas" aria-label="Pratinjau foto duo"></canvas></div>
   <label class="template62">Template foto<select id="studioLayout"><option value="film">Film Strip</option><option value="stack">Polaroid Tumpuk</option><option value="cover">Cover Duo</option></select></label>
   <div id="studioPhotoFields" hidden>
-    <label>Foto lu<input type="file" id="studioPhotoA" accept="image/jpeg,image/png,image/webp"></label>
-    <label>Foto partner<input type="file" id="studioPhotoB" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Foto lu<input type="file" id="studioPhotoA" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="studioClearA">Lepas foto lu</button>
+    <label>Foto partner<input type="file" id="studioPhotoB" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="studioClearB">Lepas foto partner</button>
   </div>
   <div class="studio-actions"><button id="studioSave" disabled>Simpan PNG</button></div>
   <details class="studioMore62"><summary>Opsi lainnya</summary>
@@ -456,7 +456,7 @@
   <p id="studioStatus" role="status"></p>
 </dialog>
 
-<script type="module" src="./js/spark/studio.js?v=6201"></script>
-<script type="module" src="./js/spark/journal.js?v=6201"></script>
-<script type="module" src="./js/spark/album.js?v=6201"></script>
-<script type="module" src="./js/spark/ideas52.js?v=6101"></script></body></html>
+<script type="module" src="./js/spark/studio.js?v=6301"></script>
+<script type="module" src="./js/spark/journal.js?v=6301"></script>
+<script type="module" src="./js/spark/album.js?v=6301"></script>
+<script type="module" src="./js/spark/ideas52.js?v=6301"></script></body></html>

@@ -55,6 +55,7 @@ let petImage = null;
 let renderVersion = 0;
 let ready = false;
 let photoVersion = [0,0];
+let pendingPhotos=[false,false];
 
 function status(text) {
   $("studioStatus").textContent = text;
@@ -291,25 +292,25 @@ function render() {
 
   $("studioPhotoFields").hidden = mode !== "photo";
   $("studioLayout").parentElement.hidden = mode !== "photo";
-  ready = mode === "photo" ? photos.some(Boolean) : Boolean(petImage);
+  ready = mode === "photo" ? photos.some(Boolean)&&!pendingPhotos.some(Boolean) : Boolean(petImage);
 
   $("studioSave").disabled = !ready;
   $("studioShare").disabled = !ready;
 }
 
 async function pickPhoto(index,input) {
+  const session = renderVersion, revision = ++photoVersion[index];
   const file = input.files?.[0];
-
-  if (!file) return;
-
-  if (!/^image\/(jpeg|png|webp)$/i.test(file.type)
-      || file.size > 10*1024*1024) {
+  photos[index] = null;
+  pendingPhotos[index]=false;
+  render(); // Invalidate the exported canvas before checking or decoding the replacement.
+  if (!file) return status("Foto dilepas.");
+  if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 10*1024*1024) {
     input.value = "";
-    return status("Gunakan JPG, PNG atau WebP maksimal 10 MB.");
+    return status("Foto sebelumnya dilepas. Gunakan JPG, PNG atau WebP maksimal 10 MB.");
   }
-
-  const session = renderVersion;
-  const revision = ++photoVersion[index];
+  pendingPhotos[index]=true;render();
+  status("Memuat foto…");
 
   try {
     const image = await loadImage(file);
@@ -321,11 +322,15 @@ async function pickPhoto(index,input) {
       throw new Error("Resolusi foto terlalu besar");
     }
 
+    pendingPhotos[index]=false;
     photos[index] = image;
 
     status("Foto siap.");
     render();
   } catch (err) {
+    if (session !== renderVersion || revision !== photoVersion[index]) return;
+    pendingPhotos[index]=false;render();
+    input.value = "";
     status(err.message || "Foto gagal dibuka.");
   }
 }
@@ -339,6 +344,7 @@ async function openStudio(mode="photo") {
   $("studioLayout").value="film";
   petImage = null;
   photos = [null,null];
+  pendingPhotos=[false,false];
 
   $("studioPhotoA").value = "";
   $("studioPhotoB").value = "";
@@ -390,13 +396,13 @@ function filename() {
 async function saveStudio(share=false) {
   if (!ready) return;
 
-  const version = renderVersion;
+  const version = renderVersion, photoState=photoVersion.join(":");
   const name = filename();
 
   try {
     const blob = await getBlob();
 
-    if (version !== renderVersion) return;
+    if (version !== renderVersion || photoState!==photoVersion.join(":") || !ready) return;
 
     const file = new File(
       [blob],name,{type:"image/png"}
@@ -409,6 +415,8 @@ async function saveStudio(share=false) {
 
       return status("Konten berhasil dibagikan.");
     }
+
+    if (share) return status("Berbagi file tidak tersedia di perangkat ini. Pilih Simpan PNG untuk mengunduh.");
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -439,6 +447,7 @@ $("studioClose").onclick = () => dialog.close();
 dialog.addEventListener("close",() => {
   renderVersion++;
   photos = [null,null];
+  pendingPhotos=[false,false];
   petImage = null;
   ready = false;
   duo = null;
@@ -457,6 +466,11 @@ $("studioPhotoA").onchange = e =>
 $("studioPhotoB").onchange = e =>
   pickPhoto(1,e.target);
 
+for (const [index,key] of ["A","B"].entries()){
+  $("studioClear"+key).onclick=()=>{
+    const input=$("studioPhoto"+key);input.value="";pickPhoto(index,input);
+  };
+}
 $("studioSave").onclick = () => saveStudio(false);
 $("studioShare").onclick = () => saveStudio(true);
 

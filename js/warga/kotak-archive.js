@@ -59,6 +59,7 @@
     document.querySelectorAll('.mf45 [data-act="mf-tab"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mid===state.tab)));
   }
 
+  let notice63;
   async function refresh(){
     if(state.busy) return;
 
@@ -101,6 +102,9 @@
       state.busy=false;
       if(tab!==state.tab||identity!==state.identity) refresh();
       redraw();
+      if(tab==='mine'&&state.tab===tab&&!state.error&&notice63?.owner===identity&&identity===String(S.user?.id||'')&&S.curApp==='menfess'&&state.posts.some(item=>String(item.id)===notice63.id)){
+        const match=notice63;notice63=undefined;match.opened?.();
+      }
     }
   }
 
@@ -264,6 +268,7 @@
     var uid=String(S.user?.id||'');
 
     if(uid!==state.identity){
+      notice63=undefined;
       state.identity=uid;
       state.loaded=false;
       state.items=[];
@@ -274,6 +279,11 @@
       state.tab='timeline';
       state.category='ALL';
       state.query='';
+    }
+    const focus=window.reviewFocus63;
+    if(focus){
+      window.reviewFocus63=null;
+      if(focus.owner===uid){notice63=focus;state.tab='mine';state.loaded=false;state.error='';}
     }
 
     if(!state.loaded && !state.busy){

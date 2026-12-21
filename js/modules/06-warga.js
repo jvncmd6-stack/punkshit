@@ -53,7 +53,7 @@
       ? window.renderBirthdayBannerSlot()
       : '';
 
-    return bdayBanner+'<div class="hub45"><button data-act="app" data-id="tongkrongan"><b>Tongkrongan ↗</b><small>Menfess, voting, ajakan main dan papan warga</small></button></div>'+window.PunkMemberDirectory.render();
+    return window.PunkMemberDirectory.render()+bdayBanner+'<div class="hub45"><button data-act="app" data-id="tongkrongan"><b>Tongkrongan ↗</b><small>Menfess, voting, ajakan main dan papan warga</small></button></div>';
   }
   C.Views.tongkrongan=function(){
     const cards=[

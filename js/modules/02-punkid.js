@@ -168,7 +168,7 @@
     var map = {};
     var list = [];
     (S.inv || []).forEach(function (x) {
-      var it = C.findItem(x.itemId);
+      var it = C.findItem(typeof x==='string'?x:x.itemId||x.item_id||x.id);
       if (!it || it.type !== type) return;
       if (!map[it.id]) {
         map[it.id] = { item: it, count: 1 };
@@ -200,12 +200,14 @@
   M.hero62=(u,owner=false)=>{
     const title=M.resolveProfileTitle(u).display;
     const cover=u.bannerUrl ? '<img class="pid62-cover" src="'+C.esc(API.assetUrl(u.bannerUrl))+'" alt="">' : '';
+    const lead=items62(u)[0],show=u.showcase62||{};
     const avatar=C.renderAvatar({...u,pinnedGifts:[],pinnedGiftId:''},'full');
     return '<header class="pid62-hero">'+cover+'<div class="pid62-stamp"><span>PUNKSHIT.OS / WARGA</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
       '<div class="pid62-identity">'+avatar+'<div><h2>'+C.esc(u.name||'Warga')+'</h2>'+
       '<p>'+(u.username?'@'+C.esc(u.username):C.esc(title))+'</p></div></div>'+
       (u.bio ? '<p class="pid62-bio">'+C.esc(u.bio)+'</p>':'')+
-      (owner?'<div class="pid62-owner-actions"><button data-act="pid-edit">Edit profil</button><button data-new36>+ Story</button></div>':'')+'</header>';
+      (lead?'<div class="pid62-feature pid63-spotlight">'+C.renderItemVisual(lead,56,false)+'<div><small>BENDA ANDALAN</small><strong>'+C.esc(lead.name)+'</strong>'+(show.caption&&show.featured===String(lead.id)?'<p>'+C.esc(show.caption)+'</p>':'')+'</div></div>':'')+
+      (owner?'<div class="pid62-owner-actions"><button data-act="pid-edit">Edit profil</button><button data-new36>+ Story</button><button data-act="pid-pin63">Pajang item</button></div>':'')+'</header>';
   };
 
   M.shelf62=(u,owner=false)=>{
@@ -216,13 +218,37 @@
       (u.spotifyUrl&&M.renderSpotifyCard?M.renderSpotifyCard(u.spotifyUrl):'')+'</section>':'')+
       (first||owner?'<section class="pid62-shelf"><div class="pid62-section"><h3>Etalase</h3>'+
       (owner?'<button data-act="pid-display62">Atur etalase</button>':'')+'</div>'+
-      (first?'<div class="pid62-feature">'+C.renderItemVisual(first,78,false)+'<div><small>BENDA ANDALAN</small><strong>'+C.esc(first.name)+'</strong>'+
-        (show.caption&&show.featured===String(first.id)?'<p>'+C.esc(show.caption)+'</p>':'')+'</div></div>'+
-        (small?'<ul>'+small+'</ul>':'')+
+      (first?
+        (small?'<ul>'+small+'</ul>':'<p>Pajangan utama ada di atas.</p>')+
         (items.length>3?'<details><summary>+ '+(items.length-3)+' pajangan lainnya</summary><ul>'+
           items.slice(3).map(it=>'<li>'+C.renderItemVisual(it,38,false)+'<span>'+C.esc(it.name)+'</span></li>').join('')+'</ul></details>':''):
-        '<button class="pid62-empty" data-act="pid-customize">Pilih benda dari koleksi</button>')+'</section>':'');
+        '<button class="pid62-empty" data-act="pid-pin63">Pilih benda dari koleksi</button>')+'</section>':'');
   };
+
+  function choosePin63(){
+    const uid=String(S.user?.id||'');
+    if(!uid)return;
+    const owned=groupInventoryByType('gift').map(({item})=>item),shown=ids62(S.user).map(String);
+    C.sheet('<form class="pid62-form pid63-pin"><h2>Pajang item</h2><p>'+shown.length+'/6 slot etalase terpakai · terlihat oleh warga.</p>'+
+      (!owned.length?'<p>Belum ada Gift Pin di koleksi lu.</p><button type="button" data-act="app" data-id="lapak">Buka Lapak</button>':
+        '<div class="pid63-list">'+owned.map(item=>'<label><input type="radio" name="pin" value="'+C.esc(item.id)+'" required>'+C.renderItemVisual(item,42,false)+'<span>'+C.esc(item.name)+(shown.includes(String(item.id))?' <small>Sudah dipajang</small>':'')+'</span></label>').join('')+'</div>'+
+        '<label><input type="checkbox" name="lead" checked> Jadikan benda andalan dekat avatar</label><button type="submit">Simpan pajangan</button><p role="status"></p>')+'</form>');
+    const form=document.querySelector('.pid63-pin');
+    if(!form||!owned.length)return;
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const button=form.querySelector('[type=submit]'),fields=new FormData(form),id=String(fields.get('pin')||'');
+      if(button.disabled||String(S.user?.id)!==uid||!owned.some(item=>String(item.id)===id))return;
+      button.disabled=true;
+      try{
+        const result=await API.post('/api/profile/showcase62',{pinItem:id,lead:fields.has('lead')});
+        if(!form.isConnected||uid!==String(S.user?.id))return;
+        if(uid!==String(result?.user?.id))throw Error('Pajangan belum tersimpan.');
+        S.user=result.user;C.shut();C.refresh();C.notify('PUNKSHIT','Etalase','Benda tersimpan di profil.');
+      }catch(err){if(form.isConnected&&uid===String(S.user?.id))form.querySelector('[role=status]').textContent=err.message}
+      finally{button.disabled=false}
+    };
+  }
 
   function editDisplay62(){
     const u=S.user||{},show=u.showcase62||{},items=items62(u);
@@ -250,10 +276,10 @@
     };
     const featured=form.querySelector('[name=featured]'), caption=form.querySelector('[name=caption]');
     const sync=()=>{caption.disabled=!featured.value; if(!featured.value)caption.value=''};
-    featured.addEventListener('change',sync);sync();
+    featured.addEventListener('change',()=>{caption.value='';sync()});sync();
   }
 
-  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62()});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62();else if(e.target.closest('[data-act="pid-pin63"]'))choosePin63()});
 
   let profileTab='profile', profileOwner;
   document.addEventListener('click',e=>{

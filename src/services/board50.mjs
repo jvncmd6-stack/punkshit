@@ -16,6 +16,7 @@ function slot57(kind,spot){
 }
 export function board50(db,winter,link){
  db.exec(`CREATE TABLE IF NOT EXISTS board50(owner TEXT PRIMARY KEY,token TEXT UNIQUE);
+ CREATE TABLE IF NOT EXISTS tree63(owner TEXT PRIMARY KEY,style TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS discover53(owner TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS keeps50(id INTEGER PRIMARY KEY AUTOINCREMENT,recipient TEXT,sender TEXT,kind TEXT,body TEXT,photo BLOB,at INTEGER,UNIQUE(recipient,sender,kind));
  CREATE INDEX IF NOT EXISTS mail50 ON keeps50(recipient,at);
@@ -46,9 +47,9 @@ export function board50(db,winter,link){
    const search=typeof b.q==='string'?b.q.trim().slice(0,64):''
    const visible=hidden44(db,'u.id',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])
    const rows=db.prepare(`SELECT b.token,u.name,coalesce(s.scarf,'ceri') scarf,coalesce(s.hat,'kupluk') hat,
-     coalesce(x.face,'tenang') face,coalesce(x.badge,'none') badge FROM discover53 l
+     coalesce(x.face,'tenang') face,coalesce(x.badge,'none') badge,coalesce(t.style,'gold') tree FROM discover53 l
      JOIN board50 b ON b.owner=l.owner JOIN users u ON u.id=l.owner
-     LEFT JOIN snow49 s ON s.owner=l.owner LEFT JOIN snow52 x ON x.owner=l.owner
+     LEFT JOIN snow49 s ON s.owner=l.owner LEFT JOIN snow52 x ON x.owner=l.owner LEFT JOIN tree63 t ON t.owner=l.owner
      WHERE u.id<>@me AND coalesce(u.is_frozen,0)=0 AND instr(lower(u.name),lower(@search))>0 AND `+visible+
      ' ORDER BY lower(u.name),u.id LIMIT 30').all({me,search})
    return {owner:me,items:rows}
@@ -84,6 +85,7 @@ export function board50(db,winter,link){
   check(target&&who(target))
   const mine=me===target
   const look=db.prepare('SELECT scarf,hat,face,badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?').get(target)||{scarf:'ceri',hat:'kupluk'}
+  look.tree=db.prepare('SELECT style FROM tree63 WHERE owner=?').get(target)?.style||'gold';
   if(!mine){
    check(!blocked(db,me,target)&&!paused&&phase!=='closed')
    if(open&&b.op==='view')db.prepare('INSERT OR IGNORE INTO visits50 VALUES(?,?,?)').run(target,me,now)

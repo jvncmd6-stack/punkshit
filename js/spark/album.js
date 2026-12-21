@@ -1,6 +1,6 @@
 import "./recap.js?v=3301";
 import { store } from "./state.js?v=3301";
-import { getStudioAlbumSnapshot } from "./studio.js?v=6201";
+import { getStudioAlbumSnapshot } from "./studio.js?v=6301";
 
 const $ = id => document.getElementById(id);
 
@@ -261,7 +261,7 @@ document.addEventListener(
   "spark:journal-state",event => {
     const data = event.detail;
 
-    if (!data?.active) {
+    if (!data?.active || data.pane!=="album") {
       clear();
       return;
     }

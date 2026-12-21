@@ -528,6 +528,7 @@
             target.closest('[data-delivery55]')?.classList.add('economyFocus55');
             target.focus();
             target.scrollIntoView({block:'nearest'});
+            return true;
           }else status('Hadiah yang dirujuk belum terlihat. Cek Hadiah masuk atau riwayat.');
         }
       }

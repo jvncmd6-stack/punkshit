@@ -1,3 +1,4 @@
+import {marketplaceCheckout63} from './marketplace/checkout63.js';
 import {resaleRouter} from './marketplace/resaleRoutes.js';
 import {commissionRouter} from './marketplace/commissionRoutes.js';
 import {wargaStoreRouter} from './marketplace/storeRoutes.js';
@@ -162,94 +163,33 @@ marketRouter.post('/warga-shop/boost', requireUser, (req, res) => {
   res.json({ ok: true, user: getFreshUser(u.id), ...getShopSnapshot(u.id) });
 });
 
-// POST /api/warga-shop/buy -> Beli produk warga (potong stok + pajak 5%, notif PM bot only)
-marketRouter.post('/warga-shop/buy', requireUser, async (req, res) => {
-  const buyer = req.dbUser;
-  const itemId = String(req.body?.itemId || '');
-  const note = String(req.body?.note || '').trim().slice(0, 100);
-  const item = db.prepare('SELECT * FROM warga_shop_items WHERE id = ?').get(itemId);
+const checkout63=marketplaceCheckout63(db);
+function checkoutReply63(me,order){
+  const seller=order&&db.prepare('SELECT username FROM users WHERE id=?').get(String(order.sellerId));
+  return {ok:true,owner:me,order,sellerUsername:seller?.username||'',user:getFreshUser(me),...getShopSnapshot(me)};
+}
 
-  if (!item || item.status === 'deleted') return res.status(404).json({ error: 'Produk tidak tersedia.' });
-  if (String(item.seller_id) === String(buyer.id)) return res.status(400).json({ error: 'Masa beli dagangan sendiri?' });
-  if (item.status === 'sold' || item.stock === 0) return res.status(400).json({ error: 'Stok produk sudah habis!' });
-  if ((buyer.psc || 0) < item.price) return res.status(400).json({ error: 'Saldo PSC tidak cukup!' });
+marketRouter.get('/warga-shop/receipt',requireUser,(req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  try{
+    const me=String(req.dbUser.id),order=checkout63.lookup(me,req.query.requestId);
+    res.json(order?checkoutReply63(me,order):{ok:true,owner:me,order:null});
+  }catch(err){res.status(err.status||500).json({error:err.status?err.message:'Bukti belum bisa dimuat.'});}
+});
 
-  const fee = Math.floor(item.price * 0.05);
-  const sellerNet = Math.max(1, item.price - fee);
-  const orderId = 'ord_' + crypto.randomBytes(4).toString('hex');
-  const now = Date.now();
-
-  const tx = db.transaction(() => {
-    db.prepare('UPDATE users SET psc = psc - ? WHERE id = ?').run(item.price, String(buyer.id));
-    db.prepare('UPDATE users SET psc = psc + ? WHERE id = ?').run(sellerNet, String(item.seller_id));
-
-    const newStock = item.stock > 0 ? item.stock - 1 : -1;
-    const newStatus = newStock === 0 ? 'sold' : 'open';
-    db.prepare(`
-      UPDATE warga_shop_items
-      SET stock = ?, sold_count = sold_count + 1, status = ?, buyer_name = ?
-      WHERE id = ?
-    `).run(newStock, newStatus, buyer.name, itemId);
-
-    db.prepare(`
-      INSERT INTO warga_shop_orders (id, item_id, item_title, seller_id, seller_name, buyer_id, buyer_name, price, note, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(orderId, item.id, item.title, item.seller_id, item.seller_name, String(buyer.id), buyer.name, item.price, note, now);
-
-    db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)').run(String(buyer.id), 'market_buy', -item.price, `Beli: ${item.title}`, now);
-    db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)').run(String(item.seller_id), 'market_sell', sellerNet, `Laku: ${item.title} (potong pajak 5%)`, now);
-  });
-  tx();
-
-  const sellerRow = db.prepare('SELECT id, username, name FROM users WHERE id = ?').get(String(item.seller_id));
-  const buyerRow = db.prepare('SELECT id, username, name FROM users WHERE id = ?').get(String(buyer.id));
-
-  const sellerUsn = String(sellerRow?.username || item.seller_username || '').replace(/^@/, '').trim();
-  const buyerUsn = String(buyerRow?.username || buyer.username || '').replace(/^@/, '').trim();
-  const noteLine = note ? `\n• Catatan: <i>${escHtml(note)}</i>` : '';
-
-  await notifyPrivateUser(
-    buyer.id,
-    `🛒 <b>TRANSAKSI LAPAK WARGA BERHASIL!</b>\n` +
-    `• ID Order: <code>${orderId}</code>\n` +
-    `• Produk: <b>${escHtml(item.title)}</b>\n` +
-    `• Total Bayar: <b>${item.price} PSC</b>\n` +
-    `• Penjual: ${sellerUsn ? '@' + escHtml(sellerUsn) : escHtml(sellerRow?.name || item.seller_name)}` +
-    `${noteLine}\n\n` +
-    `Silakan hubungi penjual di atas untuk serah-terima item/jasa.`,
-    {
-      buttonText: sellerUsn ? `💬 CHAT PENJUAL (@${sellerUsn})` : '🧾 CEK ORDER',
-      buttonUrl: sellerUsn ? `https://t.me/${sellerUsn}` : '',
-      startParam: 'lapak'
+marketRouter.post('/warga-shop/buy',requireUser,(req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  try{
+    const me=String(req.dbUser.id),{order,replay}=checkout63.buy(me,req.body||{});
+    res.json(checkoutReply63(me,order));
+    if(!replay){
+      const safeTitle=escHtml(order.title),safeId=escHtml(order.id);
+      void notifyPrivateUser(me,`Pembelian <b>${safeTitle}</b> tercatat · ${order.price} PSC · <code>${safeId}</code>`,
+        {buttonText:'Buka Lapak',startParam:'lapak'}).catch(()=>{});
+      void notifyPrivateUser(order.sellerId,`Karya <b>${safeTitle}</b> terjual · <code>${safeId}</code>`,
+        {buttonText:'Buka Lapak',startParam:'lapak'}).catch(()=>{});
     }
-  );
-
-  await notifyPrivateUser(
-    item.seller_id,
-    `💰 <b>DAGANGAN LAPAK WARGA TERJUAL!</b>\n` +
-    `• ID Order: <code>${orderId}</code>\n` +
-    `• Produk: <b>${escHtml(item.title)}</b>\n` +
-    `• Pendapatan Bersih: <b>+${sellerNet} PSC</b> (pajak 5%)\n` +
-    `• Pembeli: ${buyerUsn ? '@' + escHtml(buyerUsn) : escHtml(buyerRow?.name || buyer.name)}` +
-    `${noteLine}\n\n` +
-    `Pembeli sudah diarahkan ke username kamu lewat bot.`,
-    {
-      buttonText: buyerUsn ? `📩 CHAT PEMBELI (@${buyerUsn})` : '🧾 CEK ORDER',
-      buttonUrl: buyerUsn ? `https://t.me/${buyerUsn}` : '',
-      startParam: 'lapak'
-    }
-  );
-
-  res.json({
-    ok: true,
-    orderId,
-    sellerUsername: sellerUsn,
-    message: sellerUsn
-      ? `Berhasil beli ${item.title}! Cek PM Bot atau langsung chat @${sellerUsn}.`
-      : `Berhasil beli ${item.title}! Detail pesanan sudah dikirim via PM Bot.`,
-    user: getFreshUser(buyer.id),
-    ...getShopSnapshot(buyer.id)
-  });
+  }catch(err){res.status(err.status||500).json({error:err.status?err.message:'Status transaksi belum pasti. Cek bukti.'});}
 });
 
 // POST /api/warga-shop/delete -> Hapus dagangan

@@ -92,7 +92,7 @@
     window.PunkLapak.pendingShopFile = null;
     C.sheet(
       '<h2>Buat produk</h2>' +
-      '<p class="sub">Upload foto barang, stiker, GIF, atau WebM biar tampil di etalase toko lo.</p>' +
+      '<p class="sub">Jual produk atau jasa lewat etalase. Media di sini hanya pratinjau. Jelaskan hasil akhir, hak pakai, dan cara penyerahan.</p>' +
 
       '<label>Media produk</label>' +
       '<div class="up-box" id="lw-drop">' +
@@ -119,7 +119,7 @@
       '</select>' +
 
       '<label>Deskripsi</label>' +
-      '<textarea id="lw-desc" rows="2" maxlength="200" placeholder="Jelasin detail barang atau cara transaksi..."></textarea>' +
+      '<textarea id="lw-desc" rows="2" maxlength="200" placeholder="Contoh: 8 PNG stiker, untuk 1 channel RP, dikirim lewat Telegram."></textarea>' +
 
       '<button class="btn" data-act="lw-save">Terbitkan produk</button>'
     );
@@ -168,7 +168,7 @@
         '<button class="btn b2" disabled style="opacity:.65">Stok habis</button>' +
         '<button class="btn b2" data-act="shut">Tutup</button>';
     } else {
-      var btnTitle = m.category === 'Jasa' ? ('🛒 PESAN JASA · ' + price + ' PSC') : ('🛒 BELI SEKARANG · ' + price + ' PSC');
+      var btnTitle = 'Tinjau pembayaran · ' + price + ' PSC';
       actionSection =
         '<div style="background:rgba(255,255,255,.05);padding:9px 11px;border-radius:10px;margin:10px 0;font-size:14px">' +
           'Saldo PSC Lu: <b style="color:#FFD633">' + myPsc + ' PSC</b> ' +
@@ -178,7 +178,7 @@
         '</div>' +
         '<label>Catatan untuk penjual</label>' +
         '<input id="lw-buy-note" maxlength="100" placeholder="Contoh: Cek DM Tele ya / Detail pesanan...">' +
-        '<button class="btn" data-act="lw-buy" data-id="' + C.esc(m.id) + '"' + (enough ? '' : ' disabled') + '>' + btnTitle + '</button>' +
+        '<button class="btn" data-act="lw-buy" data-price="' + price + '" data-id="' + C.esc(m.id) + '"' + (enough ? '' : ' disabled') + '>' + btnTitle + '</button>' +
         '<button class="btn b2" data-act="shut">Batal</button>';
     }
 
@@ -193,9 +193,10 @@
       '<h2>' + C.esc(m.title) + '</h2>' +
       '<div style="color:#FFD633;font-size:18px;font-weight:800;margin:4px 0">' + price + ' PSC</div>' +
       '<p class="sub">' + C.esc(m.description || 'Tidak ada deskripsi tambahan.') + '</p>' +
-      '<div class="economyRongsok55"><strong>'+(m.category==='Jasa'?'Jasa kreator':'Produk kreator')+'</strong><small>'+
+      '<div class="economyRongsok55"><strong>Yang lu terima</strong><small>'+(m.category==='Jasa'?'Pembayaran ini untuk jasa yang sudah disepakati. ':'Pembayaran ini tercatat di Riwayat transaksi Karya Warga. ')+
         (ext?'Format pratinjau: '+C.esc(ext)+'. ':'Format pratinjau tidak dicantumkan. ')+
-        'Cek deskripsi dan sepakati hak pakai serta cara menerima hasil dengan kreator sebelum membayar.</small></div>' +
+        'File pratinjau bukan file hasil. Lu menerima hasil lewat cara yang disepakati dengan kreator, bukan unduhan otomatis atau barang Koleksiku.</small>'+
+        (!isMine&&m.category==='Jasa'?'<button type="button" data-open-commission="create" data-commission-creator="'+C.esc(m.seller_id||'')+'">Butuh brief berbeda? Minta penawaran ›</button>':'')+'</div>' +
       actionSection
     );
   }

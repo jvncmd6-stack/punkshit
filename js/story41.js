@@ -89,7 +89,7 @@
      try{
       const result=await api('viewers',{id:i.id});
       if(!live()||!panel.isConnected)return;
-      line.textContent='Dilihat '+result.count;
+      line.textContent=seen.textContent='Dilihat '+result.count;
       if(result.viewers.length){
        const list=el('ul');
        for(const viewer of result.viewers)list.append(el('li','@'+viewer.username));
@@ -98,7 +98,7 @@
      }catch{if(live()&&panel.isConnected)line.textContent='Daftar belum bisa dimuat. Tutup dan coba lagi.'}
      finally{seen.disabled=false}
     });
-    api('viewers',{id:i.id}).then(result=>{if(live())seen.textContent='Dilihat '+result.count}).catch(()=>{});
+    api('viewer-count',{id:i.id}).then(result=>{if(live())seen.textContent='Dilihat '+result.count}).catch(()=>{});
    }
    if(i.mine)icon(btn(foot,'Hapus',async()=>{
     pause(true);

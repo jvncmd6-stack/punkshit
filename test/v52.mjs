@@ -57,7 +57,7 @@ const look={hat:'silinder',face:'ceria',scarf:'senja',badge:'star'}
 winter(req(1),'snow49',{save:true,...look})
 assert.throws(()=>winter(req(1),'snow49',{save:true,...look,face:'x'}))
 const token=board(req(1),{op:'share',on:true}).url.slice(7)
-assert.deepEqual({...board(req(2),{op:'view',token}).look},look)
+assert.deepEqual({...board(req(2),{op:'view',token}).look},{...look,tree:'gold'})
 const window={}
 vm.runInNewContext(readFileSync('js/snow52.js','utf8'),{window})
 const html=new Set()

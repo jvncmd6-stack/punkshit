@@ -4,8 +4,10 @@
   A.openFishing2=()=>{
     const p=A.panel('Mancing Galatama','<div class="a35water">'+A.lake+'</div><p>Tahan untuk mengangkat penanda, lepas untuk menurunkannya. Kejar bagian tengah zona ikan, bukan cuma pinggirnya. Saat ikan bersiap melesat, lihat panah dan antisipasi arah.</p>'+
       spots.map(([id,label,level,hint])=>'<button class="a35row" data-act="fish-cast" data-spot="'+id+'"><span><b>'+label+'</b><small>'+hint+'</small></span>'+level+' ›</button>').join('')+
-      '<button type="button" data-fish-practice57>Latihan kontrol · Tanpa hadiah</button><p role="status"></p>');
-    p.querySelector('[data-fish-practice57]').onclick=()=>A.startFishingCast('pinggir',{practice:true});
+      '<details><summary>Latihan per lokasi · Tanpa hadiah</summary><p>Pilih lokasi yang mau dilatih. Latihan tidak memakai kuota lemparan.</p>'+
+      spots.map(([id,label])=>'<button type="button" data-fish-practice57="'+id+'">Latihan · '+label+'</button>').join('')+
+      '</details><p role="status"></p>');
+    p.querySelectorAll('[data-fish-practice57]').forEach(button=>button.onclick=()=>A.startFishingCast(button.dataset.fishPractice57,{practice:true}));
   };
   A.startFishingCast=async (spot,opts={})=>{
     spot=spots.some(row=>row[0]===spot)?spot:'pinggir';

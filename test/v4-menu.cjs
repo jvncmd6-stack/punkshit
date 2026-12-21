@@ -39,7 +39,7 @@ for (const f of ['index.html','spark.html']){
 }
 console.log('OK V4 menu + local assets');
 assert(html.includes('pid62-identity')&&html.includes('data-owner42="1"'));
-for(const attr of ['data-ch42','data-sp42','data-bag42','pid-edit','pid-copy-id','pid-customize','data-archive36'])assert(html.includes(attr));
+for(const attr of ['data-ch42','data-sp42','data-bag42','pid-edit','pid-copy-id','pid-pin63','data-archive36'])assert(html.includes(attr));
 const publicSource=fs.readFileSync('js/warga/profile-modal.js','utf8');
 assert(publicSource.includes('PunkIDMod.hero62(u)')&&!/data-owner42|data-ch42|data-sp42|winter41/.test(publicSource));
 s.user.name='<b>Test</b>';s.user.bio='<script>bad</script>';assert(!v.gue().includes('<script>bad</script>')&&!v.gue().includes('<b>Test</b>'));

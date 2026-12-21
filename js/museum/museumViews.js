@@ -139,44 +139,45 @@
 
   function renderRules(){
     const topics=[
-      ['Ganti tampilan PunkID','Buka PunkID → Edit profil untuk mengganti bio dan sampul. Buka Lapak → Koleksiku untuk memilih bingkai. Centang Terpasang untuk mengecek benda aktif.','gue','PunkID'],
-      ['Story foto dan video · Simpan arsip','Pilih + Story di Markas atau PunkID. Periksa penerima sebelum membagikan. Untuk foto atau video, pilih satu warga atau semua warga. Batas media 16 MB dan video 30 detik. Aktifkan arsip sebelum mengirim. Story hilang setelah 24 jam.','museum','Arsip di Museum'],
+      ['Pajang item di PunkID','Di PunkID sendiri, ketuk Pajang item dan pilih Gift Pin milik lu. Pilih jadi Benda Andalan kalau mau tampil dekat foto profil. Untuk border, buka Koleksi → Dekorasi avatar. Pengunjung bisa lihat, tapi nggak bisa ngedit.','gue','PunkID'],
+      ['Story foto dan video · Simpan arsip','Pilih + Story di Markas atau PunkID. Periksa penerima sebelum membagikan. Untuk foto atau video, pilih satu warga atau semua warga. Batas media 16 MB dan video 30 detik. Aktifkan arsip sebelum mengirim. Story aktif 24 jam. Ketuk Dilihat di Story sendiri untuk cek penonton.','museum','Arsip di Museum'],
       ['Catat Chapter dan pilih Primary Spark','Buka Ruang pribadi di PunkID. Pilih Chapter untuk mencatat perubahan identitas IC atau Primary Spark untuk memilih partner aktif.','gue','PunkID'],
-      ['Main Solo atau Duo','Pilih permainan di Arena. Untuk main berdua, buka Quick Duel atau Mind Sync. Keduanya bisa dimainkan tanpa Spark. Poin sesi berbeda dari XP Arena dan saldo PSC.','arena','Arena'],
-      ['Belanja dan cek transaksi','Di Katalog, centang Tersedia dan pilih urutan harga. Buka barang lalu periksa stok, jumlah dan total PSC. Jika koneksi putus, cek riwayat Dompet sebelum mengulang pembelian.','kas','Dompet'],
+      ['Main Solo atau Duo','Arena → Sesi Duo menampilkan Quick Duel, Mind Sync, dan Capit Tandem. Spark tidak wajib. Mancing → Latihan untuk coba lokasi tanpa memakai kuota. Skor sesi, XP, dan PSC bukan angka yang sama.','arena','Arena'],
+      ['Belanja dan cek transaksi','Di Lapak pilih asal dan jenis. Benda pajangan masuk Koleksiku dan border dipasang di avatar. Kalau checkout Karya terputus, ketuk Cek bukti pembelian; jangan bikin checkout kedua.','kas','Dompet'],
       ['Pesan karya atau buka toko','Cari portofolio lewat Galeri warga. Susun brief dengan tenggat, biaya, revisi dan izin pakai. Menyalin brief tidak mengirim pesanan atau memotong PSC. Buka Toko saya untuk mengelola karya.','lapakwarga','Karya Warga'],
       ['Cek agenda dan ulang tahun','Ketuk tanggal bertitik untuk melihat ringkasan. Pilih kategori di Agenda Markas untuk membuka acara. Gunakan Ubah di bagian Ulang tahun untuk mengganti tanggal.','event','Kalender'],
-      ['Kelola undangan Spark','Terima ajakan hanya jika setuju. Relasi aktif tidak mewajibkan aktivitas harian. Pilih partner untuk melihat jurnal bersama.','spark','Spark'],
+      ['Kelola undangan Spark','Terima ajakan hanya jika setuju. Relasi aktif tidak mewajibkan aktivitas harian. Pilih partner. Jurnal buat catatan berdua, Album buat foto yang kalian simpan bersama. Keduanya tetap mengikuti izin kalian. Studio Foto bisa simpan PNG langsung; periksa preview setelah ganti foto.','spark','Spark'],
       ['Atur surat dan hadiah','Periksa pengaturan penerimaan surat dan hadiah secara terpisah. Jika kiriman tidak masuk, cek izin penerimaan sebelum meminta pengiriman ulang.','kotak','Kotak'],
-      ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat, Chronicle untuk edisi resmi, dan Galeri Warga untuk momen komunitas. Arsip Story berada di bagian pribadi.','museum','Museum'],
+      ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat (Polaroid di tab Event). Chronicle untuk edisi resmi. Galeri Warga buat momen yang sengaja dibagikan.','museum','Museum'],
       ['Titip Menfess','Pilih Tulis Menfess. Pengurus meninjau pesan sebelum tayang. Lihat Kiriman gua untuk mengikuti status. Surat pribadi tetap di Kotak.','menfess','Menfess'],
       ['Beri suara di Sidang','Pilih satu jawaban dan konfirmasi. Suara terkunci dan memberi 2 Cred. Lihat tab Selesai untuk hasil akhir.','sidang','Sidang'],
       ['Pahami tanda belum dibaca','Buka Kabar untuk melihat 50 pemberitahuan terbaru dalam 30 hari. Menandai kabar dibaca tidak membuka surat atau hadiah.','markas','Kabar'],
       ['Cari teman main','Gunakan Tongkrongan untuk memposting ajakan ke grup. Gunakan Warga untuk mencari profil tertentu.','tongkrongan','Tongkrongan'],
-      ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.']
+      ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.'],
+      ['Hias pohon & main Dapur Natal','Masuk Kalender → Afterglow. Snowman buat rakit atau ganti aksesori. Pohon buat pilih dan simpan ornamen. Dapur buat putar glasir kue jahe sampai pas di tanda; selesaikan tiga loyang untuk buka Syal Aurora dan ekspresi Kedip. Papan untuk titipan sesuai jadwal.','event','Kalender'],
+      ['Ajukan kolektibel','Di Lapak, pilih Ajukan collectible, unggah desain Gift Pin atau border avatar, cek pratinjau dan kirim. Cek Status kurasi; item belum tampil di katalog sebelum disetujui.','lapak','Lapak']
     ];
     const groups=[
-      ['Identitas dan relasi',[0,1,2,7]],
-      ['Pesan dan privasi',[8,10,12,9]],
-      ['Komunitas dan acara',[13,6,11,14]],
-      ['Arena dan belanja',[3,4,5]]
+      ['Mulai dari sini',[0,15,3,4]],
+      ['Profil & teman',[1,2,7]],
+      ['Pesan, privasi & arsip',[8,9,10,12]],
+      ['Acara & karya',[6,13,11,5,16,14]]
     ];
-    const icons=['M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M4 21a8 7 0 0 1 16 0','M3 5h18v14H3z M3 6l9 7 9-7','M4 6h16v15H4z M4 11h16 M8 3v5 M16 3v5','M5 7h14l2 14H3z M9 10V6a3 3 0 0 1 6 0v4'];
-    return '<section class="guide4 guide46"><header><small>PUSAT BANTUAN</small><h3>Mau cari apa?</h3></header><input type="search" data-guide4 placeholder="Cari topik, misalnya arsip Story" aria-label="Cari panduan">'+groups.map(([name,ids],i)=>
-     '<div class="chapter46"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+name+'</h3><div>'+ids.map(j=>{
+    return '<section class="guide4 guide46 help63"><header><h3>Pusat Bantuan</h3><p>Cari langkah untuk main, pajang barang, atau pakai fitur lain.</p></header><input type="search" data-guide4 placeholder="Cari: pajang, Story, kado…" aria-label="Cari panduan">'+groups.map(([name,ids])=>
+     '<section class="chapter46 helpSection63"><h3>'+name+'</h3><div>'+ids.map(j=>{
        const [title,body,id,label]=topics[j];
        return '<details><summary><span>'+C.esc(title)+'</span></summary><div><p>'+C.esc(body)+'</p>'+(id?'<button data-act="app" data-id="'+id+'">Buka '+C.esc(label)+' ↗</button>':'')+'</div></details>';
-     }).join('')+'</div></div>').join('')+'<p hidden data-no4 class="note46">Topik belum ketemu. Coba nama fitur atau kata lain.</p></section>';
+     }).join('')+'</div></section>').join('')+'<p hidden data-no4 class="note46">Belum ketemu. Coba kata seperti kado, pajang, atau Story.</p></section>';
+
 
   }
   C.Views.museum = function(){
-    return '<section class="vpanel museum4 museum55"><header class="cover51"><small>MUSEUM / PUNKSHIT.OS</small><strong>Jejak &amp; edisi</strong><span>Pilih ruang pribadi atau baca edisi resmi warga.</span></header><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah dan bookmark Polaroid pribadi. Tidak otomatis dibagikan.</small></button>'+
+    return '<section class="vpanel museum4 museum55"><header class="cover51"><small>MUSEUM / PUNKSHIT.OS</small><strong>Jejak &amp; edisi</strong><span>Koleksi lu dan terbitan warga punya pintu masuk terpisah.</span></header><section aria-labelledby="museum-private63"><h3 id="museum-private63">Arsip pribadi · hanya lu</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan bookmark di tab Event · Polaroid. Tidak otomatis dibagikan.</small></button>'+
       '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
       '<button data-act="app" data-id="kapsul"><b>Kapsul Waktu</b><small>Tulis, cek jadwal buka, atau baca pesan yang sudah jatuh tempo.</small></button>'+
-      '<button data-open-memory-box="event"><b>Trace · Event</b><small>Polaroid pilihan yang lu simpan dari papan.</small></button>'+
-      '<button data-board50><b>Titipan Snowman</b><small>Arsip surat, kado simbolis dan Polaroid di papan lu.</small></button>'+
-      '<h3>Untuk warga</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
-      '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Galeri warga dan publikasi Telegram.</small></button></section>';
+      '<button data-board50><b>Titipan Snowman</b><small>Lihat kiriman asli di papan lu. Bookmark pilihan disimpan di Trace.</small></button></section>'+
+      '<section aria-labelledby="museum-community63"><h3 id="museum-community63">Terbitan komunitas · untuk warga</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi yang sudah diterbitkan redaksi.</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
+      '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Galeri warga dan publikasi Telegram.</small></button></section></section>';
   };
   C.Views.meme = renderMeme;
   C.Views.rules = renderRules;

@@ -286,8 +286,15 @@
       actionBtn = qtySelectorHtml + buyBtnHtml;
     }
 
-    var use55=it.type==='theme'?'Terapkan sebagai tema OS setelah dimiliki.':it.type==='gift'?'Bisa dipajang jika dimiliki. Kirim hanya jika tombol Kirim hadiah tersedia.':'Cek akses pemasangan setelah benda dimiliki.';
-    var typeLabel = it.type === 'theme' ? 'TEMA OS' : (it.type || 'item').toUpperCase();
+    var destination = {
+      theme: 'Terapkan dari Koleksiku sebagai tema tampilan OS.',
+      gift: 'Pasang di bagian pajangan PunkID dari Koleksiku.',
+      border: 'Pasang sebagai bingkai foto profil PunkID dari Koleksiku.',
+      skin: 'Pasang sebagai tampilan kartu PunkID dari Koleksiku.'
+    }[it.type] || 'Simpan di Koleksiku. Pemasangan belum tersedia untuk jenis ini.';
+    var origin = L.describeCatalogOrigin63?.(it);
+    var giftFlow = it.type === 'gift' && !isOutOfStock && price > 0 && myPsc >= price;
+    var typeLabel = it.type === 'theme' ? 'TEMA OS' : (({gift:'Pajangan',border:'Bingkai profil',skin:'Kartu PunkID'})[it.type] || 'Koleksi').toUpperCase();
 
     var themePreview = '';
 
@@ -312,7 +319,7 @@
 
     C.sheet(
       themePreview +
-      '<div class="display49">' + C.renderItemVisual(it, 110, true) + '</div>' +
+      '<div class="display49" aria-label="Pratinjau koleksi">' + C.renderItemVisual(it, 110, true) + '</div>' +
       '<div style="text-align:center">' +
         '<span class="pill">' + C.esc(typeLabel) + ' · ' + C.esc(it.rarity || 'Rare') + '</span>' +
         (limited ? ' <span class="lim-tag">Terbatas</span>' : '') +
@@ -320,7 +327,10 @@
         '<h2 style="margin-top:6px">' + C.esc(it.name) + '</h2>' +
         '<div style="color:#FFD633;font-size:16px;font-weight:800;margin:4px 0">' + (price > 0 ? price + ' PSC ' : '') + '<small style="color:' + (isOutOfStock ? '#FCA5A5' : 'var(--mut)') + ';font-weight:600">(' + stockInfo + ')</small></div>' +
         '<p class="sub">' + C.esc(it.desc || 'Koleksi PUNKSHIT.OS') + '</p>' +
-        '<div class="economyRongsok55"><strong>Seri: '+C.esc(it.collection||'Koleksi resmi')+'</strong><small>'+C.esc(archived?'Koleksi arsip. Tidak dapat dibeli dari etalase ini.':use55)+'</small></div>' +
+        '<div class="economyRongsok55"><strong>'+C.esc([origin?.source,it.collection,origin?.maker].filter(Boolean).join(' · ') || 'Asal koleksi belum dicantumkan')+'</strong>'+
+          '<small>'+C.esc(destination)+'</small>'+
+          (archived?'<small>Koleksi arsip tidak bisa dibeli di etalase.</small>':owned?'':'<small>Pembelian masuk Koleksiku dan tidak langsung mengubah profil.</small>')+
+          (giftFlow?'<small>Jika dikirim sebagai hadiah, barang masuk ke koleksi penerima, bukan koleksi lu.</small>':'')+'</div>' +
       '</div>' +
       (!isOutOfStock&&price>0?'<div class="balance49"><span>Saldo '+myPsc.toLocaleString('id-ID')+' PSC</span><strong id="after49" aria-live="polite">'+(myPsc>=price?'Sisa '+(myPsc-price).toLocaleString('id-ID'):'Kurang '+(price-myPsc).toLocaleString('id-ID'))+' PSC</strong></div>':'')+
       actionBtn +

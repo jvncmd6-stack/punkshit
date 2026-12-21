@@ -33,7 +33,7 @@
     const now = Date.now(), u = S.user, e = u && agenda([...(S.events||[]),...activeEvents], now);
     const start = stamp(e?.startsAt);
     const duo=!!u&&Number(window.duoCount4)>0;
-    const unread=u&&window.badge45?Number($('count')?.textContent)||0:0;
+    const unread=u&&window.badge45?Number(window.badge45())||0:0;
     $('priority').dataset.act='app';
     $('priority').removeAttribute?.('data-rooms36');
     $('priority').dataset.id = e ? 'event' : 'gue';

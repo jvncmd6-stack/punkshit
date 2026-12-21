@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const window={PUNK_CONFIG:{},PunkAPI:{}};
+vm.runInNewContext(fs.readFileSync('js/core/state.js','utf8'),{window});
+const {S}=window.PunkCoreState;
+S.user={id:1,pinnedGifts:['a','b'],pinnedGiftItems:[{id:'a'},{id:'b'}]};
+S.user={id:'1',pinnedGifts:['b'],showcase62:{chapter:'Malam'}};
+assert.equal(S.user.pinnedGiftItems.length,1);
+assert.equal(S.user.pinnedGiftItems[0].id,'b');
+assert.equal(S.user.showcase62.chapter,'Malam');
+S.user={id:2,pinnedGifts:['b']};
+assert.equal(S.user.pinnedGiftItems,undefined);
+S.user={id:2,pinnedGifts:['b'],pinnedGiftItems:[]};
+assert.equal(S.user.pinnedGiftItems.length,0);
+console.log('OK V6.3 shared profile replacement, unpin and account isolation');

@@ -70,8 +70,13 @@
     epoch55(e.startsAt)<at+86400000&&(e.endsAt?epoch55(e.endsAt)>at:epoch55(e.startsAt)>=at);
   function dayContent55(at,date,winter,people,owner){
     const rows=people.filter(r=>r.birthday===date);
-    const events=all53().filter(e=>e.structured53&&onDay55(e,at));
-    return list50(rows,owner)+events.map(v=>'<article><span><b>'+C.esc(v.title)+'</b><small class="agendaMeta54">'+(v.phase==='ended'||v.phase==='completed'?'Selesai':v.joined?'RSVP tersimpan':v.phase==='live'?'Sedang berjalan':'Acara resmi')+'</small></span><button data-open-event-center data-focus-event="'+v.id+'">'+(v.joined&&v.phase==='upcoming'?'Kelola RSVP':'Detail')+'</button></article>').join('')+
+    const events=all53().filter(e=>onDay55(e,at));
+    const ended=e=>/ended|closed|archived|completed/i.test(e.status||e.phase||'')||Boolean(epoch55(e.endsAt)&&epoch55(e.endsAt)<=Date.now());
+    return list50(rows,owner)+events.map(v=>{
+      const action=v.structured53?'<button data-open-event-center data-focus-event="'+C.esc(v.id)+'">'+(v.joined&&v.phase==='upcoming'?'Kelola RSVP':'Detail')+'</button>':
+        '<button data-act="kl-rsvp" data-id="'+C.esc(v.id)+'"'+(v.joined||ended(v)?' disabled':'')+'>'+(ended(v)?'Selesai':v.joined?'Terdaftar':'Ikut acara')+'</button>';
+      return '<article><span><b>'+C.esc(v.title)+'</b><small class="agendaMeta54">'+(ended(v)?'Selesai':v.joined?'RSVP tersimpan':v.phase==='live'?'Sedang berjalan':'Acara Markas')+'</small></span>'+action+'</article>';
+    }).join('')+
       (winter?'<article><span><b>December Afterglow</b><small class="agendaMeta54">Musim dingin · Snowman</small></span><button data-w41="snow">Buka</button></article>':'')+
       (!rows.length&&!events.length&&!winter?'<small class="emptyDay54">Tidak ada aksi tambahan untuk tanggal ini.</small>':'');
   }
@@ -204,7 +209,7 @@
 
     return (
       todayCard+monthGrid+bdayCelebration+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
-      '<div class="link4"><button class="boardLink50" data-board50>Snowman · Papan dan titipan</button><button data-act="app" data-id="kapsul">Kapsul Waktu · Arsip privat</button></div>'+
+      '<div class="link4"><button data-act="app" data-id="kapsul">Kapsul Waktu · Arsip privat</button></div>'+
 
       '<div class="grp birth43">' +
         '<div class="rw">' +

@@ -40,7 +40,7 @@
  window.refresh41=async render=>{try{news=await call('news');render()}catch{}};
  window.rings41=()=>news?news.stories.map(r=>'<button data-w41="official" data-num="'+r.id+'"><i class="fresh">PS</i>Official</button>').join('')+(['soon','open'].includes(news.phase)?'<button data-w41="snow"><i>❄</i>Snowman</button>':''):'';
  const names={snow:'December Afterglow',profile:'Chapter & Spark',bag:'Koleksi permanen',book:'Chronicle',draft:'Meja redaksi',edit:'Ubah draf',issue:'Chronicle',preview:'Chronicle',official:'PUNKSHIT · Official'};
- async function open(key,id,flash){
+ async function open(key,id,flash,publishedOnly=false){
   const account=String(C.S.user?.id||'');
   if(!account)return;
   const p=window.PunkArena.panel(names[key],'<div class="w41">Memuat…</div><p role="status"></p>'),box=p.querySelector('.w41');
@@ -76,57 +76,82 @@
     }else{
      const model=await call('snow49'),own=()=>live()&&account===String(model.owner);
      if(!own())return;
+     model.tree ||= 'gold';
      p.classList.add('after60panel');
      p.note=t=>{const note=p.querySelector('[data-outer-note60]');if(note)note.textContent=t};
      box.classList.add('studio49','work52','after60');
      const closed=model.phase==='closed';
      const outer=p.querySelector(':scope > [role=status]');if(outer)outer.dataset.outerNote60='';
      box.innerHTML='<section data-stage59 class="field60">'+
-      '<div class="scene41 winter52 vista60"><div class="art52"></div><div class="snowfall60" aria-hidden="true"></div>'+
-      '<header class="worldHead60"><small>PUNKSHIT.OS / SEASON 01</small><h3>December <br>Afterglow</h3><p>'+ (closed?'Arsip musim dingin':'24 DES — 1 JAN · WIB')+'</p></header>'+
-      '<button type="button" data-board52>Papan ›</button><button type="button" class="shakeBtn62" data-shake62>Goyang bola salju</button></div>'+
-      '<div class="entry60" data-entry60'+(closed?' hidden':'')+'><button type="button" data-studio59 class="a35go">'+(model.look?'Hias Snowman':'Mulai rakit')+' <span aria-hidden="true">›</span></button>'+
-      (window.SnowWorkshop58?'<button type="button" data-forge59>Nyalain Pohon ›</button>':'')+'</div>'+
-      '<div data-dress60 hidden><small data-note49 role="status"></small><div class="build52"></div></div></section>'+
-      (window.SnowWorkshop58?'<section class="workshop58 forge59" data-workshop58 aria-label="Workshop Snowman" hidden><button type="button" data-back60>‹ Kembali ke salju</button><div data-craft60></div></section>':'')+
-      '<footer class="afterFoot60">'+(model.phase==='open'?(owned.includes('snow')?'<small>Kristal Senja tersimpan.</small>':'<button data-claim>Ambil Kristal Senja</button>'):'<small>'+(model.phase==='soon'?'Titipan buka 24 Des · 00.00 WIB':'Event usai. Titipan lama tetap ada.')+'</small>')+ '<button data-w41="bag">Koleksi ›</button></footer>';
+      '<header class="afterTitle63"><div><small>DECEMBER / 01</small><h3>Afterglow</h3></div><span>'+(closed?'Arsip musim dingin':'24 Des–1 Jan · WIB')+'</span></header>'+
+      '<div class="scene41 winter52 vista60 globeStage63"><div class="globe63"><div class="art52"></div><div class="snowfall60" aria-hidden="true"></div></div><div class="plinth63" aria-hidden="true"></div><button type="button" class="shakeBtn62" data-shake62 aria-label="Goyang bola salju">❄</button></div>'+
+      '<nav class="entry60 afterTabs63" aria-label="Afterglow">'+(closed?'':('<button type="button" data-studio59 aria-expanded="false">'+(model.look?'Snowman':'Rakit')+'</button><button type="button" data-tree63 aria-expanded="false">Pohon</button>'+
+      (window.SnowWorkshop58?'<button type="button" data-forge59>Dapur</button>':'')))+'<button type="button" data-board52>'+(closed?'Buka arsip titipan':'Papan')+'</button></nav>'+
+      '<div data-dress60 hidden><small data-note49 role="status"></small><div class="build52"></div></div>'+
+      '<section class="treeShelf63" data-tree-panel63 hidden aria-label="Hias pohon"><div class="treePicks63">'+[['gold','Kuningan'],['berry','Ceri'],['frost','Es']].map(([key,label])=>'<button type="button" data-tree-style63="'+key+'" aria-pressed="'+(model.tree===key)+'">'+label+'</button>').join('')+'</div><button type="button" data-save-tree63>Simpan ornamen</button><small role="status" data-tree-note63></small></section></section>'+
+      (window.SnowWorkshop58?'<section class="workshop58 forge59 afterGame63" data-workshop58 aria-label="Workshop Snowman" hidden><button type="button" data-back60>‹ Afterglow</button><div data-craft60></div></section>':'')+
+      '<footer class="afterFoot60">'+(model.phase==='open'?(owned.includes('snow')?'<small>Kristal Senja tersimpan.</small>':'<button data-claim>Ambil Kristal Senja</button>'):'<small>'+(model.phase==='soon'?'Titipan buka 24 Des · 00.00 WIB':'Titipan lama tetap tersimpan.')+'</small>')+'<button data-w41="bag">Koleksi ›</button></footer>';
      const dirty=window.build52(box,model,async look=>{
       if(!own())throw Error('Akun berubah.')
       const r=await call('snow49',{save:true,...look})
       if(!own()||r.owner!==model.owner)throw Error('Akun berubah.');
       model.look={...look};
      },()=>{if(own())box.querySelector('[data-note49]').textContent='✓ Tampilan tersimpan. Bisa dilihat di Papan.'});
-     const openBoard=async()=>{if((!dirty()||await window.ask49('Buka papan?','Perubahan yang belum disimpan akan hilang.','Lanjut'))&&own())window.board50()};
+     const openBoard=async()=>{if(((!dirty()&&treeDraft===model.tree)||await window.ask49('Buka papan?','Perubahan yang belum disimpan akan hilang.','Lanjut'))&&own())window.board50()};
      act('[data-board52]',openBoard);
-     const shake=box.querySelector('[data-shake62]');if(shake)shake.onclick=()=>window.shakeGlobe62?.(box.querySelector('.vista60'),shake);
+     const shake=box.querySelector('[data-shake62]');if(shake)shake.onclick=()=>window.shakeGlobe62?.(box.querySelector('.globeStage63'),shake);
      const studio=box.querySelector('[data-studio59]'),forge=box.querySelector('[data-forge59]'),stage=box.querySelector('[data-stage59]'),dress=box.querySelector('[data-dress60]');
-     if(studio)studio.onclick=()=>{
-      if(!own()||closed)return;
-      dress.hidden=!dress.hidden;
-      stage.classList.toggle('isDressing60',!dress.hidden);
-      studio.innerHTML=(dress.hidden?(model.look?'Hias Snowman':'Mulai rakit'):'Tutup alat hias')+' <span aria-hidden="true">›</span>';
-      studio.setAttribute('aria-expanded',String(!dress.hidden));
+     const treeTab=box.querySelector('[data-tree63]'),treePanel=box.querySelector('[data-tree-panel63]');
+     let treeDraft=model.tree||'gold',treeBusy=false;
+     const treeNote=box.querySelector('[data-tree-note63]');
+     const chooseTree=key=>{
+      treeDraft=key;dirty.updateTree63?.(key);
+      treePanel.querySelectorAll('[data-tree-style63]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.treeStyle63===key)));
      };
-     studio?.setAttribute('aria-expanded','false');
+     const afterMode=mode=>{
+      if(!own()||treeBusy||closed)return;
+      dress.hidden=mode!=='snow';treePanel.hidden=mode!=='tree';
+      stage.classList.toggle('isDressing60',mode!=='home');
+      stage.dataset.mode63=mode;
+      studio?.setAttribute('aria-expanded',String(mode==='snow'));
+      treeTab?.setAttribute('aria-expanded',String(mode==='tree'));
+      if(mode!=='tree'&&treeDraft!==model.tree)chooseTree(model.tree||'gold');
+     };
+     if(studio)studio.onclick=()=>afterMode(dress.hidden?'snow':'home');
+     if(treeTab)treeTab.onclick=()=>afterMode(treePanel.hidden?'tree':'home');
+     if(!closed){
+      treePanel.querySelectorAll('[data-tree-style63]').forEach(b=>b.onclick=()=>{if(!treeBusy&&own()){chooseTree(b.dataset.treeStyle63);treeNote.textContent=''}});
+      const saveTree=box.querySelector('[data-save-tree63]');
+      saveTree.onclick=async()=>{
+       if(treeBusy||!own())return;
+       saveTree.disabled=treeBusy=true;treeNote.textContent='Menyimpan…';
+       try{
+        const result=await call('tree63',{style:treeDraft});
+        if(own()&&String(result?.owner)===account){model.tree=result.tree;chooseTree(result.tree);treeNote.textContent='Ornamen tersimpan.';}
+       }catch(e){if(own())treeNote.textContent=e.message}
+       finally{saveTree.disabled=treeBusy=false}
+      };
+     }
      const workshop=box.querySelector('[data-workshop58]');
      if(workshop){
       const craft=box.querySelector('[data-craft60]'),back=box.querySelector('[data-back60]');
-      let mounted=false;
+      let workshopController;
       const select=b=>{
        if(!own())return;
-       workshop.hidden=!b;stage.hidden=b;
+       if(b&&!treeBusy&&treeDraft!==model.tree)chooseTree(model.tree||'gold');
+       workshop.hidden=!b;stage.hidden=b;box.classList.toggle('gameOpen63',b);
        if(b){
         back.focus({preventScroll:true});
-        if(!mounted){
-         mounted=true;
-         window.SnowWorkshop58.mount(craft,v=>call('workshop58',v),{owner:account,live:own,unlocks:values=>dirty.updateWardrobe?.(values),visit:openBoard});
-        }
+        if(!workshopController){
+         workshopController=window.SnowWorkshop58.mount(craft,v=>call('workshop58',v),{owner:account,live:own,unlocks:values=>dirty.updateWardrobe?.(values),visit:openBoard});
+        }else workshopController.refresh();
        }else forge?.focus({preventScroll:true});
       };
       if(forge)forge.onclick=()=>select(true);
       back.onclick=()=>select(false);
       if(flash==='workshop58')select(true);
      }
+     if(flash==='dress63'&&!closed)studio?.click();
      act('[data-claim]',async()=>{await call('claim');if(own())box.querySelector('[data-claim]').replaceWith('Kristal senja tersimpan di koleksi.')})
     }
    }else if(key==='book'){
@@ -135,10 +160,10 @@
     const pub=published57(issues),drafts=staff?issues.filter(r=>!r.published):[],lead=pub[0];
     const older=pub.slice(1),years=[...new Set(older.map(r=>year57(r.published)))];
     box.classList.add('chron57','chron57-book');
-    const row=(r,i)=>'<button class="chron57-edition" data-w41="issue" data-num="'+Number(r.id)+'"><small>'+(r.published?'NO. '+String(pub.length-i).padStart(2,'0')+' · '+date(r.published):'DRAF PRIVAT')+'</small><strong>'+esc(r.title)+'</strong><span aria-hidden="true">↗</span></button>';
+    const row=r=>'<button class="chron57-edition" data-w41="issue" data-num="'+Number(r.id)+'"><small>'+(r.published?date(r.published):'DRAF PRIVAT')+'</small><strong>'+esc(r.title)+'</strong><span aria-hidden="true">↗</span></button>';
     box.innerHTML='<header class="chron57-mast chron62-mast"><span>PUNKSHIT.OS / PERS WARGA</span><h2>Chronicle</h2><p>Edisi resmi komunitas, bukan arsip Trace pribadi.</p></header>'+
      (lead?'<article class="chron57-feature chron62-feature"><div data-lead62 hidden></div><div class="chron62-intro"><small>EDISI TERBARU · '+date(lead.published)+'</small><h3>'+esc(lead.title)+'</h3>'+btn57('Baca edisi terbaru','issue',lead.id,'chron57-primary')+'</div></article>':'<article class="chron57-feature chron62-teaser"><small>MEJA REDAKSI</small><h3>Edisi perdana belum terbit.</h3><p>Saat redaksi menerbitkannya, sampul dan edisi lengkap akan muncul di halaman ini.</p></article>')+
-     (older.length?'<details class="chron62-archive"><summary>Arsip edisi · '+older.length+' edisi sebelumnya</summary><div class="chron57-filter"><label>Judul edisi<input type="search" data-query57 placeholder="Cari judul"></label><label>Tahun terbit<select data-year57><option value="">Semua tahun</option>'+years.map(y=>'<option>'+esc(y)+'</option>').join('')+'</select></label></div><div data-list57>'+older.map((r,i)=>row(r,i+1)).join('')+'</div><p role="status" data-archive57></p></details>':lead?'<details class="chron62-archive"><summary>Arsip edisi</summary><p>Belum ada edisi sebelumnya.</p></details>':'')+
+     (older.length?'<details class="chron62-archive"><summary>Arsip edisi · '+older.length+' edisi sebelumnya</summary><div class="chron57-filter"><label>Judul edisi<input type="search" data-query57 placeholder="Cari judul"></label><label>Tahun terbit<select data-year57><option value="">Semua tahun</option>'+years.map(y=>'<option>'+esc(y)+'</option>').join('')+'</select></label></div><div data-list57>'+older.map(row).join('')+'</div><p role="status" data-archive57></p></details>':lead?'<details class="chron62-archive"><summary>Arsip edisi</summary><p>Belum ada edisi sebelumnya.</p></details>':'')+
      (staff?'<details class="chron57-drafts"><summary>Meja redaksi · '+drafts.length+' draf privat</summary><p>Pratinjau draf bukan publikasi. Warga tidak dapat melihat draf atau sampulnya.</p>'+btn57('Tulis draf baru','draft',0,'chron57-primary')+(drafts.length?drafts.map(row).join(''):'<p>Belum ada draf tersimpan.</p>')+'</details>':'');
     if(lead){
      // Only hydrate the published lead cover, never draft metadata on the front.
@@ -209,6 +234,7 @@
     }
     const {staff,issues}=await call('book');
     if(!live())return;
+    if(publishedOnly&&(!r.published||!issues.some(e=>Number(e.id)===id&&e.published)))throw Error('Edisi ini tidak tersedia untuk warga.');
     if(key==='preview'&&(!staff||r.published))throw Error('Pratinjau hanya untuk draf redaksi.');
     const pub=published57(issues),position=pub.findIndex(e=>Number(e.id)===id),reader=reader57(r.body);
     const next=position>0?pub[position-1]:null,previous=position>=0?pub[position+1]:null;
@@ -234,9 +260,11 @@
      if(publish)open('issue',id,'Edisi terbit. Official Story tayang 24 jam.');
      else open('book');
     });
-    if(r.mime)await cover62(box.querySelector('[data-cover57]'),r,live);
+    if(r.mime)cover62(box.querySelector('[data-cover57]'),r,live);
+    return true;
    }
   }catch(e){if(live()){if(box.textContent==='Memuat…')box.textContent='';p.note(e.message)}}
  }
- document.addEventListener('click',e=>{const b=e.target.closest('[data-w41]');if(b)open(b.dataset.w41,+b.dataset.num,b.hasAttribute?.('data-workshop-jump58')?'workshop58':undefined)});
+ window.openPublishedChronicle63=id=>Number.isSafeInteger(Number(id))&&Number(id)>0?open('issue',Number(id),undefined,true):false;
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-w41]');if(b)open(b.dataset.w41,+b.dataset.num,b.hasAttribute?.('data-workshop-jump58')?'workshop58':b.hasAttribute?.('data-dress-jump63')?'dress63':undefined)});
 })();

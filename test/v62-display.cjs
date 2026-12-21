@@ -7,8 +7,10 @@ vm.runInNewContext(fs.readFileSync('js/modules/02-punkid.js','utf8'),{window,doc
 const u={id:'u',name:'Ken<script>',username:'ken',memberNo:'PSK-2',pinnedGifts:['a','b','c','d'],showcase62:{featured:'c',caption:'<secret>',chapter:'After Hours',note:'Public'}};
 const m=window.PunkIDMod, pub=m.hero62(u)+m.shelf62(u);
 assert(!pub.includes('<script>')&&!pub.includes('<secret>')&&!pub.includes('Atur etalase'));
-assert.match(pub, /data-test="c">78<\/i>.*Nanas/);
+assert.match(pub, /data-test="c">56<\/i>.*Nanas/);
 assert.match(pub, /1 pajangan lainnya/);
+assert.equal((pub.match(/data-test="c"/g)||[]).length,1);
+assert(!pub.includes("Pajang item"));
 assert.match(m.hero62(u,true)+m.shelf62(u,true),/Atur etalase/);
 assert(!m.shelf62({...u,pinnedGifts:['a','b']}).includes('secret'));
 assert(!m.shelf62({pinnedGifts:[]}).includes('Etalase'));

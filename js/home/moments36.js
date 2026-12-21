@@ -145,12 +145,21 @@
   }catch(e){if(p.live())p.note(e.message)}
  }
  async function rooms(){
+  const actor=String(C.S.user?.id||'');
+  if(!actor)return;
+  const tandemRequest=Promise.resolve().then(()=>api.post('/api/tandem51',{op:'list'})).then(r=>r.data,()=>null);
   const p=sheet('Sesi Duo','<div class="duo57-intro"><p>Main untuk dua akun, tanpa biaya PSC atau syarat Spark.</p><button type="button" data-mode36="duel">Mulai Quick Duel · Adu hitung</button><button type="button" data-mode36="sync">Mulai Mind Sync · Cocokkan pilihan</button><button type="button" data-tandem51>Capit Tandem · Ajakan &amp; sesi</button><button type="button" data-reload>Perbarui sesi</button></div><div class="rooms36 duo57"></div>');
   const reload=p.querySelector('[data-reload]');if(reload)reload.onclick=rooms;
   try{
-   await load();if(!p.live())return;
+   const [moments,tandem]=await Promise.allSettled([load(),tandemRequest]);
+   if(!p.live()||actor!==String(C.S.user?.id||''))return;
    const area=p.querySelector('.rooms36');
-   const rows=items.filter(i=>i.kind!=='story'&&i.expires>Date.now());
+   const data=tandem.status==='fulfilled'&&String(tandem.value?.owner)===actor?tandem.value:null;
+   const teams=data&&Array.isArray(data.items)?data.items.filter(row=>['invite','x','y','done'].includes(row.phase)&&typeof row.id==='string'):[];
+   const rows=(moments.status==='fulfilled'?items:[]).filter(i=>i.kind!=='story'&&i.expires>Date.now()).map(row=>({...row,gameTitle:title(row.kind)}));
+   for(const row of teams){
+    rows.push({id:row.id,kind:'tandem',gameTitle:'Capit Tandem',peer:String(row.peer||'Warga').replace(/^@/,''),mine:row.phase==='invite'?!row.mine:Boolean(row.mine),accepted:row.phase!=='invite',done:row.phase==='done'||!row.mine&&row.phase!=='invite',ready:row.phase==='done'});
+   }
    const buckets=[
     ['Butuh tindakan',rows.filter(r=>!r.accepted&&!r.mine||r.accepted&&!r.done)],
     ['Menunggu partner',rows.filter(r=>r.mine&&!r.accepted||r.done&&!r.ready)],
@@ -161,11 +170,14 @@
     const h=document.createElement('h3');h.textContent=label;area.append(h);
     for(const r of sessions){
      const b=document.createElement('button');b.type='button';b.className='duoSession57';
-     b.textContent=title(r.kind)+' · @'+r.peer+' · '+(r.ready?'Buka hasil':r.done?'Cek hasil':r.accepted?'Lanjut main':r.mine?'Cek ajakan':'Lihat ajakan');
-     b.onclick=()=>{if(p.live())session(r)};area.append(b);
+     const status=r.ready?'Buka hasil':r.done?(r.kind==='tandem'?'Menunggu giliran':'Cek hasil'):r.accepted?'Giliran lu':r.mine?'Cek ajakan':'Lihat ajakan';
+     b.textContent=r.gameTitle+' · '+(r.kind==='tandem'?'':'@')+r.peer+' · '+status;
+     b.onclick=()=>{if(p.live()&&actor===String(C.S.user?.id||'')){if(r.kind==='tandem')window.tandem51?.(r.id);else session(r)}};area.append(b);
     }
    }
-   if(!rows.length)p.note('Belum ada sesi aktif. Pilih permainan, undang warga, lalu tunggu dia menerima.');
+   const incomplete=!data||moments.status==='rejected';
+   if(incomplete)p.note('Sebagian daftar belum termuat. Coba perbarui atau buka permainan langsung.');
+   else if(!rows.length)p.note('Belum ada sesi aktif. Pilih permainan, undang warga, lalu tunggu dia menerima.');
   }catch(e){if(p.live())p.note(e.message)}
  }
  function session(r){

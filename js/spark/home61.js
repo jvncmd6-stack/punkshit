@@ -132,12 +132,13 @@ export function renderHome61(opts){
  const toolbox=add(root,'section','','tools61');add(toolbox,'h3','Ruang kenangan');root.insertBefore(toolbox,todayBox);
  const cards=add(toolbox,'div','','cards61');
  for(const [mode,[label,hint]] of Object.entries(actions)){
-  if(mode==='pet')continue;
+  if(mode==='pet'||mode==='history')continue;
   const b=action(cards,'',()=>show(mode,viewer),'tile61');
   icon(b,mode);const copy=add(b,'span');add(copy,'strong',label);
   const note=add(copy,'small',hint);if(mode==='history')note.dataset.history61='';
  }
  const more=add(root,'details','','more62');add(more,'summary','Ide & aktivitas berdua');more.append(todayBox);
+ action(more,'Jejak jawaban 7 hari ›',()=>show('history',viewer),'plain61');
  const chal=add(more,'section','','today61 challenge61');chal.setAttribute('aria-label','Tantangan bersama');
  const stat=add(chal,'div','','eyebrow61');add(stat,'small','TANTANGAN BERSAMA');add(stat,'small','', 'live61').dataset.progress61='';
  add(chal,'p').dataset.challenge61='';action(chal,'Buka langkah main ›',()=>show('challenge',viewer),'secondary61');

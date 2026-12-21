@@ -276,6 +276,25 @@ userRouter.post('/profile', requireUser, (req, res) => {
 });
 
 userRouter.post('/profile/showcase62', requireUser, (req, res) => {
+  if(typeof req.body?.pinItem==='string'){
+    const uid=req.dbUser.id,id=req.body.pinItem.trim();
+    const run=db.transaction(()=>{
+      const row=db.prepare('SELECT * FROM users WHERE id=?').get(uid);
+      const owned=db.prepare('SELECT 1 FROM inventory WHERE user_id=? AND item_id=?').get(uid,id);
+      if(!owned||getFullCatalogMap().get(id)?.type!=='gift')return {error:'Benda ini bukan Gift Pin yang masih lu punya.'};
+      const pins=parsePinnedGifts(row.pinned_gift_id);
+      if(!pins.includes(id)){
+        if(pins.length>=6)return {error:'Etalase penuh. Lepas satu benda dulu di Koleksi.'};
+        pins.push(id);
+        db.prepare('UPDATE users SET pinned_gift_id=? WHERE id=?').run(JSON.stringify(pins),uid);
+      }
+      if(req.body.lead===true)db.prepare(`INSERT INTO profile_showcase62(user_id,chapter,note,featured,caption) VALUES(?, '', '', ?, '')
+        ON CONFLICT(user_id) DO UPDATE SET caption=CASE WHEN featured=excluded.featured THEN caption ELSE '' END, featured=excluded.featured`).run(uid,id);
+      return {user:attachExtraUserFields(db.prepare('SELECT * FROM users WHERE id=?').get(uid))};
+    });
+    const result=run.immediate();
+    return res.status(result.error?400:200).json(result);
+  }
   const uid=req.dbUser.id;
   const clean=(key,cap)=> typeof req.body?.[key] === 'string' ? req.body[key].trim().slice(0,cap) : '';
   const chapter=clean('chapter',52), note=chapter ? clean('note',96) : '';
@@ -444,6 +463,11 @@ userRouter.post('/profile/equip', requireUser, (req, res) => {
   }
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+  if(type==='pin'){
+    const featured=db.prepare('SELECT featured FROM profile_showcase62 WHERE user_id=?').get(uid)?.featured;
+    if(featured&&!parsePinnedGifts(updated.pinned_gift_id).includes(featured))
+      db.prepare("UPDATE profile_showcase62 SET featured='',caption='' WHERE user_id=?").run(uid);
+  }
   res.json({ user: attachExtraUserFields(updated) });
 });
 

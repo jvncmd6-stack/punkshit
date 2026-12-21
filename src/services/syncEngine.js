@@ -129,6 +129,8 @@ export function formatUser(row) {
   }
 
   const pinnedGifts = parsePinnedGifts(row.pinned_gift_id);
+  const show = db.prepare('SELECT chapter,note,featured,caption FROM profile_showcase62 WHERE user_id=?').get(row.id);
+  const showcase62 = show ? (pinnedGifts.includes(show.featured) ? show : {...show,featured:'',caption:''}) : null;
 
   const sixHours = 6 * 3600 * 1000;
   const activePresence = (Date.now() - (row.presence_at || 0) < sixHours)
@@ -157,6 +159,7 @@ export function formatUser(row) {
     equippedThemeId: row.equipped_theme_id || '',
     pinnedGiftId: pinnedGifts[0] || '',
     pinnedGifts,
+    showcase62,
     borderAdj: parseJsonSafe(row.border_adj),
     giftAdj: parseJsonSafe(row.gift_adj),
     fishToday: row.fish_date === today ? row.fish_today : 0,

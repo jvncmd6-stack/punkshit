@@ -406,7 +406,7 @@
         const ref=box.items.find(r=>String(r.id)===noticeId&&r.direction==='incoming');
         if(ref?.archived){tab='archive';paint();}
         const target=Array.from(root.querySelectorAll('[data-letter]')).find(b=>b.dataset.letter===noticeId);
-        if(target){target.classList.add('economyFocus55');target.focus();target.scrollIntoView({block:'nearest'});}
+        if(ref&&target){target.classList.add('economyFocus55');target.focus();target.scrollIntoView({block:'nearest'});return true;}
         else status('Surat yang dirujuk belum terlihat. Coba Muat surat lainnya atau cek Arsip.');
       }
       if(alive()&&!noticeId&&tab!=='privacy'&&initialPeer&&members.some(m=>String(m.id)===initialPeer)){

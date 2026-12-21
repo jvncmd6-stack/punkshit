@@ -27,6 +27,8 @@ assert.deepEqual(run('1','viewers',{id:mine.id}),{count:0,viewers:[]});
 assert.throws(()=>run('2','viewers',{id:mine.id}));
 assert.throws(()=>run('3','seen',{id:mine.id}));
 run('2','seen',{id:mine.id});run('2','seen',{id:mine.id});
+assert.deepEqual(run('1','viewer-count',{id:mine.id}),{count:1});
+assert.throws(()=>run('2','viewer-count',{id:mine.id}));
 assert.deepEqual(run('1','viewers',{id:mine.id}),{count:1,viewers:[{username:'rio'}]});
 run('1','create',{kind:'story',text:'Publik',peer:'',audience:'community'});
 const publicId=run('1','list')[0].id;

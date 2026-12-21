@@ -1,0 +1,58 @@
+/* Afterglow: one scene or one activity at a time. */
+#ph #sh .after60panel{padding-inline:14px;padding-bottom:12px}
+#ph #sh .afterTitle63{display:flex;align-items:end;justify-content:space-between;gap:8px;margin:1px 2px 9px;color:#f7e7cd}
+#ph #sh .afterTitle63 small,#ph #sh .afterTitle63>span{color:#d8c7ad;font:600 11px/1.2 system-ui;letter-spacing:.04em}
+#ph #sh .afterTitle63 h3{font:600 clamp(24px,7vw,30px)/1.1 Georgia,serif;margin:1px 0 0;letter-spacing:-.025em;color:#fff0d8}
+#ph #sh .afterTitle63>span{padding-bottom:3px;white-space:nowrap}
+#ph #sh .after60 .winter52.scene41.vista60.globeStage63,
+#ph #sh .board50 .boardStage63{position:relative;display:grid;justify-items:center;align-content:center;min-height:0;margin:0;padding:6px 4px 12px;border:0;border-radius:16px;background:radial-gradient(ellipse at 50% 70%,#254753,#0b1a28 73%,#0b1521);box-shadow:none;isolation:isolate}
+#ph #sh .globeStage63::before,#ph #sh .globeStage63::after{display:none!important}
+#ph #sh .globe63{position:relative;z-index:1;width:min(82%,clamp(177px,43dvh,287px));aspect-ratio:1;border-radius:50%;isolation:isolate;overflow:hidden;background:linear-gradient(#101f38a0,#33536844),url(../assets/afterglow-v60.webp) center 65%/cover,#18364c;border:1px solid #b7d4dd;box-shadow:inset 0 0 0 3px #cadfee5c,inset 0 0 22px #a5cee78f,0 0 22px #62b3b838}
+#ph #sh .globe63::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:50%;background:linear-gradient(142deg,transparent 9%,#ecf8ff6b 16%,#d9f7ff26 20%,transparent 25%,transparent 30%,#e1f9ff26 33%,transparent 39%),radial-gradient(ellipse at 75% 101%,#e6f4ff44,transparent 37%);box-shadow:inset 0 -4px 15px #e1eff883,inset 1px 2px 6px #edfaff65}
+#ph #sh .after60 .globe63 .art52,#ph #sh .board50 .globe63 .snowScene57{position:absolute;inset:auto 0 9%;width:100%;aspect-ratio:320/220;margin:0;border:0;border-radius:0;background:none;transform:none}
+#ph #sh .globe63 .snow52{display:block;max-height:none;width:100%;height:100%;overflow:visible}
+#ph #sh .after60 .globe63 .snowfall60{border-radius:50%;z-index:3;opacity:.4}
+#ph #sh .plinth63{position:relative;z-index:2;width:54%;max-width:201px;height:19px;margin-top:-7px;border-radius:37% 37% 24% 24%/30% 30% 40% 40%;background:linear-gradient(180deg,#b17a4d,#f0c283 14%,#7b4730 27%,#39281f 61%,#8d5738 75%,#f2c188 86%,#633833);box-shadow:0 6px 14px #030b13a4}
+#ph #sh .globeStage63 .shakeBtn62{position:absolute;z-index:5;bottom:8px;right:8px;width:44px;min-width:44px;min-height:44px;padding:0;margin:0;border-radius:50%;background:#162b3b;color:#d8eef4;border:1px solid #a9c3cb55;font:18px system-ui}
+#ph #sh .after60 .isDressing60 .globeStage63{min-height:0;padding-block:3px 6px}
+#ph #sh .isDressing60 .globe63{width:min(58%,clamp(120px,27dvh,183px))}
+#ph #sh .isDressing60 .plinth63{width:36%;height:13px}
+#ph #sh .isDressing60[data-mode63=snow][data-build-step63]:not([data-build-step63="3"]) .globe63{width:min(38%,120px)}
+#ph #sh .after60 .afterTabs63{display:flex;gap:5px;padding:8px 0 0}
+#ph #sh .after60 .afterTabs63 button,#ph #sh .treeShelf63 button{flex:1;min-width:0;min-height:44px;padding:4px;border:1px solid #bda38743;border-radius:9px;background:#152433;color:#f1ddc0;font:600 12px/1.15 system-ui}
+#ph #sh .after60 .afterTabs63 button:is([aria-expanded=true],[data-forge59]),#ph #sh .treeShelf63 [aria-pressed=true],#ph #sh .treeShelf63 [data-save-tree63]{background:linear-gradient(#f9e4bd,#d8a875);color:#231a18;border-color:#f7dbb0}
+#ph #sh .treeShelf63{padding:8px 0 0}
+#ph #sh .treeShelf63[hidden],#ph #sh .gameOpen63 .afterFoot60{display:none!important}
+#ph #sh .treePicks63{display:flex;gap:5px;margin-bottom:5px}
+#ph #sh .treeShelf63 [data-save-tree63]{width:100%;margin:0}
+#ph #sh .treeShelf63 small:empty{display:none}
+#ph #sh .after60 .afterFoot60{margin-top:0;padding:1px 0}
+#ph #sh .after60 .afterFoot60 button{min-height:38px}
+#ph #sh .afterGame63 [data-craft60]>header{padding:3px 2px 6px;background:none;border:0}
+#ph #sh .afterGame63 [data-craft60]>header h3{font:600 27px/1.08 Georgia,serif;color:#ffe5c3;margin:2px 0 3px}
+#ph #sh .afterGame63 [data-craft60]>header p{color:#c4d5d8;margin:3px 0 0;font:400 12px/1.35 system-ui}
+#ph #sh .afterGame63 [data-back60],#ph #sh .afterGame63 [data-work58=refresh]{border:0;background:none;color:#dcc8aa;padding:0 3px;width:auto;min-height:36px;justify-self:start;margin:0;letter-spacing:0;font:600 12px system-ui}
+#ph #sh .afterGame63 .craftPanel58{display:grid;gap:4px;padding:8px;margin:0;background:linear-gradient(130deg,#4b342b,#302523 28%,#342825 74%,#533a31);border:1px solid #aa805f82;border-radius:14px;box-shadow:inset 0 0 0 2px #1b1517}
+#ph #sh .afterGame63 .craftPanel58>p{font:400 12px/1.32 system-ui;margin:2px 0;color:#fff0dd}
+#ph #sh .afterGame63 :is(.lanternSky59,.craftSteps58){display:none}
+#ph #sh .afterGame63 .craftMeta58{margin:0;color:#f1d3b0}
+#ph #sh .afterGame63 .sockets62{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:3px 0}
+#ph #sh .afterGame63 .socket62{position:relative;max-width:102px;margin:auto;width:100%;aspect-ratio:1;min-height:52px;max-height:86px;background:radial-gradient(ellipse at center,#5d453b,#2a2022 88%);border:1px solid #cca78655;border-radius:11px}
+#ph #sh .afterGame63 .socketWire62{position:absolute;inset:16%;border-radius:43%;background:radial-gradient(circle at 30% 24%,#e8b380a6,transparent 45%),repeating-radial-gradient(ellipse at center,#ba754544 0 1px,transparent 1px 5px),linear-gradient(140deg,#c88757,#9f582f 56%,#753d28);box-shadow:0 4px 8px #1e1017,inset 0 0 0 2px #e6ad7066;transform:rotate(var(--turn62));transition:transform .2s}
+#ph #sh .afterGame63 .socketWire62::after{content:"";position:absolute;top:12%;left:27%;width:42%;height:41%;border:2px dashed #fff1dc;border-radius:55% 55% 28% 28%;border-bottom:0;box-shadow:0 1px 1px #fff3c8}
+#ph #sh .afterGame63 .socketLamp62{z-index:2;color:#fff0d2;text-shadow:0 1px 2px black}
+#ph #sh .afterGame63 [data-connected62=true] .socket62{border-color:#ffe1b4;background:radial-gradient(ellipse at center,#a27646,#4b3428 88%)}
+#ph #sh .afterGame63 [data-connected62=true] .socketLamp62{color:#ffdf81;text-shadow:0 0 8px #ffd263}
+#ph #sh .afterGame63 .sockets62 li small{color:#f0dcca;font:600 10px system-ui}
+#ph #sh .afterGame63 :is([data-work58=check],[data-work58=start]){margin:1px 0 0;min-height:44px;border:0;border-radius:9px;background:#f5dcaf;color:#2f2019;font:650 13px system-ui}
+#ph #sh .afterGame63 [data-work58=check]:disabled{background:#776459;color:#f1e2d4}
+#ph #sh .bakeryExtras63,#ph #sh .boardSettings63{margin:4px 0;padding:6px 3px;border-top:1px solid #d3ba9352}
+#ph #sh :is(.bakeryExtras63,.boardSettings63) summary{padding:5px 0;color:#f4dec0;cursor:pointer;font:600 12px system-ui}
+#ph #sh .boardFrame63>h3{margin:2px 0 5px;font:600 23px/1.15 Georgia,serif;color:#fae6cb}
+#ph #sh .boardFrame63>small{font:600 11px system-ui;color:#d6c9b7}
+#ph #sh .board50 .globe63 .snowSpot57:is([data-spot57=clip-left],[data-spot57=snow-left]){left:25%}
+#ph #sh .board50 .globe63 .snowSpot57:is([data-spot57=clip-right],[data-spot57=snow-right]){left:75%}
+@media(prefers-reduced-motion:reduce){#ph #sh .socketWire62{transition:none!important}}
+#ph #sh .afterGame63 .socketWire62{inset:auto;left:50%;top:50%;width:67%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--turn62));border-radius:51% 47% 49% 52%;background:radial-gradient(circle at 31% 28%,#e4ab74 0 1px,transparent 2px),radial-gradient(circle at 70% 37%,#a13b36 0 1px,transparent 2px),radial-gradient(circle at 31% 70%,#dcc198 0 1px,transparent 2px),repeating-radial-gradient(circle,#e5b48020 0 1px,transparent 1px 4px),linear-gradient(143deg,#ce9060,#914a25);box-shadow:0 4px 8px #1e1017,inset 0 0 0 2px #e6ad7066}
+#ph #sh .afterGame63 li:nth-child(even) .socketWire62{border-radius:20% 49% 22% 50%;background-color:#906349}
+#ph #sh .afterGame63 .socketWire62::after{top:14%;left:28%;width:39%;height:38%;border-style:solid;border-width:2px;border-bottom:0;border-radius:76% 60% 35% 28%}

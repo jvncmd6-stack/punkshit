@@ -1,7 +1,7 @@
 (()=>{
  const C=window.PunkCore,A=window.PunkAPI,esc=x=>C.esc(String(x??''))
  document.addEventListener('click',e=>{if(e.target.closest('[data-tandem51]'))window.tandem51()})
- window.tandem51=(id='',peer53='')=>{
+ window.tandem51=(id='',peer53='',opened)=>{
   const me=String(C.S.user?.id||'')
   if(!me)return
   const p=window.PunkArena.panel('Capit Tandem','<section class="team51"></section><p role="status">Menghubungkan…</p>')
@@ -83,6 +83,8 @@
     if(key!==last||!root.firstChild){
      const missing=id&&!items.some(v=>v.id===id)
      last=key;draw();p.note(missing?'Sesi berakhir atau tidak tersedia.':'')
+     if(r&&opened){opened();opened=undefined}
+     if(missing)opened=undefined
     }else if(p.dataset.retry||p.querySelector('[role=status]').textContent.startsWith('Sinkronisasi')){p.note('Terhubung kembali.');delete p.dataset.retry}
    }catch(e){
     if(!live())return

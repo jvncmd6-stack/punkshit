@@ -20,6 +20,16 @@ window.PunkCoreState = (function () {
     curTab: {}
   };
 
+  var currentUser=null;
+  Object.defineProperty(S,'user',{enumerable:true,get:()=>currentUser,set(next){
+    const same=next&&currentUser&&next.id!=null&&String(next.id)===String(currentUser.id);
+    if(same&&!Object.hasOwn(next,'pinnedGiftItems')&&Array.isArray(currentUser.pinnedGiftItems)){
+      const pins=new Set((Array.isArray(next.pinnedGifts)?next.pinnedGifts:[next.pinnedGiftId]).map(String));
+      next={...next,pinnedGiftItems:currentUser.pinnedGiftItems.filter(it=>pins.has(String(it.id)))};
+    }
+    currentUser=next;
+  }});
+
   var Views = {};
 
   function esc(s) {

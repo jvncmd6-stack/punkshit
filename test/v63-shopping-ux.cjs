@@ -1,0 +1,30 @@
+const {strict: assert}=require('node:assert');
+const fs=require('node:fs'),vm=require('node:vm');
+const S={user:{id:'buyer',psc:50},curTab:{},market:[]};
+let sheet='';
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const Core={S,esc,Views:{},renderItemVisual:()=>'<span>Preview</span>',sheet:markup=>{sheet=markup},renderAvatar:()=>''};
+const window={PunkCore:Core,PunkCoreState:Core,PunkAPI:{assetUrl:v=>v}};
+const page=vm.createContext({window,document:{getElementById:()=>null,addEventListener(){}},setInterval(){},setTimeout(){}});
+for(const file of ['core/fallback-views.js','lapak/lapak-seller.js','lapak/lapak-themes.js','modules/08-lapak.js']){
+  vm.runInContext(fs.readFileSync('js/'+file,'utf8'),page);
+}
+const L=window.PunkLapak;
+const collectible={id:'p1',name:'Pin',type:'gift',price:12,stock:5,creatorName:'<Kreator>',isCollab:true};
+L.openItemDetail(collectible);
+assert.match(sheet,/Collab · &lt;Kreator>/);
+assert.match(sheet,/pajangan PunkID dari Koleksiku/);
+assert.match(sheet,/koleksi penerima/);
+const jasa={id:'j',title:'Poster',category:'Jasa',seller_id:'a',seller_name:'Art',price:10,stock:1};
+L.openShopItemDetail(jasa);
+assert.match(sheet,/bukan unduhan otomatis atau barang Koleksiku/);
+assert.match(sheet,/data-open-commission="create" data-commission-creator="a"/);
+assert.match(sheet,/Tinjau pembayaran/);
+L.openShopItemDetail({...jasa,category:'Barang'});
+assert.doesNotMatch(sheet,/data-open-commission/);
+S.market=[{...jasa,image_url:'/clip.webm',stock:0,buyer_name:'Fixture private buyer'}];
+const market=window.PunkCoreFallback.getFallbackView('lapakwarga');
+assert.match(market,/Video · buka detail/);
+assert.match(market,/data-act="lw-detail" data-id="j"/);
+assert.doesNotMatch(market,/autoplay|Fixture private buyer/);
+console.log('OK V6.3 shopping UX: origin, destinations, briefing route, honest media/stock, keyboard detail action');

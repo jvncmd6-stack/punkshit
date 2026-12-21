@@ -81,6 +81,15 @@
     }
 
     staff45();
+    const notice=window.queueFocus63;
+    if(notice){
+      window.queueFocus63=null;
+      if(notice.owner===String(u.id)){
+        fetchAdminPanel().then(()=>{
+          if(S.curApp==='dalang'&&S.curTab.dalang==='mod'&&notice.owner===String(S.user?.id)&&!panelLoading&&!panelError&&adminData.pendingMenfess.length)notice.opened();
+        });
+      }
+    }
     if (!adminData.loaded) fetchAdminPanel();
 
     var tab = S.curTab.dalang || 'overview';

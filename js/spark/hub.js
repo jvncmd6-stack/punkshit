@@ -1,6 +1,6 @@
 import { $, hap, normUsn, day, store, toast } from "./state.js?v=3301";
 
-import {renderHome61} from "./home61.js?v=6201";
+import {renderHome61} from "./home61.js?v=6301";
 
 const esc = value => String(value ?? "").replace(
   /[&<>"']/g,

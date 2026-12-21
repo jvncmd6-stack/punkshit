@@ -24,7 +24,7 @@ dialog.innerHTML = `
   <header class="jr-header">
     <div>
       <small>SPARK BUDDIES</small>
-      <h2>Jurnal bersama</h2>
+      <h2 id="jrTitle63">Jurnal bersama</h2>
       <p id="jrPartner"></p>
     </div>
     <button type="button" id="jrClose"
@@ -214,7 +214,8 @@ function render(data) {
       detail:{
         active:data.active,
         pairId:data.pairId,
-        partner:data.partner
+        partner:data.partner,
+        pane:dialog.dataset.pane63
       }
     }
   ));
@@ -236,13 +237,15 @@ function render(data) {
     ? "Tarik persetujuan"
     : "Aktifkan Journal";
 
-  $("jrEditor").hidden = !data.active;
-  $("jrTimelineWrap").hidden = !data.active;
+  const albumPane=dialog.dataset.pane63==="album";
+  $("jrEditor").hidden = !data.active||albumPane;
+  $("jrTimelineWrap").hidden = !data.active||albumPane;
+  $("jrPrivacy").hidden = albumPane&&data.active;
 
   const list = $("jrTimeline");
   list.replaceChildren();
 
-  if (!data.active) return;
+  if (!data.active || albumPane) return;
 
   if (!data.entries.length) {
     list.appendChild(node(
@@ -342,6 +345,9 @@ async function open(showAlbum=false) {
 
   clearPrivateView();
   session = null;
+  dialog.dataset.pane63=showAlbum?"album":"journal";
+  $("jrTitle63").textContent=showAlbum?"Album bersama":"Jurnal bersama";
+  $("jrPrivacy").hidden=false;
 
   $("jrForm").reset();
   $("jrDateWrap").hidden = true;
@@ -376,7 +382,7 @@ async function open(showAlbum=false) {
 
     if (g===generation&&ownerAtOpen===ownerNow()){
       const draft=draftStore.read(currentDraft);
-      if(current?.active&&draft&&draft.pair===session){
+      if(!showAlbum&&current?.active&&draft&&draft.pair===session){
         $("jrEditor").open=true;
         $("jrKind").value=draft.kind;
         $("jrTitle").value=draft.title;
@@ -387,7 +393,7 @@ async function open(showAlbum=false) {
         $("jrDraft55").textContent="Draf belum dikirim · hanya di sesi ini.";
       }
       notify(showAlbum&&!current?.active?"Album terbuka setelah kedua partner menyetujui Jurnal.":"");
-      if(showAlbum&&current?.active)$("memoryAlbum")?.scrollIntoView({block:"start"});
+
     }
 
   } catch (err) {

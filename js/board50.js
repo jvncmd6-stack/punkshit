@@ -9,7 +9,7 @@
  const slotName=key=>Object.values(slots).flat().find(([spot])=>spot===key)?.[1]||''
  const kindSpot=(kind,key)=>slots[kind]?.some(([spot])=>spot===key)
  const colors={ceri:'#bf3653',cemara:'#148275',senja:'#e09026',aurora:'#738cd0'}
- window.board50=(token,admin=false)=>{
+ window.board50=(token,admin=false,opened)=>{
   const id=String(C.S.user?.id||'')
   if(!id)return
   const p=window.PunkArena.panel(admin?'Ruang Dalang':'December Afterglow','<div class="board50 studio49"><p class="load47">Memuat papan…</p></div><p role="status"></p>')
@@ -33,13 +33,16 @@
    return r.data
   }
   function scene(d,header=''){
-   const card=el('div','');card.className='scene41 winter52 boardScene57';
+   const card=el('div','');card.className='boardFrame63';
    const tag=document.createElement('small');tag.textContent=header||'24 DES 2026 — 1 JAN 2027 · WIB';
    const title=document.createElement('h3');title.textContent=d.name;
+   const globe=document.createElement('div');globe.className='globeStage63 boardStage63';
+   const frame=document.createElement('div');frame.className='globe63';
+   const base=document.createElement('div');base.className='plinth63';base.setAttribute('aria-hidden','true');
    const art=document.createElement('div');art.className='snowScene57 vistaBoard60';art.innerHTML=window.scene52(d.look);
    const layer=document.createElement('div');layer.className='snowLayer57';art.append(layer);
-   const shake=document.createElement('button');shake.type='button';shake.className='shakeBtn62';shake.textContent='Goyang bola salju';shake.onclick=()=>window.shakeGlobe62?.(card,shake);
-   card.append(tag,title,art,shake);return layer
+   const shake=document.createElement('button');shake.type='button';shake.className='shakeBtn62';shake.textContent='❄';shake.setAttribute('aria-label','Goyang bola salju');shake.onclick=()=>window.shakeGlobe62?.(globe,shake);
+   frame.append(art);globe.append(frame,base,shake);card.append(tag,title,globe);return layer
   }
   function marker(layer,kind,spot,title,action){
    const pin=action?btn(labels[kind].split(' ')[0],action):document.createElement('span');
@@ -49,7 +52,12 @@
    if(!action)pin.setAttribute('role','img');
    layer.append(pin);return pin
   }
-  const load=async()=>paint(await call(admin?{op:'admin'}:{op:'view',token}))
+  const load=async()=>{
+   const data=await call(admin?{op:'admin'}:{op:'view',token});
+   if(!live()||!data)return;
+   paint(data);
+   opened?.();opened=undefined;
+  };
   function paint(d){
    if(!live()||!d)return
    root.replaceChildren()
@@ -66,11 +74,10 @@
    const mode=el('small',d.mine?'PAPAN GUE · ARSIP PRIVAT':'MODE PENGUNJUNG');mode.className='boardMode55';
    if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
    if(d.mine){
-    const edit=el('button','Pasang ornamen Snowman & lihat Kristal');edit.dataset.w41='snow'
-    if(d.phase!=='closed'){
-     const workshop=el('button','Buka Bengkel Snowman');workshop.dataset.w41='snow';workshop.dataset.workshopJump58='';
-    }
-    el('small',d.visits+' pengunjung unik · '+d.items.length+' titipan pribadi')
+    if(d.phase!=='closed'){const edit=el('button','Hias Snowman');edit.dataset.w41='snow';edit.dataset.dressJump63='';}
+    el('small',d.visits+' kunjungan · '+d.items.length+' titipan')
+    const settings=el('details','');settings.className='boardSettings63';const summary=document.createElement('summary');summary.textContent='Tautan & visibilitas';settings.append(summary);
+    const shelfStart=root.children.length;
     if(d.url){
      if(d.phase!=='closed'&&!d.paused){
       const link=el('input','');link.readOnly=true;link.value=d.url;link.setAttribute('aria-label','Tautan Snowman')
@@ -89,11 +96,13 @@
        paint(await call({op:'discover',on:!d.discover}))
       })
      }
-     btn('Jelajahi Snowman warga ›',directory)
     }
+    for(const child of Array.from(root.children).slice(shelfStart))settings.append(child);
+    if(settings.children.length===1)settings.remove?.();
+    if(d.open)btn('Kampung salju ›',directory);
     const opening=new Map(),positions=new Map();
     const inbox=el('h3','Titipan pribadi');inbox.tabIndex=-1;
-    if(d.items.some(r=>kindSpot(r.kind,r.spot)))el('small','Ketuk penanda di adegan untuk membuka titipan di titik itu. Semua titipan juga ada di bawah.');
+    if(d.items.some(r=>kindSpot(r.kind,r.spot)))el('small','Ketuk ikon di globe atau pilih dari daftar.');
     if(!d.items.length)el('small',d.open?'Bagikan tautan papan untuk menerima surat, kado simbolis, atau Polaroid.':'Surat, kado simbolis dan Polaroid akan muncul di sini.')
     d.items.forEach(r=>{
      const sealed=()=>{
@@ -154,7 +163,7 @@
       if(name)marker(layer,kind,spot,labels[kind]+' lu di '+name)
      }else if(d.open){const b=btn(labels[kind],()=>compose(kind,d));b.dataset.compose57=kind}
     }
-    btn('Jelajahi Snowman warga',directory)
+    btn('Kampung salju ›',directory)
     btn('Papan gue',()=>window.board50())
    }
   }

@@ -61,6 +61,7 @@ window.addEventListener('ideas52',()=>{
    }
    if(result.day===dayBefore&&confirmed&&(op==='answer'||confirmed===draft))drafts.write(draftKey(dayBefore),null);
    data=result;paint();
+   if(op==='view'&&window.parent!==window)window.parent.postMessage({type:'IDEAS_READY63',peer:normUsn(partner)},window.location.origin);
    note(op==='done'?'Progres lu tersimpan.':op==='undo'?'Tanda selesai lu ditarik.':op==='remove'?'Jawaban lu ditarik.':op==='answer'?'Jawaban lu tercatat.':'')
   }catch(e){if(live()&&!quiet){note(e.message);retry.hidden=false;retry.onclick=()=>run()}}
   finally{busy=false}
