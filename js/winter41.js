@@ -101,16 +101,25 @@
       if(!own()||r.owner!==model.owner)throw Error('Akun berubah.');
       model.look={...look};
      },()=>{if(own())box.querySelector('[data-note49]').textContent='✓ Tampilan tersimpan. Bisa dilihat di Papan.'});
-     const openBoard=async()=>{if(((!dirty()&&treeDraft===model.tree)||await window.ask49('Buka papan?','Perubahan yang belum disimpan akan hilang.','Lanjut'))&&own())window.board50()};
+     const openBoard=async()=>{if(((!dirty()&&!treeChanged())||await window.ask49('Buka papan?','Perubahan yang belum disimpan akan hilang.','Lanjut'))&&own())window.board50()};
      act('[data-board52]',openBoard);
      const shake=box.querySelector('[data-shake62]');if(shake)shake.onclick=()=>window.shakeGlobe62?.(box.querySelector('.globeStage63'),shake);
      const studio=box.querySelector('[data-studio59]'),forge=box.querySelector('[data-forge59]'),stage=box.querySelector('[data-stage59]'),dress=box.querySelector('[data-dress60]');
      const treeTab=box.querySelector('[data-tree63]'),treePanel=box.querySelector('[data-tree-panel63]');
      const homeActions=box.querySelector('[data-home64]'),editBar=box.querySelector('[data-edit64]'),editTitle=box.querySelector('[data-edit-title64]');
-     let treeDraft=model.tree||'gold',treeBusy=false;
+     let treeDraft=model.tree||'gold',treeBusy=false,treeEditor,ornamentsDraft=model.ornaments??null;
+     const treeChanged=()=>treeDraft!==model.tree||JSON.stringify(ornamentsDraft)!==JSON.stringify(model.ornaments??null);
+     if(!closed&&window.Tree67){
+      const place=document.createElement('div');place.className='treeManual67';treePanel.prepend(place);
+      stage.classList.add('hasTree67');
+      treeEditor=window.Tree67.mount(place,treeDraft,ornamentsDraft,next=>{
+       ornamentsDraft=next;treeNote.textContent='';
+      },()=>own()&&!treeBusy&&!treePanel.hidden);
+     }
      const treeNote=box.querySelector('[data-tree-note63]');
-     const chooseTree=key=>{
-      treeDraft=key;dirty.updateTree63?.(key);
+     const chooseTree=(key,reset=false)=>{
+      treeDraft=key;if(reset)ornamentsDraft=model.ornaments??null;
+      treeEditor?.set(key,ornamentsDraft);
       treePanel.querySelectorAll('[data-tree-style63]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.treeStyle63===key)));
      };
      const afterMode=mode=>{
@@ -122,14 +131,14 @@
       if(mode!=='home'){editTitle.textContent=mode==='tree'?'Hias pohon':'Snowman';editTitle.focus({preventScroll:true});}
       studio?.setAttribute('aria-expanded',String(mode==='snow'));
       treeTab?.setAttribute('aria-expanded',String(mode==='tree'));
-      if(mode!=='tree'&&treeDraft!==model.tree)chooseTree(model.tree||'gold');
+      if(mode!=='tree'&&treeChanged())chooseTree(model.tree||'gold',true);
      };
      if(studio)studio.onclick=()=>afterMode('snow');
      if(treeTab)treeTab.onclick=()=>afterMode('tree');
      box.querySelector('[data-edit-back64]').onclick=async()=>{
       if(!own()||closed||treeBusy)return;
       const fromTree=stage.dataset.mode63==='tree';
-      if(fromTree&&treeDraft!==model.tree&&!await window.ask49('Kembali tanpa menyimpan?','Pratinjau ornamen belum tersimpan.','Kembali'))return;
+      if(fromTree&&treeChanged()&&!await window.ask49('Kembali tanpa menyimpan?','Pratinjau ornamen belum tersimpan.','Kembali'))return;
       if(!own())return;
       afterMode('home');(fromTree?treeTab:studio)?.focus({preventScroll:true});
      };
@@ -140,8 +149,13 @@
        if(treeBusy||!own())return;
        saveTree.disabled=treeBusy=true;treeNote.textContent='Menyimpan…';
        try{
-        const result=await call('tree63',{style:treeDraft});
-        if(own()&&String(result?.owner)===account){model.tree=result.tree;chooseTree(result.tree);treeNote.textContent='Ornamen tersimpan.';}
+        const payload=treeEditor?{style:treeDraft,ornaments:window.Tree67.layout(ornamentsDraft,treeDraft)}:{style:treeDraft};
+        const result=await call(treeEditor?'tree67':'tree63',payload);
+        if(own()&&String(result?.owner)===account){
+         if(treeEditor&&!Array.isArray(result.ornaments))throw Error('Versi server belum bisa menyimpan posisi ornamen.');
+         model.tree=result.tree;model.ornaments=result.ornaments??null;
+         chooseTree(model.tree,true);dirty.updateTree63?.(model.tree,model.ornaments);treeNote.textContent='Ornamen tersimpan.';
+        }
        }catch(e){if(own())treeNote.textContent=e.message}
        finally{saveTree.disabled=treeBusy=false}
       };
@@ -152,7 +166,7 @@
       let workshopController;
       const select=b=>{
        if(!own())return;
-       if(b&&!treeBusy&&treeDraft!==model.tree)chooseTree(model.tree||'gold');
+       if(b&&!treeBusy&&treeChanged())chooseTree(model.tree||'gold',true);
        workshop.hidden=!b;stage.hidden=b;box.classList.toggle('gameOpen63',b);
        if(b){
         back.focus({preventScroll:true});

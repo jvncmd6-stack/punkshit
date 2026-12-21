@@ -23,6 +23,11 @@ export const userRouter = Router();
 try { db.exec("ALTER TABLE users ADD COLUMN active_title TEXT DEFAULT ''"); } catch (_) {}
 try { db.exec("ALTER TABLE users ADD COLUMN unlocked_titles TEXT DEFAULT '[]'"); } catch (_) {}
 
+db.exec(`CREATE TABLE IF NOT EXISTS profile_layout67 (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  ordering TEXT NOT NULL DEFAULT '[]'
+)`);
+
 function getFullCatalogMap() {
   const map = new Map();
   const baseList = getCatalog() || [];
@@ -92,6 +97,8 @@ function attachExtraUserFields(row, catalogMap = null) {
       ? formatted.pinnedGifts
       : parsePinnedGifts(row.pinned_gift_id);
     const visiblePins=pinnedIds.filter(id=>map.get(String(id))?.type==='gift');
+    const order67=parseJsonObject(db.prepare('SELECT ordering FROM profile_layout67 WHERE user_id=?').get(row.id)?.ordering);
+    formatted.coverOrder67=Array.isArray(order67)?[...new Set(order67)].filter(id=>visiblePins.includes(id)).slice(0,3):[];
     formatted.pinnedGifts = visiblePins;
     formatted.pinnedGiftId = visiblePins[0]||'';
     const show = db.prepare('SELECT chapter,note,featured,caption FROM profile_showcase62 WHERE user_id = ?').get(row.id);
@@ -318,6 +325,11 @@ userRouter.post('/profile/showcase62', requireUser, (req, res) => {
       }
       if(req.body.lead===true)db.prepare(`INSERT INTO profile_showcase62(user_id,chapter,note,featured,caption) VALUES(?, '', '', ?, '')
         ON CONFLICT(user_id) DO UPDATE SET caption=CASE WHEN featured=excluded.featured THEN caption ELSE '' END, featured=excluded.featured`).run(uid,id);
+      if(req.body.lead===true){
+        const previous=parseJsonObject(db.prepare('SELECT ordering FROM profile_layout67 WHERE user_id=?').get(uid)?.ordering);
+        if(Array.isArray(previous))db.prepare('UPDATE profile_layout67 SET ordering=? WHERE user_id=?')
+          .run(JSON.stringify([id,...previous.filter(gift=>gift!==id)].slice(0,3)),uid);
+      }
       return {user:attachExtraUserFields(db.prepare('SELECT * FROM users WHERE id=?').get(uid))};
     });
     const result=run.immediate();
@@ -336,6 +348,35 @@ userRouter.post('/profile/showcase62', requireUser, (req, res) => {
     ON CONFLICT(user_id) DO UPDATE SET chapter=excluded.chapter,note=excluded.note,featured=excluded.featured,caption=excluded.caption`)
     .run(uid,chapter,note,featured,caption);
   res.json({user:attachExtraUserFields(fresh)});
+});
+
+userRouter.post('/profile/layout67', requireUser, (req,res)=>{
+  const uid=req.dbUser.id,{coverOrder,border}=req.body||{};
+  const invalid=error=>({error});
+  const run=db.transaction(()=>{
+    const row=db.prepare('SELECT * FROM users WHERE id=?').get(uid);
+    const all=getFullCatalogMap();
+    const owns=db.prepare('SELECT 1 FROM inventory WHERE user_id=? AND item_id=?');
+    const pinned=parsePinnedGifts(row.pinned_gift_id).filter(id=>all.get(id)?.type==='gift'&&owns.get(uid,id));
+    if(!Array.isArray(coverOrder)||coverOrder.length!==Math.min(pinned.length,3)||
+       new Set(coverOrder).size!==coverOrder.length||coverOrder.some(id=>typeof id!=='string'||!pinned.includes(id))) {
+      return invalid('Pajangan berubah. Buka lagi pengaturan sampul.');
+    }
+    if(border!==undefined&&border!==null){
+      const {id,x,y,scale}=border;
+      if(!id||id!==row.equipped_border_id||all.get(id)?.type!=='border'||!owns.get(uid,id)||
+        ![x,y,scale].every(Number.isFinite)||Math.abs(x)>8||Math.abs(y)>8||scale<.75||scale>1.1){
+        return invalid('Border tidak aktif atau pengaturannya di luar batas.');
+      }
+      const map=parseJsonObject(row.border_adj);
+      db.prepare('UPDATE users SET border_adj=? WHERE id=?').run(JSON.stringify({...(Array.isArray(map)?{}:map),[id]:{x,y,scale}}),uid);
+    }
+    db.prepare(`INSERT INTO profile_layout67(user_id,ordering) VALUES(?,?)
+      ON CONFLICT(user_id) DO UPDATE SET ordering=excluded.ordering`).run(uid,JSON.stringify(coverOrder));
+    return {user:attachExtraUserFields(db.prepare('SELECT * FROM users WHERE id=?').get(uid),all)};
+  });
+  const result=run.immediate();
+  res.status(result.error?400:200).json(result);
 });
 
 userRouter.post('/profile/tuner', requireUser, (req, res) => {

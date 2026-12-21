@@ -8,7 +8,7 @@ db.transaction=fn=>{
 };
 db.exec(`
  CREATE TABLE users(id TEXT PRIMARY KEY,name TEXT,role TEXT,is_frozen INTEGER DEFAULT 0);
- INSERT INTO users VALUES('1','Owner','owner',0),('2','Visitor A','member',0),('3','Visitor B','member',0);
+ INSERT INTO users VALUES('1','Owner','owner',0),('2','Visitor A','member',0),('3','Visitor B','member',0),('4','Visitor C','member',0);
  CREATE TABLE snow49(owner TEXT,scarf TEXT,hat TEXT);
  CREATE TABLE snow52(owner TEXT,face TEXT,badge TEXT);
  `);
@@ -27,12 +27,18 @@ assert(!JSON.stringify(sent).includes('pesan privat'));
 assert.throws(()=>call('2',{token,op:'send',kind:'surat',text:'dupe',spot:'branch-left'}),/sudah dititipkan/);
 assert.deepEqual(call('3',{token,op:'view'}).sentSpots,{});
 call('3',{token,op:'send',kind:'kado',text:'kado privat'}); // Old client, default spot.
+assert.throws(()=>call('4',{token,op:'send',kind:'kado',text:'invalid spot',spot:'branch-left'}),/titik/);
+const gift=call('4',{token,op:'send',kind:'kado',text:'di bawah pohon',spot:'snow-right'});
+assert.deepEqual(gift.sentSpots,{kado:'snow-right'});
+assert.deepEqual(call('4',{token,op:'view'}).sentSpots,{kado:'snow-right'});
+assert.deepEqual(call('3',{token,op:'view'}).sentSpots,{kado:'snow-left'});
+assert(!JSON.stringify(gift).includes('di bawah pohon'));
 const picture={mime:'image/webp',data:Buffer.from('picture fixture')};
 call('2',{token,op:'send',kind:'foto',text:'',spot:'clip-right'},picture);
 db.exec("INSERT INTO keeps50(recipient,sender,kind,body,at) VALUES('1','3','surat','old unplaced',0)");
 const own=call('1',{op:'view'}).items;
 assert.equal(own.find(r=>r.kind==='surat').spot,'branch-right');
-assert.equal(own.find(r=>r.kind==='kado').spot,'snow-left');
+assert.deepEqual(own.filter(r=>r.kind==='kado').map(r=>r.spot).sort(),['snow-left','snow-right']);
 assert.equal(own.find(r=>r.kind==='foto').spot,'clip-right');
 assert.equal(own.find(r=>r.at===0).spot,null);
 assert.equal(call('3',{token,op:'view'}).sentSpots.surat,undefined);

@@ -18,3 +18,25 @@
 #ph #sh .board50 .snowChoices57{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #ph #sh .board50 .snowChoices57 button{min-height:44px;margin:0}
 #ph #sh .board50 .snowStatus57{min-height:2.6em;color:#ebf3ff}
+
+/* Afterglow parcel: a drop outline becomes the wrapped object, never a send. */
+#ph #sh .board50 .globe63 .snowSpot57[data-kind57=kado] {
+ top:87%;background:transparent;border:0;border-radius:10px;box-shadow:none;
+}
+#ph #sh .board50 .globe63 .snowSpot57[data-kind57=kado][data-spot57=snow-left]{left:29%}
+#ph #sh .board50 .globe63 .snowSpot57[data-kind57=kado][data-spot57=snow-right]{left:73%}
+#ph #sh .board50 .snowSpot57[data-kind57=kado] svg,
+#ph #sh .board50 .giftGhost66 svg{width:40px;height:38px;display:block;pointer-events:none}
+#ph #sh .board50 .globe63 .snowSpot57.giftTarget66[aria-pressed=true]{outline:none}
+#ph #sh .board50 .globe63 .snowSpot57.giftTarget66[data-hover59],
+#ph #sh .board50 .globe63 .snowSpot57.giftTarget66:focus-visible{
+ outline:2px solid #f8e1b2;outline-offset:-3px;background:#ffe2a939;
+}
+#ph #sh .board50 button.giftPiece66 {
+ display:flex;align-items:center;justify-content:center;gap:7px;padding-block:1px;
+}
+#ph #sh .board50 .giftPiece66 svg{width:35px;height:33px;pointer-events:none}
+#ph #sh .board50 .giftGhost66 {
+ width:44px;height:42px;border:0;box-shadow:none;background:none;
+ filter:drop-shadow(0 5px 5px #101926ad);
+}

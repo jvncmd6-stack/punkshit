@@ -21,14 +21,14 @@
   return `<svg class="snow52 globeScene62" viewBox="0 0 320 220" role="img" aria-label="Snowman, ${stage} dari 3 bagian">
   <defs><radialGradient id="${id}" cx="21%" cy="24%" r="83%"><stop stop-color="#fffcf1"/><stop offset=".45" stop-color="#d9edf2"/><stop offset=".81" stop-color="#94b7ce"/><stop offset="1" stop-color="#527491"/></radialGradient><linearGradient id="${aurora}" x2="100%" y2="100%"><stop stop-color="#5df4d5"/><stop offset=".48" stop-color="#5999eb"/><stop offset="1" stop-color="#925eb5"/></linearGradient>
   <radialGradient id="${id}-shade"><stop stop-color="#18293a" stop-opacity=".84"/><stop offset="1" stop-color="#243853" stop-opacity="0"/></radialGradient><linearGradient id="${id}-wood" x2="0" y2="100%"><stop stop-color="#b48469"/><stop offset="1" stop-color="#4e3137"/></linearGradient></defs>
-  <g class="globeTree62" transform="translate(-29 16) scale(1.01 .98)">
+  ${Array.isArray(look.ornaments)&&window.Tree67?'<g class="globeTree62" transform="translate(179 34) scale(.52 .78)">'+window.Tree67.art(look.tree,look.ornaments)+'</g>':`<g class="globeTree62" transform="translate(-29 16) scale(1.01 .98)">
   <defs><linearGradient id="${id}-pine" x2="100%" y2="100%"><stop stop-color="#356a65"/><stop offset=".56" stop-color="#173f3b"/><stop offset="1" stop-color="#0c282b"/></linearGradient></defs>
   <ellipse cx="260" cy="194" rx="38" ry="6" fill="#23485d" opacity=".48"/><path d="M255 165h10v25h-10z" fill="#715450"/>
   <path d="M260 35l-16 34 7-2-23 31 16-1-27 36 20-2-24 38q43 10 94 0l-25-38 20 2-27-36 15 1-22-31 7 2z" fill="url(#${id}-pine)" stroke="#6eaa9c" stroke-width=".75"/>
   <path d="M260 44q-6 13-11 20 10-2 12-5 4 4 10 5zm-17 43q18 8 34 0m-48 38q28 11 61 0m-68 35q39 12 76 0" fill="none" stroke="#dbe8e5" stroke-width="4" opacity=".85" stroke-linecap="round"/>
   <path d="M243 98q17 13 35 0m-48 43q29 19 64 2" stroke="${ornaments[3]}" fill="none" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
   <path d="m260 25 2 6 7 1-5 4 2 6-6-3-5 3 1-6-4-4 6-1Z" fill="${ornaments[3]}"/>
-  <g stroke="#fff3d1" stroke-width=".8"><circle cx="246" cy="91" r="3.5" fill="${ornaments[0]}"/><circle cx="271" cy="110" r="4.2" fill="${ornaments[1]}"/><circle cx="244" cy="143" r="4.7" fill="${ornaments[2]}"/><circle cx="275" cy="153" r="4" fill="${ornaments[0]}"/></g></g>
+  <g stroke="#fff3d1" stroke-width=".8"><circle cx="246" cy="91" r="3.5" fill="${ornaments[0]}"/><circle cx="271" cy="110" r="4.2" fill="${ornaments[1]}"/><circle cx="244" cy="143" r="4.7" fill="${ornaments[2]}"/><circle cx="275" cy="153" r="4" fill="${ornaments[0]}"/></g></g>`}
   <ellipse cx="160" cy="198" rx="72" ry="15" fill="url(#${id}-shade)"/>
   ${stage?ball(0):'<ellipse cx="160" cy="166" rx="42" ry="37" fill="#1224326a" stroke="#eaf4d8" stroke-dasharray="4 6"/>'}
   ${stage>1?'<path d="M139 119Q105 103 87 91l-7-14m7 14-15 2m108 26q31-14 54-34l4-16m-4 16 18-4" stroke="url(#'+id+'-wood)" stroke-width="6" stroke-linecap="round" fill="none"/>'+ball(1)+'<g fill="#2c3648" stroke="#7d8fac" stroke-width=".6"><path d="M158 107l4-1 3 4-2 4-5-1-1-3zM156 122l4-2 4 3-1 5-4 1-4-4zM155 137l5-2 3 2 1 4-4 2-4-1z"/></g>':''}
@@ -125,7 +125,7 @@
   state.raf=requestAnimationFrame(tick66);
  }
  window.build52=(box,model,save,openBoard)=>{
-  const locked=model.phase==='closed',look={hat:'kupluk',scarf:'ceri',face:'tenang',badge:'none',...model.look,tree:model.tree}
+  const locked=model.phase==='closed',look={hat:'kupluk',scarf:'ceri',face:'tenang',badge:'none',...model.look,tree:model.tree,ornaments:model.ornaments}
   let stage=model.look||locked?3:0,dirty=false,busy=false
   const art=box.querySelector('.art52'),controls=box.querySelector('.build52'),status=box.querySelector('[data-note49]')
   let disposeRoll,wardrobe=model.unlocks||{},active='scarf',preview='',react=false;
@@ -250,7 +250,7 @@
     if(focused?.dataset.part)Array.from(controls.querySelectorAll?.('[data-part]')||[]).find(n=>n.dataset.part===focused.dataset.part&&n.value===focused.value)?.focus?.({preventScroll:true});
    }
   };
-  isDirty.updateTree63=value=>{look.tree=value;draw()};
+  isDirty.updateTree63=(value,ornaments)=>{look.tree=value;look.ornaments=ornaments;draw()};
   return isDirty
  }
 })()

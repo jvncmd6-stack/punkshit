@@ -3,11 +3,13 @@
  const labels={surat:'✉ Surat',kado:'✦ Kado',foto:'▣ Polaroid'}
  const slots={
   surat:[['branch-left','Ranting kiri'],['branch-right','Ranting kanan']],
-  kado:[['snow-left','Salju kiri'],['snow-right','Salju kanan']],
+  kado:[['snow-left','Salju kiri'],['snow-right','Bawah pohon']],
   foto:[['clip-left','Klip kiri'],['clip-right','Klip kanan']]
  }
  const slotName=key=>Object.values(slots).flat().find(([spot])=>spot===key)?.[1]||''
  const kindSpot=(kind,key)=>slots[kind]?.some(([spot])=>spot===key)
+ const parcel='<svg viewBox="0 0 44 42" aria-hidden="true" focusable="false"><ellipse cx="22" cy="37" rx="17" ry="3" fill="#181927" opacity=".42"/><path d="M7 19h30v15a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#a23850"/><path d="M9 23h26v4H9z" fill="#7b273e"/><rect x="5" y="15" width="34" height="9" rx="2.8" fill="#d15c68"/><path d="M19 15h6v22h-6z" fill="#fad39b"/><path d="M22 15C12 15 11 6 17 8c3 1 5 5 5 7Zm0 0c10 0 11-9 5-7-3 1-5 5-5 7Z" fill="none" stroke="#ffe0ab" stroke-width="2.3"/></svg>';
+ const giftTarget='<svg viewBox="0 0 44 42" aria-hidden="true" focusable="false"><ellipse cx="22" cy="28" rx="16" ry="8" fill="#38546c" fill-opacity=".65" stroke="#e3f6f4" stroke-dasharray="3 3"/><path d="M22 9v13m-5-5 5 5 5-5" fill="none" stroke="#f8e5b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const colors={ceri:'#bf3653',cemara:'#148275',senja:'#e09026',aurora:'#738cd0'}
  window.board50=(token,admin=false,opened)=>{
   const id=String(C.S.user?.id||'')
@@ -49,6 +51,7 @@
   function marker(layer,kind,spot,title,action){
    const pin=action?btn(labels[kind].split(' ')[0],action):document.createElement('span');
    if(!action)pin.textContent=labels[kind].split(' ')[0];
+   if(kind==='kado')pin.innerHTML=parcel;
    pin.className='snowSpot57';pin.dataset.spot57=spot;pin.dataset.kind57=kind;
    pin.setAttribute('aria-label',title);pin.title=title;
    if(!action)pin.setAttribute('role','img');
@@ -163,7 +166,7 @@
       const name=kindSpot(kind,spot)?slotName(spot):'';
       el('p',labels[kind]+' · Terkirim'+(name?' di '+name:''));
       if(name)marker(layer,kind,spot,labels[kind]+' lu di '+name)
-     }else if(d.open){const b=btn(labels[kind],()=>compose(kind,d));b.dataset.compose57=kind}
+     }else if(d.open){const b=btn(kind==='kado'?'Taruh kado':labels[kind],()=>compose(kind,d));b.dataset.compose57=kind}
     }
     btn('Kampung salju ›',directory)
     btn('Papan gue',()=>window.board50())
@@ -198,30 +201,46 @@
   function compose(kind,d){
    root.replaceChildren()
    if(!d.open||d.sent?.includes(kind))return paint(d);
-   const title=el('h3',labels[kind]+' untuk '+d.name);title.tabIndex=-1;
-   const layer=scene(d,'PILIH TITIK TITIPAN');
+   const isGift=kind==='kado';
+   const title=el('h3',(isGift?'Taruh kado':labels[kind])+' untuk '+d.name);title.tabIndex=-1;
+   const layer=scene(d,isGift?'GESER & TARUH':'PILIH TITIK TITIPAN');
+   if(isGift)layer.closest('.boardStage63').querySelector('.shakeBtn62')?.remove();
    const piece=el('button',labels[kind]);piece.type='button';piece.className='snowPiece59';
+   if(isGift){
+    piece.innerHTML=parcel+'<span>Geser kado</span>';
+    piece.classList.add('giftPiece66');
+   }
    piece.setAttribute('aria-label','Geser '+labels[kind].slice(2)+' ke penanda, atau pilih titik dengan tombol');
    const choice=el('div','');choice.className='snowChoices57';choice.setAttribute('role','group');choice.setAttribute('aria-label','Posisi '+labels[kind].slice(2));
-   const status=el('small','Geser ikon ke penanda, atau ketuk titik. Kiriman tetap privat sampai lu konfirmasi.');status.className='snowStatus57';status.setAttribute('role','status');
+   const status=el('small',isGift?'Geser kotak ke bawah pohon atau salju kiri. Bisa juga ketuk tempatnya.':'Geser ikon ke penanda, atau ketuk titik. Kiriman tetap privat sampai lu konfirmasi.');status.className='snowStatus57';status.setAttribute('role','status');
    let spot='';const options=[],pins=[];
    function select(key,label){
     spot=key;
     for(const option of options)option.setAttribute('aria-pressed',String(option.dataset.spot57===key));
-    status.textContent='Dipilih: '+label+'. Isi titipan tetap privat.';
+    if(isGift){
+     for(const {pin,key:place} of pins)pin.innerHTML=place===key?parcel:giftTarget;
+     piece.querySelector('span').textContent='Pindah kado';
+    }
+    status.textContent=(isGift?'Kado ditaruh: ':'Dipilih: ')+label+'. Belum dikirim.';
     send.disabled=false
    }
    for(const [key,label] of slots[kind]){
     const pick=()=>select(key,label);
     const pin=marker(layer,kind,key,'Pilih '+label,pick);pins.push({pin,key,label});
+    if(isGift){pin.classList.add('giftTarget66');pin.innerHTML=giftTarget;}
     const b=btn(label,pick);choice.append(b);b.dataset.spot57=key;
     for(const option of [pin,b]){option.setAttribute('aria-pressed','false');options.push(option)}
    }
    let grab=null;
    const targetAt=(x,y)=>pins.find(({pin})=>{
-    const r=pin.getBoundingClientRect();return x>=r.left-5&&x<=r.right+5&&y>=r.top-5&&y<=r.bottom+5;
+    const r=pin.getBoundingClientRect(),pad=isGift?9:5;
+    return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
    });
-   const moveGhost=(ghost,x,y)=>{const r=root.getBoundingClientRect();ghost.style.left=(x-r.left)+'px';ghost.style.top=(y-r.top)+'px'};
+   const moveGhost=(ghost,x,y)=>{
+    const r=root.getBoundingClientRect();
+    ghost.style.left=(x-r.left-root.clientLeft+root.scrollLeft)+'px';
+    ghost.style.top=(y-r.top-root.clientTop+root.scrollTop)+'px';
+   };
    const drop=ev=>{
     if(!grab||grab.id!==ev.pointerId)return;
     const mark=ev.type==='pointerup'&&grab.moved?targetAt(ev.clientX,ev.clientY):null;
@@ -229,12 +248,15 @@
     for(const {pin} of pins)delete pin.dataset.hover59;
     if(!live()||!piece.isConnected)return;
     if(mark)select(mark.key,mark.label);
-    else if(ev.type==='pointerup')status.textContent='Lepas tepat di penanda atau ketuk salah satu titik.';
+    else if(ev.type==='pointerup')status.textContent=spot
+     ? 'Posisi tetap: '+slotName(spot)+'. Belum dikirim.'
+     : 'Lepas di salah satu tempat yang ditandai, atau ketuk tombolnya.';
    };
    piece.onpointerdown=e=>{
     if(!live()||p.busy||grab||!e.isPrimary||e.button!==0||!piece.setPointerCapture)return;
     const ghost=document.createElement('span');
     ghost.className='snowGhost59';ghost.textContent=labels[kind].split(' ')[0];ghost.setAttribute('aria-hidden','true');
+    if(isGift){ghost.innerHTML=parcel;ghost.classList.add('giftGhost66');}
     root.append(ghost);
     moveGhost(ghost,e.clientX,e.clientY);
     grab={id:e.pointerId,x:e.clientX,y:e.clientY,ghost,moved:false};
@@ -248,7 +270,7 @@
     for(const entry of pins)if(current===entry)entry.pin.dataset.hover59='';else delete entry.pin.dataset.hover59;
    };
    piece.onpointerup=piece.onpointercancel=piece.onlostpointercapture=drop;
-   piece.onclick=e=>{if(e.detail===0&&live())pins[0]?.pin.focus()};
+   piece.onclick=e=>{if((isGift||e.detail===0)&&live()&&!spot)pins[0]?.pin.focus({preventScroll:true})};
    title.focus?.();
    if(kind==='kado')el('small','Kado simbolis gratis berisi pesan kejutan. Tanpa item Lapak atau PSC.')
    let photo
@@ -268,7 +290,7 @@
    const count=el('small','0 / 360 · Privat')
    msg.oninput=()=>count.textContent=msg.value.length+' / 360 · Privat'
    // Kirim tidak diaktifkan sebelum tamu memilih posisi khusus jenis titipan.
-   const send=btn('Kirim titipan',async()=>{
+   const send=btn(isGift?'Kirim kado':'Kirim titipan',async()=>{
     if(!kindSpot(kind,spot))throw Error('Pilih posisi titipan terlebih dulu.');
     if(photo?(!photo.files[0]||photo.files[0].size>16777216):!msg.value.trim())throw Error(photo?'Pilih foto maksimal 16 MB.':'Tulis pesan terlebih dulu.')
     if(!await window.ask49('Kirim ke '+d.name+'?',slotName(spot)+' · Penerima dapat melihat nama lu dan menyimpan kiriman.','Kirim')||!live())return

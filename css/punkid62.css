@@ -257,3 +257,46 @@
   width:51px;height:51px;transform:rotate(-6deg);
 }
 .pid651-coverbox .pid65-bouquet button:nth-child(3) .pid65-item-art{transform:rotate(7deg)}
+
+/* Drift the illustration, never its fixed button or focus outline. */
+@media (prefers-reduced-motion:no-preference){
+  .pid651-coverbox .pid65-bouquet button .pid65-item-art{
+    animation:pid66-gift-hover 6.4s ease-in-out -1.15s infinite;
+  }
+  .pid651-coverbox .pid65-bouquet button:nth-child(2) .pid65-item-art{
+    animation-duration:7.15s;animation-delay:-3.5s;
+  }
+  .pid651-coverbox .pid65-bouquet button:nth-child(3) .pid65-item-art{
+    animation-duration:6.85s;animation-delay:-5.3s;
+  }
+}
+@keyframes pid66-gift-hover{
+  0%,100%{translate:0 0}
+  50%{translate:0 -2.5px}
+}
+
+/* The portrait has a left-hand safe zone, clear of the cover bouquet. */
+#ph .pid651-coverbox .pid65-identity,#sh .pid651-coverbox .pid65-identity{
+  grid-template-columns:67px minmax(0,1fr);gap:10px;
+}
+#ph .pid651-coverbox .pid65-identity .av-wrap,#sh .pid651-coverbox .pid65-identity .av-wrap{
+  left:4px;bottom:3px;transform:scale(.59);
+}
+#ph .pid651-coverbox .pid62-hero,#sh .pid651-coverbox .pid62-hero{padding-inline:17px}
+#ph .pid651-coverbox .pid65-bouquet,#sh .pid651-coverbox .pid65-bouquet{width:125px;right:9px}
+#ph .pid651-coverbox .pid65-bouquet button:nth-child(2),#sh .pid651-coverbox .pid65-bouquet button:nth-child(2){top:59px}
+.pid651-coverbox .pid65-bouquet button:first-child .pid65-item-art{width:47px;height:47px}
+.pid67-layout fieldset{border:1px solid #e7d5e328;border-radius:12px;padding:8px 12px;margin:11px 0;min-width:0}
+.pid67-layout label{margin:6px 0}
+.pid67-layout input[type=range]{display:block;margin:3px 0 0;min-height:34px;accent-color:#e4b1c1}
+.pid67-layout output{color:#e4b1c1;margin-inline-start:4px}
+.pid67-layout [data-layout-reset67]{border:0;background:none;color:#e4b1c1;font:inherit;min-height:44px;padding:0}
+
+.pid67-layout :is(.pid67-gift-controls,.pid67-border-controls) label{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;
+}
+.pid67-layout .pid67-gift-controls label{grid-template-columns:78px minmax(0,1fr)}
+.pid67-layout .pid67-gift-controls select{min-width:0;margin:0;min-height:42px}
+.pid67-layout .pid67-border-controls input{grid-column:1/-1}
+#ph #sh .pid67-edit-entry{display:flex;justify-content:space-between;align-items:center;min-height:44px;width:100%;margin:2px 0 12px;padding:0 12px;border:1px solid #b4ccf02c;border-radius:12px;background:#23324b;color:#f0f5fe;text-align:left;font:650 13px/1.2 system-ui}
+#ph #sh .pid67-edit-entry span{color:#bfdbff;font-size:17px}

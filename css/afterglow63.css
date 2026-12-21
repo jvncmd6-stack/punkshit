@@ -119,3 +119,25 @@
     radial-gradient(circle at 77% 68%,#eaf8ff 0 1.25px,transparent 2.1px),
     radial-gradient(circle at 62% 81%,#f6f8f7 0 1px,transparent 2px);
 }
+
+/* Afterglow: decorate a full-size tree, not the tiny glass preview. */
+#ph #sh .hasTree67[data-mode63=tree] .globeStage63,
+#ph #sh .after60:has(.hasTree67[data-mode63=tree]) > .afterFoot60 {display:none!important}
+#ph #sh .hasTree67[data-mode63=tree] .afterTitle63{display:none}
+#ph #sh .treeManual67{position:relative;isolation:isolate}
+#ph #sh .treeHint67{margin:0 0 9px;color:#cbdcdd;font:500 12px/1.45 system-ui}
+#ph #sh .treeStage67{position:relative;overflow:hidden;height:clamp(208px,38dvh,298px);border-radius:16px;border:1px solid #6ca39f48;background:radial-gradient(ellipse at 53% 39%,#66a9914b,transparent 59%),radial-gradient(ellipse at 50% 100%,#55758f,#19374f 44%,#0e1e35 73%);box-shadow:inset 0 0 34px #08142d8a;margin-bottom:8px}
+#ph #sh .treeStage67::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 11% 27%,#fbeed4 0 1px,transparent 1.6px),radial-gradient(circle at 82% 16%,#c0e4e9 0 1px,transparent 1.5px),radial-gradient(circle at 19% 70%,#e8f9ff 0 1px,transparent 1.5px),radial-gradient(circle at 88% 56%,#e8f9ff 0 1px,transparent 1.5px),radial-gradient(ellipse at 52% 111%,#b9dce493,transparent 32%);pointer-events:none}
+#ph #sh .treeStage67 > svg,#ph #sh .treeBranches67{position:absolute;height:100%;width:auto;aspect-ratio:21/22;left:50%;top:0;transform:translateX(-50%)}
+#ph #sh .treeStage67 > svg{pointer-events:none}
+#ph #sh .treeBranches67 button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;touch-action:none}
+#ph #sh .treeBranches67 button::after{content:"";border:1px solid #ffeea978;width:16px;height:16px;border-radius:50%;opacity:.35}
+#ph #sh .treeBranches67 .empty67::after{opacity:.83;border-style:dashed}
+#ph #sh .treeBranches67 button:is(.drop67,:focus-visible)::after{width:28px;height:28px;opacity:1;border:1.5px solid #ffdf9c;box-shadow:0 0 14px #fed18c90}
+#ph #sh .treeTray67{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:7px}
+#ph #sh .treeTray67 button{display:grid;place-items:center;align-content:center;gap:0;background:#172b3d;touch-action:none}
+#ph #sh .treeTray67 button[aria-pressed=true]{background:#254047;color:#fcdfac;border-color:#efc885a1}
+#ph #sh .treeTray67 span{display:grid;place-items:center}
+#ph #sh .treeTray67 small{color:inherit;font-size:10px;margin:0}
+#ph #sh .treeGhost67{position:absolute;z-index:5;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#223c50e6;box-shadow:0 6px 14px #0008;pointer-events:none}
+#ph #sh .treeSR67{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}

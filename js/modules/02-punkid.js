@@ -195,7 +195,17 @@
     const list=[...new Set(ids62(u).map(String))].map(id=>C.findItem(id)||stored.find(it=>String(it.id)===id)).filter(Boolean);
     const lead=list.findIndex(it=>String(it.id)===u.showcase62?.featured);
     if(lead>0)list.unshift(...list.splice(lead,1));
+    if(Array.isArray(u.coverOrder67)&&u.coverOrder67.length){
+      const order=new Set(u.coverOrder67.map(String));
+      return [...Array.from(order,id=>list.find(it=>String(it.id)===id)).filter(Boolean),...list.filter(it=>!order.has(String(it.id)))];
+    }
     return list;
+  }
+
+  const bounded67=(n,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(n)?n:fallback));
+  function border67(u){
+    const id=u.equippedBorderId, raw=u.borderAdj?.[id]||{};
+    return {id,x:bounded67(raw.x,-8,8,0),y:bounded67(raw.y,-8,8,0),scale:bounded67(raw.scale,.75,1.1,1)};
   }
 
   const profile65Icon=(d)=>'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
@@ -264,7 +274,8 @@
     const title=M.resolveProfileTitle(u).display;
     const cover=u.bannerUrl ? '<img class="pid62-cover" src="'+C.esc(API.assetUrl(u.bannerUrl))+'" alt="" data-pid65-art>' : '';
     const pins=items62(u).slice(0,3);
-    const avatar=C.renderAvatar({...u,pinnedGifts:[],pinnedGiftId:''},'full');
+    const border=border67(u);
+    const avatar=C.renderAvatar({...u,borderAdj:border.id?{[border.id]:border}:null,pinnedGifts:[],pinnedGiftId:''},'full');
     const birth=dated65(u.profile65?.birthday),location=typeof u.profile65?.location==='string'?u.profile65.location.trim().slice(0,56):'';
     return '<div class="pid651-coverbox'+(menu?' pid651-with-menu':'')+'"><header class="pid62-hero">'+cover+
       (u.memberNo?'<span class="pid64-id">'+C.esc(u.memberNo)+'</span>':'')+
@@ -292,7 +303,7 @@
     const show=u.showcase62||{};
     return (show.chapter?'<section class="pid62-chapter"><small>Chapter</small><h3>'+C.esc(show.chapter)+'</h3>'+
         (show.note?'<p>'+C.esc(show.note)+'</p>':'')+'</section>':'')+
-      (owner?'<div class="pid65-settings-links"><button type="button" class="pid64-text-action" data-act="pid-display62">Atur etalase & chapter</button><button type="button" class="pid64-text-action" data-act="pid-presentation65">Lokasi, ulang tahun &amp; media</button></div>':'');
+      (owner?'<div class="pid65-settings-links"><button type="button" class="pid64-text-action" data-act="pid-display62">Atur etalase & chapter</button><button type="button" class="pid64-text-action" data-act="pid-presentation65">Lokasi, ulang tahun &amp; media</button><button type="button" class="pid64-text-action" data-act="pid-layout67">Atur letak di sampul</button></div>':'');
   };
 
   M.gifts64=(u,owner=false)=>{
@@ -305,7 +316,7 @@
         (show.caption&&show.featured===String(it.id)?'<p>'+C.esc(show.caption)+'</p>':'')+'</div></details>').join('')+'</div>':
         '<p>'+ (owner?'Pilih hadiah dari koleksi buat dipajang di sini.':'Belum ada hadiah yang dipajang.')+'</p>')+
       (owner?'<button type="button" class="pid64-text-action" data-act="'+(items.length?'pid-display62':'pid-pin63')+'">'+
-        (items.length?'Atur etalase':'Pilih hadiah')+'</button>':'')+'</section>';
+        (items.length?'Atur etalase':'Pilih hadiah')+'</button>'+(items.length?'<button type="button" class="pid64-text-action" data-act="pid-layout67">Atur letak di sampul</button>':''):'')+'</section>';
   };
 
   M.publicBody64=u=>{
@@ -371,6 +382,54 @@
     featured.addEventListener('change',()=>{caption.value='';sync()});sync();
   }
 
+  function editLayout67(){
+    const u=S.user, uid=String(u?.id||'');if(!uid)return;
+    const items=items62(u), order=items.slice(0,3).map(it=>String(it.id)), initial=border67(u);
+    const border=initial.id&&(u.equippedBorderUrl||C.findItem(initial.id)?.imageUrl||C.findItem(initial.id)?.image_url)?{...initial}:null;
+    const names=order.length===3?['atas','kiri','kanan']:order.length===2?['atas','kanan']:['kanan'];
+    const select=(id,i)=>'<label>Posisi '+names[i]+'<select data-slot67="'+i+'">'+items.map(it=>'<option value="'+C.esc(it.id)+'"'+(String(it.id)===id?' selected':'')+'>'+C.esc(it.name)+'</option>').join('')+'</select></label>';
+    const range=(name,label,min,max,value)=>'<label>'+label+' <output for="pid67-'+name+'">'+value+'</output><input type="range" name="'+name+'" id="pid67-'+name+'" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
+    C.sheet('<form class="pid62-form pid67-layout"><h2>Atur letak di sampul</h2><div data-layout-preview67 inert></div>'+
+      (order.length?'<fieldset class="pid67-gift-controls"><legend>Hadiah di sampul</legend>'+order.map(select).join('')+'</fieldset>':'<p>Belum ada hadiah yang dipajang.</p>')+
+      (border?'<fieldset class="pid67-border-controls"><legend>Border avatar</legend>'+range('x','Kiri / kanan',-8,8,border.x)+range('y','Atas / bawah',-8,8,border.y)+range('scale','Ukuran (%)',75,110,Math.round(border.scale*100))+'<button type="button" data-layout-reset67>Reset border</button></fieldset>':(!order.length?'<p>Pakai border dari Koleksiku untuk atur posisinya di sini.</p>':''))+
+      (order.length||border?'<button type="submit" class="btn">Simpan susunan</button><p role="status"></p>':'')+'</form>');
+    const form=document.querySelector('.pid67-layout');if(!form)return;
+    const preview=form.querySelector('[data-layout-preview67]'),btn=form.querySelector('[type="submit"]');
+    const controls=[...form.querySelectorAll('[data-slot67]')];
+    const read=()=>border?{id:border.id,x:+form.elements.x.value,y:+form.elements.y.value,scale:+form.elements.scale.value/100}:null;
+    const draw=()=>{
+      const b=read();
+      if(b)for(const n of ['x','y','scale'])form.querySelector('output[for="pid67-'+n+'"]').value=form.elements[n].value;
+      const t=document.createElement('template');
+      t.innerHTML=M.hero62({...u,coverOrder67:order,borderAdj:b?{[b.id]:b}:u.borderAdj});
+      preview.replaceChildren(t.content.firstElementChild);
+    };
+    for(const [i,c] of controls.entries())c.onchange=()=>{
+      const next=c.value,j=order.indexOf(next);
+      if(j>=0)order[j]=order[i];
+      order[i]=next; controls.forEach((field,k)=>field.value=order[k]); draw();
+    };
+    for(const input of form.querySelectorAll('input[type=range]'))input.oninput=draw;
+    const reset=form.querySelector('[data-layout-reset67]');
+    if(reset)reset.onclick=()=>{form.elements.x.value=0;form.elements.y.value=0;form.elements.scale.value=100;draw()};
+    draw();
+    if(!btn)return;
+    const owns=()=>form.isConnected&&String(S.user?.id||'')===uid;
+    form.onsubmit=async e=>{
+      e.preventDefault();if(!owns()||btn.disabled)return;
+      const status=form.querySelector('[role=status]');status.textContent='Menyimpan susunan…';btn.disabled=true;
+      try{
+        const result=await API.post('/api/profile/layout67',{coverOrder:order.slice(),border:read()});
+        if(!owns())return;
+        if(String(result?.user?.id||'')!==uid)throw Error('Susunan belum tersimpan.');
+        S.user=result.user;C.shut();C.refresh();C.notify?.('PUNKSHIT','Profil','Susunan sampul tersimpan.');
+      }catch(err){if(owns())status.textContent=err?.message||'Susunan belum tersimpan.';}
+      finally{if(owns())btn.disabled=false;}
+    };
+  }
+
+  M.editLayout67=editLayout67;
+
   function editPresentation65(){
     const u=S.user||{},uid=String(u.id||''); if(!uid)return;
     const pres=u.profile65||{},media=mediaRows65(u),date=dated65(u.birthday);
@@ -432,7 +491,7 @@
   document.addEventListener('error',e=>{
     if(e.target.matches?.('img[data-pid65-art]'))e.target.hidden=true;
   },true);
-  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62();else if(e.target.closest('[data-act="pid-presentation65"]'))editPresentation65();else if(e.target.closest('[data-act="pid-pin63"]'))choosePin63()});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62();else if(e.target.closest('[data-act="pid-presentation65"]'))editPresentation65();else if(e.target.closest('[data-act="pid-layout67"]'))editLayout67();else if(e.target.closest('[data-act="pid-pin63"]'))choosePin63()});
 
   let profileTab='profile', profileOwner;
   function selectProfile64(box,key){

@@ -22,9 +22,11 @@ const {chromium}=require('playwright');
    window.PUNK_CONFIG={};
    const gifts=['Kopi','Hadiah ke-2','Hadiah ke-3','Hadiah ke-4','Hadiah ke-5','Hadiah ke-6'].map((name,i)=>({id:'p'+i,name,type:'gift',imageUrl:'/assets/gifts/'+['coffee.svg','crystal.svg','teddy.svg','musicbox.svg','vinyl.svg','watch.svg'][i]}));
    gifts[1].imageUrl='/uploads/shop/clip.webm';gifts[1].creators=[{username:'kreator'}];gifts[1].message='secret message';
-   window.warga={id:1,name:'Ken dengan nama lumayan panjang',username:'vajrick',memberNo:'PSK-1515',bio:'Sedang merapikan PUNKSHIT.',pinnedGifts:gifts.map(x=>x.id),pinnedGiftItems:gifts,spotifyUrl:'https://open.spotify.com/track/2BLHfPYFm9rIptazcmPxj5',profile65:{birthday:'12-03',showBirthday:true,location:'Afterhours, BLK 07',media:[{title:'One Edit',url:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',thumbnail:''}]},birthday:'12-03',showcase62:{featured:'p1',caption:'Benda kesayangan.',chapter:'ABOVE THE CLOUDS'}};
+   window.warga={id:1,name:'Ken dengan nama lumayan panjang',username:'vajrick',memberNo:'PSK-1515',equippedBorderId:'frame',equippedBorderUrl:'/assets/gifts/crystal.svg',borderAdj:{frame:{x:35,y:45,scale:1.6}},bio:'Sedang merapikan PUNKSHIT.',pinnedGifts:gifts.map(x=>x.id),pinnedGiftItems:gifts,spotifyUrl:'https://open.spotify.com/track/2BLHfPYFm9rIptazcmPxj5',profile65:{birthday:'12-03',showBirthday:true,location:'Afterhours, BLK 07',media:[{title:'One Edit',url:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',thumbnail:''}]},birthday:'12-03',showcase62:{featured:'p1',caption:'Benda kesayangan.',chapter:'ABOVE THE CLOUDS'}};
    window.PunkAPI={assetUrl:u=>u,get:()=>Promise.resolve({user:{...window.warga,id:2,name:'Abey',username:'abey'}}),
-    post:(path,data)=>{window.saved={path,data};return Promise.resolve({user:{...window.warga,profile65:{...window.warga.profile65,...data}}});}};
+    post:(path,data)=>{window.saved={path,data};
+      if(path.endsWith('/layout67'))return Promise.resolve({user:{...window.warga,coverOrder67:data.coverOrder,borderAdj:{frame:data.border}}});
+      return Promise.resolve({user:{...window.warga,profile65:{...window.warga.profile65,...data}}});}};
   });
   await page.addScriptTag({url:'/js/core/state.js'});
   await page.evaluate(()=>{
@@ -33,7 +35,7 @@ const {chromium}=require('playwright');
     const sh=document.querySelector('#sh');sh.innerHTML=html;sh.classList.add('open');
    }}; ST.S.user=window.warga; ST.S.inv=window.warga.pinnedGiftItems;
   });
-  for(const path of ['js/punkid/spotify-card.js','js/modules/02-punkid.js','js/warga/profile-modal.js'])await page.addScriptTag({url:'/'.concat(path)});
+  for(const path of ['js/punkid/spotify-card.js','js/modules/02-punkid.js','js/punkid/profile-actions.js','js/warga/profile-modal.js'])await page.addScriptTag({url:'/'.concat(path)});
   await page.evaluate(()=>{document.querySelector('#bd').innerHTML=PunkCore.Views.gue()});
   await page.getByText('Let Me Go').waitFor();
   for(const scope of ['#bd','#sh']){
@@ -41,6 +43,19 @@ const {chromium}=require('playwright');
    const root=page.locator(scope+' .pid62');
    assert.equal(await root.locator('[data-pid-gift64]').count(),3);
    assert.equal(await root.locator('.pid65-bouquet video').count(),0);
+   const pins=root.locator('.pid65-bouquet button');
+   const motion=pins.locator('.pid65-item-art');
+   const snap=loc=>loc.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
+   const fixedBefore=await snap(pins);
+   const stylesBefore=await motion.evaluateAll(els=>els.map(el=>getComputedStyle(el).translate));
+   assert.deepEqual(await motion.evaluateAll(els=>els.map(el=>getComputedStyle(el).animationName)),Array(3).fill('pid66-gift-hover'));
+   await page.waitForTimeout(300);
+   const stylesAfter=await motion.evaluateAll(els=>els.map(el=>getComputedStyle(el).translate));
+   assert.ok(stylesAfter.every((v,i)=>v!==stylesBefore[i]),JSON.stringify({scope,width,stylesAfter,stylesBefore}));
+   assert.deepEqual(await snap(pins),fixedBefore);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   assert.deepEqual(await motion.evaluateAll(els=>els.map(el=>getComputedStyle(el).animationName)),Array(3).fill('none'));
+   await page.emulateMedia({reducedMotion:'no-preference'});
    const art=await root.locator('.pid65-bouquet .pid65-item-art').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
    const tap=await root.locator('.pid65-bouquet button').evaluateAll(els=>els.map(el=>{
     const b=el.getBoundingClientRect();
@@ -53,6 +68,12 @@ const {chromium}=require('playwright');
      assert.ok(!crosses(tap[i].b,tap[j].b),JSON.stringify({scope,width,tap}));
    }
    const coverId=root.locator('.pid62-hero .pid65-identity');
+   const frame=await coverId.locator('.dc-border').boundingBox(), heroBox=await root.locator('.pid62-hero').boundingBox(),
+         titleBox=await coverId.locator('h2').boundingBox();
+   assert.ok(frame.x>=heroBox.x&&frame.y>=heroBox.y&&frame.x+frame.width<=titleBox.x&&
+     frame.y+frame.height<=heroBox.y+heroBox.height,JSON.stringify({width,scope,frame,heroBox,titleBox}));
+   for(const gift of art)assert.ok(!crosses({x:frame.x,y:frame.y,left:frame.x,top:frame.y,right:frame.x+frame.width,bottom:frame.y+frame.height},gift));
+   if(scope==='#sh')assert.equal(await root.getByRole('button',{name:'Atur letak di sampul'}).count(),0);
    assert.equal(await coverId.count(),1);
    const parts=await Promise.all([root.locator('.pid62-hero').boundingBox(),coverId.locator('.av-wrap').boundingBox(),coverId.locator('h2').boundingBox()]);
    for(const [,rect] of parts.slice(1).entries()){
@@ -82,6 +103,25 @@ const {chromium}=require('playwright');
    await root.getByRole('button',{name:'Tentang'}).click();
   }
   await page.evaluate(()=>PunkCore.shut());
+  await page.locator('#bd').getByRole('button',{name:'Edit profil'}).click();
+  await page.locator('#ed-name').fill('Belum disimpan');
+  await page.evaluate(()=>{window.ask49=async()=>false});
+  await page.locator('#sh [data-edit-cover67]').click();
+  assert.ok(await page.locator('#ed-name').isVisible(),'cancel preserves unsaved profile fields');
+  await page.evaluate(()=>{window.ask49=async()=>true});
+  await page.locator('#sh [data-edit-cover67]').click();
+  const editor=page.locator('.pid67-layout');
+  await editor.getByLabel('Posisi atas').selectOption('p3');
+  await editor.getByLabel('Posisi kiri').selectOption('p3');
+  assert.deepEqual(await editor.locator('[data-layout-preview67] button[data-pid-gift64]').evaluateAll(els=>els.map(el=>el.dataset.pidGift64)),['p0','p3','p2']);
+  await editor.getByRole('button',{name:'Reset border'}).click();
+  const x=editor.locator('#pid67-x');
+  await x.focus();await x.press('ArrowRight');
+  if(width===390&&process.env.LAYOUT_SCREENSHOT)await page.screenshot({path:process.env.LAYOUT_SCREENSHOT});
+  await editor.getByRole('button',{name:'Simpan susunan'}).click();
+  await page.waitForFunction(()=>window.saved?.path==='/api/profile/layout67');
+  assert.deepEqual(await page.evaluate(()=>window.saved.data),{coverOrder:['p0','p3','p2'],border:{id:'frame',x:1,y:0,scale:1}});
+  assert.deepEqual(await page.locator('#bd .pid65-bouquet button').evaluateAll(els=>els.map(el=>el.dataset.pidGift64)),['p0','p3','p2']);
   await page.locator('#bd').getByRole('button',{name:'Lokasi, ulang tahun & media'}).click();
   const form=page.locator('.pid65-form');
   await form.getByLabel('Wording lokasi').fill('Station 192X');

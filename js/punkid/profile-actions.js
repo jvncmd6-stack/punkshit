@@ -24,6 +24,7 @@
     C.sheet(
       '<h2 style="margin-bottom:4px">Edit profil</h2>' +
       '<div class="preview42"><b></b><span></span><small class="meter49"></small></div>' +
+      (M.editLayout67 ? '<button type="button" class="pid67-edit-entry" data-edit-cover67>Atur letak di sampul <span aria-hidden="true">›</span></button>' : '') +
 
       '<label>Banner profil</label>' +
       '<div class="up-box" id="bn-drop">' +
@@ -62,6 +63,18 @@
     name.addEventListener('input',updatePreview);
     bio.addEventListener('input',updatePreview);
     updatePreview();
+    const coverEdit=document.querySelector('#sh [data-edit-cover67]');
+    if(coverEdit)coverEdit.onclick=async()=>{
+      const ring=document.querySelector('#ed-rings .on')?.dataset.idx;
+      const changed=name.value!==(u.name||'')||bio.value!==(u.bio||'')||
+        document.getElementById('ed-sp').value!==(u.spotifyUrl||'')||
+        ring!==String(u.ringStyle)&&ring!==undefined||Boolean(pendingBannerFile);
+      if(changed&&!(await window.ask49?.('Buka susunan sampul?','Perubahan Edit profil yang belum disimpan akan hilang.','Buka susunan')))return;
+      if(!coverEdit.isConnected||String(S.user?.id)!==String(u.id))return;
+      pendingBannerFile=null;
+      if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
+      M.editLayout67();
+    };
     var box = document.getElementById('bn-drop');
     var inp = document.getElementById('bn-file');
     var prev = document.getElementById('bn-prev');
