@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 236" fill="none">
+  <!-- A cloth-bound notebook, drawn as flat ink and paper. -->
+  <path d="M91 191c14 7 132 13 198-2" stroke="#211b29" stroke-opacity=".6" stroke-width="13" stroke-linecap="round"/>
+  <g transform="rotate(-13 196 117)">
+    <path d="M202 155c0 13 2 28 10 39l9-10 12 6c-10-14-13-27-13-41" fill="#ca856f"/>
+    <path d="M131 34c-8 0-15 5-15 13v124c0 11 6 17 16 18h126c9 0 13-4 13-12V48a14 14 0 0 0-14-14H131Z" fill="#624350"/>
+    <path d="M133 162h136v11c0 6-4 10-11 10H133a10 10 0 0 1 0-21Z" fill="#d6ae90"/>
+    <path d="M135 170h122m-119 6h110" stroke="#b38a74" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M130 34h127c8 0 14 5 14 13v123H134c-9 0-13-3-17-6V47c0-8 5-13 13-13Z" fill="#96636c"/>
+    <path d="M134 37v130" stroke="#6e4757" stroke-width="2.3"/>
+    <path d="M142 43h108c6 0 10 3 10 8v109H142" stroke="#dda193" stroke-opacity=".6" stroke-width="1.25"/>
+    <path d="M164 73c17-1 38-1 57 .5l1 38c-16 1-40 1-57 .5l-1-39Z" fill="#eed3b4"/>
+    <path d="M177 89c9-.9 19-1 32 0m-30 8c6-.7 14-.9 20-.4" stroke="#95626a" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M236 39v34l7-5 7 5V39" fill="#dba289"/>
+    <path d="M158 145c9 1 18 1 32 0" stroke="#d6a89b" stroke-opacity=".7" stroke-width="1.25" stroke-linecap="round"/>
+  </g>
+</svg>

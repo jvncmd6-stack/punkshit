@@ -101,7 +101,7 @@
    '<div class="tabs45" role="group" aria-label="Filter Kabar">'+tabs55.map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45" role="status">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
-   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.4.1</span></p>';
+   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.4.2</span></p>';
  }
  window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){

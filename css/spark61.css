@@ -93,3 +93,171 @@
 #journalDialog #jrEditor {box-shadow:none;margin-top:6px;background:#25354b;}
 #journalDialog #jrPrivacy:not(.jr-active64) #jrConsentDetails > summary {display:none;}
 #journalDialog #jrConsentDetails {margin:0;padding:0;background:none;border:0;}
+
+/* Museum-inspired entrance: one illustrated cover, one live feature, one list. */
+#pairGate {
+  --spark-line642:#d4b8c324;
+  --spark-text642:#f9efe9;
+  --spark-muted642:#c6b9c9;
+  --spark-accent642:#ffcb9e;
+  background:radial-gradient(900px 580px at 98% -32%,#493246 0,transparent 72%),#141927;
+  padding-inline:16px;
+}
+#pairGate .vhero {padding:2px 0 9px;margin-bottom:10px;border-bottom:1px solid var(--spark-line642);}
+#pairGate .vhero h2 {font-size:23px;line-height:1.12;letter-spacing:-.035em;}
+#pairGate .vhero svg {width:29px;height:33px;margin-inline:5px 4px;}
+#pairGate #myUsnBadge {font-size:11px;}
+#sparkHome61 {gap:10px;}
+#sparkHome61 .sparkCover642 {
+  display:block;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:127px;
+  padding:16px 14px;
+  margin:0;
+  border:1px solid #d7ad9f50;
+  border-radius:16px;
+  background:linear-gradient(90deg,#251f34 3%,#2c2339d9 44%,#39283a33 77%),url(../assets/spark-cover-v642.svg) right 46%/auto 139% no-repeat,linear-gradient(137deg,#312739,#473142);
+  box-shadow:inset 0 1px #fff1d514,0 10px 22px #0c0e171d;
+}
+#sparkHome61 .sparkIdentity642 {width:64%;max-width:270px;min-width:0;}
+#sparkHome61 .sparkCover642 .sparkLabel642 {
+  display:block;
+  color:#f2c5aa;
+  font:620 11px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+#sparkHome61 .sparkCover642 .sparkTitle642 {
+  margin:4px 0 7px;
+  color:var(--spark-text642);
+  font:690 clamp(22px,6.2vw,28px)/1.08 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  letter-spacing:-.042em;
+}
+#sparkHome61 .sparkCover642 .sparkPartner642 {
+  font-size:13px;
+  color:#f1d4d2;
+  overflow-wrap:anywhere;
+}
+#sparkHome61 .sparkCover642 .hasSwitch642 .sparkPartner642 {
+  position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);
+}
+#sparkHome61 .sparkCover642 select {
+  width:min(100%,175px);
+  min-height:44px;
+  padding:4px 7px;
+  background:#1d1a2be6;
+  border:1px solid #f0c9b04f;
+  border-radius:9px;
+  color:#f9e6da;
+  font-size:13px;
+}
+#sparkHome61 .sparkWelcome642 {min-height:150px;}
+#sparkHome61 .sparkWelcome642 .empty61 {color:#ebdbe1;font-size:13px;}
+#sparkHome61 .sparkInvite642 {
+  min-height:44px;margin-top:7px;padding:0 11px;
+  border:1px solid #efc8ae4d;border-radius:9px;color:var(--spark-accent642);
+  background:#1d1a2bdd;font-size:13px;font-weight:650;
+}
+#sparkHome61 .sparkToday642 {
+  min-width:0;
+  gap:4px;
+  padding:10px 11px 8px;
+  border-radius:13px;
+  background:#24243a;
+  border-color:var(--spark-line642);
+}
+#sparkHome61 .sparkToday642 .sparkTodayLabel642 {
+  font:680 12px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  letter-spacing:0;
+  color:#e1b6b9;
+}
+#sparkHome61 .sparkToday642 .live61 {color:#c2bbc9;font-size:11px;}
+#sparkHome61 .sparkDaily642 {
+  min-width:0;width:100%;min-height:47px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:3px 0;
+  background:none;
+  color:var(--spark-text642);
+  border:0;
+  text-align:start;
+}
+#sparkHome61 .sparkDailyCopy642 {display:grid;gap:3px;min-width:0;}
+#sparkHome61 .sparkDailyCopy642 strong {font-size:15px;line-height:1.25;}
+#sparkHome61 .sparkDailyCopy642 > span {
+  color:#d9c8d4;font-size:12px;line-height:1.32;text-wrap:pretty;overflow-wrap:anywhere;
+}
+#sparkHome61 .sparkDailyAction642 {
+  flex:none;border:1px solid #d5a78755;border-radius:8px;
+  color:#ffd6ae;background:#4a3545;padding:7px 10px;font:650 12px/1.2 system-ui;
+}
+#sparkHome61 .sparkToday642 [data-retry61]{width:max-content;}
+#sparkHome61 .tools61 h3 {
+  margin:2px 0 5px;
+  color:#ded3e2;
+  font:640 13px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+#sparkHome61 .tools61 .cards61 {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;
+  border-block:1px solid var(--spark-line642);
+}
+#sparkHome61 .cards61 .tile61 {
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr) auto;
+  gap:9px;
+  min-height:48px;
+  padding:5px 1px;
+  color:var(--spark-text642);
+  border-bottom:1px solid var(--spark-line642);
+  border-radius:0;
+}
+#sparkHome61 .cards61 .tile61:last-child {border-bottom:0;}
+#sparkHome61 .cards61 .tile61 svg {
+  width:29px;height:29px;padding:5px;
+  box-sizing:border-box;border-radius:8px;
+  background:#372d41;
+  color:#ffc99f;
+}
+#sparkHome61 .cards61 .tile61 strong {font-size:14px;line-height:1.16;}
+#sparkHome61 .cards61 .tile61 small {font-size:12px;color:var(--spark-muted642);}
+#sparkHome61 .sparkArrow642 {color:#d9af9b;font-size:21px;padding-inline:5px;}
+#sparkHome61 .more62,#sparkManage61 {margin:0;border:0;}
+#sparkHome61 .more62 > summary,#sparkManage61 > summary {
+  display:list-item;
+  padding:12px 2px;
+  color:#edd5d2;
+  font-size:13px;
+  border-bottom:1px solid var(--spark-line642);
+}
+@media(max-width:340px) {
+  #pairGate {padding-inline:12px;}
+  #sparkHome61 .sparkCover642 {background-size:auto,auto 121%,auto;}
+  #sparkHome61 .sparkIdentity642 {width:68%;}
+  #sparkHome61 .sparkToday642 .live61 {max-width:61%;text-align:end;}
+}
+
+/* R2: the cover is a physical notebook; navigation uses unboxed line symbols. */
+#pairGate .vhero .sparkMark642 {width:25px;height:25px;color:#d6a696;margin-inline:4px 3px;}
+#sparkHome61 .sparkCover642 {
+  background:linear-gradient(90deg,#282333 0%,#2e2637d9 42%,#382d3a00 70%),url(../assets/spark-cover-v642.svg?r=2) right -5px center/auto 121% no-repeat,#3b303c;
+  border-color:#d7ad9f43;
+  box-shadow:none;
+}
+#sparkHome61 .cards61 .tile61 {grid-template-columns:24px minmax(0,1fr) auto;gap:10px;}
+#sparkHome61 .cards61 .tile61 svg {
+  width:22px;height:22px;padding:0;margin-inline-start:1px;
+  border-radius:0;background:none;
+  color:#dfb2a4;stroke-width:1.55;
+}
+#sparkHome61 .sparkArrow642 {font:400 18px/1.1 system-ui;color:#b6a2ab;}
+@media(max-width:340px) {
+  #sparkHome61 .sparkCover642 {background-size:auto,auto 118%,auto;}
+}
+
+/* R3: small profile objects stay readable at the actual toolbar size. */
+#sparkHome61 .cards61 .tile61 {grid-template-columns:29px minmax(0,1fr) auto;gap:9px;}
+#sparkHome61 .cards61 .tile61 svg[data-object642] {
+  width:27px;height:27px;margin:0;padding:0;display:block;
+  background:none;border-radius:0;stroke:none;fill:none;overflow:visible;
+}

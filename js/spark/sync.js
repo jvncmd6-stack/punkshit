@@ -2,7 +2,7 @@
 
 import { TABS } from "./config.js?v=3301";
 import { $, normUsn, store, toast, save } from "./state.js?v=3301";
-import { renderHub } from "./hub.js?v=6411";
+import { renderHub } from "./hub.js?v=6423";
 
 let hooks = {};
 let inviteBusy = false;

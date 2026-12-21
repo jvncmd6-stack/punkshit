@@ -192,7 +192,7 @@
     var initData = getInitData();
     var focus=window.sparkFocus53;window.sparkFocus53=null;
     var qs =
-      '?v=6411&_ts=' + Date.now() +
+      '?v=6423&_ts=' + Date.now() +
       (me.username ? '&usn=' + encodeURIComponent(me.username) : '') +
       (apiBase ? '&api=' + encodeURIComponent(apiBase) : '') +
       (focus?.owner===String(S.user?.id)&&/^[a-z0-9_]{1,32}$/i.test(focus.peer)?'&ideas='+encodeURIComponent(focus.peer):'');
