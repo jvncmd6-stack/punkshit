@@ -312,7 +312,7 @@ async function pickPhoto(index,input) {
   }
 }
 
-async function openStudio() {
+async function openStudio(mode="card") {
   if (!$("pairGate").hidden) return;
 
   const version = ++renderVersion;
@@ -325,7 +325,7 @@ async function openStudio() {
   $("studioPhotoA").value = "";
   $("studioPhotoB").value = "";
 
-  $("studioMode").value = "card";
+  $("studioMode").value = mode==="photo"?"photo":"card";
   $("studioName").textContent = duo.pet;
   $("studioDuo").textContent =
     `${duo.me} × ${duo.partner}`;
@@ -414,7 +414,8 @@ async function saveStudio(share=false) {
 
 const photobooth = createPhotobooth(canvas,render);
 
-$("studioOpen").onclick = openStudio;
+window.openSparkStudio61=openStudio;
+$("studioOpen").onclick = ()=>openStudio();
 $("studioClose").onclick = () => dialog.close();
 
 dialog.addEventListener("close",() => {

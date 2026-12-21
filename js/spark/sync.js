@@ -2,7 +2,7 @@
 
 import { TABS } from "./config.js?v=3301";
 import { $, normUsn, store, toast, save } from "./state.js?v=3301";
-import { renderHub } from "./hub.js?v=3301";
+import { renderHub } from "./hub.js?v=6101";
 
 let hooks = {};
 let inviteBusy = false;
@@ -159,17 +159,17 @@ let polling = false;
 
 export async function pollServerStatusDirect() {
   if (polling || store.SETOR_LOCK || document.hidden) return;
-  const me = normUsn(store.MY_USN);
-  if (!store.DIRECT_API || !store.DIRECT_TMA || !me) return;
+  const me = normUsn(store.MY_USN), token=store.DIRECT_TMA;
+  if (!store.DIRECT_API || !token || !me) return;
   polling = true;
   try {
     const res = await fetch(store.DIRECT_API + "/api/spark/status?username=" + encodeURIComponent(me) + "&_t=" + Date.now(), {
-      headers: { "Authorization": "tma " + store.DIRECT_TMA },
+      headers: { "Authorization": "tma " + token },
       signal: AbortSignal.timeout(12000)
     });
     if (!res.ok) return;
     const data = await res.json();
-    if (store.SETOR_LOCK) return;
+    if (store.SETOR_LOCK||token!==store.DIRECT_TMA||me!==normUsn(store.MY_USN)) return;
     if (data && typeof data === "object" && ("sparkBuddies" in data || "sparkBuddy" in data || "maxSlots" in data)) {
       applyServerPayload(data);
       syncUIState();

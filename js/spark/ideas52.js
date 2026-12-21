@@ -3,6 +3,7 @@ import {drafts55} from './draft55.js?v=5501'
 import {SPARK_DAILY} from './config.js?v=3301'
 import {activity57,progress57} from './challenge57.js?v=5701'
 const el=id=>document.getElementById(id),dialog=el('sparkDailyDialog'),root=el('answers52')
+const history=el('ideaHistory61'),retry=el('retryIdeas61');
 let epoch=0,timer53
 const drafts=drafts55();
 const action57=el('challenge52'),gameBox57=el('sdChallenge').closest('section');
@@ -23,7 +24,7 @@ const consent57=async(title,desc,cta)=>{
  return typeof ask==='function'?ask(title,desc,cta,true):window.confirm(title+' '+desc);
 };
 function clear(){
- clearInterval(timer53);epoch++;root.replaceChildren();el('answerNote52').textContent='';
+ clearInterval(timer53);epoch++;root.replaceChildren();history.replaceChildren();retry.hidden=true;retry.onclick=null;el('answerNote52').textContent='';
  challenge57.replaceChildren();action57.disabled=true;action57.textContent='Menyiapkan tantangan…';action57.onclick=null;
 }
 dialog.addEventListener('close',clear)
@@ -39,7 +40,7 @@ window.addEventListener('ideas52',()=>{
  async function run(op='view',answer,quiet=false){
   if(!live()||busy)return
   const dayBefore=data?.day;
-  busy=true;if(!quiet)note('Menyinkronkan…')
+  busy=true;if(!quiet){note('Menyinkronkan…');retry.hidden=true;}
   try{
    if(!token)throw Error('Buka lewat Telegram untuk menjawab.')
    const r=await fetch('https://punkshit-os.eastasia.cloudapp.azure.com/api/ideas52',{method:'POST',cache:'no-store',headers:{Authorization:'tma '+token,'Content-Type':'application/json'},body:JSON.stringify({partner,op,day:data?.day,pair:data?.pair,answer}),signal:AbortSignal.timeout(15000)})
@@ -61,7 +62,7 @@ window.addEventListener('ideas52',()=>{
    if(result.day===dayBefore&&confirmed&&(op==='answer'||confirmed===draft))drafts.write(draftKey(dayBefore),null);
    data=result;paint();
    note(op==='done'?'Progres lu tersimpan.':op==='undo'?'Tanda selesai lu ditarik.':op==='remove'?'Jawaban lu ditarik.':op==='answer'?'Jawaban lu tercatat.':'')
-  }catch(e){if(live()&&!quiet){note(e.message);if(!root.childElementCount)add('button','Coba lagi').onclick=()=>run()}}
+  }catch(e){if(live()&&!quiet){note(e.message);retry.hidden=false;retry.onclick=()=>run()}}
   finally{busy=false}
  }
  function paintChallenge(a){
@@ -94,8 +95,8 @@ window.addEventListener('ideas52',()=>{
   };
  }
  function paint(){
-  const historyOpen=root.querySelector('.sparkHistory54')?.open||false;
-  const openDays=new Set(Array.from(root.querySelectorAll('[data-archive57][open]')).map(r=>r.dataset.archive57));
+  const historyOpen=dialog.dataset.mode61==='history'||history.querySelector('.sparkHistory54')?.open||false;
+  const openDays=new Set(Array.from(history.querySelectorAll('[data-archive57][open]')).map(r=>r.dataset.archive57));
   root.replaceChildren()
   const a=data.items[0],idea=activity57(data.day,SPARK_DAILY).prompt;
   el('sdDate').textContent=dayLabel57(data.day)+' · WIB';
@@ -123,9 +124,11 @@ window.addEventListener('ideas52',()=>{
    run()
   }
   paintChallenge(a)
-  const past=data.items.slice(1)
+  history.replaceChildren();
+  const past=data.items.slice(1);
+  if(!past.length)add('p','Belum ada jawaban tersimpan dari hari sebelumnya untuk partner ini.',history);
   if(past.length){
-   const journal=add('details','');journal.className='sparkHistory54';journal.open=historyOpen;
+   const journal=add('details','',history);journal.className='sparkHistory54';journal.open=historyOpen;
    add('summary','Jejak 7 hari · '+past.length+' entri',journal)
    for(const entry of past){
     const row=add('details','',journal),archive=activity57(entry.day,SPARK_DAILY),p=progress57(entry);

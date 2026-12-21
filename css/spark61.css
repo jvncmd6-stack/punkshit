@@ -1,0 +1,41 @@
+/* The Spark home is a workspace, not a set of nested sheets. */
+#pairGate{padding:12px 13px max(25px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 100% 3%,#3a3044 0,transparent 55%),linear-gradient(150deg,#192438 0,#131b2b 53%,#101727);font-family:system-ui,sans-serif}
+#pairGate .vhero{padding:0 3px 8px;margin:0 0 6px;border-radius:0;background:none;border:0;border-bottom:1px solid #e4d5e829}
+#pairGate .vhero svg{width:35px;height:41px;margin-inline-end:4px}
+#pairGate .vhero h2{font:600 32px/.98 Georgia,serif;color:#ffeada;letter-spacing:-.055em;margin:0 0 3px}
+#pairGate .vhero small{display:none}
+#pairGate #myUsnBadge{font-size:10px;color:#ced5e4}
+#sparkHome61{display:grid;gap:7px;min-width:0}
+#sparkHome61 [hidden],#sparkDailyDialog [hidden]{display:none!important}
+#sparkHome61 p,#sparkHome61 h3,#sparkHome61 small{margin:0}
+#sparkHome61 .peer61{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:2px 1px;color:#ffead9}
+#sparkHome61 .peer61 strong{display:block;max-inline-size:100%;overflow-wrap:anywhere;font-size:14px;line-height:1.2}
+#sparkHome61 .peer61 small,#sparkHome61 .eyebrow61 small:first-child{font:750 9px/1.2 system-ui;letter-spacing:.13em;color:#ffbfaa}
+#sparkHome61 .peer61 select{width:min(48%,160px);min-height:44px;padding:5px;border-radius:8px;background:#263348;color:#faeee2;border:1px solid #e1c1b54a;font:650 12px system-ui;text-overflow:ellipsis}
+#sparkHome61 .today61{display:grid;gap:5px;padding:10px;border:1px solid #e6b39e53;border-radius:14px;background:radial-gradient(ellipse at 98% 6%,#91607743,transparent 65%),linear-gradient(120deg,#422f45,#272638)}
+#sparkHome61 .today61 h3{color:#fff0dc;font:600 21px/1 Georgia,serif;letter-spacing:-.025em}
+#sparkHome61 p{font:500 13px/1.34 system-ui;color:#f4e4e3}
+#sparkHome61 .eyebrow61{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;justify-content:space-between}
+#sparkHome61 .live61{color:#ffe3c2;font:650 10px/1.3 system-ui}
+#sparkHome61 .primary61,#sparkHome61 .secondary61,#sparkHome61 .plain61,#sparkHome61 .games61 button{min-height:44px;margin:0;padding:4px 9px;font:750 12px/1.17 system-ui;border-radius:9px;text-align:left;white-space:normal}
+#sparkHome61 .primary61{background:#ffd9ad;color:#382038}
+#sparkHome61 .secondary61{background:#493746;color:#ffe3c7;border:1px solid #deb8aa33}
+#sparkHome61 .plain61{background:none;color:#f4ccbb;padding-inline:3px}
+#sparkHome61 .tools61 h3,#sparkHome61 .roomTitle61,#sparkHome61 .empty61{margin:3px 1px 4px;font:700 13px system-ui;color:#ffe9da}
+#sparkHome61 .cards61{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#sparkHome61 .tile61{display:flex;align-items:center;gap:7px;min-height:49px;min-width:0;text-align:left;padding:6px 7px;background:linear-gradient(120deg,#30354b,#232e41);border:1px solid #eed3d52b;border-radius:9px;color:#ffeadf}
+#sparkHome61 .tile61 svg{width:19px;height:19px;flex:0 0 19px;color:#ffbd9d;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sparkHome61 .tile61 strong,#sparkHome61 .games61 strong{display:block;white-space:normal;font-size:12px}
+#sparkHome61 .tile61 small,#sparkHome61 .games61 small,#sparkHome61 .consent61{display:block;color:#d5dbe9;font:550 9px/1.25 system-ui;margin-top:2px;white-space:normal}
+#sparkHome61 .challenge61{background:#232a3c;border-color:#aac4db32}
+#sparkHome61 .games61{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#sparkHome61 .games61 button{padding:4px 5px;color:#ffe3c8;background:#392f44;border:1px solid #f3b5aa39}
+#sparkManage61{margin-top:4px;border-top:1px solid #abbacf33}
+#sparkManage61>summary{display:list-item;min-height:44px;padding:11px 2px;font:750 12px system-ui;color:#e3e0ed;cursor:pointer}
+#sparkManage61 summary span{margin-left:4px;color:#ffc69f}
+#sparkHome61 :is(button,select):focus-visible,#sparkManage61 summary:focus-visible{outline:2px solid #ffd39f;outline-offset:-2px}
+#sparkDailyDialog:not([data-mode61=all]) .sd-header{border-radius:0;background:#30243b}
+#sparkDailyDialog #answerNote52:empty{display:none}
+#sparkDailyDialog #ideaHistory61>.sparkHistory54{background:transparent;border:0;padding:0;margin:0}
+#pairGate #sparkInviteJump61{margin-left:auto;min-height:44px;padding:6px 8px;border-radius:9px;background:#4a3448;color:#ffddca;font:650 10px system-ui}
+#sparkDailyDialog[data-mode61=challenge] :is(.sparkDuo4,.sparkDuo4+.optIn57){display:none!important}

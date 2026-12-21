@@ -88,23 +88,27 @@ now=Date.parse('2027-01-02T05:00Z')
 assert.equal(b(req(1),{op:'read',id:1}).body,'Halo')
 db.close()
 const spark=readFileSync('spark.html','utf8')
-assert(spark.indexOf('id="ideas50"')<spark.indexOf('id="slotsGrid"'))
+assert(spark.indexOf('id="sparkHome61"')<spark.indexOf('id="slotsGrid"'))
 assert.equal(spark.split('id="sparkDailyOpen"').length,2)
 for(const [,s] of spark.matchAll(/<script type="module">([\s\S]*?)<\/script>/g))new vm.Script(s.replace(/import\s*\{[^}]+\}\s*from\s*"[^"]+";/g,''))
 assert(readFileSync('css/festival50.css','utf8').includes('overflow-y:auto!important'))
 console.log('OK V5 WIB, legacy payout, yearly exclusivity, calendar, board access, photo, pause, archive, Spark syntax and Gift CSS')
-const elements={},node=()=>({children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},textContent:'',click(){this.onclick()},showModal(){this.open=true},close(){this.open=false}})
+const elements={},node=()=>({dataset:{},textContent:'',querySelectorAll:()=>[],click(){this.onclick()},showModal(){this.open=true},close(){this.open=false}})
 const get=k=>elements[k]??=node()
-const slots=[]
-const dailyCode=spark.split('<script type="module">').find(s=>s.includes('function menu50')).split('</script>')[0].replace(/import\s*\{[^}]+\}\s*from\s*"[^"]+";/g,'')
-vm.runInNewContext(dailyCode,{SPARK_DAILY:[['Title','Question','Task']],MutationObserver:class{observe(){}},document:{getElementById:get,querySelectorAll:()=>slots,createElement:node}})
-get('ideas50').ontoggle()
-assert.equal(get('partners50').children[0].textContent,'Undang warga')
-for(const name of ['Rio','Ken'])slots.push({dataset:{name},isConnected:true,click(){get('pairGate').hidden=true;get('p2Name').textContent=name}})
-get('ideas50').ontoggle()
-get('partners50').children[1].click()
+const examples=['answer','challenge','history','extra'].map(k=>({dataset:{idea61:k},hidden:false}))
+get('sparkDailyDialog').querySelectorAll=()=>examples
+const dailyCode=spark.split('<script type="module">').find(s=>s.includes('openSparkIdeas61')).split('</script>')[0].replace(/import\s*\{[^}]+\}\s*from\s*"[^"]+";/g,'')
+const win={dispatchEvent(){}}
+vm.runInNewContext(dailyCode,{window:win,Event,SPARK_DAILY:[['Title','Question','Task']],MutationObserver:class{observe(){}},document:{getElementById:get}})
+get('pairGate').hidden=false;win.openSparkIdeas61('challenge');assert(!get('sparkDailyDialog').open)
+get('pairGate').hidden=true;get('p2Name').textContent='Ken'
+win.openSparkIdeas61('challenge')
 assert(get('sparkDailyDialog').open)
+assert.deepEqual(examples.map(n=>n.hidden),[true,false,true,true])
 assert(get('sdPair').textContent.endsWith('Ken'))
+get('sparkDailyDialog').close()
+get('sparkDailyOpen').click()
+assert.deepEqual(examples.map(n=>n.hidden),[false,false,false,false])
 const club={owner:'1',share:true,people:[{id:'2',name:'Rio',birthday:date50(Date.now()).tag}],today:date50(Date.now()).tag}
 const state={user:{id:'1'},events:[],curApp:'event',onlineUsers:[]}
 const core={Views:{},S:state,esc:String,refresh(){}}

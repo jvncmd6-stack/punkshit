@@ -1,5 +1,7 @@
 import { $, hap, normUsn, day, store, toast } from "./state.js?v=3301";
 
+import {renderHome61} from "./home61.js?v=6101";
+
 const esc = value => String(value ?? "").replace(
   /[&<>"']/g,
   char => ({
@@ -11,6 +13,17 @@ const esc = value => String(value ?? "").replace(
 export function renderHub({ onOpenSlot, onSendAction, onSendInvite }) {
   const {MY_USN,PAIRS,INCOMING,OUTGOING,WARGA_MEMBERS}=store;
   const grid=$("slotsGrid"),find=$("findSpark");
+  $("sparkInviteCount61").textContent=INCOMING.length+OUTGOING.length||'';
+  const jump=$("sparkInviteJump61");
+  jump.hidden=!INCOMING.length;
+  jump.textContent=INCOMING.length?INCOMING.length+' undangan masuk':'';
+  jump.onclick=()=>{
+    $("sparkManage61").open=true;find.value='';
+    document.querySelector('[data-s35="invite"]').click();
+    const target=$("incomingListWrap").querySelector('[data-acc-from]');
+    target?.focus({preventScroll:true});target?.scrollIntoView({block:"center"});
+  };
+  renderHome61({onOpenSlot});
   $("myUsnBadge").textContent=(MY_USN?"@"+MY_USN+" · ":"")+PAIRS.length+" relasi";
   const pairs=PAIRS.map((p,i)=>`<button type="button" class="vrel" data-open-slot="${i}" data-name="${esc(p.partnerUsername)}"><span><b>@${esc(p.partnerUsername)}</b><small>${esc(p.petName||"Buka Spark")}</small></span><i>›</i></button>`).join("");
   const pending=OUTGOING.map(o=>`<div class="vrel" data-name="${esc(o.targetUsername)}"><span>@${esc(o.targetUsername)}<small>Menunggu jawaban</small></span><button data-cancel-to="${esc(o.targetUsername)}">Batalkan</button></div>`).join("");

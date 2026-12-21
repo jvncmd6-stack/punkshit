@@ -171,6 +171,7 @@
 <link rel="stylesheet" href="./css/depth49.css?v=4901"><link rel="stylesheet" href="./css/festival50.css?v=5001"><link rel="stylesheet" href="./css/finish52.css?v=5201"><link rel="stylesheet" href="./css/final53.css?v=5301"><link rel="stylesheet" href="./css/refine54.css?v=5401">
 <link rel="stylesheet" href="./css/play55.css?v=5501">
 <link rel="stylesheet" href="./css/spark57.css?v=5701">
+<link rel="stylesheet" href="./css/spark61.css?v=6101">
 </head><body>
 
 <div class="boot-loader" id="bootLoader">
@@ -183,11 +184,10 @@
 <section class="pair-gate" id="pairGate">
   <header class="vhero"><div><small>PUNKSHIT.OS</small><h2>Spark</h2>
     <div id="myUsnBadge"></div></div>
-    <svg aria-hidden="true" viewBox="0 0 80 90" width="68"><defs><linearGradient id="fire33" x2=".2" y2="1"><stop stop-color="#ffd986"/><stop offset="1" stop-color="#dd3553"/></linearGradient></defs><path fill="url(#fire33)" d="M40 84Q-4 77 18 29Q20 45 30 42Q44 34 37 3Q72 27 59 51L72 35Q84 77 40 84Z"/><path fill="#fff1bd" d="M40 84Q20 75 40 48Q45 64 53 58Q62 76 40 84Z"/></svg></header>
-  <details class="ideas50" id="ideas50" open>
-    <summary><span><b>Ide bersama</b><small>Tukar jawaban · Tantangan · Jurnal</small></span><i>＋</i></summary>
-    <p id="prompt50"></p><small id="help50"></small><div id="partners50"></div>
-  </details>
+    <button id="sparkInviteJump61" type="button" hidden></button><svg aria-hidden="true" viewBox="0 0 80 90" width="68"><defs><linearGradient id="fire33" x2=".2" y2="1"><stop stop-color="#ffd986"/><stop offset="1" stop-color="#dd3553"/></linearGradient></defs><path fill="url(#fire33)" d="M40 84Q-4 77 18 29Q20 45 30 42Q44 34 37 3Q72 27 59 51L72 35Q84 77 40 84Z"/><path fill="#fff1bd" d="M40 84Q20 75 40 48Q45 64 53 58Q62 76 40 84Z"/></svg></header>
+  <div id="sparkHome61"></div>
+  <details id="sparkManage61">
+    <summary>Relasi &amp; undangan <span id="sparkInviteCount61"></span></summary>
   <input type="search" id="findSpark" placeholder="Cari relasi atau undangan" aria-label="Cari relasi atau undangan">
   <nav class="spark35" aria-label="Daftar Spark"><button data-s35="all" aria-pressed="true">Semua</button><button data-s35="pair">Partner</button><button data-s35="invite">Undangan</button></nav>
   <div id="slotsGrid" class="slots-grid"></div>
@@ -204,28 +204,30 @@
     <div class="pg-label" id="wargaListLabel">Warga Markas</div>
     <div class="pg-list" id="wargaList"></div>
   </div>
+  </details>
 </section>
 
 
-<dialog id="sparkDailyDialog" class="sd-dialog">
+<dialog id="sparkDailyDialog" class="sd-dialog" aria-labelledby="ideasTitle61">
   <div class="sd-header">
     <div>
       <small>SPARK BUDDIES</small>
-      <h2>Ide bersama</h2>
+      <h2 id="ideasTitle61">Ide bersama</h2>
     </div>
     <button type="button" id="sparkDailyClose" aria-label="Tutup">×</button>
   </div>
 
-  <p id="sdPair" class="sd-muted"></p><nav class="quick52"><button id="gotoJournal52">Jurnal bersama</button><button id="gotoStudio52">Studio foto</button><button id="gotoGame52">Tantangan ↓</button></nav>
+  <p id="sdPair" class="sd-muted"></p><nav class="quick52" data-idea61="extra"><button id="gotoJournal52">Jurnal bersama</button><button id="gotoStudio52">Studio foto</button><button id="gotoGame52">Tantangan ↓</button></nav>
 
-  <section class="sd-panel">
+  <p id="answerNote52" role="status"></p><button id="retryIdeas61" type="button" hidden>Coba muat lagi</button>
+  <section class="sd-panel" data-idea61="answer">
     <small id="sdDate"></small>
     <h3 id="sdTitle"></h3>
-    <p id="sdQuestion"></p><div id="answers52"></div><p id="answerNote52" role="status"></p>
+    <p id="sdQuestion"></p><div id="answers52"></div>
     <button type="button" id="sdCopyQuestion">Salin pertanyaan</button>
   </section>
 
-  <section class="sd-panel">
+  <section class="sd-panel" data-idea61="challenge">
     <small>DUO CHALLENGE</small>
     <p id="sdChallenge"></p><button id="challenge52" disabled>Menyiapkan tantangan…</button>
     <div class="sparkDuo4" hidden><button type="button" data-duo4="tandem">Capit Tandem<small>Dua layar</small></button><button type="button" data-duo4="duel">Quick Duel<small>5 soal hitung</small></button><button type="button" data-duo4="sync">Mind Sync<small>5 pilihan berdua</small></button></div>
@@ -233,18 +235,19 @@
   </section>
 
 
-  <section class="sd-panel">
+  <section class="sd-panel" data-idea61="history"><div id="ideaHistory61"></div></section>
+  <section class="sd-panel" data-idea61="extra">
     <h3>Caption untuk dibagikan</h3>
     <textarea id="sdCaption" rows="3" readonly aria-label="Caption Spark"></textarea>
     <button type="button" id="sdCopyCaption">Salin keterangan</button>
   </section>
 
-  <p class="sd-muted">
+  <p class="sd-muted" data-idea61="extra">
     Jawaban hanya untuk kalian berdua. Tantangan ditandai sendiri oleh setiap partner.
     Tidak menambah XP secara otomatis.
   </p>
 
-  <button type="button" id="studioOpen">Buka Spark Studio</button>
+  <button type="button" id="studioOpen" data-idea61="extra">Buka Spark Studio</button>
 <p id="sdFeedback" role="status" aria-live="polite"></p>
 </dialog>
 
@@ -385,42 +388,20 @@
     }
   }
 
-  function menu50(){
-    const buttons=[...document.querySelectorAll('#slotsGrid [data-open-slot]')];
-    $("prompt50").textContent=SPARK_DAILY[dailyIndex()%SPARK_DAILY.length][1];
-    $("help50").textContent=buttons.length?'Pilih partner untuk membuka kegiatan berdua.':'Belum ada partner aktif. Kirim ajakan di bawah untuk memulai.';
-    const root=$("partners50");root.replaceChildren();
-    for(const slot of buttons){
-      const b=document.createElement('button');
-      b.textContent='Buka bersama @'+slot.dataset.name.replace(/^@/,'');
-      b.onclick=()=>{
-       if(!slot.isConnected)return menu50();
-       slot.click();
-       if($("pairGate").hidden)$("sparkDailyOpen").click();
-       else $("help50").textContent='Spark sedang menyinkronkan data. Coba lagi.';
-      };
-      root.append(b);
-    }
-    if(!buttons.length){
-     const b=document.createElement('button');b.textContent='Undang warga';
-     b.onclick=()=>{document.querySelector('[data-s35="all"]').click();$("partnerInput").focus();$("partnerInput").scrollIntoView({block:'center'})};root.append(b);
-    }
-  }
-  $("ideas50").ontoggle=menu50;
-  menu50();
-  new MutationObserver(()=>{if($("ideas50").open)menu50()}).observe($("slotsGrid"),{childList:true});
   new MutationObserver(()=>{if(!$("pairGate").hidden&&dialog.open)dialog.close()}).observe($("pairGate"),{attributes:true,attributeFilter:['hidden']});
-  $("sparkDailyOpen").onclick = () => {
-    if (!$("pairGate").hidden) return;
+  const activityModes={answer:"Tukar jawaban",challenge:"Tantangan bersama",history:"Jejak 7 hari",all:"Ide bersama"};
+  window.openSparkIdeas61=(kind="all")=>{
+    if (!$("pairGate").hidden || dialog.open || !Object.hasOwn(activityModes,kind)) return;
+    dialog.dataset.mode61=kind;
+    $("ideasTitle61").textContent=activityModes[kind];
+    for(const panel of dialog.querySelectorAll("[data-idea61]"))
+      panel.hidden=kind!=="all"&&panel.dataset.idea61!==kind;
     renderDaily();
     $("challenge52").disabled=true;
-
-    if (!dialog.open) {
-      dialog.showModal();
-      if(typeof window!=="undefined")window.dispatchEvent(new Event("ideas52"));
-    }
+    dialog.showModal();
+    window.dispatchEvent(new Event("ideas52"));
   };
-
+  $("sparkDailyOpen").onclick = () => window.openSparkIdeas61();
   $("sparkDailyClose").onclick = () => dialog.close();
 
   $("sdCopyQuestion").onclick = () =>
@@ -434,7 +415,7 @@
 </script>
 
 <script type="module">
-  import("./js/spark/main.js?v=4001").catch(() => {
+  import("./js/spark/main.js?v=6101").catch(() => {
     const loader = document.getElementById("bootLoader");
     if (!loader) return;
 
@@ -508,7 +489,7 @@
   <p id="studioStatus" role="status"></p>
 </dialog>
 
-<script type="module" src="./js/spark/studio.js?v=3301"></script>
-<script type="module" src="./js/spark/journal.js?v=5501"></script>
+<script type="module" src="./js/spark/studio.js?v=6101"></script>
+<script type="module" src="./js/spark/journal.js?v=6101"></script>
 <script type="module" src="./js/spark/album.js?v=5501"></script>
-<script type="module" src="./js/spark/ideas52.js?v=5701"></script></body></html>
+<script type="module" src="./js/spark/ideas52.js?v=6101"></script></body></html>

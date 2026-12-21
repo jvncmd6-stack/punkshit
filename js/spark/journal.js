@@ -110,6 +110,7 @@ trigger.id = "journalOpen";
 trigger.type = "button";
 trigger.textContent = "Jurnal bersama";
 trigger.className = "jr-open";
+trigger.dataset.idea61 = "extra";
 
 $("sparkDailyDialog").insertBefore(
   trigger,$("sdFeedback")
