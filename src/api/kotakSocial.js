@@ -1,6 +1,7 @@
 import { db } from '../database/db.js';
 import { ENV } from '../config/env.js';
 import { requireUser } from '../middlewares/authTma.js';
+import { hidden44 } from '../services/inbox44.mjs';
 const DAY=86400000;
 const EMOJIS=['❤️','🔥','😭','😂','🤝'];
 const REASONS=['spam','harassment','privacy','other'];
@@ -59,7 +60,7 @@ function fail(message,status=400){
   throw e;
 }
 function staff(u){
-  return u.role==='admin' ||
+  return ['owner','admin'].includes(u.role) ||
     (ENV.OWNER_IDS||[]).map(String).includes(String(u.id));
 }
 function activePost(id){
@@ -136,12 +137,15 @@ function enabled(uid){
     WHERE user_id=?
   `).get(uid)?.enabled);
 }
-function blocked(a,b){
-  return Boolean(db.prepare(`
-    SELECT 1 FROM kotak_secret_blocks
-    WHERE (user_id=? AND blocked_id=?)
-       OR (user_id=? AND blocked_id=?)
-  `).get(a,b,b,a));
+const blockSources57=Object.freeze(['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks','kotak_secret_blocks']);
+function visible57(uidAlias){
+  const present=db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks','kotak_secret_blocks')").all();
+  const known=new Set(present.map(r=>r.name));
+  return hidden44(db,uidAlias,blockSources57.filter(t=>known.has(t)))||'1=1';
+}
+function available57(a,b){
+  if(a===b)return false;
+  return Boolean(db.prepare('SELECT 1 FROM users u WHERE u.id=@peer AND COALESCE(u.is_frozen,0)=0 AND '+visible57('u.id')).get({me:a,peer:b}));
 }
 const setConsent=db.transaction((uid,b)=>{
   if(typeof b.enabled!=='boolean'){
@@ -164,14 +168,14 @@ const setConsent=db.transaction((uid,b)=>{
 });
 function inbox(uid){
   const received=db.prepare(`
-    SELECT id,status,created_at AS createdAt,
-      CASE WHEN status='accepted'
-        THEN text ELSE NULL END AS text
-    FROM kotak_secret_messages
-    WHERE recipient_id=?
-      AND status IN ('ready','accepted')
-    ORDER BY created_at DESC LIMIT 50
-  `).all(uid);
+    SELECT m.id,m.status,m.created_at AS createdAt,
+      CASE WHEN m.status='accepted' THEN m.text ELSE NULL END AS text,
+      EXISTS(SELECT 1 FROM kotak_reports r WHERE r.reporter_id=@me AND r.target_type='secret' AND r.target_id=CAST(m.id AS TEXT)) AS reported
+    FROM kotak_secret_messages m
+    WHERE m.recipient_id=@me AND m.status IN ('ready','accepted')
+      AND ${visible57('m.sender_id')}
+    ORDER BY m.created_at DESC,m.id DESC LIMIT 50
+  `).all({me:uid});
   const sent=db.prepare(`
     SELECT id,text,created_at AS createdAt,
       CASE
@@ -191,11 +195,7 @@ const sendSecret=db.transaction((uid,b)=>{
   if(text.length<2||text.length>300){
     fail('Pesan harus 2–300 karakter.');
   }
-  const user=db.prepare(`
-    SELECT id FROM users WHERE id=?
-  `).get(recipient);
-  if(!user||recipient===uid||
-     !enabled(recipient)||blocked(uid,recipient)){
+  if(!available57(uid,recipient)||!enabled(recipient)){
     fail('Penerima tidak tersedia.',409);
   }
   const last=db.prepare(`
@@ -238,8 +238,7 @@ const reviewSecret=db.transaction((uid,b)=>{
     WHERE id=? AND status='pending'
   `).get(id);
   if(!m) fail('Pesan tidak tersedia.',404);
-  const allowed=enabled(m.recipient_id)&&
-    !blocked(m.sender_id,m.recipient_id);
+  const allowed=enabled(m.recipient_id)&&available57(m.sender_id,m.recipient_id)&&available57(m.recipient_id,m.sender_id);
   const status=b.decision==='approve'&&allowed
     ?'ready':'rejected';
   db.prepare(`
@@ -260,7 +259,7 @@ const respondSecret=db.transaction((uid,b)=>{
   `).get(id,uid);
   if(!m) fail('Pesan tidak tersedia.',404);
   const status=b.decision==='accept'&&enabled(uid)&&
-    !blocked(uid,m.sender_id)
+    available57(uid,m.sender_id)
     ?'accepted':'declined';
   db.prepare(`
     UPDATE kotak_secret_messages SET status=? WHERE id=?
@@ -308,7 +307,7 @@ const report=db.transaction((uid,b)=>{
     target=db.prepare(`
       SELECT id FROM kotak_secret_messages
       WHERE id=? AND recipient_id=?
-        AND status IN ('accepted','blocked')
+        AND status IN ('ready','accepted','blocked','declined')
     `).get(numericId(id),uid);
   }else fail('Jenis konten tidak valid.');
   if(!target) fail('Konten tidak tersedia.',404);
@@ -395,14 +394,10 @@ export function registerKotakSocial(router){
       SELECT u.id,u.name
       FROM users u
       JOIN kotak_secret_settings s ON s.user_id=u.id
-      WHERE s.enabled=1 AND u.id<>?
-      AND NOT EXISTS (
-        SELECT 1 FROM kotak_secret_blocks b
-        WHERE (b.user_id=u.id AND b.blocked_id=?)
-           OR (b.user_id=? AND b.blocked_id=u.id)
-      )
-      ORDER BY u.name LIMIT 100
-    `).all(uid,uid,uid)
+      WHERE s.enabled=1 AND u.id<>@me AND COALESCE(u.is_frozen,0)=0
+      AND ${visible57('u.id')}
+      ORDER BY u.name,u.id LIMIT 100
+    `).all({me:uid})
   }));
   get('/admin/secret/pending',()=>({
     items:db.prepare(`

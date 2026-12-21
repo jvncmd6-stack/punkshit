@@ -1,11 +1,30 @@
 import {store,normUsn} from './state.js?v=3301'
 import {drafts55} from './draft55.js?v=5501'
 import {SPARK_DAILY} from './config.js?v=3301'
+import {activity57,progress57} from './challenge57.js?v=5701'
 const el=id=>document.getElementById(id),dialog=el('sparkDailyDialog'),root=el('answers52')
 let epoch=0,timer53
 const drafts=drafts55();
+const action57=el('challenge52'),gameBox57=el('sdChallenge').closest('section');
+gameBox57.classList.add('challengePanel57');
+const challenge57=document.createElement('div');
+challenge57.className='challenge57';
+action57.before(challenge57);
+const gameShortcut=gameBox57.querySelector('.sparkDuo4');
+if(gameShortcut){
+ const note=document.createElement('small');
+ note.className='optIn57';
+ note.textContent='Mau main game lain? Pilih untuk menyiapkan ajakan; partner boleh menolak.';
+ gameShortcut.after(note);
+}
+const dayLabel57=d=>new Date(d*86400000).toLocaleDateString('id-ID',{timeZone:'UTC',dateStyle:'long'});
+const consent57=async(title,desc,cta)=>{
+ const ask=window.parent?.ask49;
+ return typeof ask==='function'?ask(title,desc,cta,true):window.confirm(title+' '+desc);
+};
 function clear(){
- clearInterval(timer53);epoch++;root.replaceChildren();el('answerNote52').textContent=''
+ clearInterval(timer53);epoch++;root.replaceChildren();el('answerNote52').textContent='';
+ challenge57.replaceChildren();action57.disabled=true;action57.textContent='Menyiapkan tantangan…';action57.onclick=null;
 }
 dialog.addEventListener('close',clear)
 window.addEventListener('ideas52',()=>{
@@ -32,16 +51,54 @@ window.addEventListener('ideas52',()=>{
    if(quiet&&draft&&!(result.day===data?.day&&confirmed===draft)){
     if(result.day!==data?.day)note('Pertanyaan WIB sudah berganti. Draf lama tidak otomatis dikirim ke pertanyaan baru.');
     else if(confirmed)note('Jawaban dari sesi lain sudah tercatat. Draf lu tetap belum terkirim.');
+    else{
+     const becameReady=result.items[0].waiting&&!data?.items[0]?.waiting;
+     data=result;paintChallenge(result.items[0]);
+     if(becameReady)note('Partner sudah menjawab. Draf lu tetap di tempat, dan jawaban partner masih tersegel.');
+    }
     return;
    }
    if(result.day===dayBefore&&confirmed&&(op==='answer'||confirmed===draft))drafts.write(draftKey(dayBefore),null);
-   data=result;paint();note('')
+   data=result;paint();
+   note(op==='done'?'Progres lu tersimpan.':op==='undo'?'Tanda selesai lu ditarik.':op==='remove'?'Jawaban lu ditarik.':op==='answer'?'Jawaban lu tercatat.':'')
   }catch(e){if(live()&&!quiet){note(e.message);if(!root.childElementCount)add('button','Coba lagi').onclick=()=>run()}}
   finally{busy=false}
  }
+ function paintChallenge(a){
+  const p=progress57(a),info=activity57(data.day,SPARK_DAILY);
+  const oldSteps=challenge57.querySelector('details')?.open||false;
+  challenge57.replaceChildren();
+  const heading=add('div','',challenge57);heading.className='challengeTop57';
+  add('small',p.label,heading);add('b',p.count+'/2 selesai',heading);
+  const bar=add('progress','',challenge57);bar.max=2;bar.value=p.count;bar.setAttribute('aria-label','Jumlah partner yang menandai selesai');
+  const pairs=add('div','',challenge57);pairs.className='challengePeers57';
+  [[owner?'Lu':'Akun ini',p.mineLabel,p.mine],[partner,p.partnerLabel,p.other]].forEach(([who,label,done])=>{
+   const item=add('div','',pairs);item.dataset.done=String(done);
+   add('b',who,item);add('small',label,item);
+  });
+  const guide=add('details','',challenge57);guide.open=oldSteps;
+  add('summary','Cara main · 3 langkah',guide);
+  const steps=add('ol','',guide);
+  info.steps.forEach(step=>add('li',step,steps));
+  add('small','Opsional. Jawaban hanya terbuka setelah kalian berdua mengirim. Tidak ada hadiah, penalti, atau pengaruh pada relasi.',challenge57).className='optIn57';
+  action57.textContent=p.mine?'Tarik tanda selesai':'Tandai tantangan selesai';
+  action57.disabled=!p.enabled;
+  action57.dataset.done=String(p.mine);
+  action57.onclick=async()=>{
+   if(!live()||busy||!p.enabled)return;
+   action57.disabled=true;
+   try{
+    if(p.action==='undo'&&(!await consent57('Tarik tanda selesai?','Hanya progres punya lu yang diubah.','Tarik tanda')||!live()))return;
+    await run(p.action);
+   }finally{if(live()&&action57.isConnected)action57.disabled=!progress57(data.items[0]).enabled;}
+  };
+ }
  function paint(){
+  const historyOpen=root.querySelector('.sparkHistory54')?.open||false;
+  const openDays=new Set(Array.from(root.querySelectorAll('[data-archive57][open]')).map(r=>r.dataset.archive57));
   root.replaceChildren()
-  const a=data.items[0],idea=SPARK_DAILY[data.day%SPARK_DAILY.length]
+  const a=data.items[0],idea=activity57(data.day,SPARK_DAILY).prompt;
+  el('sdDate').textContent=dayLabel57(data.day)+' · WIB';
   el('sdTitle').textContent=idea[0];el('sdQuestion').textContent=idea[1];el('sdChallenge').textContent=idea[2]
   if(!a.mine){
    const label=add('small','01 · Jawaban lu untuk '+partner);label.className='sparkStage54';
@@ -59,23 +116,30 @@ window.addEventListener('ideas52',()=>{
    const label=add('small',a.other?'02 · Jawaban kalian terbuka':'02 · Terkirim privat · menunggu '+partner);label.className='sparkStage54';
    add('p','Lu · '+a.mine);if(a.other)add('p',partner+' · '+a.other)
    const remove=add('button','Tarik jawaban hari ini')
-   remove.onclick=()=>{remove.textContent='Konfirmasi hapus jawaban';remove.onclick=()=>run('remove')}
+   remove.onclick=async()=>{if(live()&&!busy&&await consent57('Tarik jawaban hari ini?','Jawaban dan tanda selesai lu di hari ini hilang dari sesi berdua. Salinan yang sudah dilihat orang lain tidak dapat ditarik.','Tarik jawaban')&&live())await run('remove')}
   }
   add('button','Perbarui jawaban').onclick=()=>{
    if(root.querySelector('textarea')?.value.trim()&&!window.confirm('Periksa pertanyaan terbaru? Draf tetap tersimpan untuk hari dan partner ini.'))return;
    run()
   }
-  const action=el('challenge52')
-  action.textContent=a.both?'✓ Kalian sudah selesai':a.done?'✓ Lu selesai · Menunggu partner':a.mine?'Tandai tantangan selesai':'Jawab dulu untuk menandai selesai'
-  action.disabled=!a.mine||a.done;action.onclick=()=>run('done')
+  paintChallenge(a)
   const past=data.items.slice(1)
   if(past.length){
-   const journal=add('details','');journal.className='sparkHistory54';add('summary','Jejak 7 hari · '+past.length+' entri',journal)
+   const journal=add('details','');journal.className='sparkHistory54';journal.open=historyOpen;
+   add('summary','Jejak 7 hari · '+past.length+' entri',journal)
    for(const entry of past){
-    const row=add('details','',journal)
-    add('summary',new Date(entry.day*86400000).toLocaleDateString('id-ID',{timeZone:'UTC'})+' · '+SPARK_DAILY[entry.day%SPARK_DAILY.length][0],row)
-    add('p',entry.mine?'Lu · '+entry.mine:'Lu belum menjawab hari itu.',row)
-    add('p',entry.other?partner+' · '+entry.other:'Jawaban bersama tidak tersedia.',row)
+    const row=add('details','',journal),archive=activity57(entry.day,SPARK_DAILY),p=progress57(entry);
+    row.dataset.archive57=String(entry.day);row.open=openDays.has(String(entry.day));
+    add('summary',dayLabel57(entry.day)+' · '+archive.prompt[0]+' · '+p.count+'/2',row);
+    add('p',entry.mine?'Lu · '+entry.mine:'Lu belum menjawab hari itu.',row);
+    add('p',entry.other?partner+' · '+entry.other:'Jawaban bersama tidak tersedia.',row);
+    add('small','Mau main ulang? Salin prompt, lalu sepakati dengan partner. Jejak lama tetap.',row).className='optIn57';
+    add('button','Salin prompt untuk main ulang',row).onclick=async()=>{
+     if(!live())return;
+     const copy=archive.prompt.join(' — '),result=row.querySelector('output')||add('output','',row);
+     try{await navigator.clipboard.writeText(copy);if(live())result.textContent='Prompt disalin.';}
+     catch{if(live())result.textContent=copy;}
+    };
    }
   }
  }

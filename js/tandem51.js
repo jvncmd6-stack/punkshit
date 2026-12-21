@@ -10,6 +10,13 @@
   const live=()=>p.live()&&String(C.S.user?.id)===me
   const label=v=>({invite:v.mine?'Ajakan masuk':'Menunggu jawaban',done:v.hits+'/6 kena',closed:'Ditutup',x:'Horizontal',y:'Kedalaman'})[v.phase]
   const button=(action,text)=>'<button data-turn="'+action+'">'+text+'</button>'
+  const point57=n=>Number.isFinite(n)?Math.min(100,Math.max(0,n)):null;
+  function replay57(v){
+   const p=[v.x,v.y,v.tx,v.ty].map(point57);
+   if(p.some(n=>n===null))return '';
+   const dx=Math.abs(p[0]-p[2]),dy=Math.abs(p[1]-p[3]);
+   return '<details class="teamReplay57"><summary>Lihat jejak bidikan</summary><div class="replayField57" aria-hidden="true"><i style="--x:'+p[2]+'%;--y:'+p[3]+'%">◎</i><b style="--x:'+p[0]+'%;--y:'+p[1]+'%">＋</b></div><small>◎ Target · ＋ Titik akhir</small><small>Selisih mendatar '+dx+' · kedalaman '+dy+' unit. '+(v.hit?'Keduanya cukup dekat.':dx===dy?'Perbaiki dua arah.':dx>dy?'Perbaiki kunci mendatar dulu.':'Perbaiki bidikan kedalaman dulu.')+'</small></details>';
+  }
   function draw(){
    cancelAnimationFrame(frame)
    r=items.find(v=>v.id===id)
@@ -24,14 +31,14 @@
     return
    }
    const playing=['x','y'].includes(r.phase),end=['closed','done'].includes(r.phase),x=r.phase==='x'
-   const log=r.log.map((v,i)=>'<li><span>Ronde '+(i+1)+'</span><strong>'+(v.hit?'Kena · +1 poin':'Luput · 0 poin')+'</strong><small>Selisih dari pusat: '+Number(v.distance)+' unit</small></li>').reverse().join('');
+   const log=r.log.map((v,i)=>'<li><span>Ronde '+(i+1)+'</span><strong>'+(v.hit?'Kena · +1 poin':'Luput · 0 poin')+'</strong><small>Selisih dari pusat: '+Number(v.distance)+' unit</small>'+replay57(v)+'</li>').reverse().join('');
    const roundProgress=Array.from({length:6},(_,j)=>'<i data-result="'+(j<r.log.length?r.log[j].hit?'hit':'miss':j===r.log.length&&playing?'turn':'waiting')+'">'+(j+1)+'</i>').join('');
    root.innerHTML=button('home','‹ Semua sesi')+'<div class="cover51"><small>'+esc(r.peer)+'　/　'+r.hits+' POIN TIM</small><strong>'+(playing?'Ronde '+r.round+' dari 6':label(r))+'</strong>'+
     (end?(r.phase==='done'?'Hasil bersama · tersimpan 24 jam':'Sesi sudah berakhir'):playing?(r.mine?'Giliran lu':'Giliran '+esc(r.peer))+' · '+label(r):r.mine?'Terima untuk mulai. Partner membidik lebih dulu.':'Partner bisa menerima lewat Kabar atau Arena → Duo.')+'</div>'+
     ((playing||end)?'<div class="round55" aria-label="'+r.log.length+' dari 6 ronde tercatat">'+roundProgress+'</div>':'')+
-    (playing?'<div class="field51"><i style="left:'+r.tx+'%;top:'+r.ty+'%">'+window.PunkArena.yardArt(r.round-1)+'</i><b>⊕</b></div><p>'+(r.mine?(x?'Geser otomatis kiri–kanan. Kunci saat sejajar dengan benda.':'Posisi kiri–kanan sudah terkunci. Turunkan saat sejajar dengan pusat benda.'):'Tunggu partner mengunci bidikannya. Lu tidak perlu menekan apa pun.')+' Toleransi '+(12-r.round)+' unit.</p>'+(r.mine?button('lock',x?'Kunci horizontal':'Turunkan capit'):''):'')+
+    (playing?'<div class="field51"><i style="left:'+r.tx+'%;top:'+r.ty+'%">'+window.PunkArena.yardArt(r.round-1)+'</i><b>⊕</b>'+(x?'':'<span class="tandemLock57" aria-hidden="true" style="left:'+Number(r.x)+'%"></span>')+'</div>'+(r.mine?'<p data-aim57 class="tandemAim57">Geseran belum masuk jangkauan</p>':'')+'<p>'+(r.mine?(x?'Geser otomatis kiri–kanan. Kunci saat sejajar dengan benda.':'Posisi kiri–kanan sudah terkunci. Turunkan saat sejajar dengan pusat benda.'):'Tunggu partner mengunci bidikannya. Lu tidak perlu menekan apa pun.')+' Toleransi '+(12-r.round)+' unit.</p>'+(r.mine?button('lock',x?'Kunci horizontal':'Turunkan capit'):''):'')+
     (r.phase==='invite'&&r.mine?button('accept','Terima ajakan'):'')+
-    (!end?'<small>Batas giliran '+new Date(r.expires).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB</small>'+button('stop',r.phase==='invite'?(r.mine?'Tolak':'Batalkan ajakan'):'Akhiri sesi'):button('home','Pilih partner lagi'))+
+    (!end?'<small>Batas giliran '+new Date(r.expires).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB</small>'+button('stop',r.phase==='invite'?(r.mine?'Tolak':'Batalkan ajakan'):'Akhiri sesi'):(r.phase==='done'?button('rematch','Ajak tanding ulang'):'')+button('home','Pilih partner lagi'))+
     (log?'<h3>Rekap tim</h3><p>Skor sesi ini tidak mengubah PSC.</p><ul class="teamRounds55">'+log+'</ul>':'')
    if(!playing)return
    const mark=q('.field51 b'),start=performance.now()
@@ -40,6 +47,14 @@
     position=r.mine?Math.round(50+47*Math.sin((t-start)/(640-42*r.round))):50
     mark.style.left=(x?position:r.x)+'%'
     mark.style.top=(x?r.ty:position)+'%'
+    const aim=q('[data-aim57]');
+    if(r.mine&&aim){
+     const distance=x?Math.abs(position-r.tx):Math.round(Math.hypot(r.x-r.tx,position-r.ty));
+     const fit=distance<=Math.max(5,12-r.round);
+     const lockedOut=!x&&Math.abs(r.x-r.tx)>Math.max(5,12-r.round);
+     const msg=lockedOut?'Kunci mendatar meleset. Selesaikan ronde, lalu lihat jejaknya.':fit?'Masuk jangkauan · tekan sekarang':'Belum sejajar · tunggu jangkauan';
+     if(aim.textContent!==msg){aim.textContent=msg;aim.dataset.fit57=String(fit)}
+    }
     if(r.mine)frame=requestAnimationFrame(tick)
    }
    tick(start)
@@ -87,6 +102,11 @@
    if(op==='invite'){
     const peer=q('select').value
     return peer?call(op,{peer}):p.note('Pilih partner dulu.')
+   }
+   if(op==='rematch'){
+    const current=r;
+    if(current?.phase!=='done'||!await window.ask49('Tanding ulang?','Partner masih perlu menerima ajakan. Hasil lama tidak berubah.','Kirim ajakan')||!live()||current!==r)return;
+    return call('rematch');
    }
    if(op==='stop'){
     const current=r

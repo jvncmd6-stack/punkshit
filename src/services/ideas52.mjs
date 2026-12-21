@@ -18,8 +18,9 @@ export function ideas52(db){
    db.prepare('DELETE FROM ideas52 WHERE day<?').run(day-6)
    if(b.op==='answer'&&typeof b.answer==='string'&&b.answer.trim()&&b.answer.length<=240){
     if(!db.prepare('INSERT OR IGNORE INTO ideas52 VALUES(?,?,?,?,?,?,0)').run(pair,day,me,me===a_id?b_id:a_id,now,b.answer.trim()).changes)return
-   }else if(b.op==='done'){
-    if(!db.prepare('UPDATE ideas52 SET done=1 WHERE pair=? AND day=? AND author=?').run(pair,day,me).changes)return
+   }else if(b.op==='done'||b.op==='undo'){
+    if(b.op==='done'&&!db.prepare('SELECT 1 FROM ideas52 WHERE pair=? AND day=? AND author=? AND recipient=?').get(pair,day,me===a_id?b_id:a_id,me))return
+    if(!db.prepare('UPDATE ideas52 SET done=? WHERE pair=? AND day=? AND author=?').run(Number(b.op==='done'),pair,day,me).changes)return
    }else if(b.op==='remove'){
     db.prepare('DELETE FROM ideas52 WHERE pair=? AND day=? AND author=?').run(pair,day,me)
    }else return
@@ -27,7 +28,7 @@ export function ideas52(db){
   const list=db.prepare('SELECT * FROM ideas52 WHERE pair=? AND day BETWEEN ? AND ? ORDER BY day DESC').all(pair,day-6,day)
   const items=[...new Set([day,...list.map(r=>r.day)])].map(d=>{
    const mine=list.find(r=>r.day===d&&r.author===me),other=list.find(r=>r.day===d&&r.author!==me)
-   return {day:d,mine:mine?.answer,waiting:!!other,other:mine?other?.answer:undefined,done:!!mine?.done,both:!!(mine?.done&&other?.done)}
+   return {day:d,mine:mine?.answer,waiting:!!other,other:mine?other?.answer:undefined,done:!!mine?.done,partnerDone:mine&&other?!!other.done:undefined,both:!!(mine?.done&&other?.done)}
   })
   return {pair,day,items}
  })

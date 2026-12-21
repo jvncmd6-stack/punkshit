@@ -437,7 +437,7 @@ app.post('/api/moments36/upload',requireUser,(req,res,next)=>{
       if(err||!req.file)throw new MomentError('Pilih satu file maksimal 16 MB.');
       if(req.body.kind==='draft'&&!['owner','admin'].includes(req.dbUser.role))throw new MomentError('Khusus editor.');
       req.storyFile=await encode41(req.file.buffer);
-      if(req.body.kind==='polaroid50')return res.json({data:festival50(req,{op:'send',kind:'foto',token:req.body.token,text:req.body.text||''})});
+      if(req.body.kind==='polaroid50')return res.json({data:festival50(req,{op:'send',kind:'foto',token:req.body.token,text:req.body.text||'',spot:req.body.spot})});
       if(req.body.kind==='draft')return res.json({data:winter(req,'draft',req.body)});
       res.json({ok:true,data:moments.run(req,'create',{kind:'story',text:req.body.text||'',peer:req.body.peer,audience:req.body.audience,keep:req.body.keep==='true'})});
     }catch(e){if(e instanceof MomentError)return res.status(400).json({error:e.message});next(e)}

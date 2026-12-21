@@ -35,14 +35,19 @@
   .jc37 .meter37 i{display:block;background:#74e6d3;height:100%;transition:width .1s}
   .jc37 footer{margin-top:10px}.jc37 footer button{flex:1}.jc37 footer small{font-size:11px;color:#a7bbd7}
   .jc37 details{margin:8px 0;color:#c4d3e9}.jc37 summary{cursor:pointer}
+  .jc37 .steady57{margin-top:8px;width:100%;min-height:43px;background:#203d54;touch-action:none}
+  .jc37 .steady57[aria-pressed=true]{background:#a7f1d9;color:#142f33}
+  .jc37 .steady57:disabled{opacity:.48;cursor:default}
+  .jc37 :is(.steady57,.push37):focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){.jc37 .meter37 i{transition:none}.jc37 .push37:active{transform:none}}
   </style><div class="jc37"><nav><button>Tantangan</button><button>Latihan 1 perangkat</button></nav><button class="link51" data-tandem51>Capit Tandem · Undang partner online ›</button>
   <div class="bar37"><b></b><span></span></div>
-  <canvas tabindex="0" aria-label="Mesin capit. Gunakan panah untuk mengarahkan dan spasi untuk menjepit atau melepas."></canvas>
+  <canvas tabindex="0" aria-label="Mesin capit. Gunakan panah untuk mengarahkan dan spasi untuk menjepit atau melepas, Shift untuk stabilkan."></canvas>
   <p role="status"></p><div class="desk37"><button class="joy37" aria-label="Joystick"><i></i></button>
   <div class="meter37"><span>POSISI</span><div><i></i></div></div><button class="push37">DROP</button></div>
-  <div class="clawBreak55" aria-live="polite"></div><footer><button class="reset37">Isi ulang</button><button class="sound37">Suara mati</button><small>Tanpa PSC</small></footer>
-  <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Latihan dua sumbu bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Bonus berturut-turut mulai benda kedua sebesar 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Skor hanya berlaku selama sesi ini.</details></div>`);
-  const $=s=>p.querySelector(s),can=$('canvas'),ctx=can.getContext('2d'),btn=$('.push37'),joy=$('.joy37'),modes=[...p.querySelectorAll('nav button')];
+  <button class="steady57" aria-pressed="false" disabled>Tahan untuk stabilkan capit · Shift</button><div class="clawBreak55" aria-live="polite"></div><footer><button class="reset37">Isi ulang</button><button class="sound37">Suara mati</button><small>Tanpa PSC</small></footer>
+  <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS saat indikator OUT siap. Tahan Stabilkan atau Shift untuk memperlambat dan meredam ayunan. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Latihan dua sumbu bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Bonus berturut-turut mulai benda kedua sebesar 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Skor hanya berlaku selama sesi ini.</details></div>`);
+  const $=s=>p.querySelector(s),can=$('canvas'),ctx=can.getContext('2d'),btn=$('.push37'),joy=$('.joy37'),steadyBtn=$('.steady57'),modes=[...p.querySelectorAll('nav button')];
   can.width=720;can.height=760;ctx.scale(2,2);
   const sprites=pieces.map((_,i)=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '));return im});
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),dist=Math.hypot;
@@ -59,7 +64,27 @@
   };
   let combo=0,bestCombo=0,missed=0,mode=1,x,y,vx,vy,jx,jy,goal,phase,age,items,held,aim,depth,swing,omega,grip,accuracy,score,turn,won,target,msg,belt,depthGoal,keys={},lastTime=performance.now();
   const hole={x:62,y:305};
-  function set(s,t){phase=s;age=0;msg=t;goal=null;vx=vy=0;btn.disabled=!['aim','depth','carry','end'].includes(s);
+  let steady=false,steadyPointer=null;
+  const carrying=()=>phase==='carry'&&!!held;
+  const steadyOn=()=>carrying()&&(steady||!!keys.Shift);
+  function setSteady(on){steady=!!on&&carrying();steadyBtn.setAttribute('aria-pressed',String(steadyOn()))}
+  steadyBtn.onpointerdown=e=>{
+   if(!carrying()||steadyPointer!==null)return;
+   steadyPointer=e.pointerId;steadyBtn.setPointerCapture?.(e.pointerId);setSteady(true);
+  };
+  steadyBtn.onpointerup=steadyBtn.onpointercancel=steadyBtn.onlostpointercapture=e=>{
+   if(e.pointerId===steadyPointer){steadyPointer=null;setSteady(false)}
+  };
+  steadyBtn.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setSteady(true)}};
+  steadyBtn.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setSteady(false)}};
+  steadyBtn.onblur=()=>{steadyPointer=null;setSteady(false)};
+  steadyBtn.onclick=e=>{if(e?.detail===0)setSteady(!steady)};
+  function clearInputs(){
+   keys={};jx=jy=0;goal=null;steadyPointer=null;setSteady(false);$('.joy37 i').style.transform='';
+  }
+  const visibility=()=>{if(document.hidden)clearInputs()};
+  document.addEventListener('visibilitychange',visibility);
+  function set(s,t){phase=s;age=0;msg=t;goal=null;vx=vy=0;steadyPointer=null;setSteady(false);steadyBtn.disabled=!carrying();btn.disabled=!['aim','depth','carry','end'].includes(s);
    btn.textContent=s==='carry'?'LEPAS':s==='end'?'ULANG':s==='aim'&&mode===2?'P2 →':s==='depth'||s==='aim'?'DROP':'···';
    $('.bar37 b').textContent=score+' poin · '+won+' benda';
    $('.bar37 span').textContent=mode===1?(6-turn)+' giliran · '+(target?pieces[target.i][0]:'Selesai'):'Latihan · '+turn+' giliran';
@@ -89,7 +114,7 @@
   function nearest(){
    let best=null,d=1.5;
    for(const it of items){
-    const n=dist(it.x-x,it.y-it.z-y)/it.r;
+    const n=dist(it.x-x,it.y-y)/it.r+Math.min(.35,it.z/100);
     if(n<d){best=it;d=n}
    }return best;
   }
@@ -125,7 +150,8 @@
    let id=null;
    el.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);fn(e)};
    el.onpointermove=e=>{if(id===e.pointerId)fn(e)};
-   el.onpointercancel=el.onlostpointercapture=el.onpointerup=e=>{if(id===e.pointerId){id=null;jx=jy=0;$('.joy37 i').style.transform=''}};
+   const stop=e=>{if(id===e.pointerId){id=null;jx=jy=0;$('.joy37 i').style.transform='';if(e.type==='pointercancel')goal=null}};
+   el.onpointercancel=el.onlostpointercapture=el.onpointerup=stop;
   }
   steer(joy,e=>{
    const b=joy.getBoundingClientRect(),a=e.clientX-b.left-b.width/2,c=e.clientY-b.top-b.height/2,k=Math.max(25,dist(a,c));
@@ -135,8 +161,11 @@
    const b=can.getBoundingClientRect(),k=Math.min(b.width/360,b.height/380);
    goal={x:(e.clientX-b.left-b.width/2)/k+180,y:(e.clientY-b.top-b.height/2)/k+190};
   });
-  can.onkeydown=e=>{if(e.key.startsWith('Arrow')||e.code==='Space'){e.preventDefault();goal=null;keys[e.key]=1;if(!e.repeat&&e.code==='Space')action()}};
-  can.onkeyup=e=>keys[e.key]=0;can.onblur=()=>keys={};
+  can.onkeydown=e=>{
+   if(e.key==='Shift'&&carrying()){e.preventDefault();keys.Shift=1;setSteady(steady);return}
+   if(e.key.startsWith('Arrow')||e.code==='Space'){e.preventDefault();goal=null;keys[e.key]=1;if(!e.repeat&&e.code==='Space')action()}
+  };
+  can.onkeyup=e=>{keys[e.key]=0;if(e.key==='Shift')setSteady(steady)};can.onblur=()=>{keys={};setSteady(steady)};
   function collide(dt){
    for(const a of items){
     a.dz-=750*dt;a.z+=a.dz*dt;
@@ -162,7 +191,7 @@
    }
    collide(dt);
    if(['aim','depth','carry'].includes(phase)){
-    const top=phase==='carry'?115:155;
+    const braking=steadyOn(),top=braking?66:phase==='carry'?115:155;
     let u=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),v=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);
     if(goal){u=clamp((goal.x-x)/18,-1,1);v=clamp((goal.y-y)/18,-1,1)}
     if(mode===2&&phase==='aim')v=0;
@@ -170,9 +199,9 @@
     const prev=vx;vx+=(u*top-vx)*dt*11;vy+=(v*top-vy)*dt*11;
     x=clamp(x+vx*dt,42,316);y=clamp(y+vy*dt,154,325);
     if(held){
-     omega+=(-20*swing-3*omega)*dt-(vx-prev)/200;
+     omega+=(-20*swing-(braking?7:3)*omega)*dt-(vx-prev)/(braking?400:200);
      swing=clamp(swing+omega*dt,-.75,.75);
-     grip-=dt*(.034+.11*Math.abs(swing)+.035*Math.abs(omega))*held.mass;
+     grip-=dt*(.034+(braking ? .07 : .11)*Math.abs(swing)+(braking ? .02 : .035)*Math.abs(omega))*held.mass;
      if(grip<=0)release(false);
     }
    }else if(phase==='lower'){
@@ -259,12 +288,14 @@
      label(pieces[aim.i][0],180,227,17,'#ffdb91');label('BERHASIL DIAMBIL',180,245,10,'#83ffdc');
     }else{label('SESI SELESAI',180,165,12,'#93f6dd');label(score+' POIN',180,205,28,'#ffda92');label(won+' benda  /  '+turn+' percobaan',180,233,13,'white')}
    }
-   $('.meter37 span').textContent=held?'JEPITAN':'PRESISI';
+   $('.meter37 span').textContent=held?(over?'OUT SIAP':steadyOn()?'TERSTABILKAN':'JEPITAN'):(quality>=.6?'PUSAT':quality>.12?'TEPI':'BIDIK');
+   if(phase==='carry')btn.textContent=over?'LEPAS ✓':'LEPAS';
    const meter=$('.meter37 i');meter.style.width=Math.round(100*(held?Math.max(0,grip):quality))+'%';meter.style.background=held&&grip<.32?'#ff7477':'#74e6d3';
   }
   reset(1);
   function tick(now){
-   if(!p.live()){if(ac)ac.close();return}
+   if(!p.live()){clearInputs();document.removeEventListener?.('visibilitychange',visibility);if(ac)ac.close();return}
+   if(document.hidden){lastTime=now;requestAnimationFrame(tick);return}
    let dt=Math.min(.06,Math.max(0,(now-lastTime)/1000));lastTime=now;
    while(dt>0){const step=Math.min(1/90,dt);physics(step);dt-=step}
    draw();requestAnimationFrame(tick);
@@ -272,18 +303,75 @@
   requestAnimationFrame(tick);
  }
  function reaction(){
-  const p=A.panel('Reaction Rush','<p role="status">Tunggu warna hijau, lalu ketuk secepatnya.</p><button class="react36">Tunggu…</button><small>5 putaran · Skor sesi</small>');
-  let start=0,times=[];
-  function round(){start=0;p.wait(()=>{start=performance.now();btn.classList.add('green');btn.textContent='Ketuk!'},1250+Math.random()*2400)}
-  const btn=p.querySelector('.react36');
+  const p=A.panel('Reaction Rush',`<style>
+   .a35play .react36{display:grid;place-items:center;min-height:160px;height:min(33dvh,250px);font-size:clamp(18px,6vw,25px);touch-action:manipulation;background:#54364c;color:#fff2e0}
+   .a35play .react36.green{background:#82f6c6;color:#142936}
+   .react57-head{display:flex;gap:6px;justify-content:space-between;align-items:center;color:#c9deef;font:600 12px system-ui}
+   .react57-head progress{max-width:44%;accent-color:#ffdb94}
+   .react57-scores{margin:0;padding-left:1.4em;color:#dce6f4;font:600 12px/1.5 system-ui}
+   .react57-scores li{margin:3px 0}
+  </style><div class="react57-head"><span>5 percobaan · Skor sesi</span><progress max="5" value="0" aria-label="Percobaan selesai"></progress></div>
+  <p role="status">Tunggu tulisan KETUK. Ketuk terlalu awal membuat satu percobaan gagal, bukan mengulang dari nol.</p>
+  <button type="button" class="react36">TUNGGU</button><ol class="react57-scores" aria-label="Rincian percobaan"></ol><small>Hijau + tulisan KETUK · tanpa PSC · hasil dipengaruhi perangkat.</small>`);
+  const btn=p.querySelector('.react36'),meter=p.querySelector('progress'),summary=p.querySelector('.react57-head span'),list=p.querySelector('.react57-scores');
+  let phase='wait',start=0,generation=0,timer,results=[],finished=false,observer;
+  function clear(){if(timer!==undefined)clearTimeout(timer);timer=undefined}
+  const median=values=>{
+   const sorted=[...values].sort((a,b)=>a-b),n=sorted.length,k=Math.floor(n/2);
+   return n%2?sorted[k]:Math.round((sorted[k-1]+sorted[k])/2);
+  };
+  function round(){
+   const g=++generation;phase='wait';start=0;clear();
+   btn.classList.remove('green');btn.textContent='TUNGGU';
+   p.wait(()=>{
+    if(g!==generation||!p.live()||phase!=='wait')return;
+    if(document.hidden){phase='pause';btn.textContent='Mulai lagi ronde ini';return}
+    phase='ready';start=performance.now();
+    btn.classList.add('green');btn.textContent='KETUK';
+    timer=setTimeout(()=>{if(g===generation&&p.live()&&phase==='ready')finish(null,'Lewat 2,5 detik')},2500);
+   },850+Math.random()*2400);
+  }
+  function finish(ms,why){
+   if(finished||phase==='pause'||!p.live())return;
+   clear();generation++;
+   results.push({ms,why});
+   const valid=results.filter(r=>r.ms!=null).map(r=>r.ms);
+   meter.value=results.length;
+   summary.textContent=results.length+'/5 · '+valid.length+' ketukan sah';
+   const li=document.createElement('li');li.textContent=ms==null?why:ms+' ms';list.append(li);
+   if(results.length===5){
+    finished=true;phase='end';btn.disabled=true;
+    teardown();
+    p.shareable=valid.length>0;
+    const average=valid.length?Math.round(valid.reduce((a,b)=>a+b,0)/valid.length):null;
+    A.end(p,valid.length?'Rata-rata '+average+' ms · Median '+median(valid)+' ms · Terbaik '+Math.min(...valid)+' ms · '+valid.length+'/5 sah':'Belum ada waktu yang sah · 0/5',reaction);
+    const recap=document.createElement('details'),label=document.createElement('summary');
+    label.textContent='Rincian lima percobaan';recap.append(label,list);p.querySelector('.a35end')?.append(recap);
+    return;
+   }
+   p.note((ms==null?why:ms+' ms')+' · '+results.length+'/5. Tunggu tanda ronde berikutnya.');
+   round();
+  }
+  function teardown(){clear();observer?.disconnect();document.removeEventListener?.('visibilitychange',visibility)}
+  function visibility(){
+   if(!p.live()){teardown();return}
+   if(document.hidden&&!finished){clear();generation++;phase='pause';btn.classList.remove('green');btn.textContent='Mulai lagi ronde ini';p.note('Ronde dijeda. Tidak dihitung sebagai gagal.')}
+  }
+  document.addEventListener('visibilitychange',visibility);
+  if(typeof MutationObserver!=='undefined'&&document.body){
+   observer=new MutationObserver(()=>{if(!p.live())teardown()});
+   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  }
   btn.onclick=()=>{
-   if(!start){A.end(p,'Terlalu cepat. Tunggu hijau.',reaction);return}
-   times.push(Math.round(performance.now()-start));btn.classList.remove('green');btn.textContent='Tunggu…';
-   p.note('Ronde '+times.length+'/5 · '+times.at(-1)+' ms · Terbaik '+Math.min(...times)+' ms');
-   if(times.length===5)p.shareable=true;
-   if(times.length===5)A.end(p,'Rata-rata '+Math.round(times.reduce((a,b)=>a+b)/5)+' ms · Terbaik '+Math.min(...times)+' ms · Terlama '+Math.max(...times)+' ms',reaction);
-   else round();
-  };round();
+   if(finished||!p.live()||document.hidden)return;
+   if(phase==='pause'){round();return}
+   if(phase==='ready'){
+    const elapsed=Math.round(performance.now()-start);
+    if(elapsed>2500)finish(null,'Lewat 2,5 detik');
+    else finish(Math.max(0,elapsed));
+   }else if(phase==='wait')finish(null,'Terlalu awal');
+  };
+  round();
  }
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-vcap]'))yard();

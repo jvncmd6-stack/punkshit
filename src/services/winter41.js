@@ -37,9 +37,22 @@ export function winter41(db,clock=Date.now){
    check(db.prepare('SELECT coalesce(sum(length(bytes)),0) n FROM issues41').get().n+(file?.data.length||0)<=128000000,'Ruang editorial penuh.');
    return db.prepare('INSERT INTO issues41(title,body,editor,mime,bytes) VALUES(?,?,?,?,?)').run(clean(b.title,80),clean(b.body,4000),uid,file?.mime||null,file?.data||null).lastInsertRowid;
   }
+  if(op==='revise'){
+   check(staff);
+   const title=clean(b.title,80),body=clean(b.body,4000);
+   const result=db.prepare('UPDATE issues41 SET title=?,body=? WHERE id=? AND published IS NULL AND withdrawn=0 AND title=? AND body=?')
+    .run(title,body,id,typeof b.expectedTitle==='string'?b.expectedTitle:'',typeof b.expectedBody==='string'?b.expectedBody:'');
+   check(result.changes,'Draf sudah berubah atau diterbitkan. Buka ulang sebelum menyimpan.');
+   return true;
+  }
   if(op==='publish'||op==='withdraw'){
    check(staff);
-   if(op==='publish')check(db.prepare('UPDATE issues41 SET published=? WHERE id=? AND published IS NULL AND withdrawn=0').run(now,id).changes);
+   if(op==='publish'){
+    const count=typeof b.expectedTitle==='string'&&typeof b.expectedBody==='string'
+     ?db.prepare('UPDATE issues41 SET published=? WHERE id=? AND published IS NULL AND withdrawn=0 AND title=? AND body=?').run(now,id,b.expectedTitle,b.expectedBody).changes
+     :db.prepare('UPDATE issues41 SET published=? WHERE id=? AND published IS NULL AND withdrawn=0').run(now,id).changes;
+    check(count,'Versi draf berbeda atau sudah terbit. Muat ulang pratinjau sebelum menerbitkan.');
+   }
    else check(db.prepare('UPDATE issues41 SET withdrawn=1,bytes=NULL,mime=NULL WHERE id=? AND withdrawn=0').run(id).changes);
    return true;
   }

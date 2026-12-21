@@ -27,7 +27,13 @@ export function tandem51(db){
   me=String(me)
   if(!person(db,me))return
   if(op==='list')return {owner:me,items:sessions51(db,me,now)}
-  if(op==='invite'){
+  if(op==='invite'||op==='rematch'){
+   if(op==='rematch'){
+    if(typeof id!=='string'||!Number.isInteger(rev))return
+    const previous=db.prepare('SELECT * FROM tandem51 WHERE id=? AND active=0 AND expires>? AND (a=? OR b=?)').get(id,now,me,me)
+    if(!previous||previous.rev!==rev||JSON.parse(previous.game).phase!=='done')return
+    peer=me===previous.a?previous.b:previous.a
+   }
    peer=String(peer)
    if(!/^\d+$/.test(peer)||String(Number(peer))!==peer||me===peer||!person(db,peer)||blocked(db,me,peer))return
    db.prepare('DELETE FROM tandem51 WHERE expires<=?').run(now)

@@ -1,0 +1,20 @@
+/* Markers live on the matching SVG viewBox, not in a separate message rail. */
+#ph #sh .board50 .boardScene57{min-height:0;display:grid;justify-items:center;gap:4px;padding-block:12px}
+#ph #sh .board50 .snowScene57{position:relative;isolation:isolate;width:min(100%,354px);aspect-ratio:320/220;margin-inline:auto}
+#ph #sh .board50 .snowScene57 .snow52{width:100%;height:100%;max-height:none;display:block}
+#ph #sh .board50 .snowLayer57{position:absolute;inset:0;pointer-events:none}
+#ph #sh .board50 .snowSpot57{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:44px;height:44px;min-height:44px;padding:0;margin:0;background:#232641;color:#fff1c7;border:1px solid #e2d0ae80;border-radius:14px;line-height:1;font-size:22px;box-shadow:0 4px 10px #0a11285c;pointer-events:auto}
+#ph #sh .board50 .snowSpot57[data-kind57="surat"]{background:#4c354e}
+#ph #sh .board50 .snowSpot57[data-kind57="kado"]{background:#5b2f43}
+#ph #sh .board50 .snowSpot57[data-kind57="foto"]{background:#2a4763}
+#ph #sh .board50 .snowSpot57[data-spot57="branch-left"]{left:26%;top:45%}
+#ph #sh .board50 .snowSpot57[data-spot57="branch-right"]{left:74%;top:41%}
+#ph #sh .board50 .snowSpot57[data-spot57="snow-left"]{left:19%;top:82%}
+#ph #sh .board50 .snowSpot57[data-spot57="snow-right"]{left:81%;top:82%}
+#ph #sh .board50 .snowSpot57[data-spot57="clip-left"]{left:13%;top:23%}
+#ph #sh .board50 .snowSpot57[data-spot57="clip-right"]{left:87%;top:23%}
+#ph #sh .board50 .snowSpot57[aria-pressed="true"],#ph #sh .board50 .snowChoices57 button[aria-pressed="true"]{background:#ffe2a9;color:#252135;outline:2px solid #fff2d2;outline-offset:2px}
+#ph #sh .board50 .snowCount57{position:absolute;top:-6px;right:-5px;background:#ffe2a9;color:#252135;padding:3px 5px;border-radius:999px;font-size:10px}
+#ph #sh .board50 .snowChoices57{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#ph #sh .board50 .snowChoices57 button{min-height:44px;margin:0}
+#ph #sh .board50 .snowStatus57{min-height:2.6em;color:#ebf3ff}

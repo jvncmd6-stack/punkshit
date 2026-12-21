@@ -1,6 +1,13 @@
 (()=>{
  const C=window.PunkCore,A=window.PunkAPI,esc=v=>C.esc(String(v??''))
  const labels={surat:'✉ Surat',kado:'✦ Kado',foto:'▣ Polaroid'}
+ const slots={
+  surat:[['branch-left','Ranting kiri'],['branch-right','Ranting kanan']],
+  kado:[['snow-left','Salju kiri'],['snow-right','Salju kanan']],
+  foto:[['clip-left','Klip kiri'],['clip-right','Klip kanan']]
+ }
+ const slotName=key=>Object.values(slots).flat().find(([spot])=>spot===key)?.[1]||''
+ const kindSpot=(kind,key)=>slots[kind]?.some(([spot])=>spot===key)
  const colors={ceri:'#bf3653',cemara:'#148275',senja:'#e09026'}
  window.board50=(token,admin=false)=>{
   const id=String(C.S.user?.id||'')
@@ -25,6 +32,22 @@
    if(!live()||r.data?.owner!==id)throw Error('Akun berubah. Buka ulang papan.')
    return r.data
   }
+  function scene(d,header=''){
+   const card=el('div','');card.className='scene41 winter52 boardScene57';
+   const tag=document.createElement('small');tag.textContent=header||'24 DES 2026 — 1 JAN 2027 · WIB';
+   const title=document.createElement('h3');title.textContent=d.name;
+   const art=document.createElement('div');art.className='snowScene57';art.innerHTML=window.scene52(d.look);
+   const layer=document.createElement('div');layer.className='snowLayer57';art.append(layer);
+   card.append(tag,title,art);return layer
+  }
+  function marker(layer,kind,spot,title,action){
+   const pin=action?btn(labels[kind].split(' ')[0],action):document.createElement('span');
+   if(!action)pin.textContent=labels[kind].split(' ')[0];
+   pin.className='snowSpot57';pin.dataset.spot57=spot;pin.dataset.kind57=kind;
+   pin.setAttribute('aria-label',title);pin.title=title;
+   if(!action)pin.setAttribute('role','img');
+   layer.append(pin);return pin
+  }
   const load=async()=>paint(await call(admin?{op:'admin'}:{op:'view',token}))
   function paint(d){
    if(!live()||!d)return
@@ -38,7 +61,7 @@
    }
    root.dataset.hat=d.look.hat
    root.style.setProperty('--scarf',colors[d.look.scarf]||colors.ceri)
-   root.innerHTML='<div class="scene41 winter52"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>'+esc(d.name)+'</h3>'+window.scene52(d.look)+'</div>'
+   const layer=scene(d)
    const mode=el('small',d.mine?'PAPAN GUE · ARSIP PRIVAT':'MODE PENGUNJUNG');mode.className='boardMode55';
    if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
    if(d.mine){
@@ -64,14 +87,15 @@
      }
      btn('Jelajahi Snowman warga ›',directory)
     }
-    const rail=document.createElement('nav');rail.className='pins50';root.querySelector('.scene41').append(rail)
-    el('h3','Titipan pribadi')
+    const opening=new Map(),positions=new Map();
+    const inbox=el('h3','Titipan pribadi');inbox.tabIndex=-1;
+    if(d.items.some(r=>kindSpot(r.kind,r.spot)))el('small','Ketuk penanda di adegan untuk membuka titipan di titik itu. Semua titipan juga ada di bawah.');
     if(!d.items.length)el('small',d.open?'Bagikan tautan papan untuk menerima surat, kado simbolis, atau Polaroid.':'Surat, kado simbolis dan Polaroid akan muncul di sini.')
-    d.items.forEach((r,i)=>{
+    d.items.forEach(r=>{
      const sealed=()=>{
       root.replaceChildren();
       const title=el('h3',r.kind==='kado'?'Kado tersegel':r.kind==='surat'?'Surat tertutup':'Polaroid privat');title.tabIndex=-1;title.focus?.();
-      el('small','Isi titipan cuma terlihat oleh lu. Membuka tidak mengirim ulang atau menarik PSC.');
+      el('small',(kindSpot(r.kind,r.spot)?slotName(r.spot)+' · ':'')+'Isi titipan cuma terlihat oleh lu. Membuka tidak mengirim ulang atau menarik PSC.');
       btn(r.kind==='kado'?'Buka segel kado':r.kind==='surat'?'Buka surat':'Lihat Polaroid',async()=>{
        const item=await call({op:'read',id:r.id});if(!live()||!item)return;
        root.replaceChildren();
@@ -84,14 +108,33 @@
       });
       btn('Kembali ke papan',load);
      };
-     if(i<4){const pin=btn(labels[r.kind].split(' ')[0],sealed);pin.setAttribute('aria-label','Lihat segel '+labels[r.kind]);rail.append(pin)}
-     btn(labels[r.kind]+' · '+new Date(r.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB',sealed)
+     opening.set(r.id,sealed);
+     const located=kindSpot(r.kind,r.spot);
+     if(located){
+      if(!positions.has(r.spot))positions.set(r.spot,[]);
+      positions.get(r.spot).push(r);
+     }
+     btn(labels[r.kind]+' · '+(located?slotName(r.spot)+' · ':'')+new Date(r.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB',sealed)
     })
+    for(const [spot,rows] of positions){
+     const pin=marker(layer,rows[0].kind,spot,slotName(spot)+' · '+rows.length+' titipan privat',()=>{
+      if(rows.length===1)return opening.get(rows[0].id)();
+      root.replaceChildren();
+      const title=el('h3',slotName(spot)+' · '+rows.length+' titipan');title.tabIndex=-1;title.focus?.();
+      for(const [i,r] of rows.entries())btn(labels[r.kind]+' '+(i+1)+' · '+new Date(r.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB',opening.get(r.id));
+      btn('Kembali ke papan',load)
+     });
+     if(rows.length>1){const n=document.createElement('b');n.className='snowCount57';n.textContent=rows.length;n.setAttribute('aria-hidden','true');pin.append(n)}
+    }
    }else{
     el('small','Lu sedang mampir ke papan '+d.name+'. Isi titipan dan nama pengirim hanya terlihat oleh pemilik. Satu titipan per jenis; kado simbolis tanpa PSC.')
     for(const kind in labels){
-     if(d.sent.includes(kind))el('p',labels[kind]+' · Terkirim')
-     else if(d.open)btn(labels[kind],()=>compose(kind,d))
+     if(Array.isArray(d.sent)&&d.sent.includes(kind)){
+      const spot=d.sentSpots?.[kind];
+      const name=kindSpot(kind,spot)?slotName(spot):'';
+      el('p',labels[kind]+' · Terkirim'+(name?' di '+name:''));
+      if(name)marker(layer,kind,spot,labels[kind]+' lu di '+name)
+     }else if(d.open){const b=btn(labels[kind],()=>compose(kind,d));b.dataset.compose57=kind}
     }
     btn('Jelajahi Snowman warga',directory)
     btn('Papan gue',()=>window.board50())
@@ -125,7 +168,25 @@
   }
   function compose(kind,d){
    root.replaceChildren()
-   el('h3',labels[kind]+' untuk '+d.name)
+   if(!d.open||d.sent?.includes(kind))return paint(d);
+   const title=el('h3',labels[kind]+' untuk '+d.name);title.tabIndex=-1;
+   const layer=scene(d,'PILIH TITIK TITIPAN');
+   const choice=el('div','');choice.className='snowChoices57';choice.setAttribute('role','group');choice.setAttribute('aria-label','Posisi '+labels[kind].slice(2));
+   const status=el('small','Pilih titik di adegan atau pakai tombol posisi. Pemilik akan melihat titipan di titik itu.');status.className='snowStatus57';status.setAttribute('role','status');
+   let spot='';const options=[];
+   function select(key,label){
+    spot=key;
+    for(const option of options)option.setAttribute('aria-pressed',String(option.dataset.spot57===key));
+    status.textContent='Dipilih: '+label+'. Isi titipan tetap privat.';
+    send.disabled=false
+   }
+   for(const [key,label] of slots[kind]){
+    const pick=()=>select(key,label);
+    const pin=marker(layer,kind,key,'Pilih '+label,pick);
+    const b=btn(label,pick);choice.append(b);b.dataset.spot57=key;
+    for(const option of [pin,b]){option.setAttribute('aria-pressed','false');options.push(option)}
+   }
+   title.focus?.();
    if(kind==='kado')el('small','Kado simbolis gratis berisi pesan kejutan. Tanpa item Lapak atau PSC.')
    let photo
    if(kind==='foto'){photo=el('input','');photo.type='file';photo.accept='image/jpeg,image/png,image/webp';el('small','JPG, PNG atau WebP · maksimal 16 MB sebelum kompresi.')}
@@ -143,13 +204,16 @@
    const msg=el('textarea','');msg.maxLength=360;msg.rows=5;msg.placeholder=photo?'Caption opsional':'Tulis pesan pribadi…'
    const count=el('small','0 / 360 · Privat')
    msg.oninput=()=>count.textContent=msg.value.length+' / 360 · Privat'
-   btn('Kirim titipan',async()=>{
+   // Kirim tidak diaktifkan sebelum tamu memilih posisi khusus jenis titipan.
+   const send=btn('Kirim titipan',async()=>{
+    if(!kindSpot(kind,spot))throw Error('Pilih posisi titipan terlebih dulu.');
     if(photo?(!photo.files[0]||photo.files[0].size>16777216):!msg.value.trim())throw Error(photo?'Pilih foto maksimal 16 MB.':'Tulis pesan terlebih dulu.')
-    if(!await window.ask49('Kirim ke '+d.name+'?','Penerima dapat melihat nama lu dan menyimpan kiriman.','Kirim'))return
-    let b={op:'send',kind,token,text:msg.value}
-    if(photo){b=new FormData();b.append('file',photo.files[0]);b.append('kind','polaroid50');b.append('token',token);b.append('text',msg.value)}
-    paint(await call(b));if(live())p.note(labels[kind]+' terkirim ke '+d.name)
+    if(!await window.ask49('Kirim ke '+d.name+'?',slotName(spot)+' · Penerima dapat melihat nama lu dan menyimpan kiriman.','Kirim')||!live())return
+    let b={op:'send',kind,token,text:msg.value,spot}
+    if(photo){b=new FormData();b.append('file',photo.files[0]);b.append('kind','polaroid50');b.append('token',token);b.append('text',msg.value);b.append('spot',spot)}
+    paint(await call(b));if(live())p.note(labels[kind]+' terkirim ke '+d.name+' · '+slotName(spot))
    })
+   send.disabled=true;send.dataset.send57=kind;
    btn('Batal',()=>paint(d))
   }
   load().catch(e=>{if(live()){root.textContent=e.message;btn('Coba lagi',load);if(token)btn('Papan gue',()=>window.board50())}})

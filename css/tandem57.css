@@ -1,0 +1,9 @@
+#ph #sh .team51 .tandemLock57{position:absolute;inset-block:0;width:2px;background:#ffcf8faf;pointer-events:none}
+#ph #sh .team51 .tandemAim57{padding:9px 11px;background:#213752;color:#dbebff;border-radius:9px;font:650 12px/1.35 system-ui}
+#ph #sh .team51 .tandemAim57[data-fit57=true]{background:#264b47;color:#ccf9e8}
+#ph #sh .teamRounds55 .teamReplay57{grid-column:1/-1;display:block;color:#e2edf8}
+#ph #sh .teamReplay57 summary{padding:5px 0;cursor:pointer;font-size:12px}
+#ph #sh .teamReplay57 small{display:block;padding:3px 0}
+#ph #sh .replayField57{position:relative;overflow:hidden;height:90px;border-radius:10px;background:linear-gradient(#b1cae52a 1px,transparent 1px),linear-gradient(90deg,#b1cae52a 1px,transparent 1px),#13253b;background-size:20% 20%,20% 20%,auto}
+#ph #sh .replayField57 :is(i,b){position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font:700 18px/1 system-ui;color:#ffdea0}
+#ph #sh .replayField57 b{color:#a5e9ff}

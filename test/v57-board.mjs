@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {board50} from '../src/services/board50.mjs';
+const db=new DatabaseSync(':memory:');
+db.transaction=fn=>{
+ const run=begin=>(...args)=>{db.exec(begin);try{const x=fn(...args);db.exec('COMMIT');return x}catch(e){db.exec('ROLLBACK');throw e}};
+ return Object.assign(run('BEGIN'),{immediate:run('BEGIN IMMEDIATE')});
+};
+db.exec(`
+ CREATE TABLE users(id TEXT PRIMARY KEY,name TEXT,role TEXT,is_frozen INTEGER DEFAULT 0);
+ INSERT INTO users VALUES('1','Owner','owner',0),('2','Visitor A','member',0),('3','Visitor B','member',0);
+ CREATE TABLE snow49(owner TEXT,scarf TEXT,hat TEXT);
+ CREATE TABLE snow52(owner TEXT,face TEXT,badge TEXT);
+ `);
+for(const t of ['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'])db.exec('CREATE TABLE '+t+'(user_id TEXT,blocked_id TEXT)');
+let phase='soon';
+const run=board50(db,()=>({phase}),p=>p);
+const call=(id,body,storyFile)=>run({tgUser:{id},dbUser:{id},storyFile},body);
+const token=call('1',{op:'share',on:true}).url.slice(7);
+assert.throws(()=>call('2',{token,op:'send',kind:'surat',text:'pagi',spot:'branch-right'}));
+phase='open';
+assert.throws(()=>call('2',{token,op:'send',kind:'surat',text:'pagi',spot:'snow-right'}),/titik/);
+assert.equal(db.prepare('SELECT count(*) n FROM keeps50').get().n,0);
+const sent=call('2',{token,op:'send',kind:'surat',text:'pesan privat',spot:'branch-right'});
+assert.deepEqual(sent.sentSpots,{surat:'branch-right'});
+assert(!JSON.stringify(sent).includes('pesan privat'));
+assert.throws(()=>call('2',{token,op:'send',kind:'surat',text:'dupe',spot:'branch-left'}),/sudah dititipkan/);
+assert.deepEqual(call('3',{token,op:'view'}).sentSpots,{});
+call('3',{token,op:'send',kind:'kado',text:'kado privat'}); // Old client, default spot.
+const picture={mime:'image/webp',data:Buffer.from('picture fixture')};
+call('2',{token,op:'send',kind:'foto',text:'',spot:'clip-right'},picture);
+db.exec("INSERT INTO keeps50(recipient,sender,kind,body,at) VALUES('1','3','surat','old unplaced',0)");
+const own=call('1',{op:'view'}).items;
+assert.equal(own.find(r=>r.kind==='surat').spot,'branch-right');
+assert.equal(own.find(r=>r.kind==='kado').spot,'snow-left');
+assert.equal(own.find(r=>r.kind==='foto').spot,'clip-right');
+assert.equal(own.find(r=>r.at===0).spot,null);
+assert.equal(call('3',{token,op:'view'}).sentSpots.surat,undefined);
+assert(!JSON.stringify(own).includes('pesan privat'));assert(!JSON.stringify(own).includes('picture fixture'));
+const id=own.find(r=>r.kind==='surat').id;
+assert.throws(()=>call('3',{op:'read',id}));
+assert.equal(call('1',{op:'read',id}).spot,'branch-right');
+assert.equal(call('1',{op:'read',id}).body,'pesan privat');
+assert.equal(call('2',{token,op:'view'}).sentSpots.kado,undefined);
+call('1',{op:'remove',id});
+assert(!db.prepare('SELECT 1 FROM snow_spots57 WHERE keep_id=?').get(id));
+db.close();
+console.log('OK V5.7 Board: seasonal gate, valid slots, duplicate guard, archive isolation, explicit read, photo, legacy fallback and removal');

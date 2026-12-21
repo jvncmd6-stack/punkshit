@@ -203,7 +203,7 @@ C.esc(p.id) + '"' +
       '<div class="link4"><button data-open-memory-box>Trace privat</button><button data-archive36>Arsip Story</button></div>'+
       '<div class="hub45"><button data-act="app" data-id="rahasia"><b>Pesan anonim ↗</b><small>Untuk satu warga, lewat moderasi pengurus.</small></button><button data-act="app" data-id="menfess"><b>Menfess publik ↗</b><small>Baca pesan warga atau cek status kiriman gua.</small></button></div>';
   };
-  C.Views.rahasia=()=>'<p class="hint45">Satu penerima yang mengaktifkan fitur ini. Pengurus membaca isi saat moderasi. Penerima bisa menolak atau memblokir pengirim.</p>'+window.renderSocialHub();
+  C.Views.rahasia=()=>window.renderSocialHub();
   C.Views.sidang = renderSidang;
 
   if (window.__punkWargaBound) return;

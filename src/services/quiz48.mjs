@@ -52,12 +52,14 @@ export function quiz48(db){
    if(active()||!['mix','rp','stage'].includes(b.mode))return null
    const pool=k=>sets[k].map((_,i)=>[k,i])
    const src=b.mode==='mix'?[...pick(pool('rp')).slice(0,5),...pick(pool('stage')).slice(0,5)]:pool(b.mode)
-   Object.assign(s,{mode:b.mode,run:randomUUID(),n:0,score:0,deck:pick(src).slice(0,10).map(([k,i])=>[k,i,pick([1,2,3])])})
+   Object.assign(s,{mode:b.mode,run:randomUUID(),n:0,score:0,review:[],deck:pick(src).slice(0,10).map(([k,i])=>[k,i,pick([1,2,3])])})
   }else if(b.op==='answer'){
    if(!active()||b.run!==s.run||b.n!==s.n||![0,1,2].includes(b.choice))return null
    const [k,i,order]=s.deck[s.n++],q=sets[k][i],right=order[b.choice]===1
    if(right)s.score++
-   feedback={right,answer:q[1],why:q[4]}
+   feedback={right,question:q[0],choice:q[order[b.choice]],answer:q[1],why:q[4]}
+   if(!Array.isArray(s.review))s.review=[]
+   s.review.push({...feedback,n:s.n})
    if(!active()){
     const r=s.records[s.mode]??={best:0,games:0}
     r.games++;r.best=Math.max(s.score,r.best)
@@ -65,7 +67,7 @@ export function quiz48(db){
   }else if(b.op!=='state')return null
   if(b.op!=='state')save.run(id,JSON.stringify(s))
   const {records,mode,n,score,run}=s
-  const result={records,mode,n,score,feedback}
+  const result={records,mode,n,score,feedback,review:Array.isArray(s.review)?s.review.slice(0,10):[]}
   if(active()){
    const [k,i,order]=s.deck[n],q=sets[k][i]
    Object.assign(result,{run,question:q[0],options:order.map(j=>q[j])})

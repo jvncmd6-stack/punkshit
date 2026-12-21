@@ -7,7 +7,7 @@
    ['archive55','Arsip Story','Buka Story yang lu simpan untuk diri sendiri','arsip privat status foto'],
    ['kotak','Kotak','Baca dan balas surat pribadi','inbox pesan masuk pesan privat'],
    ['gift51','Hadiah','Pilih kado, bungkus dan penerima','kado gift kiriman parcel'],
-   ['rahasia','Pesan Anonim','Untuk satu warga yang mengizinkan, lewat moderasi','rahasia privat dm penerimaan izin'],
+   ['rahasia','Pesan Anonim','Pesan tersegel ke satu warga yang bersedia menerima','rahasia privat dm penerimaan izin kotak pribadi terkirim moderasi'],
    ['birth55','Privasi ulang tahun','Atur tanggal RP dan izin tampil di Kalender','ultah birthday setting pengaturan privasi'],
    ['postPriv55','Privasi surat','Atur siapa yang bisa mengirim surat','setting pengaturan izin terima surat'],
    ['giftPriv55','Privasi hadiah','Atur izin menerima kado','setting pengaturan izin terima gift'],
@@ -25,12 +25,12 @@
   ]],
   ['Tongkrongan',[
    ['tongkrongan','Tongkrongan','Buka ruang aktivitas komunitas','hub komunitas icebreaker obrolan'],
-   ['menfess','Menfess','Baca atau titip pesan untuk warga','anonim moderasi'],
+   ['menfess','Menfess','Kirim kiriman publik untuk komunitas lewat moderasi','anonim moderasi publik group komunitas'],
    ['sidang','Sidang Warga','Voting komunitas dan hasil keputusan','vote jajak pendapat polling'],
    ['wanted','Cari Teman Main','Pasang ajakan terbuka ke grup','mabar ajak partner voice'],
    ['meme','Papan Warga','Siapkan kiriman untuk grup dan channel Telegram','meme kirim publikasi'],
    ['gallery53','Galeri Warga','Unggah dan lihat momen di dalam Mini App','papan foto media apresiasi laporan'],
-   ['book51','Chronicle','Baca edisi resmi komunitas','majalah redaksi arsip berita'],
+   ['book51','Chronicle','Baca edisi resmi, liputan dan arsip warga','chroco buku majalah redaksi arsip berita edisi utama'],
    ['museum','Museum','Temukan rak baca dan arsip pribadi','trace chronicle kapsul']
   ]],
   ['Main, koleksi dan karya',[
@@ -81,50 +81,69 @@
   if(results.length===1){e.preventDefault();results[0].click()}
  });
  function quiz(){
-  const id=S.user?.id,p=A.panel('Punk Quiz','<div class="quiz48"></div><p role="status"></p>'),root=p.querySelector('.quiz48');
+  const id=S.user?.id,p=A.panel('Punk Quiz','<div class="quiz48 quiz57"></div><p role="status"></p>'),root=p.querySelector('.quiz48');
   const labels={mix:'Campuran',rp:'RP & Markas',stage:'Backstage'};
   const esc=v=>C.esc(String(v));
-  function button(label,fn){
-   const b=document.createElement('button');b.textContent=label;b.onclick=fn;root.append(b);
+  const live=()=>id===S.user?.id&&p.live();
+  let sending=false;
+  function button(label,fn,className=''){
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.className=className;
+   b.onclick=()=>{if(live()&&!sending)return fn()};root.append(b);
+   return b;
+  }
+  function review(d){
+   const rows=Array.isArray(d.review)?d.review:[];
+   if(!rows.length)return '';
+   return '<details class="quizReview57"><summary>Bedah '+rows.length+' jawaban</summary>'+rows.map(r=>
+    '<article data-right57="'+(r.right?'yes':'no')+'"><small>'+Number(r.n)+'. '+(r.right?'Tepat':'Perlu diingat')+'</small><h4>'+esc(r.question)+'</h4><p>Lu pilih: '+esc(r.choice)+'</p>'+
+    (!r.right?'<p>Yang tepat: '+esc(r.answer)+'</p>':'')+'<p>'+esc(r.why)+'</p></article>').join('')+'</details>';
   }
   function home(d){
-   root.innerHTML='<div class="scene48 arcade48"><small>30 SOAL · 3 MODE</small><strong>Pilih set lu</strong></div>';
+   root.innerHTML='<div class="scene48 arcade48"><small>PUNK QUIZ · 3 MODE</small><strong>Pilih ronde lu</strong><p>10 soal diacak tiap sesi. Nggak ada timer; keluar lalu lanjut kapan aja.</p></div>';
    for(const [k,label] of Object.entries(labels)){
     const r=d.records[k];
-    button(label+'  ·  '+(r?'Rekor '+r.best+'/10 · '+r.games+' sesi':'Belum dimainkan'),()=>send({op:'start',mode:k}));
+    button(label+'  ·  '+(r?'Rekor '+r.best+'/10 · '+r.games+' sesi':'Belum dimainkan'),()=>send({op:'start',mode:k}),'quizMode57');
    }
-   p.note('10 soal per sesi. Jawaban dan rekor tersimpan di akun lu. Tanpa PSC atau XP.');
+   p.note('Campuran: RP + belakang panggung. RP & Markas: istilah dan etika. Backstage: musik dan karya. Tanpa PSC atau XP.');
   }
   function draw(d){
-   if(id!==S.user?.id||!p.live())return;
+   if(!live())return;
    if(!d.run){
     if(d.n!==10)return home(d);
     const title=labels[d.mode]+' · '+d.score+'/10';
-    root.innerHTML='<div class="scene48 arcade48"><small>HASIL TERAKHIR</small><strong>'+title+'</strong></div>';
+    const note=d.score===10?'Sapu bersih.':d.score>=7?'Ronde bagus. Cek yang meleset untuk ronde berikutnya.':'Baca pembahasannya, lalu coba set lagi.';
+    root.innerHTML='<div class="scene48 arcade48"><small>HASIL TERAKHIR</small><strong>'+title+'</strong><p>'+note+'</p></div>'+review(d);
     p.note('Rekor '+d.records[d.mode].best+'/10 · '+d.records[d.mode].games+' sesi selesai');
+    button('Main mode ini lagi',()=>send({op:'start',mode:d.mode}),'quizPrimary57');
     button('Pilih mode lagi',()=>home(d));
     if(window.writeStory36)button('Buat Story',()=>window.writeStory36('Punk Quiz · '+title));
     return;
    }
-   root.innerHTML='<small>'+labels[d.mode]+' · Soal '+(d.n+1)+'/10</small><progress max="10" value="'+d.n+'"></progress><h3>'+esc(d.question)+'</h3>';
+   root.innerHTML='<div class="quizHead57"><small>'+labels[d.mode]+' · Soal '+(d.n+1)+'/10</small><progress max="10" value="'+d.n+'" aria-label="Soal selesai"></progress><h3 tabindex="-1">'+esc(d.question)+'</h3></div>';
+   root.querySelector?.('h3')?.focus?.({preventScroll:true});
    p.note(d.score+' benar · Bisa ditutup dan dilanjutkan');
-   d.options.forEach((v,i)=>button(v,()=>send({op:'answer',run:d.run,n:d.n,choice:i})));
+   d.options.forEach((v,i)=>button(String.fromCharCode(65+i)+'. '+v,()=>send({op:'answer',run:d.run,n:d.n,choice:i}),'quizOption57'));
   }
   async function send(body){
-   if(!p.live()||S.user?.id!==id)return;
+   if(!live()||sending)return;
+   sending=true;
    root.innerHTML='<p class="load47">Menyinkronkan sesi…</p>';p.note('');
    try{
     const {data:d}=await window.PunkAPI.post('/api/arena48/quiz',body);
-    if(!p.live()||S.user?.id!==id)return;
+    if(!live())return;
+    if(!d)throw Error('Sesi belum sinkron.');
     if(!d.feedback)return draw(d);
-    root.innerHTML='<small>'+(d.feedback.right?'TEPAT':'JAWABAN BENAR')+'</small><h3>'+esc(d.feedback.answer)+'</h3><p>'+esc(d.feedback.why)+'</p>';
+    root.innerHTML='<article class="quizFeedback57" data-right57="'+(d.feedback.right?'yes':'no')+'"><small>'+(d.feedback.right?'TEPAT':'JAWABAN YANG TEPAT')+'</small>'+
+     (d.feedback.question?'<p>'+esc(d.feedback.question)+'</p>':'')+'<h3 tabindex="-1">'+esc(d.feedback.answer)+'</h3>'+
+     (!d.feedback.right&&d.feedback.choice?'<p>Lu pilih: '+esc(d.feedback.choice)+'</p>':'')+'<p>'+esc(d.feedback.why)+'</p></article>';
+    root.querySelector?.('h3')?.focus?.({preventScroll:true});
     p.note(d.score+' benar dari '+d.n+' soal');
-    button(d.run?'Soal berikutnya':'Lihat hasil',()=>draw(d));
+    button(d.run?'Soal berikutnya':'Lihat hasil dan pembahasan',()=>draw(d),'quizPrimary57');
    }catch{
-    if(!p.live()||S.user?.id!==id)return;
+    if(!live())return;
     root.textContent='Sesi belum sinkron. Cek jawaban terakhir di server.';
     button('Muat ulang sesi',()=>send({op:'state'}));
-   }
+   }finally{sending=false}
   }
   send({op:'state'});
  }

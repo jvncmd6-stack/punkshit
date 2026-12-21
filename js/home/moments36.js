@@ -12,6 +12,7 @@
   return (await (body?api.post('/api/moments36/'+op,body):api.get('/api/moments36/'+op))).data;};
  const sheet=(t,h)=>A.panel(t,h+'<p role="status"></p>');
  let items=[],owner='',stamp=0;
+ const duoDrafts57=new Map();
  function render(){
   const box=$('moments');if(!box)return;
   const stories=items.filter(i=>i.kind==='story'&&i.expires>Date.now());
@@ -34,10 +35,13 @@
   const uid=String(C.S.user?.id||'');
   if(!uid)return;
   const n=++stamp;
-  if(owner!==uid){window.closeStory54?.();owner=uid;items=[];render()}
+  if(owner!==uid){window.closeStory54?.();duoDrafts57.clear();owner=uid;items=[];render()}
   const data=await call('list');
   if(n!==stamp||uid!==String(C.S.user?.id||''))return;
-  items=data;render();window.refresh41?.(render);
+  items=data;
+  const openIds=new Set(items.filter(i=>i.kind!=='story'&&i.accepted&&!i.done&&i.expires>Date.now()).map(i=>i.id));
+  for(const key of duoDrafts57.keys())if(!openIds.has(key))duoDrafts57.delete(key);
+  render();window.refresh41?.(render);
  }
  async function submit(p,op,data,after){
   if(p.busy)return;p.busy=true;
@@ -141,69 +145,141 @@
   }catch(e){if(p.live())p.note(e.message)}
  }
  async function rooms(){
-  const p=sheet('Sesi Duo','<button data-tandem51 class="cover51">Capit Tandem · Ajakan &amp; sesi ›</button><h3>Quick Duel &amp; Mind Sync</h3><button data-reload>Perbarui sesi</button><div class="rooms36"></div>');
-  p.querySelector('button').onclick=rooms;
+  const p=sheet('Sesi Duo','<div class="duo57-intro"><p>Main untuk dua akun, tanpa biaya PSC atau syarat Spark.</p><button type="button" data-mode36="duel">Mulai Quick Duel · Adu hitung</button><button type="button" data-mode36="sync">Mulai Mind Sync · Cocokkan pilihan</button><button type="button" data-tandem51>Capit Tandem · Ajakan &amp; sesi</button><button type="button" data-reload>Perbarui sesi</button></div><div class="rooms36 duo57"></div>');
+  const reload=p.querySelector('[data-reload]');if(reload)reload.onclick=rooms;
   try{
    await load();if(!p.live())return;
    const area=p.querySelector('.rooms36');
-   for(const r of items.filter(i=>i.kind!=='story')){
-    const b=document.createElement('button');
-    b.textContent=title(r.kind)+' · @'+r.peer+' · '+(r.ready?'Buka hasil':r.done?'Menunggu jawaban':r.accepted?'Main':r.mine?'Menunggu':'Ajakan masuk');
-    b.onclick=()=>session(r);area.append(b);
+   const rows=items.filter(i=>i.kind!=='story'&&i.expires>Date.now());
+   const buckets=[
+    ['Butuh tindakan',rows.filter(r=>!r.accepted&&!r.mine||r.accepted&&!r.done)],
+    ['Menunggu partner',rows.filter(r=>r.mine&&!r.accepted||r.done&&!r.ready)],
+    ['Hasil siap',rows.filter(r=>r.ready)]
+   ];
+   for(const [label,sessions] of buckets){
+    if(!sessions.length)continue;
+    const h=document.createElement('h3');h.textContent=label;area.append(h);
+    for(const r of sessions){
+     const b=document.createElement('button');b.type='button';b.className='duoSession57';
+     b.textContent=title(r.kind)+' · @'+r.peer+' · '+(r.ready?'Buka hasil':r.done?'Cek hasil':r.accepted?'Lanjut main':r.mine?'Cek ajakan':'Lihat ajakan');
+     b.onclick=()=>{if(p.live())session(r)};area.append(b);
+    }
    }
-   if(!area.children.length)p.note('Belum ada sesi. Pilih Quick Duel atau Mind Sync di Arena.');
+   if(!rows.length)p.note('Belum ada sesi aktif. Pilih permainan, undang warga, lalu tunggu dia menerima.');
   }catch(e){if(p.live())p.note(e.message)}
  }
  function session(r){
-  const p=sheet(title(r.kind),'<small>Bersama @'+esc(r.peer)+'</small><div class="rooms36"></div><button data-rooms36>Kembali ke sesi</button><button data-stop>Akhiri sesi</button>');
+  const actor=String(C.S.user?.id||'');
+  if(!actor||Date.now()>=r.expires)return rooms();
+  const clock=new Date(r.expires).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+  const p=sheet(title(r.kind),'<div class="duo57-intro"><small>Bersama @'+esc(r.peer)+' · Hingga '+esc(clock)+' WIB</small></div><div class="rooms36 duo49 duo57"></div><button type="button" data-rooms36>Kembali ke sesi</button><button type="button" data-stop>Akhiri sesi</button>');
   const area=p.querySelector('.rooms36');
+  const sameOwner=()=>actor===String(C.S.user?.id||'');
+  const live=()=>p.live()&&sameOwner();
+  const available=()=>{
+   if(!live()||p.busy)return false;
+   if(Date.now()>=r.expires){p.note('Sesi ini habis. Kembali ke daftar untuk ajak ronde baru.');return false}
+   return true;
+  };
+  function button(text,fn,klass=''){
+   const b=document.createElement('button');b.type='button';b.className=klass;b.textContent=text;
+   b.onclick=()=>{if(available())return fn()};area.append(b);return b;
+  }
+  async function refresh(){
+   if(!available())return;
+   p.busy=true;p.note('Mengecek sesi…');
+   try{
+    const rows=await call('list');if(!live())return;
+    const current=rows.find(x=>x.id===r.id&&x.kind===r.kind&&x.peer===r.peer);
+    if(current&&Date.now()<current.expires)session(current);
+    else{area.replaceChildren();p.note('Sesi sudah berakhir atau partner tidak lagi tersedia.')}
+   }catch(e){if(live())p.note(e.message)}
+   finally{p.busy=false}
+  }
   p.querySelector('[data-stop]').onclick=async()=>{
-   if(await window.ask49('Akhiri sesi Duo?','Jawaban kedua pemain akan dihapus.','Akhiri',true)&&p.live())submit(p,'delete',{id:r.id},rooms);
+   if(!available())return;
+   p.busy=true;
+   let yes=false;
+   try{yes=await window.ask49('Akhiri sesi Duo?','Sesi tidak bisa dilanjutkan. Jawaban kedua pemain akan dihapus.','Akhiri',true)}
+   finally{p.busy=false}
+   if(yes&&available())submit(p,'delete',{id:r.id},()=>{duoDrafts57.delete(r.id);rooms()});
   };
   if(!r.accepted){
-   if(r.mine)return p.note('Menunggu partner menerima ajakan. Buka lagi sesi untuk memperbarui.');
-   area.innerHTML='<button class="a35go">Terima ajakan</button>';
-   area.firstChild.onclick=()=>submit(p,'accept',{id:r.id},rooms);return;
+   area.innerHTML='<div class="summary49"><small>'+title(r.kind)+'</small><strong>'+(r.mine?'Ajakan sudah terkirim':'Lu diajak main')+'</strong><span> Jawaban baru bisa diisi setelah undangan diterima.</span></div>';
+   if(r.mine)button('Cek apakah partner sudah terima',refresh);
+   else button('Terima & mulai',()=>submit(p,'accept',{id:r.id},()=>queueMicrotask(()=>{if(live())refresh()})),'a35go');
+   return;
   }
-  area.classList.add('duo49');
   if(r.ready){
-   if(!r.key){
-    const same=r.me.filter((v,j)=>v===r.them[j]).length;
-    area.innerHTML='<div class="summary49"><small>MIND SYNC</small><strong>'+same+' dari '+r.questions.length+' pilihan sama</strong><span>Bahan obrolan, bukan nilai hubungan.</span></div>';
-   }
-   if(r.key){
-    const score=a=>a.filter((v,j)=>v===r.key[j]).length;
-    area.innerHTML='<div class="summary49"><small>QUICK DUEL</small><strong>Lu '+score(r.me)+' · Partner '+score(r.them)+'</strong><span>'+(score(r.me)===score(r.them)?'Seri':score(r.me)>score(r.them)?'Lu menang':'Partner menang')+'</span></div>';
-   }
+   duoDrafts57.delete(r.id);
+   const sync=!r.key,matches=r.me.filter((v,j)=>v===r.them[j]).length;
+   const score=a=>a.filter((v,j)=>v===r.key[j]).length;
+   const outcome=sync?matches+' dari '+r.questions.length+' pilihan sama':'Lu '+score(r.me)+' · Partner '+score(r.them);
+   const desc=sync?(matches===5?'Kali ini kalian satu frekuensi.':'Pilih satu jawaban yang beda buat dibahas bareng.'):(score(r.me)===score(r.them)?'Seri':score(r.me)>score(r.them)?'Lu menang':'Partner menang');
+   area.innerHTML='<div class="summary49"><small>'+title(r.kind)+'</small><strong>'+outcome+'</strong><span>'+desc+'</span></div>'+
+    (sync?'<p class="duoNote57">Ini pembuka obrolan, bukan penilaian hubungan. Hasil ini tidak otomatis dibagikan.</p>':'<p class="duoNote57">Satu poin per jawaban benar. Tidak ada perubahan saldo PSC.</p>');
    r.questions.forEach((q,j)=>{
-    const div=document.createElement('div');
-    div.className='answer49';div.dataset.same=String(r.key?r.me[j]===r.key[j]:r.me[j]===r.them[j]);
-    div.innerHTML='<b>'+esc(q[0])+'</b><small>Lu · '+esc(q[1+r.me[j]])+'<br>Partner · '+esc(q[1+r.them[j]])+(r.key?'<br>Jawaban benar · '+esc(q[1+r.key[j]]):'')+'</small>';
+    const div=document.createElement('div'),same=sync?r.me[j]===r.them[j]:r.me[j]===r.key[j];
+    div.className='answer49';div.dataset.same=String(same);
+    div.innerHTML='<small>RONDE '+(j+1)+' · '+(sync?(same?'Pilihan sama':'Pilihan berbeda'):(same?'Tepat':'Belum tepat'))+'</small><b>'+esc(q[0])+'</b><small>Lu · '+esc(q[1+r.me[j]])+'<br>Partner · '+esc(q[1+r.them[j]])+(r.key?'<br>Yang tepat · '+esc(q[1+r.key[j]]):'')+'</small>';
     area.append(div);
-   });return;
-  }
-  if(r.done)return p.note('Jawaban tersimpan. Buka hasil setelah partner selesai.');
-  const answers=[];
-  function step(){
-   const q=r.questions[answers.length];
-   if(!q){
-    area.innerHTML='<b>Periksa jawaban lu</b><small>Ketuk satu jawaban untuk mengubahnya. Setelah dikirim, pilihan terkunci.</small>'+
-     r.questions.map((v,i)=>'<button data-review49="'+i+'"><small>'+esc(v[0])+'</small>'+esc(v[1+answers[i]])+' ↗</button>').join('')+'<button class="a35go">Kirim 5 jawaban</button>';
-    area.querySelectorAll('[data-review49]').forEach(b=>b.onclick=()=>{
-     if(p.busy)return;
-     const i=Number(b.dataset.review49),v=r.questions[i];
-     area.innerHTML='<h3>'+esc(v[0])+'</h3>';
-     v.slice(1).forEach((label,k)=>{const edit=document.createElement('button');edit.textContent=label;edit.onclick=()=>{answers[i]=k;step()};area.append(edit)});
-    });
-    area.querySelector('.a35go').onclick=()=>submit(p,'answer',{id:r.id,answers:answers.slice()},rooms);return;
-   }
-   area.innerHTML='<progress max="5" value="'+(answers.length+1)+'"></progress><small>Ronde '+(answers.length+1)+' / 5</small><h2>'+esc(q[0])+'</h2>';
-   q.slice(1).forEach((v,j)=>{
-    const b=document.createElement('button');b.textContent=v;
-    b.onclick=()=>{answers.push(j);step()};area.append(b);
    });
-  }step();
+   button('Ajak ronde baru',()=>compose(r.kind,'',r.peer),'a35go');return;
+  }
+  if(r.done){
+   duoDrafts57.delete(r.id);
+   area.innerHTML='<div class="summary49"><small>TERKUNCI</small><strong>Jawaban lu tersimpan</strong><span>Hasil terbuka setelah partner menyelesaikan lima ronde. Lu bisa keluar lalu cek lagi sebelum sesi habis.</span></div>';
+   button('Cek apakah hasil sudah siap',refresh,'a35go');return;
+  }
+  const total=r.questions.length;
+  const answers=duoDrafts57.get(r.id)||Array(total).fill(null);
+  duoDrafts57.set(r.id,answers);
+  if(duoDrafts57.size>24)duoDrafts57.delete(duoDrafts57.keys().next().value);
+  function focusHeading(){area.querySelector('h3')?.focus?.({preventScroll:true})}
+  function review(){
+   if(answers.some(v=>v===null)){round(answers.indexOf(null));return}
+   area.innerHTML='<h3 tabindex="-1">Periksa pilihan lu</h3><small>Setelah dikirim, lima pilihan terkunci. Ketuk ronde untuk mengubahnya.</small><div data-duo-reviews57></div>';
+   const list=area.querySelector('[data-duo-reviews57]');
+   r.questions.forEach((q,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+q[0]+' · '+q[1+answers[i]];
+    b.onclick=()=>{if(available())round(i,true)};list.append(b);
+   });
+   button('Kunci dan kirim '+total+' jawaban',async()=>{
+    p.busy=true;
+    let yes=false;
+    try{yes=await window.ask49('Kunci jawaban?','Pilihan tidak dapat diedit setelah terkirim. Hasil baru terlihat setelah partner juga mengirim.','Kirim jawaban')}
+    finally{p.busy=false}
+    if(!yes||!available())return;
+    p.note('Menyimpan jawaban…');
+    await submit(p,'answer',{id:r.id,answers:answers.slice()},()=>{
+     duoDrafts57.delete(r.id);
+     // submit releases its busy flag after this callback returns.
+     queueMicrotask(()=>{if(live())refresh()});
+    });
+   },'a35go');
+   button('Cek status sesi',refresh);
+   focusHeading();
+  }
+  function round(i,editing=false){
+   if(i>=total)return review();
+   const q=r.questions[i];
+   area.innerHTML='<div class="duoRound57"><small>RONDE '+(i+1)+' / '+total+'</small><progress max="'+total+'" value="'+answers.filter(x=>x!==null).length+'" aria-label="Ronde dijawab"></progress><h3 tabindex="-1">'+esc(q[0])+'</h3></div>';
+   const choices=q.slice(1).map((text,j)=>button(String.fromCharCode(65+j)+'. '+text,()=>{
+    answers[i]=j;options();
+   },'quizOption57'));
+   const next=button(editing?'Simpan pilihan dan kembali':i+1===total?'Periksa jawaban':'Lanjut',()=>editing?review():round(i+1),'a35go');
+   if(!editing&&i>0)button('Ronde sebelumnya',()=>round(i-1));
+   if(!editing&&answers.every(v=>v!==null)&&i+1!==total)button('Lihat semua pilihan',review);
+   function options(){
+    choices.forEach((b,j)=>b.setAttribute('aria-pressed',String(answers[i]===j)));
+    next.disabled=answers[i]===null;
+   }
+   options();focusHeading();
+  }
+  const first=answers.indexOf(null);
+  if(first<0)review();else round(first);
  }
+
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mode36)compose(b.dataset.mode36);
@@ -228,7 +304,7 @@
  window.check36=()=>{
   const id=String(C.S.user?.id||'');
   if(id===owner)return;
-  window.closeStory54?.();items=[];owner='';stamp++;window.duoCount4=0;
+  window.closeStory54?.();duoDrafts57.clear();items=[];owner='';stamp++;window.duoCount4=0;
   if($('moments'))$('moments').hidden=true;
   if(id)load().catch(()=>{});
  };

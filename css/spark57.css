@@ -1,0 +1,15 @@
+/* Spark: own and partner stages are distinguishable without color alone. */
+#sparkDailyDialog .challengePanel57{display:grid;gap:8px}
+#sparkDailyDialog .challenge57{display:grid;gap:7px;min-width:0}
+#sparkDailyDialog .challengeTop57{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#ffe0a5}
+#sparkDailyDialog .challenge57 progress{width:100%;height:5px;accent-color:#ffcf72}
+#sparkDailyDialog .challengePeers57{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#sparkDailyDialog .challengePeers57>div{display:grid;padding:8px;border-radius:11px;background:#233249;overflow-wrap:anywhere}
+#sparkDailyDialog .challengePeers57>div[data-done=true]{background:#224039}
+#sparkDailyDialog :is(.challenge57 summary,.optIn57){color:#d5e2f0;line-height:1.4}
+#sparkDailyDialog .challenge57 summary{min-height:38px;cursor:pointer}
+#sparkDailyDialog .challenge57 ol{margin:0;padding-inline-start:24px}
+#sparkDailyDialog .challenge57 li{margin:0 0 6px}
+#sparkDailyDialog #challenge52{min-height:44px}
+#sparkDailyDialog .sparkHistory54 output{display:block;overflow-wrap:anywhere}
+@media(max-width:330px){#sparkDailyDialog .challengePeers57{grid-template-columns:1fr}}

@@ -66,6 +66,8 @@
    case 'bday':return ['Selamat ulang tahun!','Cek hadiah tahunan di Dompet.'];
    case 'letter':return ['Surat masuk','Buka Kotak untuk membaca dan membalas.'];
    case 'gift':return ['Ada kado buat lu','Lihat kirimannya di bagian Hadiah.'];
+   case 'secret57-in':return ['Pesan anonim tersegel','Pesan lolos moderasi. Lu bisa buka atau tolak di kotak privat.'];
+   case 'secret57-out':return r.state==='approved'?['Pesan anonim disetujui','Cek status final di Terkirim.']:['Pesan anonim tidak diteruskan','Cek status di Terkirim.'];
    case 'issue':return ['Chronicle terbit',r.title];
    case 'poll':return ['Voting dibuka',r.title];
    case 'closed':return ['Hasil Sidang',r.title];
@@ -76,13 +78,13 @@
  const related54=new Set(['idea52','tandem','snow','visit']);
  const tabs55=[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['play','Spark & main'],['agenda','Agenda'],['group','Komunitas']];
  const agenda55=new Set(['today50','tomorrow50','bday','poll','closed']);
- const mail55=new Set(['gift','letter']);
+ const mail55=new Set(['gift','letter','secret57-in','secret57-out']);
  const groups55=r=>mail55.has(r.type)?'mail':related54.has(r.type)?'play':agenda55.has(r.type)?'agenda':'group';
  const needs55=r=>r.type==='queue'||(r.type==='tandem'&&r.phase!=='done');
  const label55=r=>needs55(r)?'Perlu respons':r.read?'Dibaca':'Baru';
  function next54(t){
   return related54.has(t)?({idea52:'Buka partner',tandem:'Buka sesi Duo',snow:'Buka papan privat',visit:'Buka papan privat'})[t]:
-   ({gift:'Buka Hadiah',letter:'Buka Kotak',poll:'Buka Sidang',closed:'Lihat hasil',queue:'Tinjau antrean',issue:'Baca Chronicle',bday:'Buka Dompet',today50:'Buka Kalender',tomorrow50:'Buka Kalender'})[t]||'Lihat status';
+   ({gift:'Buka Hadiah',letter:'Buka Kotak','secret57-in':'Lihat kotak privat','secret57-out':'Lihat Terkirim',poll:'Buka Sidang',closed:'Lihat hasil',queue:'Tinjau antrean',issue:'Baca Chronicle',bday:'Buka Dompet',today50:'Buka Kalender',tomorrow50:'Buka Kalender'})[t]||'Lihat status';
  }
  function feed(){
   const now=Date.now(),today=date(now),yesterday=date(now-86400000);
@@ -98,7 +100,7 @@
    '<div class="tabs45" role="group" aria-label="Filter Kabar">'+tabs55.map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45" role="status">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
-   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V5.6</span></p>';
+   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V5.7</span></p>';
  }
  window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){
@@ -179,7 +181,10 @@
    }
    else if(r.type==='review'){C.openApp('menfess');q('[data-mid="mine"]')?.click()}
    else if(r.type==='issue'){const a=document.createElement('button');a.dataset.w41='issue';a.dataset.num=r.id;a.hidden=true;document.body.appendChild(a);a.click();a.remove()}
-   else if(['letter','gift'].includes(r.type)){
+   else if(['secret57-in','secret57-out'].includes(r.type)){
+    window.secretFocus57={owner:String(S.user?.id),tab:r.type==='secret57-in'?'inbox':'sent'};
+    C.openApp('rahasia');
+   }else if(['letter','gift'].includes(r.type)){
     const panel=r.type==='letter'?window.PunkPostOffice:window.PunkGiftStudio;
     if(panel?.open)panel.open('',{noticeId:String(r.id||'')});
     else{C.openApp('kotak');q(r.type==='letter'?'[data-open-post-office]':'[data-open-gift-studio]')?.click()}

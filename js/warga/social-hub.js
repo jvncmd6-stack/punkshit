@@ -11,6 +11,19 @@
   let busy=false;
   let identity='';
   let generation=0;
+  let draft={recipientId:'',text:''};
+  let feedback='';
+  let moderationFilter='all';
+  const account=()=>String(C.S.user?.id||'')+'/'+String(C.S.user?.role||'');
+  const labels57={
+    pending:['Menunggu tinjauan','Pesan belum tersedia bagi penerima.'],
+    ready:['Disetujui · masih tersegel','Penerima dapat memilih buka, tolak, atau blokir.'],
+    accepted:['Dibuka','Penerima sudah membuka pesan ini.'],
+    rejected:['Tidak disetujui','Pesan tidak diteruskan pengurus.'],
+    closed:['Ditutup','Pesan tidak lagi tersedia bagi penerima.']
+  };
+  const reasons57=[['spam','Spam'],['harassment','Pelecehan'],['privacy','Pelanggaran privasi'],['other','Lainnya']];
+  const reasonName=key=>reasons57.find(r=>r[0]===key)?.[1]||'Laporan';
 
   function staff(){
     return ['owner','admin'].includes(C.S.user?.role);
@@ -85,8 +98,8 @@
       text(enabled
         ?'Lu menerima pesan rahasia yang lolos moderasi.'
         :'Penerimaan pesan rahasia sedang dinonaktifkan.')+
-      button(enabled?'Nonaktifkan':'Aktifkan',
-        'consent','',enabled?'off':'on')
+      '<small>Identitas pengirim tidak ditampilkan. Isi ditinjau pengurus sebelum lu boleh membuka.</small>'+
+      actions(button(enabled?'Matikan penerimaan':'Izinkan penerimaan','consent','',enabled?'off':'on'))
     );
 
     const items=data.received||[];
@@ -95,15 +108,16 @@
       const ready=m.status==='ready';
 
       return card(
-        '<small>Anonim · '+E(date(m.createdAt))+'</small>'+
-        text(ready?'Ada pesan rahasia buat lu.':m.text)+
-        actions(
-          (ready
-            ?button('Buka','respond',m.id,'accept')+
-             button('Tolak','respond',m.id,'decline')
-            :button('Laporkan','report',m.id,'secret'))+
-          button('Blokir pengirim','block',m.id)
-        )
+        '<small class="secretState57">'+(ready?'TERSEGEL':'SUDAH DIBUKA')+' · '+E(date(m.createdAt))+' WIB</small>'+
+        text(ready?'Isi baru terlihat kalau lu memilih Buka pesan. Menolak tidak membuka isi.':m.text)+
+        actions((ready
+            ?button('Buka pesan','respond',m.id,'accept')+button('Tolak','respond',m.id,'decline')
+            :'')+button('Blokir pengirim','block',m.id))+
+        (m.reported?empty('Laporan untuk pesan ini sudah tercatat.'):
+          '<details class="secretReport57"><summary>Laporkan pesan</summary><label>Alasan <select data-secret-reason><option value="">Pilih alasan</option>'+
+          reasons57.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+
+          '</select></label><label>Detail (opsional)<textarea data-secret-detail maxlength="200" rows="2"></textarea></label>'+
+          button('Kirim laporan','report',m.id,'secret')+'</details>')
       );
     }).join(''):empty('Belum ada pesan anonim.'));
   }
@@ -112,39 +126,28 @@
     const members=data.members||[];
 
     return card(
-      '<b>Tulis pesan anonim</b>'+
-      '<p>Pesan anonim untuk member yang mengaktifkan fitur ini. '+
-      'Pengurus dapat membaca pesan saat moderasi.</p>'+
+      '<small class="secretState57">AUDIENS · SATU PENERIMA</small>'+
+      '<h3>Tulis pesan anonim</h3>'+
+      '<p>Nama lu tidak tampil ke penerima. Sistem tetap menyimpan akun pengirim; pengurus berwenang dapat membaca isi saat meninjau. Bukan Menfess publik dan tidak diterbitkan ke Telegram.</p>'+
       (members.length
-        ?'<select id="sh-recipient">'+
+        ?'<label for="sh-recipient">Siapa penerimanya?</label><select id="sh-recipient"><option value="">Pilih satu warga</option>'+
           members.map(u=>
-            '<option value="'+E(u.id)+'">'+E(u.name)+'</option>'
+            '<option value="'+E(u.id)+'" '+(String(u.id)===draft.recipientId?'selected':'')+'>'+E(u.name)+'</option>'
           ).join('')+'</select>'+
-          '<textarea id="sh-message" maxlength="300" '+
-          'placeholder="Tulis pesan rahasia..." '+
-          'style="min-height:120px;margin-top:10px"></textarea>'+
-          '<small>Maksimal 300 karakter</small>'+
-          actions(button('Kirim Pesan','send'))
-        :empty('Belum ada penerima yang tersedia.'))
+          '<label for="sh-message">Isi pesan</label><textarea id="sh-message" maxlength="300" rows="4" '+
+          'placeholder="Tulis pesan lu tanpa membagikan data pribadi…">'+E(draft.text)+'</textarea>'+
+          '<div class="secretMeta57"><small>Penerima harus mengizinkan pesan anonim.</small><output id="sh-meter">'+draft.text.length+'/300</output></div>'+
+          actions(button('Pratinjau & ajukan','send'))
+        :empty('Belum ada warga yang dapat menerima pesan anonim.'))
     );
   }
 
   function sent(){
-    const labels={
-      pending:'Menunggu moderasi',
-      ready:'Disetujui',
-      accepted:'Dibuka',
-      rejected:'Ditolak',
-      closed:'Ditutup'
-    };
-
     const items=data.sent||[];
-
-    return items.length?items.map(m=>card(
-      '<small>'+E(labels[m.status]||m.status)+
-      ' · '+E(date(m.createdAt))+'</small>'+
-      text(m.text)
-    )).join(''):empty('Belum ada pesan terkirim.');
+    return items.length?items.map(m=>{
+      const [label,desc]=labels57[m.status]||['Status belum tersedia','Coba perbarui daftar.'];
+      return card('<small class="secretState57">'+E(label)+' · '+E(date(m.createdAt))+' WIB</small>'+text(m.text)+'<small>'+E(desc)+'</small>');
+    }).join(''):empty('Belum ada pesan. Setelah diajukan, status tinjauan ada di sini.');
   }
 
   function moderation(){
@@ -152,23 +155,28 @@
 
     const secrets=data.secrets||[];
     const reports=data.reports||[];
-
-    return '<h3 class="gh">Tinjau pesan anonim</h3>'+
+    const tags={secret:'Pesan anonim',menfess:'Menfess publik',reply:'Balasan Menfess'};
+    const pending=moderationFilter!=='all'?'':('<h3 class="gh">Tinjau pesan anonim · '+secrets.length+'</h3>'+
       (secrets.length?secrets.map(m=>card(
+        '<small class="secretState57">MENUNGGU TINJAUAN · '+E(date(m.createdAt))+' WIB</small>'+
         text(m.text)+actions(
-          button('Approve','secret-review',m.id,'approve')+
-          button('Reject','secret-review',m.id,'reject')
+          button('Setujui & segel','secret-review',m.id,'approve')+
+          button('Tolak','secret-review',m.id,'reject')
         )
-      )).join(''):empty('Tidak ada pesan yang perlu ditinjau.'))+
-      '<h3 class="gh">Laporan</h3>'+
-      (reports.length?reports.map(r=>card(
-        '<small>'+E(r.targetType)+' · '+E(r.reason)+'</small>'+
+      )).join(''):empty('Tidak ada pesan yang perlu ditinjau.')));
+    const visible=moderationFilter==='secret'?reports.filter(r=>r.targetType==='secret'):reports;
+
+    return '<h3 class="gh">Meja tinjauan</h3><small>Setuju tidak membuka isi pesan bagi penerima. Identitas pengirim tidak tampil di panel.</small>'+
+      actions(button('Semua pekerjaan','staff-filter','all')+button('Laporan anonim','staff-filter','secret'))+
+      pending+'<h3 class="gh">Laporan aktif · '+visible.length+'</h3>'+
+      (visible.length?visible.map(r=>card(
+        '<small class="secretState57">'+E(tags[r.targetType]||'Konten')+' · '+E(reasonName(r.reason))+' · '+E(date(r.createdAt))+' WIB</small>'+
         text(r.targetText||'Konten sudah tidak tersedia.')+
-        text(r.detail)+actions(
-          button('Hide Content','report-review',r.id,'hide')+
-          button('Dismiss','report-review',r.id,'dismiss')
+        (r.detail?text(r.detail):'')+actions(
+          button('Sembunyikan konten','report-review',r.id,'hide')+
+          button('Tutup laporan','report-review',r.id,'dismiss')
         )
-      )).join(''):empty('Tidak ada laporan aktif.'));
+      )).join(''):empty('Tidak ada laporan aktif di pilihan ini.'));
   }
 
   function render(){
@@ -177,7 +185,7 @@
     if(!root) return;
 
     if(busy){
-      root.innerHTML=empty('Memuat...');
+      root.innerHTML='<p class="note46" role="status">Memuat pesan…</p>';
       return;
     }
 
@@ -189,7 +197,7 @@
 
     const views={feed,inbox,compose,sent,moderation};
 
-    root.innerHTML=(views[tab]||feed)();
+    root.innerHTML=(feedback?'<p class="secretFeedback57" role="status">'+E(feedback)+'</p>':'')+(views[tab]||inbox)();
 
     document.querySelectorAll('[data-sh="tab"]').forEach(b=>{
       const active=b.dataset.id===tab;
@@ -201,7 +209,7 @@
   }
 
   async function refresh(){
-    if(busy) return;
+    if(busy||!C.S.user?.id||account()!==identity) return;
 
     const token=++generation;
     const uid=identity;
@@ -232,12 +240,12 @@
         result={secrets:a.items,reports:b.items};
       }
 
-      if(token===generation&&uid===identity){
+      if(token===generation&&uid===identity&&uid===account()){
         data=result||{};
       }
 
     }catch(err){
-      if(token===generation){
+      if(token===generation&&uid===identity&&uid===account()){
         data={error:err.message};
       }
 
@@ -251,54 +259,72 @@
   }
 
   window.renderSocialHub=function(){
-    const uid=String(C.S.user?.id||'');
+    const uid=account();
 
     if(identity!==uid){
       identity=uid;
       generation++;
       data={};
       tab='inbox';
+      draft={recipientId:'',text:''};
+      feedback='';
+      moderationFilter='all';
+    }
+    const focus=window.secretFocus57;
+    if(focus){
+      window.secretFocus57=null;
+      if(String(focus.owner)===String(C.S.user?.id||'')&&['inbox','sent'].includes(focus.tab)){
+        if(tab!==focus.tab){tab=focus.tab;data={};feedback='';}
+      }
     }
 
     setTimeout(()=>{
       if(!busy) refresh();
     },0);
 
-    return '<section style="margin-top:20px">'+
-      '<div style="display:flex;justify-content:space-between;'+
-      'align-items:center"><h3 class="gh">Pesan anonim</h3>'+
-      button('Perbarui','refresh')+'</div>'+
-      '<div style="display:flex;gap:6px;overflow-x:auto;'+
-      'padding:8px 0 14px">'+
-      button('Reaksi publik','tab','feed')+
+    return '<section class="secret57">'+
+      '<header class="secretHero57"><small>KOTAK / KHUSUS SATU WARGA</small><h2>Pesan Anonim</h2><p>Ditinjau dulu, diteruskan tersegel, lalu penerima yang memutuskan.</p></header>'+
+      '<nav class="secretNav57" aria-label="Pesan Anonim">'+
       button('Masuk','tab','inbox')+
       button('Tulis','tab','compose')+
-      button('Terkirim','tab','sent')+
+      button('Riwayat','tab','sent')+
       (staff()?button('Tinjau','tab','moderation'):'')+
-      '</div><div id="social-hub-content">'+
-      empty('Memuat Pesan anonim...')+'</div></section>';
+      '</nav><div class="secretLinks57">'+button('Perbarui','refresh')+button('Reaksi Menfess publik','tab','feed')+'</div>'+
+      '<div id="social-hub-content">'+empty('Memuat pesan anonim…')+'</div></section>';
   };
 
-  async function report(id,type){
-    const reason=prompt(
-      'Alasan laporan:\nspam / harassment / privacy / other'
-    );
-
-    if(reason===null) return;
-
-    if(!['spam','harassment','privacy','other'].includes(reason)){
-      throw new Error('Alasan tidak valid.');
+  document.addEventListener('input',e=>{
+    if(account()!==identity)return;
+    if(e.target.id==='sh-recipient')draft.recipientId=e.target.value;
+    if(e.target.id==='sh-message'){
+      draft.text=e.target.value;
+      const meter=document.getElementById('sh-meter');if(meter)meter.textContent=draft.text.length+'/300';
     }
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.id==='sh-recipient'&&account()===identity)draft.recipientId=e.target.value;
+  });
 
+  async function report(id,type,b,live){
+    if(type==='secret'){
+      const form=b.closest('details');
+      const reason=form?.querySelector('[data-secret-reason]')?.value;
+      const detail=form?.querySelector('[data-secret-detail]')?.value.trim()||'';
+      if(!reasons57.some(r=>r[0]===reason))throw new Error('Pilih alasan laporan dulu.');
+      if(!live())return false;
+      await API.post('/api/social/report',{targetType:type,targetId:id,reason,detail:detail.slice(0,200)});
+      return true;
+    }
+    const reason=prompt('Alasan laporan: spam / harassment / privacy / other');
+    if(reason===null)return false;
+    if(!reasons57.some(r=>r[0]===reason))throw new Error('Alasan tidak valid.');
     const detail=prompt('Detail tambahan (opsional):');
-
-    if(detail===null) return;
-
-    await API.post('/api/social/report',{
-      targetType:type,targetId:id,
-      reason,detail:detail.slice(0,200)
-    });
+    if(detail===null||!live())return false;
+    await API.post('/api/social/report',{targetType:type,targetId:id,reason,detail:detail.slice(0,200)});
+    return true;
   }
+
+  const ask57=(title,body,action,danger=false)=>typeof window.ask49==='function'?window.ask49(title,body,action,danger):Promise.resolve(confirm(title+'\n'+body));
 
   document.addEventListener('click',async e=>{
     const b=e.target.closest('[data-sh]');
@@ -307,93 +333,88 @@
 
     const {sh:act,id,value}=b.dataset;
 
+    if(account()!==identity)return;
     if(act==='tab'){
-      if(id==='moderation'&&!staff()) return;
-
-      tab=id;
+      if(busy||!['feed','inbox','compose','sent','moderation'].includes(id)||id==='moderation'&&!staff())return;
+      tab=id;feedback='';
       refresh();
       return;
     }
 
-    if(act==='refresh'){
-      refresh();
-      return;
+    if(act==='staff-filter'&&staff()&&tab==='moderation'){
+      moderationFilter=id==='secret'?'secret':'all';render();return;
     }
+    if(act==='refresh'){feedback='';refresh();return;}
+    if(busy)return;
 
-    if(busy) return;
-
+    const uid=identity,view=tab;
+    const sameView=()=>uid===identity&&uid===account()&&view===tab;
+    const live=()=>sameView()&&b.isConnected!==false;
+    let reload=false;
+    const say=msg=>{if(sameView())feedback=msg};
     busy=true;
     b.disabled=true;
-
     try{
-      if(act==='react'){
-        const m=(data.items||[]).find(
-          x=>String(x.id)===id
-        );
-
-        await API.post('/api/menfess/reaction',{
-          menfessId:id,
-          emoji:m?.myReaction===value?null:value
-        });
-
-      }else if(act==='consent'){
-        await API.post('/api/secret/settings',{
-          enabled:value==='on'
-        });
-
-      }else if(act==='send'){
-        const recipientId=document.getElementById(
-          'sh-recipient'
-        )?.value;
-
+      if(act==='react'&&view==='feed'){
+        const m=(data.items||[]).find(x=>String(x.id)===id);
+        if(!m)return;
+        await API.post('/api/menfess/reaction',{menfessId:id,emoji:m.myReaction===value?null:value});
+        reload=true;
+      }else if(act==='consent'&&view==='inbox'){
+        const on=value==='on';
+        if(!await ask57(on?'Izinkan pesan anonim?':'Matikan penerimaan?',on?'Warga dapat mengirim satu pesan untuk ditinjau pengurus. Setelah lolos, lu tetap bisa memilih buka atau tolak.':'Pesan yang belum dibuka ditutup. Pesan yang sudah dibuka tetap muncul selama tidak diblokir atau disembunyikan.','Simpan pengaturan')||!live())return;
+        await API.post('/api/secret/settings',{enabled:on});
+        say(on?'Penerimaan diaktifkan.':'Penerimaan dimatikan.');reload=true;
+      }else if(act==='send'&&view==='compose'){
+        const target=document.getElementById('sh-recipient');
         const message=document.getElementById('sh-message');
-        const text=message?.value.trim()||'';
-
-        if(!recipientId||text.length<2||text.length>300){
-          throw new Error('Penerima atau pesan tidak valid.');
-        }
-
-        await API.post('/api/secret/send',{
-          recipientId,text
-        });
-
-        tab='sent';
-
-      }else if(act==='respond'){
-        await API.post('/api/secret/respond',{
-          id:Number(id),decision:value
-        });
-
-      }else if(act==='block'){
-        if(!confirm('Blokir pengirim pesan ini?')) return;
-
-        await API.post('/api/secret/block',{
-          id:Number(id)
-        });
-
-      }else if(act==='report'){
-        await report(id,value);
-
-      }else if(act==='secret-review'&&staff()){
-        await API.post('/api/admin/secret/review',{
-          id:Number(id),decision:value
-        });
-
-      }else if(act==='report-review'&&staff()){
-        if(value==='hide'&&!confirm('Sembunyikan konten?')) return;
-
-        await API.post('/api/admin/social/reports/review',{
-          id:Number(id),decision:value
-        });
+        draft={recipientId:target?.value||'',text:message?.value||''};
+        const recipient=(data.members||[]).find(u=>String(u.id)===draft.recipientId);
+        const text=draft.text.trim();
+        if(!recipient||text.length<2||text.length>300)throw new Error('Pilih satu penerima dan tulis 2–300 karakter.');
+        if(!await ask57('Ajukan pesan anonim?',recipient.name+' · "'+text+'"\n\nSatu penerima. Pengurus meninjau isi, nama lu tidak tampil ke penerima.','Ajukan')||!live())return;
+        await API.post('/api/secret/send',{recipientId:draft.recipientId,text});
+        say('Pesan masuk antrean moderasi.');
+        if(sameView()){draft={recipientId:'',text:''};tab='sent';reload=true;}
+      }else if(act==='respond'&&view==='inbox'){
+        if(value==='decline'&&(!await ask57('Tolak pesan ini?','Isi tidak akan dibuka.','Tolak',true)||!live()))return;
+        if(!live())return;
+        const r=await API.post('/api/secret/respond',{id:Number(id),decision:value});
+        say(r.status==='accepted'?'Pesan dibuka.':'Pesan ditutup.');reload=true;
+      }else if(act==='block'&&view==='inbox'){
+        if(!await ask57('Blokir pengirim anonim?','Pesan dari pengirim ini disembunyikan dan ia tidak bisa mengirim pesan anonim lagi. Namanya tetap tidak ditampilkan.','Blokir',true)||!live())return;
+        await API.post('/api/secret/block',{id:Number(id)});
+        say('Pengirim anonim diblokir.');reload=true;
+      }else if(act==='report'&&((view==='inbox'&&value==='secret')||(view==='feed'&&value==='menfess'))){
+        if(await report(id,value,b,live)){say('Laporan masuk antrean pengurus.');reload=true;}
+      }else if(act==='secret-review'&&staff()&&view==='moderation'){
+        const row=(data.secrets||[]).find(x=>String(x.id)===id);
+        if(!row||!['approve','reject'].includes(value))return;
+        if(!await ask57(value==='approve'?'Setujui dan segel?':'Tolak pesan?',row.text,value==='approve'?'Setujui':'Tolak',value==='reject')||!live()||!staff())return;
+        const r=await API.post('/api/admin/secret/review',{id:Number(id),decision:value});
+        say(r.status==='ready'?'Pesan tersegel tersedia bagi penerima.':'Pesan tidak diteruskan.');reload=true;
+      }else if(act==='report-review'&&staff()&&view==='moderation'){
+        if(!['hide','dismiss'].includes(value))return;
+        const row=(data.reports||[]).find(x=>String(x.id)===id);
+        if(!row)return;
+        if(!await ask57(value==='hide'?'Sembunyikan konten?':'Tutup laporan?',value==='hide'?'Konten akan disembunyikan dan laporan ditutup.':'Konten tidak diubah.',value==='hide'?'Sembunyikan':'Tutup laporan',value==='hide')||!live()||!staff())return;
+        await API.post('/api/admin/social/reports/review',{id:Number(id),decision:value});
+        say('Laporan diproses.');reload=true;
       }
-
     }catch(err){
-      C.notify('Pesan anonim','Info',err.message);
-
+      if(live()){
+        const message=String(err?.message||'Aksi belum terkonfirmasi.');
+        say(message);C.notify('Pesan Anonim','Info',message);
+      }
     }finally{
       busy=false;
       b.disabled=false;
-      refresh();
+      if(uid!==identity||uid!==account()||reload||view!==tab)refresh();
+      else if(live()&&feedback){
+        const old=document.querySelector('.secretFeedback57');
+        if(old)old.textContent=feedback;
+        else document.getElementById('social-hub-content')?.insertAdjacentHTML('afterbegin','<p class="secretFeedback57" role="status">'+E(feedback)+'</p>');
+      }
     }
   });
 })();
