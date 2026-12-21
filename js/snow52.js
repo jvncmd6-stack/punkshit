@@ -24,15 +24,30 @@
   const locked=model.phase==='closed',look={hat:'kupluk',scarf:'ceri',face:'tenang',badge:'none',...model.look}
   let stage=model.look||locked?3:0,dirty=false,busy=false
   const art=box.querySelector('.art52'),controls=box.querySelector('.build52'),status=box.querySelector('[data-note49]')
+  let disposeRoll;
   const choices={hat:['Topi','kupluk','silinder','tanpa'],scarf:['Syal','ceri','cemara','senja'],face:['Ekspresi','tenang','ceria'],badge:['Pin','none','star']}
   function draw(justPlaced=false){
+   disposeRoll?.();disposeRoll=null;
    art.innerHTML=scene(look,stage,justPlaced)
-   controls.innerHTML=locked?'':'<div class="step54"><small>'+(stage<3?'Rakit · '+stage+'/3':'Hias · siap disimpan')+'</small><progress max="3" value="'+stage+'" aria-label="Bagian Snowman terpasang"></progress></div>'+(stage<3?'<p>'+(stage+1)+'/3 · '+['Pilih bola terbesar untuk dasar.','Cari bola sedang untuk badan.','Lengkapi dengan kepala kecil.'][stage]+'</p><div class="balls52">'+[1,2,0].map(i=>'<button data-step52="'+i+'"><i style="width:'+(40-i*10)+'px"></i>'+['Besar','Sedang','Kecil'][i]+'</button>').join('')+'</div>':
+   controls.innerHTML=locked?'':'<div class="step54"><small>'+(stage<3?'Rakit · '+stage+'/3':'Hias · siap disimpan')+'</small><progress max="3" value="'+stage+'" aria-label="Bagian Snowman terpasang"></progress></div>'+(stage<3?(window.SnowRoll56?'<section class="roll56" data-roll56></section><details class="quick56"><summary>Rakit langsung tanpa gulir</summary>':'')+'<p>'+(stage+1)+'/3 · '+['Pilih bola terbesar untuk dasar.','Cari bola sedang untuk badan.','Lengkapi dengan kepala kecil.'][stage]+'</p><div class="balls52">'+[1,2,0].map(i=>'<button data-step52="'+i+'"><i style="width:'+(40-i*10)+'px"></i>'+['Besar','Sedang','Kecil'][i]+'</button>').join('')+'</div>'+(window.SnowRoll56?'</details>':''):
    Object.entries(choices).map(([key,[label,...values]])=>'<div><b>'+label+'</b>'+values.map(v=>'<button data-part="'+key+'" value="'+v+'" aria-pressed="'+(look[key]===v)+'">'+({none:'Tanpa',star:'Bintang'}[v]||esc(v))+'</button>').join('')+'</div>').join('')+
-   '<button data-save52 class="a35go">Simpan & buka papan</button><button data-reset52>Rakit ulang</button>')
+   '<p class="snowFinish56">Tiga bagian sudah terpasang. Pilih sentuhan akhir sebelum membuka papan.</p><button data-save52 class="a35go">Simpan & buka papan</button><button data-reset52>Rakit ulang</button>')
+   const roll=controls.querySelector?.('[data-roll56]')
+   if(roll)disposeRoll=window.SnowRoll56.mount(roll,stage,{
+    onPlace:()=>placePart(roll),
+    onEdit:()=>{dirty=true}
+   })
+  }
+  function placePart(focusTarget){
+   const quick=focusTarget?.closest?.('.quick56')?.open
+   stage++;dirty=true;draw(true);
+   if(quick){const panel=controls.querySelector?.('.quick56');if(panel)panel.open=true}
+   const target=controls.querySelector?.(stage===3?'[data-part]':quick?'[data-step52]':'[data-hold56], [data-step52]');
+   target?.focus?.({preventScroll:true});
+   status.textContent=stage===3?'Tiga bagian terpasang. Pilih aksesori lalu simpan.':'Bola terpasang. Lanjutkan ke '+(stage===1?'badan':'kepala')+'.';
   }
   controls.onclick=async e=>{
-   const b=e.target.closest('button');if(!b||busy||locked)return
+   const b=e.target.closest('button');if(!b||busy||locked||b.closest?.('.roll56'))return
    if(b.hasAttribute('data-save52')){
     busy=true;b.disabled=true;status.textContent='Menyimpan…'
     try{await save(look);dirty=false;openBoard()}catch(err){status.textContent=err.message}
@@ -46,15 +61,15 @@
    }
    else if(b.hasAttribute('data-step52')){
     if(Number(b.dataset.step52)!==stage){status.textContent=['Dasar perlu bola paling besar.','Pilih ukuran di antara besar dan kecil.','Kepalanya pakai bola paling kecil.'][stage];return}
-    stage++
+    return placePart(b)
    }
    else if(b.dataset.part)look[b.dataset.part]=b.value
    dirty=true;draw(b.hasAttribute('data-step52'));
    if(b.dataset.part)Array.from(controls.querySelectorAll?.('[data-part]')||[]).find(n=>n.dataset.part===b.dataset.part&&n.value===b.value)?.focus?.({preventScroll:true});
-   else controls.querySelector?.(stage===3?'[data-part]':'[data-step52]')?.focus?.({preventScroll:true});
+   else controls.querySelector?.(stage===3?'[data-part]':'[data-hold56], [data-step52]')?.focus?.({preventScroll:true});
    status.textContent=stage===3?'Pilih aksesori lalu simpan.':'Progres lokal · desain lama tetap aman.'
   }
-  status.textContent=locked?'Arsip musim dingin':model.look?'Desain tersimpan · pilih bagian untuk mengubahnya.':'Susun tiga bola salju, lalu pilih aksesori.'
+  status.textContent=locked?'Arsip musim dingin':model.look?'Desain tersimpan · pilih bagian untuk mengubahnya.':(window.SnowRoll56?'Gulir tiga bola, pasang, lalu pilih aksesori.':'Susun tiga bola salju, lalu pilih aksesori.')
   draw()
   return ()=>dirty||busy
  }

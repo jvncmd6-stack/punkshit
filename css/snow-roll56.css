@@ -1,0 +1,26 @@
+.roll56{--size56:8;--panel56:#172942;--text56:#ecf4ff;--accent56:#ffda99;margin:12px 0;padding:13px;display:grid;gap:10px;min-width:0;border-radius:19px;background:linear-gradient(150deg,#213852,var(--panel56) 62%);color:var(--text56);font:14px/1.4 system-ui,sans-serif}
+.rollTitle56{display:grid;gap:2px}
+.rollTitle56 small{color:#abc6e1;font-size:10px;font-weight:800;letter-spacing:.13em}
+.rollTitle56 strong{font:700 clamp(18px,5vw,23px)/1.16 Georgia,serif;color:#fff1dc}
+.rollTitle56 span{font-size:12px;color:#cbdfef}
+.rollTrack56{position:relative;overflow:hidden;height:clamp(92px,25vw,142px);border-radius:14px;isolation:isolate;background:radial-gradient(circle at 76% 21%,#ebecde 0 3%,#99bad066 4%,transparent 21%),radial-gradient(circle at 21% 35%,white 0 .6%,transparent 1.2%),radial-gradient(circle at 46% 26%,#e2f2ff 0 .5%,transparent 1%),linear-gradient(#132545 4%,#537ba4 70%,#92b3cc)}
+.rollHorizon56{position:absolute;inset:52% -8% -42%;border-radius:50% 46% 0 0;background:linear-gradient(153deg,#daeafa,#8eafcf 44%,#d7e9fc);box-shadow:0 -7px #6c89a461,inset 0 6px 9px #f3f7ff8a;transform:rotate(-4deg)}
+.rollTrail56{position:absolute;bottom:18%;left:10%;width:calc(var(--size56) * .72%);height:4px;background:linear-gradient(90deg,#7399bb22,#45668e65);border-radius:70%;transform:rotate(2deg)}
+.rollBall56{position:absolute;bottom:20%;left:calc(8% + var(--size56) * .75%);width:clamp(12px,calc(12px + var(--size56) * .48px),62px);aspect-ratio:1;border-radius:50%;transform:translateX(-45%);background:radial-gradient(circle at 32% 21%,#fff 8%,#e7f3fe 46%,#a4bdd7 72%,#6686aa 100%);box-shadow:2px 5px 5px #1c324a6e,inset -2px -3px 3px #6686aa46;transition:left .08s linear,width .08s linear}
+.rollGauge56{background:linear-gradient(90deg,#39536c 0 var(--low),#a8dccc var(--low) var(--high),#39536c var(--high));height:8px;border-radius:10px;position:relative;margin:4px 3px 3px}
+.rollGauge56 i{position:absolute;top:-3px;left:calc(var(--size56) * 1%);transform:translateX(-50%);width:4px;height:14px;border-radius:4px;background:#fff0cf;box-shadow:0 0 0 1px #1c283a}
+.rollLegend56{display:flex;justify-content:space-between;font-size:11px;color:#d5e7f3;font-variant-numeric:tabular-nums}
+.rollHint56{min-height:2em;margin:0!important;padding:0!important;color:#dae9f7;font-size:12px}
+[data-fit56=fit] .rollHint56{color:#b6f2d7;font-weight:700}
+[data-fit56=large] .rollHint56{color:#ffe0aa}
+.rollActions56{display:grid;grid-template-columns:1.25fr 1fr;gap:6px}
+.roll56 .rollActions56 button{min-width:0;min-height:44px;border-radius:11px;border:0;padding:6px 8px;font:650 12px/1.2 system-ui;background:#314969;color:#f4f7ff;cursor:pointer;white-space:normal;touch-action:manipulation;overflow-wrap:anywhere}
+.roll56 .rollActions56 [data-hold56]{background:#c4daf1;color:#162b46;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.roll56 .rollActions56 [data-place56]:not(:disabled){background:var(--accent56);color:#302132}
+.roll56 .rollActions56 :disabled{opacity:.52;cursor:default}
+.roll56 .rollActions56 button:focus-visible,.quick56>summary:focus-visible{outline:2px solid #ffe0a6;outline-offset:2px}
+.quick56{margin:6px 0;color:#cedfee;font:600 12px/1.4 system-ui}
+.quick56>summary{cursor:pointer;padding:8px 3px}
+.snowFinish56{color:#e8f3ff;font:600 13px/1.5 system-ui}
+@media(prefers-reduced-motion:reduce){.rollBall56{transition:none}}
+@media(max-width:345px){.roll56{padding:9px;gap:7px}.roll56 .rollActions56 button{font-size:11px}}
