@@ -325,3 +325,10 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .lg .grp, .lg .card, .lg .game-card, .lg .tabs { background: rgba(23, 32, 60, 0.94) !important; }
 }
+
+/* The app shell already reserves the status-bar area inside #nav. */
+.lg #ph #av[data-screen="arena"] #nav{
+  margin-top:0!important;
+  height:calc(98px + var(--safe-top, 0px));
+  padding-top:calc(54px + var(--safe-top, 0px));
+}

@@ -197,7 +197,7 @@ C.esc(p.id) + '"' +
   C.Views.warga = renderWarga;
   C.Views.wanted = renderWanted;
   C.Views.kotak = function () {
-    const row=(attr,icon,title,hint)=>'<button type="button" class="door65-row" '+attr+'><svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="./assets/doors65.svg?v=6501#'+icon+'"/></svg><span class="door65-copy"><b>'+title+'</b><small>'+hint+'</small></span><span class="door65-next" aria-hidden="true">›</span></button>';
+    const row=(attr,icon,title,hint)=>'<button type="button" class="door65-row" '+attr+'><svg width="31" height="31" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="./assets/doors65.svg?v=6501#'+icon+'"/></svg><span class="door65-copy"><b>'+title+'</b><small>'+hint+'</small></span><span class="door65-next" aria-hidden="true">›</span></button>';
     return '<div class="doors65 kotak65"><div data-inbox44="mail" aria-live="polite"></div>'+
       '<section aria-labelledby="kotak-private65"><h3 id="kotak-private65">Pribadi</h3>'+
         row('data-open-post-office','letter','Surat pribadi','Tulis atau baca surat lu.')+

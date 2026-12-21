@@ -154,8 +154,8 @@
       tabs([['all','Semua jenis'],...kinds.map(k=>[k,label[k]||k])],filter,'lp-type','type','lp64Kinds','Jenis benda')+
       '<div class="stock4"><label><input type="checkbox" data-stock4 '+(state.only?'checked':'')+'> '+(mine?'Sedang terpasang':'Hanya tersedia')+'</label><select aria-label="Urutkan benda" data-sort4>'+order64.map(([id,label])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+label+'</option>').join('')+'</select></div></div>'+
       (mine?'':tabs([['all','Semua'],...Object.entries(sourceNames62)],source,'lp-source62','source','lp64Origins','Asal benda'))+
-      '<div class="lp64Links">'+(mine?'<button type="button" data-w41="bag">Koleksi eksklusif '+shopIcon64('chevron')+'</button>':
-        '<button type="button" data-act="app" data-id="lapakwarga">Jelajahi Karya '+shopIcon64('chevron')+'</button><button type="button" data-open-gift-studio>Kemasan '+shopIcon64('chevron')+'</button><button type="button" data-act="lp-creator64">Kreator '+shopIcon64('chevron')+'</button>')+'</div>'+
+      '<div class="lp64Links" role="group" aria-label="Menu Lapak">'+(mine?'<button type="button" data-w41="bag">Koleksi eksklusif '+shopIcon64('chevron')+'</button>':
+        '<button type="button" data-act="app" data-id="lapakwarga">Karya Warga '+shopIcon64('chevron')+'</button><button type="button" data-open-gift-studio>Kemasan '+shopIcon64('chevron')+'</button><button type="button" data-act="lp-creator64">Kreator '+shopIcon64('chevron')+'</button>')+'</div>'+
       '<div class="vshelf">'+orderedCards.map(i=>i.html(' data-pos="'+i.pos+'"'+(matches(i)?'':' hidden'))).join('')+'</div>'+
       '<p class="lp64Empty" role="status" data-empty-item data-warga-busy="'+browseBusy+'" '+(cards.some(matches)||browseBusy?'hidden':'')+'>'+shopIcon64('box')+'<span>'+(mine&&!cards.length?'Belum ada benda di Koleksiku.':'Belum ada benda yang cocok.')+'</span></p>'+
       (wargaState==='loading'?'<p class="lp64Progress" role="status">Memuat karya warga…</p>':wargaState==='error'?'<button type="button" class="lp64Progress" data-act="lp-retry62">Karya warga belum termuat · Coba lagi</button>':'')+'</section>';

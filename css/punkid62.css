@@ -196,3 +196,64 @@
 .pid65-form .pid65-check{display:flex;align-items:center;gap:7px;min-height:44px;margin:2px 0}
 .pid65-form .pid65-check input{width:auto;min-height:0;margin:0;flex:none}
 #ph #bd .pid62 .pid64-tabs button[aria-pressed=true],#sh .pid62 .pid64-tabs button[aria-pressed=true]{border-bottom-color:var(--id65-accent)}
+
+/* V6.5.1: the portrait and ID form one continuous cover. */
+.pid651-coverbox{position:relative;margin-bottom:8px}
+#ph .pid651-coverbox .pid62-hero,#sh .pid651-coverbox .pid62-hero{min-height:178px;padding:87px 14px 12px;align-content:end}
+#ph .pid651-coverbox .pid62-hero::before,#sh .pid651-coverbox .pid62-hero::before{
+  background:linear-gradient(180deg,#1a182317 0%,#1a182330 44%,#0e1321b0 75%,#111524eb 100%);
+}
+#ph .pid651-coverbox .pid65-identity,#sh .pid651-coverbox .pid65-identity{
+  grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;
+  min-height:64px;padding:0;z-index:1;pointer-events:none;
+}
+#ph .pid651-with-menu .pid65-identity,#sh .pid651-with-menu .pid65-identity{padding-right:46px}
+#ph .pid651-coverbox .pid65-identity .av-wrap,#sh .pid651-coverbox .pid65-identity .av-wrap{
+  top:auto;bottom:2px;left:1px;transform:scale(.63);transform-origin:left bottom;
+}
+#ph .pid651-coverbox .pid65-identity h2,#sh .pid651-coverbox .pid65-identity h2{
+  color:#fff5f2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  text-shadow:0 1px 4px #100d1888;
+}
+#ph .pid651-coverbox .pid65-identity p,#sh .pid651-coverbox .pid65-identity p{
+  color:#e5d8e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#ph .pid651-coverbox>.pid65-more,#sh .pid651-coverbox>.pid65-more{
+  position:absolute;right:10px;bottom:10px;z-index:8;
+}
+#ph .pid651-coverbox>.pid65-more>summary,#sh .pid651-coverbox>.pid65-more>summary{
+  background:#21182db8;color:#f6d9e2;
+}
+
+/* A bouquet with its own clear space for every image and tap target. */
+#ph .pid651-coverbox .pid65-bouquet,#sh .pid651-coverbox .pid65-bouquet{
+  top:8px;right:11px;width:132px;height:106px;
+}
+#ph .pid651-coverbox .pid62-hero:has(.pid65-bouquet[data-count65="3"]),
+#sh .pid651-coverbox .pid62-hero:has(.pid65-bouquet[data-count65="3"]){padding-top:112px}
+#ph .pid651-coverbox .pid65-bouquet button,#sh .pid651-coverbox .pid65-bouquet button{
+  width:48px;height:44px;min-height:44px;min-width:44px;left:auto;right:auto;
+  display:grid;place-items:center;padding:0;transform:none;
+}
+#ph .pid651-coverbox .pid65-bouquet button:first-child,#sh .pid651-coverbox .pid65-bouquet button:first-child{
+  width:52px;height:48px;top:1px;right:39px;
+}
+#ph .pid651-coverbox .pid65-bouquet button:nth-child(2),#sh .pid651-coverbox .pid65-bouquet button:nth-child(2){
+  top:56px;left:5px;
+}
+#ph .pid651-coverbox .pid65-bouquet button:nth-child(3),#sh .pid651-coverbox .pid65-bouquet button:nth-child(3){
+  top:59px;right:4px;
+}
+#ph .pid651-coverbox .pid65-bouquet[data-count65="1"] button:first-child,
+#sh .pid651-coverbox .pid65-bouquet[data-count65="1"] button:first-child{right:10px;top:13px}
+#ph .pid651-coverbox .pid65-bouquet[data-count65="2"] button:first-child,
+#sh .pid651-coverbox .pid65-bouquet[data-count65="2"] button:first-child{right:60px;top:7px}
+#ph .pid651-coverbox .pid65-bouquet[data-count65="2"] button:nth-child(2),
+#sh .pid651-coverbox .pid65-bouquet[data-count65="2"] button:nth-child(2){left:auto;right:5px;top:21px}
+.pid651-coverbox .pid65-bouquet button .pid65-item-art{
+  width:41px;height:41px;transform:rotate(-5deg);
+}
+.pid651-coverbox .pid65-bouquet button:first-child .pid65-item-art{
+  width:51px;height:51px;transform:rotate(-6deg);
+}
+.pid651-coverbox .pid65-bouquet button:nth-child(3) .pid65-item-art{transform:rotate(7deg)}

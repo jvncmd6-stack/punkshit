@@ -25,15 +25,18 @@
   let overlay=null;
 
   async function open(initialPeer='',navigation={}){
-    if(overlay?.isConnected)return;
-    overlay=null;
-
     const uid=String(C.S.user?.id||'');
+    if(overlay?.isConnected){
+      if(overlay.dataset.postOwner===uid)return;
+      overlay.remove();
+    }
+    overlay=null;
     if(!uid)return;
 
     const root=document.createElement('div');
 
     root.className='ps-p-shell po-shell';
+    root.dataset.postOwner=uid;
     root.style.zIndex='100070';
     root.setAttribute('role','dialog');
     root.setAttribute('aria-modal','true');
@@ -65,7 +68,7 @@
     const noticeId=String(navigation?.noticeId||'');
     let box,catalog,members=[],draft;
     let tab=(!noticeId&&navigation?.tab==='privacy')?'privacy':'inbox',busy=false,writing=false;
-    let current=null,pending=null,replyTo='',folder='inbox';
+    let current=null,recovery=null,replyTo='',folder='inbox';
 
     const alive=()=>root.isConnected&&
       uid===String(C.S.user?.id||'');
@@ -110,7 +113,6 @@
 
     function paint(){
       writing=false;
-      pending=null;
       chrome(tab==='privacy'?'sub':'folder',tab==='privacy'?'Privasi surat':'Surat');
 
       root.querySelectorAll('[data-tab]').forEach(b=>{
@@ -181,7 +183,8 @@
         API.get(base+'/mailbox'),
         API.get(base+'/catalog'),
         API.get('/api/members/directory'),
-        API.get(base+'/draft')
+        API.get(base+'/draft'),
+        API.get(base+'/attempt')
       ]);
 
       if(!alive())return;
@@ -189,13 +192,48 @@
       [box,catalog]=data;
       members=data[2].items||[];
       draft=data[3].draft;
+      recovery=data[4].attempt;
+      if(recovery)paintRecovery(recovery);
+      else paint();
+    }
 
-      paint();
+    function paintRecovery(a){
+      writing=false;
+      recovery=a;
+      chrome('recovery','Status kiriman',true);
+      if(a?.state==='sent'){
+        C.S.user.psc=a.balance;
+        main.innerHTML='<section class="po-empty64"><h3>Surat terkirim</h3><p>Udah diterima sistem. Nggak perlu kirim ulang.</p><button class="po-primary" data-recovery-done>Lihat Terkirim</button></section>';
+      }else if(a?.state==='pending'){
+        main.innerHTML=`<section class="po-empty64"><h3>Surat belum tercatat terkirim</h3><p>Ke ${esc(a.recipient)} · ${esc(a.subject)}</p><button class="po-primary" data-recovery-send>Periksa &amp; kirim ulang</button><button class="po-secondary" data-recovery-edit>Kembalikan ke draf</button></section>`;
+      }else{
+        main.innerHTML='<section class="po-empty64"><h3>Status kiriman belum jelas</h3><p>Periksa dulu sebelum kirim lagi.</p><button class="po-primary" data-recovery-check>Periksa status</button></section>';
+      }
+    }
+
+    async function checkRecovery(){
+      const r=await API.get(base+'/attempt');
+      if(!alive())return null;
+      recovery=r.attempt;
+      if(recovery)paintRecovery(recovery);
+      return recovery;
+    }
+
+    async function submitAttempt(key){
+      try{
+        const r=await API.post(base+'/attempt/send',{requestId:key});
+        if(alive())paintRecovery(r.attempt);
+      }catch(err){
+        if(!alive())return;
+        const a=await checkRecovery().catch(()=>null);
+        if(!alive())return;
+        if(!a)paintRecovery(null);
+        if(a?.state!=='sent')status(err.message||'Periksa status sebelum kirim lagi.');
+      }
     }
 
     function compose(d={}){
       writing=true;
-      pending=null;
       replyTo=d.replyTo||'';
       chrome('sub',replyTo?'Balas surat':'Tulis surat',true);
 
@@ -274,8 +312,6 @@
     }
 
     root.addEventListener('input',()=>{
-      if(!busy)pending=null;
-
       if(writing){
         $('[data-count]').textContent=$('[data-text]').value.length+'/3000';
       }
@@ -283,7 +319,6 @@
 
     root.addEventListener('change',async e=>{
       if(!alive()||busy)return;
-      pending=null;
 
       if(e.target.matches('[data-receive]')){
         busy=true;
@@ -313,7 +348,35 @@
       status('');
 
       try{
-        if(b.hasAttribute('data-retry64')){
+        if(b.hasAttribute('data-recovery-check')){
+          if(!await checkRecovery()&&alive())await load();
+
+        }else if(b.hasAttribute('data-recovery-send')){
+          const a=await checkRecovery();
+          if(!alive())return;
+          if(!a){await load();return;}
+          if(a.state!=='pending')return;
+          const ok=await window.ask49('Kirim ulang surat?',a.recipient+'\n'+a.subject+'\nBiaya kertas · '+a.price+' PSC','Kirim');
+          if(ok&&alive())await submitAttempt(a.requestId);
+
+        }else if(b.hasAttribute('data-recovery-edit')||b.hasAttribute('data-recovery-done')){
+          const edit=b.hasAttribute('data-recovery-edit');
+          const a=await checkRecovery();
+          if(!alive())return;
+          if(!a){await load();return;}
+          if(edit?a.state!=='pending':a.state!=='sent')return;
+          if(edit&&a.replacesDraft&&(!await window.ask49('Ganti draf sebelumnya?','Surat ini akan mengganti draf yang lu simpan sebelumnya.','Ganti draf')||!alive()))return;
+          const r=await API.post(base+'/attempt/finish',{requestId:a.requestId,action:edit?'edit':'ack',replaceDraft:edit&&a.replacesDraft});
+          if(!alive())return;
+          if(r.attempt.state==='sent'||r.attempt.state==='pending'){
+            paintRecovery(r.attempt);
+            return;
+          }
+          if(!edit)folder=tab='outbox';
+          await load();
+          if(alive()&&edit&&!recovery&&draft)compose(draft);
+
+        }else if(b.hasAttribute('data-retry64')){
           await load();
 
         }else if(b.dataset.tab){
@@ -327,7 +390,6 @@
           compose(draft||{});
 
         }else if(b.dataset.paper){
-          pending=null;
           root.querySelectorAll('[data-paper]').forEach(x=>{
             x.dataset.active=x===b?'1':'0';
           });
@@ -340,32 +402,25 @@
           status('Draf tersimpan.');
 
         }else if(b.hasAttribute('data-send')){
-          if(!pending){
-            const p=payload();
-
-            if(!p.peerId||!p.subject.trim()||!p.body.trim()){
-              throw new Error('Lengkapi surat dahulu.');
-            }
-
-            const recipient=$('[data-peer]').selectedOptions[0].textContent.trim();
-            if(!await window.ask49('Kirim surat?',recipient+'\n'+p.subject+'\nBiaya kertas · '+selected().price+' PSC','Kirim')||!alive()||!b.isConnected)return;
-
-            pending={...p,requestId:crypto.randomUUID()};
+          const p=payload();
+          if(!p.peerId||!p.subject.trim()||!p.body.trim())throw new Error('Lengkapi surat dahulu.');
+          const recipient=$('[data-peer]').selectedOptions[0].textContent.trim();
+          if(!await window.ask49('Kirim surat?',recipient+'\n'+p.subject+'\nBiaya kertas · '+selected().price+' PSC','Kirim')||!alive()||!b.isConnected)return;
+          const key=crypto.randomUUID();
+          try{
+            const r=await API.post(base+'/attempt/prepare',{...p,requestId:key});
+            if(!alive())return;
+            if(r.attempt?.state==='pending'&&r.attempt.requestId===key){
+              paintRecovery(r.attempt);
+              await submitAttempt(key);
+            }else paintRecovery(r.attempt);
+          }catch(err){
+            if(!alive())return;
+            // No delivery was attempted without a confirmed snapshot. Keep the
+            // editable form if the staging response itself was lost.
+            const a=await checkRecovery().catch(()=>null);
+            if(alive()&&!a)status('Surat belum dikirim. Draf belum terkonfirmasi tersimpan; jangan tutup sebelum simpan atau coba lagi.');
           }
-
-          const r=await API.post(base+'/send',pending);
-
-          if(!alive())return;
-
-          C.S.user.psc=r.balance;
-          writing=false;
-          draft=null;
-          pending=null;
-          folder=tab='outbox';
-          chrome('folder','Surat');
-
-          try{await load();status('Surat berhasil dikirim.');}
-          catch{if(alive()){main.innerHTML='<div class="economyRecovery55"><h2>Surat terkirim</h2><p>Daftar surat belum bisa dimuat. Jangan kirim ulang.</p><button data-back>Lihat Terkirim</button></div>';}}
 
         }else if(b.dataset.letter){
           const item=box.items.find(i=>i.id===b.dataset.letter);
@@ -430,6 +485,7 @@
         }else if(b.hasAttribute('data-back')){
           if(!leave())return;
           if(tab==='privacy')tab=folder;
+          if(root.dataset.poScreen64==='recovery'){close();return;}
           await load();
           if(alive())root.querySelector('[data-tab][aria-pressed="true"]')?.focus({preventScroll:true});
 
@@ -456,6 +512,7 @@
     try{
       main.innerHTML='<p class="po-loading64" role="status">Memuat surat…</p>';
       await load();
+      if(alive()&&recovery)return;
       if(alive()&&noticeId){
         const ref=box.items.find(r=>String(r.id)===noticeId&&r.direction==='incoming');
         if(ref?.archived){tab='archive';paint();}

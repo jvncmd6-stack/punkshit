@@ -172,7 +172,7 @@
 
   }
   C.Views.museum = function(){
-    const row=(attr,icon,title,hint)=>'<button type="button" class="door65-row" '+attr+'><svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="./assets/doors65.svg?v=6501#'+icon+'"/></svg><span class="door65-copy"><b>'+title+'</b><small>'+hint+'</small></span><span class="door65-next" aria-hidden="true">›</span></button>';
+    const row=(attr,icon,title,hint)=>'<button type="button" class="door65-row" '+attr+'><svg width="31" height="31" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="./assets/doors65.svg?v=6501#'+icon+'"/></svg><span class="door65-copy"><b>'+title+'</b><small>'+hint+'</small></span><span class="door65-next" aria-hidden="true">›</span></button>';
     return '<div class="doors65 museum65"><header class="cover51"><small>MUSEUM / PUNKSHIT.OS</small><strong>Jejak &amp; edisi</strong><span>Arsip lu dan terbitan warga, terpisah.</span></header>'+
       '<section aria-labelledby="museum-community63"><h3 id="museum-community63">Untuk warga</h3>'+
         row('data-w41="book"','chronicle','Chronicle','Baca edisi resmi yang sudah terbit.')+

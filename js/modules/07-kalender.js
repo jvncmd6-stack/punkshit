@@ -68,7 +68,7 @@
   const epoch55=t=>!t?0:Number.isFinite(Number(t))?Number(t)*(Number(t)<1e11?1000:1):Date.parse(t)||0;
   const onDay55=(e,at)=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch55(e.startsAt)>0&&
     epoch55(e.startsAt)<at+86400000&&(e.endsAt?epoch55(e.endsAt)>at:epoch55(e.startsAt)>=at);
-  function dayContent55(at,date,winter,people,owner){
+  function dayContent55(at,date,people,owner){
     const rows=people.filter(r=>r.birthday===date);
     const events=all53().filter(e=>onDay55(e,at));
     const ended=e=>/ended|closed|archived|completed/i.test(e.status||e.phase||'')||Boolean(epoch55(e.endsAt)&&epoch55(e.endsAt)<=Date.now());
@@ -76,9 +76,7 @@
       const action=v.structured53?'<button data-open-event-center data-focus-event="'+C.esc(v.id)+'">'+(v.joined&&v.phase==='upcoming'?'Kelola RSVP':'Detail')+'</button>':
         '<button data-act="kl-rsvp" data-id="'+C.esc(v.id)+'"'+(v.joined||ended(v)?' disabled':'')+'>'+(ended(v)?'Selesai':v.joined?'Terdaftar':'Ikut acara')+'</button>';
       return '<article><span><b>'+C.esc(v.title)+'</b><small class="agendaMeta54">'+(ended(v)?'Selesai':v.joined?'RSVP tersimpan':v.phase==='live'?'Sedang berjalan':'Acara Markas')+'</small></span>'+action+'</article>';
-    }).join('')+
-      (winter?'<article><span><b>December Afterglow</b><small class="agendaMeta54">Musim dingin · Snowman</small></span><button data-w41="snow">Buka</button></article>':'')+
-      (!rows.length&&!events.length&&!winter?'<small class="emptyDay54">Tidak ada aksi tambahan untuk tanggal ini.</small>':'');
+    }).join('');
   }
   document.addEventListener('click',e=>{
     const day=e.target.closest('[data-day42]');
@@ -177,7 +175,7 @@
       const selected=selectedAt55===midnight;
       if(selected){
         status55=new Date(midnight).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'})+' · '+(names.join(' · ')||'Belum ada agenda tercatat');
-        chosen55=dayContent55(midnight,String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'),winter,people,id50);
+        chosen55=dayContent55(midnight,String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'),people,id50);
       }
       return '<button aria-pressed="'+String(selected)+'" data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46 ':'')+(winter?'winter54':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
     }).join('');
@@ -207,8 +205,10 @@
       '<button class="chip' + (eventFilter === 'PAST' ? ' on' : '') + '" data-act="kl-filter" data-val="PAST">Selesai</button>'+
       '</div>';
 
+    const afterglow66=(y===2026&&m===11||y===2027&&m===0)?
+      '<button type="button" class="calendarSeason66" data-w41="snow"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="./assets/doors65.svg?v=6501#snow"/></svg><span><b>December Afterglow</b><small>24 Des–1 Jan · WIB</small></span><span class="seasonArrow66" aria-hidden="true">›</span></button>':'';
     return (
-      todayCard+monthGrid+bdayCelebration+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
+      afterglow66+monthGrid+todayCard+bdayCelebration+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
       '<div class="link4"><button data-act="app" data-id="kapsul">Kapsul Waktu · Arsip privat</button></div>'+
 
       '<div class="grp birth43">' +

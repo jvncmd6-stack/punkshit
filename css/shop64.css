@@ -54,3 +54,39 @@
 #ph #av #bd [data-market-v2] .mv-product{border-radius:12px}
 @media(prefers-reduced-motion:reduce){#ph #av #bd .lp64 .rot{animation:none;transition:none}}
 @media(max-width:360px){#ph #av #bd .lp64Balance{font-size:12px}#ph #av #bd .lp64Links{gap:5px}#ph #av #bd .lp64Links button{font-size:12px}}
+
+/* V6.6 · shelves lead, shop controls belong to one visual system. */
+#ph #av #bd :is(.lp64,[data-market-v2]){--shop66-line:#b7d4ee23;--shop66-soft:#b9c8d8;--shop66-copper:#ffcf91;--shop66-mint:#b7e9dc}
+#ph #av #bd .lp64{gap:5px}
+#ph #av #bd .lp64 .lp64Segment{border:0;padding:0;background:none;gap:4px}
+#ph #av #bd .lp64 .lp64Segment button[aria-pressed=true]{color:var(--shop66-copper);background:#ffcf9112;box-shadow:none}
+#ph #av #bd .lp64 .lp64Links{gap:5px;border-bottom:0}
+#ph #av #bd .lp64 .lp64Links button{color:var(--shop66-mint)}
+#ph #av #bd .lp64 .vshelf button{border-color:var(--shop66-line);background:#142431}
+#ph #av #bd [data-market-v2] .mv-nav{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;background:none;backdrop-filter:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--shop66-line)}
+#ph #av #bd [data-market-v2] .mv-nav button{display:grid;place-items:center;position:relative;text-align:center;min-width:0;min-height:44px;padding:2px 1px;border:0;border-radius:0;background:none;color:var(--shop66-soft);font-size:13px}
+#ph #av #bd [data-market-v2] .mv-nav button[aria-current=page]{color:var(--shop66-copper)}
+#ph #av #bd [data-market-v2] .mv-nav button[aria-current=page]::after{content:"";height:2px;position:absolute;inset:auto 12px -1px;background:currentColor;border-radius:2px}
+#ph #av #bd [data-market-v2] .kw64Links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:2px;border:0;margin:1px 0 5px}
+#ph #av #bd [data-market-v2] .kw64Links > :is(button,details){min-width:0;width:100%;margin:0;text-align:center}
+#ph #av #bd [data-market-v2] .kw64Links > button,#ph #av #bd [data-market-v2] .kw64Links summary{justify-content:center;min-height:44px;background:#a5dcda0b;border:1px solid var(--shop66-line);border-radius:10px;color:var(--shop66-mint)}
+#ph #av #bd [data-market-v2] .kw64Links summary::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);margin-inline-start:3px}
+#ph #av #bd [data-market-v2] .kw64Links details[open]{grid-column:1/-1}
+#ph #av #bd [data-market-v2] .kw64Links details p{margin:8px 0;color:var(--shop66-soft);text-align:left}
+#ph #av #bd [data-market-v2] .kw64Links textarea{width:100%;font-size:16px}
+#ph #av #bd [data-market-v2] .mv-search{padding:0 0 0 12px;gap:0;min-height:46px;background:#102031;border:1px solid var(--shop66-line);border-radius:12px}
+#ph #av #bd [data-market-v2] .mv-search input{padding:0;height:44px;min-width:0;min-height:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:#f5f8fd;font-size:16px}
+#ph #av #bd [data-market-v2] .mv-search input::placeholder{color:var(--shop66-soft);font-size:14px}
+#ph #av #bd [data-market-v2] .mv-search button{width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--shop66-mint)}
+#ph #av #bd [data-market-v2] .mv-search button svg{color:inherit}
+#ph #av #bd [data-market-v2] .mv-categories{gap:4px;margin:1px 0 0}
+#ph #av #bd [data-market-v2] .mv-categories button{padding:0 10px;min-height:44px;color:var(--shop66-soft);border:0;border-radius:8px;background:none;font-size:13px}
+#ph #av #bd [data-market-v2] .mv-categories button[aria-pressed=true]{color:var(--shop66-copper);text-decoration:underline;text-underline-offset:4px}
+#ph #av #bd [data-market-v2] .mv-section{margin:7px 0 18px}
+#ph #av #bd [data-market-v2] .mv-section h3{margin:0 0 7px;color:#f5f8fd}
+#ph #av #bd [data-market-v2] .mv-product{background:#142431;border:1px solid var(--shop66-line)}
+#ph #av #bd [data-market-v2] :is(button,summary,input,textarea):focus-visible{outline:2px solid var(--shop66-mint);outline-offset:-2px}
+#ph #av #bd [data-market-v2] .mv-product-media{aspect-ratio:1.7}
+#ph #av #bd [data-market-v2] .mv-product-info{padding:7px 8px;gap:1px}
+#ph #av #bd [data-market-v2] .mv-price{font-size:14px;color:var(--shop66-copper)}
+#ph #av #bd [data-market-v2] .mv-save{min-width:44px;min-height:44px;top:4px;right:4px}

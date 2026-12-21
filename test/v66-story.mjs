@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {moments36} from '../src/services/moments36.js';
+const db=new DatabaseSync(':memory:');
+db.transaction=fn=>{
+ const run=begin=>(...args)=>{
+  db.exec(begin);
+  try{const result=fn(...args);db.exec('COMMIT');return result}
+  catch(e){db.exec('ROLLBACK');throw e}
+ };
+ return Object.assign(run('BEGIN'),{immediate:run('BEGIN IMMEDIATE')});
+};
+db.exec(`CREATE TABLE users (id TEXT,username TEXT,is_frozen INTEGER DEFAULT 0);
+INSERT INTO users VALUES('1','ken',0),('2','rio',0),('3','eve',0);
+CREATE TABLE connection_blocks(user_id TEXT,blocked_id TEXT);`);
+let now=100000000;
+const service=moments36(db,()=>now);
+const req=(id,media)=>({tgUser:{id},dbUser:{id},storyFile:media});
+const api=(uid,op,payload={},media)=>service.run(req(uid,media),op,payload);
+const key=n=>n.toString(16).padStart(32,'0');
+const ref=(n,actor='1')=>({storyOp:key(n),actor});
+const txt={kind:'story',peer:'@Rio',audience:'single',text:'Caption privat',keep:true};
+const pub={...txt,peer:'',audience:'community'};
+const target=api('1','story-target',{actor:'1',peer:txt.peer});
+assert.deepEqual(target,{owner:'1',peer:'rio',recipient:'2'});
+const first={...txt,...ref(1),recipient:target.recipient};
+assert.equal(api('1','story-status',ref(1)).status,'unknown');
+// Failed response after DB commit: a retry has the same result, without another send.
+const lost=()=>{
+ api('1','story-send',first);
+ throw new Error('simulated disconnected response');
+};
+assert.throws(lost,/disconnected/);
+const receipt=api('1','story-status',ref(1));
+assert.equal(receipt.status,'posted');
+assert.deepEqual(api('1','story-send',{...first,peer:'eve',audience:'community',text:'Would never be re-sent'}),receipt);
+assert.equal(api('1','list').length,1);
+assert.equal(api('2','list')[0].text,txt.text);
+assert.deepEqual(api('3','list'),[]);
+assert.equal(api('3','story-status',ref(1,'3')).status,'unknown');
+assert.throws(()=>api('3','story-status',ref(1)),/Akun berubah/);
+assert.throws(()=>api('3','story-send',first),/Akun berubah/);
+assert.throws(()=>service.run({tgUser:{id:'1'},dbUser:{id:'2'}},'story-status',ref(1)),/username/);
+api('2','seen',{id:receipt.id});
+assert.equal(api('1','viewer-count',{id:receipt.id}).count,1);
+assert.throws(()=>api('2','viewer-count',{id:receipt.id}));
+db.exec("UPDATE users SET username='rio_old' WHERE id='2'; UPDATE users SET username='rio' WHERE id='3'");
+assert.throws(()=>api('1','story-send',{...first,...ref(2)}),/penerima berubah/);
+assert.equal(api('1','story-status',ref(2)).status,'unknown');
+assert.equal(api('1','story-cancel',ref(2)).status,'cancelled');
+assert.equal(api('1','story-send',{...pub,...ref(2)}).status,'cancelled');
+assert.equal(api('1','story-cancel',ref(1)).status,'posted');
+const image={mime:'image/jpeg',data:Buffer.from([0xff,0xd8,0xff,0xd9])};
+const media={...pub,...ref(3),text:'',keep:false};
+assert.throws(()=>api('1','story-send',media,{mime:'image/jpeg',data:Buffer.alloc(32000001)}),/32 MB/);
+assert.equal(api('1','story-status',ref(3)).status,'unknown');
+assert.equal(api('1','list').length,1);
+const photo=api('1','story-send',media,image);
+assert.equal(photo.status,'posted');
+assert.deepEqual(api('1','story-send',media,image),photo);
+assert.equal(api('3','media',{id:photo.id}),'data:image/jpeg;base64,/9j/2Q==');
+assert.equal(db.prepare('SELECT count(*) n FROM media41').get().n,1);
+assert.equal(api('3','story-send',{...pub,...ref(3,'3')}).status,'posted');
+assert.equal(api('1','story-status',ref(3)).id,photo.id);
+now+=86400001;
+service.purge();
+assert.deepEqual(api('1','list'),[]);
+assert.equal(api('1','archive')[0].id,receipt.id);
+api('1','delete',{id:receipt.id});
+assert.deepEqual(api('1','archive'),[]);
+assert.deepEqual(api('1','story-send',media,image),photo);
+assert.deepEqual(api('1','list'),[]);
+assert.deepEqual(api('1','story-status',ref(1)),receipt);
+assert.equal(db.prepare('SELECT count(*) n FROM media41').get().n,0);
+db.close();
+console.log('OK V6.6 Story receipt, lost response, cancelled upload, owner and recipient isolation, photo transaction/limits, legacy visibility, viewers and archive.');

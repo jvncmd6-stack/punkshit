@@ -266,12 +266,12 @@
     const pins=items62(u).slice(0,3);
     const avatar=C.renderAvatar({...u,pinnedGifts:[],pinnedGiftId:''},'full');
     const birth=dated65(u.profile65?.birthday),location=typeof u.profile65?.location==='string'?u.profile65.location.trim().slice(0,56):'';
-    return '<header class="pid62-hero">'+cover+
+    return '<div class="pid651-coverbox'+(menu?' pid651-with-menu':'')+'"><header class="pid62-hero">'+cover+
       (u.memberNo?'<span class="pid64-id">'+C.esc(u.memberNo)+'</span>':'')+
       (pins.length?'<div class="pid64-pins pid65-bouquet" data-count65="'+pins.length+'" role="group" aria-label="Hadiah yang dipajang">'+pins.map(it=>
-        '<button type="button" data-pid-gift64="'+C.esc(it.id)+'" aria-label="Lihat '+C.esc(it.name)+'" title="'+C.esc(it.name)+'">'+giftVisual65(it)+'</button>').join('')+'</div>':'')+'</header>'+
+        '<button type="button" data-pid-gift64="'+C.esc(it.id)+'" aria-label="Lihat '+C.esc(it.name)+'" title="'+C.esc(it.name)+'">'+giftVisual65(it)+'</button>').join('')+'</div>':'')+
       '<div class="pid62-identity pid65-identity">'+avatar+'<div><h2>'+C.esc(u.name||'Warga')+'</h2>'+
-      '<p>'+(u.username?'@'+C.esc(u.username):C.esc(title))+'</p></div>'+menu+'</div>'+
+      '<p>'+(u.username?'@'+C.esc(u.username):C.esc(title))+'</p></div></div></header>'+menu+'</div>'+
       (u.bio?'<p class="pid62-bio">'+C.esc(u.bio)+'</p>':'')+
       (birth||location?'<div class="pid65-meta">'+
         (birth?'<span>'+profile65Icon('M5 6h14v14H5zM8 4v4m8-4v4M5 11h14M9 15h2')+C.esc(birth)+'</span>':'')+

@@ -45,6 +45,10 @@ route('get','/catalog',uid=>({
 
 route('get','/mailbox',(uid,b,q)=>P.list(uid,q.offset));
 route('get','/draft',uid=>({draft:P.draft(uid)}));
+route('get','/attempt',uid=>({attempt:P.attempt(uid)}));
+route('post','/attempt/prepare',(uid,b)=>({attempt:P.prepareAttempt(uid,b)}));
+route('post','/attempt/send',(uid,b)=>({attempt:P.sendAttempt(uid,b.requestId)}));
+route('post','/attempt/finish',(uid,b)=>({attempt:P.finishAttempt(uid,b.requestId,b.action,b.replaceDraft)}));
 
 route('post','/draft',(uid,b)=>{
   P.saveDraft(uid,b);

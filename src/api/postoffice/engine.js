@@ -43,6 +43,12 @@ export function createPostOffice(db){
       PRIMARY KEY(user_id,blocked_id)
     );
 
+    CREATE TABLE IF NOT EXISTS post_attempts(
+      user_id TEXT PRIMARY KEY,
+      request_id TEXT NOT NULL,
+      content_json TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS post_drafts(
       user_id TEXT PRIMARY KEY,
       content_json TEXT NOT NULL,
@@ -145,14 +151,19 @@ export function createPostOffice(db){
     };
   }
 
-  const send=db.transaction((uid,payload)=>{
+  const attemptRow=uid=>db.prepare('SELECT * FROM post_attempts WHERE user_id=?').get(uid);
+  const receiptRow=(uid,key)=>db.prepare(
+    'SELECT * FROM post_letters WHERE sender_id=? AND request_id=?'
+  ).get(uid,key);
+  const validKey=key=>typeof key==='string'&&/^[a-zA-Z0-9_-]{16,100}$/.test(key);
+
+  function sendLetter(uid,payload,keepDraft=false){
     requireActive(uid);
 
     const p=clean(payload);
     const key=payload.requestId;
 
-    if(typeof key!=='string'||
-       !/^[a-zA-Z0-9_-]{16,100}$/.test(key)){
+    if(!validKey(key)){
       fail('Request ID tidak valid.');
     }
 
@@ -243,13 +254,82 @@ export function createPostOffice(db){
       paper.id,p.replyTo,key,paper.price,now
     );
 
-    db.prepare('DELETE FROM post_drafts WHERE user_id=?').run(uid);
+    if(!keepDraft)db.prepare('DELETE FROM post_drafts WHERE user_id=?').run(uid);
 
     return {
       duplicate:false,
       item:view(letter(id),uid,true),
       balance:member(uid).psc
     };
+  }
+
+  const send=db.transaction(sendLetter);
+
+  function attempt(uid){
+    requireActive(uid);
+    const a=attemptRow(uid);
+    if(!a)return null;
+    const receipt=receiptRow(uid,a.request_id);
+    if(receipt)return {
+      state:'sent',requestId:a.request_id,id:receipt.id,balance:member(uid).psc
+    };
+    const p=JSON.parse(a.content_json);
+    const current=draft(uid);
+    return {
+      state:'pending',requestId:a.request_id,
+      subject:p.subject,recipient:member(p.peerId)?.name||'Warga',
+      price:stationery(p.stationeryId).price,
+      replacesDraft:Boolean(current&&JSON.stringify(current)!==a.content_json)
+    };
+  }
+
+  const prepareAttempt=db.transaction((uid,payload)=>{
+    requireActive(uid);
+    const p=clean(payload),key=payload.requestId;
+    if(!validKey(key))fail('Request ID tidak valid.');
+    if(!p.peerId||p.peerId===uid||!p.subject||!p.body)fail('Lengkapi surat dan penerima.');
+    const old=attemptRow(uid);
+    if(old){
+      if(old.request_id!==key||old.content_json!==JSON.stringify(p))fail('Periksa kiriman sebelumnya dulu.',409);
+      return attempt(uid);
+    }
+    if(receiptRow(uid,key))fail('Request ID sudah digunakan.',409);
+    // Keep an unrelated user draft. Remove only the identical draft on delivery.
+    db.prepare('INSERT INTO post_attempts VALUES (?,?,?)').run(uid,key,JSON.stringify(p));
+    return attempt(uid);
+  });
+
+  const sendAttempt=db.transaction((uid,key)=>{
+    requireActive(uid);
+    if(!validKey(key))fail('Request ID tidak valid.');
+    const a=attemptRow(uid);
+    if(!a||a.request_id!==key)fail('Kiriman ini tidak lagi menunggu.',409);
+    const seen=attempt(uid);
+    if(seen.state==='sent')return seen;
+    const result=sendLetter(uid,{...JSON.parse(a.content_json),requestId:key},true);
+    if(!result.duplicate){
+      db.prepare('DELETE FROM post_drafts WHERE user_id=? AND content_json=?').run(uid,a.content_json);
+      db.prepare("UPDATE post_attempts SET content_json='' WHERE user_id=? AND request_id=?").run(uid,key);
+    }
+    return {state:'sent',requestId:key,id:result.item.id,balance:result.balance};
+  });
+
+  const finishAttempt=db.transaction((uid,key,action,replaceDraft=false)=>{
+    requireActive(uid);
+    if(!validKey(key)||!['ack','edit'].includes(action))fail('Permintaan tidak valid.');
+    const a=attemptRow(uid);
+    if(!a||a.request_id!==key)return {state:'changed'};
+    const found=attempt(uid);
+    if(found.state==='sent'&&action==='edit')return found;
+    if(found.state==='pending'&&action==='ack')return found;
+    if(action==='edit'){
+      const current=draft(uid);
+      const body=JSON.parse(a.content_json);
+      if(current&&JSON.stringify(current)!==a.content_json&&replaceDraft!==true)fail('Ada draf lain. Kiriman ini tetap disimpan.',409);
+      saveDraft(uid,body);
+    }
+    db.prepare('DELETE FROM post_attempts WHERE user_id=? AND request_id=?').run(uid,key);
+    return {state:action==='edit'?'draft':'done'};
   });
 
   const open=db.transaction((uid,id)=>{
@@ -372,7 +452,10 @@ export function createPostOffice(db){
   }
 
   return {
-    active,list,archive,settings,block,draft,saveDraft,
+    active,list,archive,settings,block,draft,saveDraft,attempt,
+    prepareAttempt:(uid,p)=>prepareAttempt.immediate(uid,p),
+    sendAttempt:(uid,key)=>sendAttempt.immediate(uid,key),
+    finishAttempt:(uid,key,action,replace)=>finishAttempt.immediate(uid,key,action,replace),
     catalog:()=>STATIONERY,
     send:(uid,p)=>send.immediate(uid,p),
     open:(uid,id)=>open.immediate(uid,id)

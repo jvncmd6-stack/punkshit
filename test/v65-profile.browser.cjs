@@ -41,6 +41,24 @@ const {chromium}=require('playwright');
    const root=page.locator(scope+' .pid62');
    assert.equal(await root.locator('[data-pid-gift64]').count(),3);
    assert.equal(await root.locator('.pid65-bouquet video').count(),0);
+   const art=await root.locator('.pid65-bouquet .pid65-item-art').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
+   const tap=await root.locator('.pid65-bouquet button').evaluateAll(els=>els.map(el=>{
+    const b=el.getBoundingClientRect();
+    return {b:b.toJSON(),clickable:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('button')===el};
+   }));
+   for(const {b,clickable} of tap)assert.ok(clickable&&b.width>=44&&b.height>=44,JSON.stringify({scope,width,b,clickable}));
+   const crosses=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left) && Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top);
+   for(let i=0;i<art.length;i++)for(let j=i+1;j<art.length;j++){
+     assert.ok(!crosses(art[i],art[j]),JSON.stringify({scope,width,art}));
+     assert.ok(!crosses(tap[i].b,tap[j].b),JSON.stringify({scope,width,tap}));
+   }
+   const coverId=root.locator('.pid62-hero .pid65-identity');
+   assert.equal(await coverId.count(),1);
+   const parts=await Promise.all([root.locator('.pid62-hero').boundingBox(),coverId.locator('.av-wrap').boundingBox(),coverId.locator('h2').boundingBox()]);
+   for(const [,rect] of parts.slice(1).entries()){
+    const box=parts[0];assert.ok(rect.x>=box.x&&rect.y>=box.y&&rect.x+rect.width<=box.x+box.width&&rect.y+rect.height<=box.y+box.height,JSON.stringify({width,scope,box,rect}));
+   }
+   if(scope==='#sh')assert.equal(await root.locator('.pid62-hero .pid65-more').count(),0);
    await root.getByText('12 Maret').waitFor();await root.getByText('Afterhours, BLK 07',{exact:true}).waitFor();
    await root.getByRole('button',{name:'Media',exact:true}).click();
    assert.equal(await root.getByRole('link',{name:'Buka edit: One Edit'}).getAttribute('target'),'_blank');

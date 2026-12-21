@@ -41,19 +41,18 @@
 
 
       <form class="mv-search" data-mv-search>
-        ${U.icon('search',19)}
         <input name="q" type="search" maxlength="50"
           value="${esc(query)}"
           placeholder="Cari karya atau toko"
           aria-label="Cari karya">
-        <button type="submit">Cari</button>
+        <button type="submit" aria-label="Cari">${U.icon('search',18)}</button>
       </form>
 
-      <div class="mv-categories">
+      <div class="mv-categories" role="group" aria-label="Kategori karya">
         ${['all',...data.categories].map(c=>`
           <button type="button"
             class="${c===category?'active':''}"
-            data-mv-category="${esc(c)}">
+            aria-pressed="${c===category}" data-mv-category="${esc(c)}">
             ${esc(c==='all'?'Semua':c)}
           </button>
         `).join('')}

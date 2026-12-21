@@ -70,3 +70,52 @@
 #ph #sh .after60 .afterTitle63 {gap:10px;align-items:center;}
 #ph #sh .after60 .afterTitle63 h3 {font:680 clamp(19px,5.7vw,25px)/1.08 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.035em;color:#f4f7fb;}
 #ph #sh .after60 .afterTitle63 > span {font:550 11px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;white-space:nowrap;color:#bccce0;}
+
+/* The glass and wooden base move together; snow drifts inside the glass. */
+#ph #sh .globeStage63 .globeVessel66 {
+  width:100%;display:grid;justify-items:center;
+  transform-origin:50% 93%;
+}
+#ph #sh .globeStage63[data-shaking66] .globeVessel66 {
+  transform:translateX(var(--shift66,0px)) rotate(var(--tip66,0deg));
+}
+#ph #sh .globe63 .globeSnow66 {
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  z-index:3;pointer-events:none;
+}
+#ph #sh .globeStage63[data-shaking66] .snowfall60 {opacity:.1;}
+#ph #sh .globeStage63 .shakeBtn62 {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  width:auto;padding:0 10px;border-radius:15px;font:650 12px/1.2 system-ui;
+}
+#ph #sh .globeStage63 .globeStatus66 {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#ph #sh .globeStage63[data-snow-still66] .globe63:after {
+  box-shadow:inset 0 0 21px #e9f9ffae;
+}
+@media(prefers-reduced-motion:reduce){
+  #ph #sh .globeStage63 .globeVessel66 {transform:none!important;}
+}
+#ph #av #bd .calendarSeason66 {
+  display:grid;grid-template-columns:33px minmax(0,1fr) 14px;align-items:center;gap:10px;
+  width:100%;min-height:58px;padding:8px 11px;margin:0 0 10px;
+  background:linear-gradient(105deg,#233542,#1b293a);
+  border:1px solid #9bbbd333;border-radius:12px;color:#f2f6fb;text-align:start;
+}
+#ph #av #bd .calendarSeason66 svg {display:block;width:32px;height:32px;}
+#ph #av #bd .calendarSeason66 b {display:block;font:690 14px/1.25 system-ui;overflow-wrap:anywhere;}
+#ph #av #bd .calendarSeason66 small {display:block;margin-top:2px;color:#b3cadd;font:540 11px/1.2 system-ui;}
+#ph #av #bd .calendarSeason66 .seasonArrow66 {font:550 18px/1 system-ui;color:#b9d3e5;text-align:end;}
+#ph #av #bd .calendarSeason66:focus-visible {outline:2px solid #bfe6ff;outline-offset:2px;}
+#ph #sh .globeStage63[data-snow-still66] .globe63:before {
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:
+    radial-gradient(circle at 22% 34%,#f6f8f7 0 1px,transparent 2px),
+    radial-gradient(circle at 34% 76%,#eaf8ff 0 1px,transparent 2px),
+    radial-gradient(circle at 26% 55%,#eaf8ff 0 1.25px,transparent 2.1px),
+    radial-gradient(circle at 73% 30%,#f6f8f7 0 1.2px,transparent 2.1px),
+    radial-gradient(circle at 58% 23%,#eaf8ff 0 1px,transparent 2px),
+    radial-gradient(circle at 77% 68%,#eaf8ff 0 1.25px,transparent 2.1px),
+    radial-gradient(circle at 62% 81%,#f6f8f7 0 1px,transparent 2px);
+}

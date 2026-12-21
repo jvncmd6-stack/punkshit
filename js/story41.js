@@ -1,19 +1,20 @@
 (()=>{
  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
- window.preview41=p=>{
+ window.preview41=(p,{onFile,locked=()=>false}={})=>{
   const input=p.querySelector('[type=file]'),box=p.querySelector('.preview41');
   let url;
   const clear=()=>{box.querySelector('video')?.pause();if(url)URL.revokeObjectURL(url);url=null;box.replaceChildren()};
   const observer=new MutationObserver(()=>{if(!p.live()){clear();observer.disconnect()}});
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-  input.onchange=()=>{
-   clear();p.note('');
-   const f=input.files[0];if(!f)return;
-   const fail=msg=>{clear();input.value='';p.note(msg)};
+  const show=(f,restored=false)=>{
+   clear();
+   if(!f){if(!restored)onFile?.();return}
+   const fail=msg=>{clear();input.value='';if(!restored)onFile?.();if(!locked())p.note(msg)};
    if(f.size>16777216)return fail('Maksimal 16 MB.');
    const video=f.type.startsWith('video/')||/\.(mov|mp4|webm)$/i.test(f.name);
    const node=el(video?'video':'img'),remove=el('button','Lepas media');
-   remove.onclick=()=>{clear();input.value=''};
+   remove.type='button';remove.disabled=locked();
+   remove.onclick=()=>{if(locked())return;clear();input.value='';onFile?.()};
    if(video){
     node.controls=node.playsInline=true;
     node.onloadedmetadata=()=>{if(node.isConnected&&node.duration>30.1)fail('Potong video hingga 30 detik dulu.')};
@@ -21,7 +22,10 @@
    node.onerror=()=>{if(node.isConnected)fail('Format tidak terbaca di perangkat ini.')};
    node.src=url=URL.createObjectURL(f);
    box.append(node,remove);
+   if(!restored)onFile?.(f);
   };
+  input.onchange=()=>{if(!locked()){p.note('');show(input.files[0])}};
+  return f=>{input.value='';show(f,true)};
  };
  let viewer;
  window.closeStory54=()=>{if(viewer?.open)viewer.close()};

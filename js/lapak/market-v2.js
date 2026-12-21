@@ -81,20 +81,19 @@
   }
 
   function nav(){
-    return `<nav class="mv-nav">
+    return `<nav class="mv-nav" aria-label="Menu Karya Warga">
       ${[
-        ['explore','compass','Jelajah'],
-        ['saved','heart','Disimpan'],
-        ['orders','bag','Pesanan'],
-        ['mine','store','Toko saya']
-      ].map(([id,ico,label])=>`
+        ['explore','Jelajah'],
+        ['saved','Disimpan'],
+        ['orders','Pesanan'],
+        ['mine','Toko saya']
+      ].map(([id,label])=>`
         <button type="button"
           data-mv-page="${id}"
           aria-current="${
             page===id ||
             (id==='explore'&&page==='store')
               ?'page':'false'}">
-          ${U.icon(ico,21)}
           <span>${label}</span>
         </button>
       `).join('')}
@@ -340,7 +339,9 @@
     },0);
 
     return `<div data-market-v2>
-      <div data-brief-tools class="kw64Links"><button type="button" data-open-showcase>Galeri ›</button><button type="button" data-open-commission>Komisi ›</button><details class="vbrief"><summary>Susun brief ›</summary>
+      <div data-mv-nav>${nav()}</div>
+      <div data-brief-tools class="kw64Links" role="group" aria-label="Galeri dan komisi">
+        <button type="button" data-open-showcase>Galeri</button><button type="button" data-open-commission>Komisi</button><details class="vbrief"><summary>Susun brief</summary>
         <p>Sepakati biaya, tenggat, revisi, dan hak pakai dengan kreator. Menyalin brief tidak mengirim pesan atau memotong PSC.</p>
         <textarea rows="6" maxlength="1500" aria-label="Brief karya">${brief?esc(brief):`Karya yang dibutuhkan:
 Ukuran, format, dan referensi:
@@ -352,7 +353,6 @@ Izin penggunaan:`}</textarea>
         <p role="status"></p></details>
         </div>
       <div data-mv-content></div>
-      <div data-mv-nav>${nav()}</div>
     </div>`;
   };
 

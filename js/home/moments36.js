@@ -6,13 +6,47 @@
  const call=async(op,body)=>{
   if(body?.file){
    const form=new FormData();
-   for(const key of ['peer','text','keep','file','audience'])form.append(key,body[key]);
-   return (await api.upload('/api/moments36/upload',form)).data;
+   for(const key of ['peer','text','keep','file','audience','storyOp','actor','recipient'])if(body[key]!==undefined)form.append(key,body[key]);
+   return (await api.upload('/api/moments36/upload66',form)).data;
   }
   return (await (body?api.post('/api/moments36/'+op,body):api.get('/api/moments36/'+op))).data;};
  const sheet=(t,h)=>A.panel(t,h+'<p role="status"></p>');
  let items=[],owner='',stamp=0;
  const duoDrafts57=new Map();
+ const account=()=>String(C.S.user?.id||'');
+ let storyAccount='',storyGeneration=0,storyPanel,storyDb;
+ function syncStoryAccount(){
+  const current=account();
+  if(current===storyAccount)return;
+  storyAccount=current;storyGeneration++;
+  storyPanel?.replaceChildren();storyPanel=null;
+ }
+ function storyStorage(uid,change){
+  if(!storyDb)storyDb=new Promise((resolve,reject)=>{
+   const request=window.indexedDB.open('punkshit-story66',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('ownerDrafts');
+   request.onsuccess=()=>{
+    request.result.onversionchange=()=>{request.result.close();storyDb=null};
+    resolve(request.result);
+   };
+   request.onerror=request.onblocked=()=>reject(new Error('Penyimpanan draf tidak tersedia.'));
+  }).catch(e=>{storyDb=null;throw e});
+  return storyDb.then(db=>new Promise((resolve,reject)=>{
+   const tx=db.transaction('ownerDrafts',change?'readwrite':'readonly');
+   const store=tx.objectStore('ownerDrafts'),request=store.get(uid);
+   let result;
+   request.onsuccess=()=>{
+    const previous=request.result;
+    result=change?change(previous):previous;
+    if(change&&result!==previous){if(result)store.put(result,uid);else store.delete(uid)}
+   };
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=tx.onerror=()=>reject(new Error('Penyimpanan draf tidak tersedia.'));
+  }));
+ }
+ const storyRef=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ const storyStatus=(actor,storyOp)=>call('story-status?'+new URLSearchParams({actor,storyOp}));
+
  function render(){
   const box=$('moments');if(!box)return;
   const stories=items.filter(i=>i.kind==='story'&&i.expires>Date.now());
@@ -46,13 +80,11 @@
  async function submit(p,op,data,after){
   if(p.busy)return;p.busy=true;
   try{
-   if(data.kind==='story')p.note(data.file?'Mengunggah dan mengolah media…':'Menerbitkan Story…');
-   if(data.file)p.querySelector('video')?.pause();
    await call(op,data);
    if(p.live())after();
-   if(data.kind==="story"||op==="delete")load().catch(()=>{});
+   if(op==="delete")load().catch(()=>{});
   }catch(err){
-   if(p.live())p.note(data.kind==='story'&&(!err.status||err.status>=500)?'Status kirim belum pasti. Draf masih di sini; cek Story sendiri sebelum kirim ulang.':err.message);
+   if(p.live())p.note(err.message);
   }
   finally{p.busy=false}
  }
@@ -65,47 +97,167 @@
     '<label>Username warga<input type="text" maxlength="33" placeholder="@username" autocapitalize="none"></label>'+
     (story?'<label><input type="checkbox"> Simpan ke arsip privat setelah 24 jam</label>':'')+
     '<button class="a35go">'+(story?'Bagikan Story':'Kirim ajakan')+'</button>');
-  if(story)p.querySelector('textarea').value=text.slice(0,280);
-  if(story){
-   window.preview41(p);
-   const caption=p.querySelector('textarea'),count=document.createElement('small');
-   count.className='meter49';caption.after(count);
-   const recipient=p.querySelector('[type=text]');
-   const meter=()=>{
-    const group=p.querySelector('select').value==='community';
-    const target=recipient.value.trim().replace(/^@/,'');
-    count.textContent=caption.value.length+' / 280 karakter';
-    p.querySelector('[data-story-target55]').textContent=group?'Semua warga yang punya akses · 24 jam':target?'Pribadi untuk @'+target+' · 24 jam':'Pribadi · pilih satu warga';
-   };
-   recipient.addEventListener('input',meter);
-   const audienceField=p.querySelector('select');
-   audienceField.insertAdjacentHTML('beforebegin','<label class="audience54">Siapa yang bisa lihat?</label>');
-   audienceField.id='story-audience54';p.querySelector('.audience54').htmlFor=audienceField.id;
-   caption.addEventListener('input',meter);p.querySelector('select').addEventListener('change',meter);meter();
-   p.querySelector('select').onchange=e=>{p.querySelector('[type=text]').parentElement.style.display=e.target.value==='community'?'none':''};
-  }
+  if(story){prepareStory(p,text,peer);return}
   if(peer)p.querySelector('[type=text]').value=peer;
-  const creator=C.S.user?.id;
-  p.querySelector('.a35go').onclick=async e=>{
-   const send=e.currentTarget;
-   if(p.busy)return;
-   const audience=p.querySelector('select')?.value||'single',all=audience==='community';
-   const peer=all?'':p.querySelector('[type=text]').value.trim();
-   const body={audience,peer,kind,text:p.querySelector('textarea')?.value.trim(),keep:!!p.querySelector('[type=checkbox]')?.checked};
-   if(story)body.file=p.querySelector('[type=file]').files[0];
-   if(!all&&!/^@?[A-Za-z0-9_]{1,32}$/.test(peer))return p.note('Masukkan @username warga yang valid.');
-   if(story&&!body.text&&!body.file)return p.note('Tulis caption atau pilih media dulu.');
-   send.disabled=true;
-   try{
-    if(story&&!await window.ask49(all?'Bagikan ke semua warga?':'Bagikan hanya untuk '+(peer.startsWith('@')?'':'@')+peer+'?',body.keep?'Tayang 24 jam. Salinan akan masuk arsip privat.':'Tayang 24 jam tanpa salinan arsip.','Bagikan'))return;
-    if(!p.live()||creator!==C.S.user?.id)return;
-    await submit(p,'create',body,()=>{
-    if(story)sheet('Story dibagikan',all?'<p>Terlihat oleh warga selama 24 jam.</p><button data-act="shut">Selesai</button>':'<p>Hanya @'+esc(peer.replace(/^@/,''))+' dan lu yang bisa melihatnya.</p><button data-act="shut">Selesai</button>');
-      else rooms();
-    });
-   }finally{send.disabled=false}
+  p.querySelector('.a35go').onclick=()=>{
+   const peer=p.querySelector('[type=text]').value.trim();
+   if(!/^@?[A-Za-z0-9_]{1,32}$/.test(peer))return p.note('Masukkan @username warga yang valid.');
+   if(p.live())return submit(p,'create',{kind,peer},rooms);
   };
  }
+ function prepareStory(p,text,peer){
+  syncStoryAccount();
+  const uid=account(),generation=storyGeneration;
+  storyPanel=p;
+  const live=()=>uid&&uid===account()&&generation===storyGeneration&&p.live();
+  const caption=p.querySelector('textarea'),recipient=p.querySelector('[type=text]'),audience=p.querySelector('select');
+  const keep=p.querySelector('[type=checkbox]'),fileInput=p.querySelector('[type=file]'),send=p.querySelector('.a35go');
+  const count=document.createElement('small'),control=document.createElement('div');
+  count.className='meter49';caption.after(count);
+  const status=p.querySelector('[role=status]');
+  p.querySelector('[data-story-target55]').after(status,control);
+  p.note=text=>{status.textContent=text;status.hidden=!text};
+  audience.insertAdjacentHTML('beforebegin','<label class="audience54" for="story-audience54">Siapa yang bisa lihat?</label>');
+  audience.id='story-audience54';
+  const action=(label,fn)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;control.append(b);return b;
+  };
+  const check=action('Cek status',()=>checkStatus());
+  const retry=action('Coba kirim lagi',()=>runAgain());
+  const edit=action('Batalkan kiriman / edit draf',()=>cancel());
+  let media,pending,working=false,checking=false,unknown=false,ready=false;
+  const preview=window.preview41(p,{locked:()=>!ready||!!pending||working,onFile:f=>{media=f;saveDraft()}});
+  function meter(){
+   const group=audience.value==='community',target=recipient.value.trim().replace(/^@/,'');
+   recipient.parentElement.hidden=group;
+   count.textContent=caption.value.length+' / 280 karakter';
+   p.querySelector('[data-story-target55]').textContent=group?'Semua warga yang punya akses · 24 jam':target?'Pribadi untuk @'+target+' · 24 jam':'Pribadi · pilih satu warga';
+  }
+  const values=()=>{
+   const group=audience.value==='community';
+   return {kind:'story',audience:audience.value,peer:group?'':recipient.value.trim(),text:caption.value,keep:keep.checked,...(media?{file:media}:{})};
+  };
+  function saveDraft(){
+   if(!live()||!ready||pending||working)return;
+   const body=values();
+   storyStorage(uid,previous=>previous?.operation?previous:{body}).catch(()=>{
+    if(live()&&!pending&&!working)p.note('Draf belum bisa disimpan di perangkat ini.');
+   });
+  }
+  function fill(body={}){
+   caption.value=body.text||'';recipient.value=body.peer||'';
+   audience.value=body.audience==='community'?'community':'single';keep.checked=!!body.keep;
+   media=body.file;preview(media);meter();
+  }
+  function paint(){
+   const locked=!ready||working||!!pending;
+   for(const field of [caption,recipient,audience,keep,fileInput])field.disabled=locked;
+   const remove=p.querySelector('.preview41 button');if(remove)remove.disabled=locked;
+   send.hidden=!!pending;send.disabled=locked;
+   check.hidden=edit.hidden=retry.hidden=!pending;
+   retry.hidden=!pending||!unknown;
+   check.disabled=working||checking;
+   retry.disabled=edit.disabled=working||checking;
+  }
+  const matches=(receipt,row)=>receipt?.owner===uid&&receipt?.storyOp===row.operation&&
+   (receipt.status==='posted'&&Number.isSafeInteger(receipt.id)&&receipt.id>0||['unknown','cancelled'].includes(receipt.status));
+  async function consume(receipt,row){
+   if(!matches(receipt,row))throw Error('Status kirim belum bisa dipastikan.');
+   if(receipt.status==='unknown')return false;
+   const posted=receipt.status==='posted';
+   // Only the matching operation can settle this slot, even across tabs.
+   try{await storyStorage(uid,previous=>previous?.operation===row.operation?(posted?undefined:{body:row.body}):previous)}
+   catch{if(!posted)throw Error('Kiriman batal, tapi draf belum bisa disimpan di perangkat ini.')}
+   if(!live())return true;
+   pending=null;unknown=false;
+   if(posted){
+    sheet('Story sudah dikirim','<p>Kiriman ini tercatat. Nggak perlu kirim lagi.</p><button data-act="shut">Selesai</button>');
+    load().catch(()=>{});
+   }else{fill(row.body);p.note('Kiriman dibatalkan. Draf bisa diedit.');paint()}
+   return true;
+  }
+  async function checkStatus(){
+   if(!live()||!pending||working||checking)return false;
+   const row=pending;checking=true;unknown=false;paint();p.note('Mengecek status kirim…');
+   try{
+    const receipt=await storyStatus(uid,row.operation);
+    if(await consume(receipt,row))return false;
+    if(!live())return false;
+    unknown=true;p.note('Story belum tercatat. Draf aman; lu bisa coba lagi tanpa bikin duplikat.');
+    return true;
+   }catch(e){if(live())p.note(e.message||'Status belum bisa dipastikan. Coba cek lagi.');return false}
+   finally{checking=false;if(live())paint()}
+  }
+  async function upload(row){
+   if(!live())return;
+   p.note(row.body.file?'Mengunggah media…':'Mengirim Story…');
+   p.querySelector('video')?.pause();
+   try{
+    const receipt=await call('story-send',{...row.body,text:row.body.text.trim(),actor:uid,storyOp:row.operation,recipient:row.recipient});
+    if(!await consume(receipt,row))throw Error('Status belum bisa dipastikan.');
+   }catch(e){if(live())p.note((e.status===400?e.message+' ':'')+'Draf tetap tersimpan. Cek status sebelum coba lagi.')}
+  }
+  async function runAgain(){
+   if(!live()||!pending||!unknown||working||checking)return;
+   const row=pending;
+   if(!await checkStatus()||!live()||pending!==row||working)return;
+   working=true;paint();
+   try{
+    const target=row.body.audience==='community'?'semua warga':'@'+row.body.peer.replace(/^@/,'');
+    if(await window.ask49('Coba kirim lagi?','Draf dan audiens tetap sama: '+target+'.','Coba lagi')&&live()){
+     unknown=false;
+     await upload(row);
+    }
+   }finally{working=false;if(live())paint()}
+  }
+  async function cancel(){
+   if(!live()||!pending||working||checking)return;
+   const row=pending;working=true;paint();
+   try{
+    if(!await window.ask49('Batalkan kiriman ini?','Kalau Story sudah terkirim, statusnya akan ditampilkan. Kalau belum, draf bisa diedit.','Batalkan kiriman')||!live())return;
+    const receipt=await call('story-cancel',{actor:uid,storyOp:row.operation});
+    if(!await consume(receipt,row))throw Error('Status belum bisa dipastikan.');
+   }catch(e){if(live())p.note(e.message||'Belum bisa membatalkan. Cek status lagi.')}
+   finally{working=false;if(live())paint()}
+  }
+  caption.oninput=recipient.oninput=audience.onchange=()=>{meter();saveDraft()};
+  keep.onchange=saveDraft;
+  send.onclick=async()=>{
+   if(!live()||!ready||working||pending)return;
+   const body=values(),group=body.audience==='community';
+   if(!group&&!/^@?[A-Za-z0-9_]{1,32}$/.test(body.peer))return p.note('Masukkan @username warga yang valid.');
+   if(!body.text.trim()&&!body.file)return p.note('Tulis caption atau pilih media dulu.');
+   working=true;paint();
+   try{
+    const target=group?'semua warga':'@'+body.peer.replace(/^@/,'');
+    if(!await window.ask49('Bagikan ke '+target+'?',body.keep?'Tayang 24 jam. Salinan masuk arsip privat.':'Tayang 24 jam tanpa salinan arsip.','Bagikan')||!live())return;
+    let to='';
+    if(!group){
+     const resolved=await call('story-target',{actor:uid,peer:body.peer});
+     if(!live())return;
+     if(resolved?.owner!==uid||resolved?.peer!==target.slice(1).toLowerCase()||typeof resolved.recipient!=='string')throw Error('Penerima tidak bisa dipastikan.');
+     to=resolved.recipient;
+    }
+    const row={operation:storyRef(),body,recipient:to};
+    const current=await storyStorage(uid,previous=>previous?.operation?previous:row);
+    if(!live())return;
+    pending=current;unknown=false;fill(current.body);paint();
+    if(current.operation===row.operation)await upload(row);
+    else p.note('Ada satu kiriman yang belum selesai. Cek status dulu.');
+   }catch(e){if(live())p.note(e.message||'Story belum dikirim.')}
+   finally{working=false;if(live())paint()}
+  };
+  paint();p.note('Memuat draf…');
+  storyStorage(uid).then(row=>{
+   if(!live())return;
+   ready=true;pending=row?.operation?row:null;
+   fill(row?.body||{text:text.slice(0,280),peer});paint();p.note('');
+   if(pending)checkStatus();
+  },()=>{
+   if(live())p.note('Draf tidak bisa disimpan di perangkat ini. Story belum bisa dikirim.');
+  });
+ }
+
  window.writeStory36=text=>compose('story',text);
  function view(i,archived=false){
   const rows=archived?[i]:items.filter(r=>r.kind==='story'&&r.expires>Date.now()&&r.mine===i.mine&&(i.mine||r.peer===i.peer)).reverse();
@@ -314,7 +466,8 @@
  setInterval(()=>{if(!document.hidden&&C.S.user&&!C.S.curApp)load().catch(()=>{})},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})});
  window.check36=()=>{
-  const id=String(C.S.user?.id||'');
+  syncStoryAccount();
+  const id=account();
   if(id===owner)return;
   window.closeStory54?.();duoDrafts57.clear();items=[];owner='';stamp++;window.duoCount4=0;
   if($('moments'))$('moments').hidden=true;

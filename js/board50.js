@@ -41,8 +41,10 @@
    const base=document.createElement('div');base.className='plinth63';base.setAttribute('aria-hidden','true');
    const art=document.createElement('div');art.className='snowScene57 vistaBoard60';art.innerHTML=window.scene52(d.look);
    const layer=document.createElement('div');layer.className='snowLayer57';art.append(layer);
-   const shake=document.createElement('button');shake.type='button';shake.className='shakeBtn62';shake.textContent='❄';shake.setAttribute('aria-label','Goyang bola salju');shake.onclick=()=>window.shakeGlobe62?.(globe,shake);
-   frame.append(art);globe.append(frame,base,shake);card.append(tag,title,globe);return layer
+   const vessel=document.createElement('div');vessel.className='globeVessel66';
+   const shake=document.createElement('button');shake.type='button';shake.className='shakeBtn62';shake.innerHTML=(window.shakeIcon66?.()||'')+'<span>Goyang</span>';shake.setAttribute('aria-label','Goyang bola salju');shake.onclick=()=>window.shakeGlobe62?.(globe,shake);
+   const status=document.createElement('span');status.className='globeStatus66';status.setAttribute('data-shake-status66','');status.setAttribute('role','status');
+   frame.append(art);vessel.append(frame,base);globe.append(vessel,shake,status);card.append(tag,title,globe);return layer
   }
   function marker(layer,kind,spot,title,action){
    const pin=action?btn(labels[kind].split(' ')[0],action):document.createElement('span');

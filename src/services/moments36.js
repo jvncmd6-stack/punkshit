@@ -6,6 +6,7 @@ function check(value,msg='Tidak tersedia atau sudah kedaluwarsa.'){
   if(!value)throw new MomentError(msg);
 }
 const day=86400000;
+const validStoryOp=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 export function moments36(db,clock=Date.now){
   db.exec(`
     CREATE TABLE IF NOT EXISTS moments36(
@@ -17,6 +18,11 @@ export function moments36(db,clock=Date.now){
     CREATE TRIGGER IF NOT EXISTS clearviews41 AFTER DELETE ON moments36 BEGIN DELETE FROM views41 WHERE story=OLD.id; END;
     CREATE TABLE IF NOT EXISTS media41(id INTEGER PRIMARY KEY REFERENCES moments36(id) ON DELETE CASCADE,mime TEXT,bytes BLOB);
     CREATE TRIGGER IF NOT EXISTS clean41 AFTER DELETE ON moments36 BEGIN DELETE FROM media41 WHERE id=OLD.id; END;
+    -- Keep a small tombstone even after a Story expires or is deleted.
+    CREATE TABLE IF NOT EXISTS story_send66(
+      owner TEXT NOT NULL, operation TEXT NOT NULL, story INTEGER, created INTEGER NOT NULL,
+      PRIMARY KEY(owner,operation));
+    CREATE INDEX IF NOT EXISTS story_cancel66 ON story_send66(owner,created) WHERE story IS NULL;
     CREATE INDEX IF NOT EXISTS m36_owner ON moments36(owner,expires);
     CREATE INDEX IF NOT EXISTS m36_peer ON moments36(peer,expires);
     CREATE INDEX IF NOT EXISTS m36_expiry ON moments36(expires);
@@ -90,6 +96,31 @@ export function moments36(db,clock=Date.now){
       const tgPhoto=typeof req.tgUser.photo_url==='string'&&req.tgUser.photo_url.length<=2048&&req.tgUser.photo_url.startsWith('https://')?req.tgUser.photo_url:'';
       return rows.map(r=>display(r,uid,tgPhoto)).filter(Boolean);
     }
+    const operation=input.storyOp;
+    const isCreate=op==='story-send';
+    if(isCreate){check(input.kind==='story');op='create'}
+    const sendControl=['story-status','story-cancel','story-target'].includes(op);
+    if(isCreate||sendControl){
+      check(String(input.actor||'')===uid,'Akun berubah. Buka lagi Story.');
+      if(op==='story-target'){
+        const name=String(input.peer||'').trim().replace(/^@/,'').toLowerCase();
+        const matches=db.prepare('SELECT id,username,is_frozen FROM users WHERE lower(username)=? LIMIT 2').all(name);
+        const recipient=matches[0],id=String(recipient?.id);
+        check(/^[a-z0-9_]{1,32}$/.test(name)&&matches.length===1&&active(recipient)&&id!==uid&&!blocked(db,uid,id),'Warga tidak tersedia.');
+        return {owner:uid,peer:name,recipient:id};
+      }
+      check(validStoryOp(operation),'Referensi Story tidak valid.');
+      const existing=db.prepare('SELECT story FROM story_send66 WHERE owner=? AND operation=?').get(uid,operation);
+      const receipt=(status,id)=>({owner:uid,storyOp:operation,status,...(id?{id:Number(id)}:{})});
+      if(existing)return existing.story===null?receipt('cancelled'):receipt('posted',existing.story);
+      if(op==='story-status')return receipt('unknown');
+      if(op==='story-cancel'){
+        // A late upload with this key must not publish after the user edits the draft.
+        check(db.prepare('SELECT count(*) n FROM story_send66 WHERE owner=? AND story IS NULL AND created>?').get(uid,now-60000).n<8,'Tunggu sebentar sebelum membatalkan lagi.');
+        db.prepare('INSERT INTO story_send66 VALUES(?,?,NULL,?)').run(uid,operation,now);
+        return receipt('cancelled');
+      }
+    }
     if(op==='create'){
       const {kind,text,keep}=input;
       check(['duel','sync','story'].includes(kind));
@@ -99,6 +130,7 @@ export function moments36(db,clock=Date.now){
       const u=matches[0],peer=community?"*":String(u?.id);
       check(community||/^[a-z0-9_]{1,32}$/.test(name)&&matches.length===1&&active(u)&&peer!==uid&&!blocked(db,uid,peer),'Warga tidak tersedia.');
       const story=kind==='story';
+      if(isCreate&&!community)check(typeof input.recipient==='string'&&input.recipient===peer,'Akun penerima berubah. Pilih ulang sebelum kirim.');
       check(db.prepare('SELECT count(*) n FROM moments36 WHERE owner=? AND created>?').get(uid,now-60000).n<5,'Tunggu sebentar sebelum mengirim lagi.');
       if(story)check(typeof text==='string'&&(text.trim()||req.storyFile)&&text.length<=280,'Isi maksimal 280 karakter.');
       else check(!db.prepare('SELECT id FROM moments36 WHERE kind=? AND expires>? AND ((owner=? AND peer=?) OR (owner=? AND peer=?)) AND (first IS NULL OR second IS NULL)').get(kind,now,uid,peer,peer,uid),'Cek undangan yang sudah ada.');
@@ -109,6 +141,10 @@ export function moments36(db,clock=Date.now){
         check(db.prepare('SELECT coalesce(sum(length(bytes)),0) n FROM media41 JOIN moments36 USING(id) WHERE owner=?').get(uid).n+data.length<=32000000,'Ruang Story 32 MB penuh. Hapus arsip lama.');
         check(db.prepare('SELECT coalesce(sum(length(bytes)),0) n FROM media41').get().n+data.length<=512000000,'Ruang media komunitas penuh.');
         db.prepare('INSERT INTO media41 VALUES(?,?,?)').run(insert.lastInsertRowid,mime,data);
+      }
+      if(isCreate){
+        db.prepare('INSERT INTO story_send66 VALUES(?,?,?,?)').run(uid,operation,insert.lastInsertRowid,now);
+        return {owner:uid,storyOp:operation,status:'posted',id:Number(insert.lastInsertRowid)};
       }
       return {ok:true};
     }
@@ -150,5 +186,5 @@ export function moments36(db,clock=Date.now){
     }
     return {ok:true};
   });
-  return {purge,run:(req,op,input={})=>['list','archive','media','viewers','viewer-count'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
+  return {purge,run:(req,op,input={})=>['list','archive','media','viewers','viewer-count','story-status','story-target'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
 }

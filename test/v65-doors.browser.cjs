@@ -6,13 +6,14 @@ const root=path.resolve(__dirname,'..');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||process.env.CHROMIUM,args:['--no-sandbox']});
  try{
-  for(const width of [320,390]){
+  for(const [width,noStyle] of [[320,false],[390,false],[320,true]]){
    const page=await browser.newPage({viewport:{width,height:665},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
    const errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('**/*',r=>{
     const url=new URL(r.request().url());
     if(url.origin!=='https://doors-fixture.test')return r.abort();
+    if(noStyle&&url.pathname==='/css/doors65.css')return r.abort();
     const file=path.resolve(root,'.'+url.pathname);
     if(url.pathname==='/index.html'){
      const text=fs.readFileSync(file,'utf8');
@@ -60,9 +61,16 @@ const root=path.resolve(__dirname,'..');
    await museum.locator('.cover51').waitFor();
    const chronicle=museum.getByRole('button',{name:/Chronicle/});
    const position=await chronicle.boundingBox();
+   const icon=await chronicle.locator('svg').boundingBox();
+   assert.ok(icon.width<=32&&icon.height<=32,JSON.stringify({width,noStyle,icon}));
+   assert.ok(position.height<=68,JSON.stringify({width,noStyle,position}));
    assert.ok(position.y+position.height<450,JSON.stringify(position));
    assert.equal(await museum.locator('#museum-private63 ~ .door65-row').count(),4);
    assert.equal(await museum.locator('#museum-community63 ~ .door65-row').count(),3);
+   for(const row of await museum.locator('.door65-row').all()){
+    const rect=await row.boundingBox(), art=await row.locator('svg').boundingBox();
+    assert.ok(rect.height>=44&&rect.height<=68&&art.width<=32&&art.height<=32, JSON.stringify({width,noStyle,rect,art}));
+   }
    assert.equal(await museum.evaluate(el=>el.scrollWidth-el.clientWidth),0);
    if(width===390&&process.env.MUSEUM_SCREENSHOT) await page.screenshot({path:process.env.MUSEUM_SCREENSHOT});
    await chronicle.click();

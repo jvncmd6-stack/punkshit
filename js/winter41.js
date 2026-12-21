@@ -84,7 +84,7 @@
      const outer=p.querySelector(':scope > [role=status]');if(outer)outer.dataset.outerNote60='';
      box.innerHTML='<section data-stage59 class="field60">'+
       '<header class="afterTitle63"><div><h3>December Afterglow</h3></div><span>'+(closed?'Arsip musim dingin':'24 Des–1 Jan · WIB')+'</span></header>'+
-      '<div class="scene41 winter52 vista60 globeStage63"><div class="globe63"><div class="art52"></div><div class="snowfall60" aria-hidden="true"></div></div><div class="plinth63" aria-hidden="true"></div><button type="button" class="shakeBtn62" data-shake62 aria-label="Goyang bola salju">❄</button></div>'+
+      '<div class="scene41 winter52 vista60 globeStage63"><div class="globeVessel66"><div class="globe63"><div class="art52"></div><div class="snowfall60" aria-hidden="true"></div></div><div class="plinth63" aria-hidden="true"></div></div><button type="button" class="shakeBtn62" data-shake62 aria-label="Goyang bola salju">'+(window.shakeIcon66?.()||'')+'<span>Goyang</span></button><span class="globeStatus66" data-shake-status66 role="status"></span></div>'+
       '<div class="afterHome64" data-home64>'+(!closed?'<button type="button" class="afterPrimary64" data-tree63 aria-expanded="false">Hias pohon <span aria-hidden="true">›</span></button>':'')+
       '<div class="afterLinks64" aria-label="Pilihan Afterglow">'+(closed?'':((window.SnowWorkshop58?'<button type="button" data-forge59>Dapur Natal</button>':'')+
       '<button type="button" data-studio59 aria-expanded="false">'+(model.look?'Hias Snowman':'Rakit Snowman')+'</button>'))+

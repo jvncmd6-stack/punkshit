@@ -432,24 +432,34 @@ app.post('/api/winter41/:op',requireUser,(req,res,next)=>{
   catch(e){if(e instanceof MomentError)return res.status(400).json({error:e.message});next(e)}
 });
 const moments=moments36(db);
-const upload41=multer41({storage:multer41.memoryStorage(),limits:{fileSize:16777216,files:1,fields:4,fieldSize:2048}}).single('file');
-let processing41=false;
-app.post('/api/moments36/upload',requireUser,(req,res,next)=>{
+const storyUploadParser=fields=>multer41({storage:multer41.memoryStorage(),limits:{fileSize:16777216,files:1,fields,fieldSize:2048}}).single('file');
+const upload41=storyUploadParser(4),upload66=storyUploadParser(7);
+let processing41=null;
+app.post(['/api/moments36/upload','/api/moments36/upload66'],requireUser,(req,res,next)=>{
   res.set('Cache-Control','private, no-store');
   if(!req.is('multipart/form-data'))return res.sendStatus(415);
   if(processing41)return res.status(429).json({error:'Media sedang diproses. Coba lagi sebentar.'});
-  processing41=true;
-  const release=()=>{processing41=false};
+  const lock=Symbol('story upload');
+  processing41=lock;
+  const release=()=>{if(processing41===lock)processing41=null};
   req.once('aborted',release);
-  upload41(req,res,async err=>{
+  const durable=/\/upload66\/?$/i.test(req.path);
+  (durable?upload66:upload41)(req,res,async err=>{
     req.off('aborted',release);
+    if(req.aborted||processing41!==lock){release();return;}
     try{
       if(err||!req.file)throw new MomentError('Pilih satu file maksimal 16 MB.');
       if(req.body.kind==='draft'&&!['owner','admin'].includes(req.dbUser.role))throw new MomentError('Khusus editor.');
+      const recovery=durable?{storyOp:req.body.storyOp,actor:req.body.actor,recipient:req.body.recipient}:{};
+      if(durable){
+        if(req.body.kind!==undefined)throw new MomentError('Unggahan ini hanya untuk Story.');
+        const receipt=moments.run(req,'story-status',recovery);
+        if(receipt.status!=='unknown')return res.json({ok:true,data:receipt});
+      }
       req.storyFile=await encode41(req.file.buffer);
       if(req.body.kind==='polaroid50')return res.json({data:festival50(req,{op:'send',kind:'foto',token:req.body.token,text:req.body.text||'',spot:req.body.spot})});
       if(req.body.kind==='draft')return res.json({data:winter(req,'draft',req.body)});
-      res.json({ok:true,data:moments.run(req,'create',{kind:'story',text:req.body.text||'',peer:req.body.peer,audience:req.body.audience,keep:req.body.keep==='true'})});
+      res.json({ok:true,data:moments.run(req,durable?'story-send':'create',{kind:'story',text:req.body.text||'',peer:req.body.peer,audience:req.body.audience,keep:req.body.keep==='true',...recovery})});
     }catch(e){if(e instanceof MomentError)return res.status(400).json({error:e.message});next(e)}
     finally{release()}
   });
@@ -459,8 +469,8 @@ setInterval(()=>{try{moments.purge()}catch(e){console.error('[Moments]',e.code)}
 app.all('/api/moments36/:op',requireUser,(req,res,next)=>{
   res.set('Cache-Control','private, no-store');
   const op=req.params.op;
-  if(req.method!==(['list','archive'].includes(op)?'GET':'POST'))return res.sendStatus(405);
-  try{res.json({ok:true,data:moments.run(req,op,req.body||{})})}
+  if(req.method!==(['list','archive','story-status'].includes(op)?'GET':'POST'))return res.sendStatus(405);
+  try{res.json({ok:true,data:moments.run(req,op,op==='story-status'?req.query:req.body||{})})}
   catch(e){
     if(e instanceof MomentError)return res.status(400).json({error:e.message});
     next(e);

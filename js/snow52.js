@@ -39,17 +39,90 @@
   ${look.badge==='star'?'<path d="M180 98l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffca52" stroke="#ca7134"/>':look.badge==='lantern'?'<g data-unlock58="lantern"><path d="M183 108q0-9 9-9t9 9" fill="none" stroke="#65344f" stroke-width="2.5"/><path d="M184 109h16l-2 13h-12z" fill="#ffd67b" stroke="#7a4163" stroke-width="2"/><path d="M189 117l3-6 3 6-3 3z" fill="#fff5ca"/></g>':''}`:''}</svg>`
  }
  window.scene52=scene
- const globeTimers62=new WeakMap();
- window.shakeGlobe62=(globe,button)=>{
-  if(!globe)return;
-  clearTimeout(globeTimers62.get(globe));
-  globe.classList.remove('shaken62');
-  void globe.offsetWidth;
-  globe.classList.add('shaken62');
-  if(button)button.setAttribute('aria-label','Salju berputar');
-  globeTimers62.set(globe,setTimeout(()=>{
-   globe.classList.remove('shaken62');if(button)button.setAttribute('aria-label','Goyang bola salju');
-  },850));
+ // A glass vessel is tipped as a unit; loose snow has a separate velocity.
+ // The live state is shared by the editor and the board, so there is at most one RAF.
+ let motion66=null;
+ window.shakeIcon66=()=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="5.4"/><path d="m8 16-1 3h10l-1-3M4 6 2 9m20 0-2-3M11 10h2m-1-1v2"/></svg>';
+ const reduced66=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function endShake66(state){
+  if(motion66!==state)return;
+  motion66=null;cancelAnimationFrame(state.raf);
+  state.vessel.style.removeProperty('--tip66');state.vessel.style.removeProperty('--shift66');
+  state.stage.removeAttribute('data-shaking66');state.canvas.remove();
+ }
+ function impulse66(state,now){
+  state.kick=now;state.dir*=-1;
+  for(const p of state.flakes){
+   const noise=(Math.random()-.5)*110;
+   p.vx=Math.max(-205,Math.min(205,p.vx+state.dir*(55+p.depth*100)+noise));
+   p.vy=Math.max(-220,p.vy-(60+Math.random()*145));
+   p.rest=false;
+  }
+ }
+ window.shakeGlobe62=(stage,button)=>{
+  const globe=stage?.querySelector('.globe63'),vessel=stage?.querySelector('.globeVessel66');
+  if(!globe||!vessel||!button)return;
+  const now=performance.now(),reduced=Boolean(reduced66());
+  if(motion66?.stage===stage&&!reduced){
+   if(now-motion66.kick>260)impulse66(motion66,now);
+   return;
+  }
+  if(motion66)endShake66(motion66);
+  const status=stage.querySelector('[data-shake-status66]');
+  if(status)status.textContent=reduced?'Salju ditampilkan tanpa goyangan.':'Salju bergerak di dalam globe.';
+  if(reduced){
+   // Static CSS feedback on the visible control, no rotation, particle work or timer.
+   stage.dataset.snowStill66='true';
+   return;
+  }
+  delete stage.dataset.snowStill66;
+  const canvas=document.createElement('canvas');canvas.className='globeSnow66';canvas.setAttribute('aria-hidden','true');
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+  const N=220,dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=canvas.height=Math.round(N*dpr);ctx.scale(canvas.width/N,canvas.height/N);
+  const R=105,C=110;
+  const flakes=Array.from({length:62},(_,i)=>{
+   const r=R*Math.sqrt(Math.random())*(i<45?.87:.99),a=Math.random()*Math.PI*2,depth=Math.random();
+   return {x:Math.cos(a)*r,y:Math.sin(a)*r*.7+14,vx:0,vy:0,depth,size:.6+depth*1.33,rest:false};
+  });
+  globe.append(canvas);stage.dataset.shaking66='true';
+  const state={stage,vessel,canvas,flakes,kick:now,last:now,dir:-1,raf:0};
+  motion66=state;impulse66(state,now);
+  function tick66(ts){
+   if(motion66!==state)return;
+   const sheet=stage.closest('#sh'),age=(ts-state.kick)/1000;
+   if(!stage.isConnected||document.hidden||(sheet&&!sheet.classList.contains('open'))||stage.closest('[hidden]')||age>=3.25||reduced66()){
+    endShake66(state);return;
+   }
+   const dt=Math.max(0,Math.min(.032,(ts-state.last)/1000));state.last=ts;
+   const swing=age<1.25?Math.sin(age*16)*Math.exp(-age*3.4):0;
+   const tip=state.dir*swing*10;
+   vessel.style.setProperty('--tip66',tip.toFixed(2)+'deg');
+   vessel.style.setProperty('--shift66',(tip*.67).toFixed(2)+'px');
+   ctx.clearRect(0,0,N,N);
+   for(const p of flakes){
+    if(!p.rest){
+     const drag=Math.exp(-dt*(1.85+p.depth*.95));
+     const eddy=Math.sin(p.y*.033+ts*.004+p.depth*6)*22;
+     p.vx=(p.vx+(eddy-tip*18)*dt)*drag;
+     p.vy=(p.vy+(78+p.depth*32)*dt)*drag;
+     p.x+=p.vx*dt;p.y+=p.vy*dt;
+     const radius=R-p.size*2;
+     const dist=Math.hypot(p.x,p.y);
+     if(dist>radius){
+      const nx=p.x/dist,ny=p.y/dist,out=p.vx*nx+p.vy*ny;
+      p.x=nx*radius;p.y=ny*radius;
+      if(out>0){p.vx-=out*nx*1.22;p.vy-=out*ny*1.22;}
+      if(ny>.72&&age>1.55&&Math.hypot(p.vx,p.vy)<21){p.vx=p.vy=0;p.rest=true;}
+     }
+    }
+    ctx.globalAlpha=(.43+p.depth*.5)*Math.min(1,(3.25-age)*2.8);
+    ctx.fillStyle=p.depth>.76?'#fff8df':'#e5f8ff';
+    ctx.beginPath();ctx.arc(p.x+C,p.y+C,p.size,0,Math.PI*2);ctx.fill();
+   }
+   state.raf=requestAnimationFrame(tick66);
+  }
+  state.raf=requestAnimationFrame(tick66);
  }
  window.build52=(box,model,save,openBoard)=>{
   const locked=model.phase==='closed',look={hat:'kupluk',scarf:'ceri',face:'tenang',badge:'none',...model.look,tree:model.tree}
