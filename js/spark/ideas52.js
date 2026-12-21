@@ -33,13 +33,17 @@ window.addEventListener('ideas52',()=>{
   const a=data.items[0],idea=SPARK_DAILY[data.day%SPARK_DAILY.length]
   el('sdTitle').textContent=idea[0];el('sdQuestion').textContent=idea[1];el('sdChallenge').textContent=idea[2]
   if(!a.mine){
+   const label=add('small','01 · Jawaban lu untuk '+partner);label.className='sparkStage54';
    add('small',a.waiting?'Partner sudah jawab. Kirim jawaban lu untuk membuka keduanya.':'Jawaban terbuka setelah kalian berdua menjawab. Berganti pukul 00.00 WIB.')
    const input=add('textarea','');input.rows=2;input.maxLength=240;input.placeholder='Jawaban lu untuk '+partner;input.setAttribute('aria-label','Jawaban pribadi')
    const submit=add('button','Kirim jawaban');submit.disabled=true
-   input.oninput=()=>{submit.disabled=!input.value.trim();submit.textContent='Kirim jawaban · '+input.value.length+'/240'}
-   submit.onclick=()=>run('answer',input.value)
+   const meter=add('small','0/240 karakter');
+   meter.className='sparkMeter54';
+   input.oninput=()=>{submit.disabled=!input.value.trim();meter.textContent=input.value.length+'/240 karakter'}
+   submit.onclick=async()=>{submit.disabled=true;await run('answer',input.value);if(submit.isConnected)submit.disabled=!input.value.trim()}
   }else{
-   add('p','Lu · '+a.mine);add('p',a.other?partner+' · '+a.other:'Menunggu jawaban '+partner)
+   const label=add('small',a.other?'02 · Jawaban kalian terbuka':'02 · Terkirim privat · menunggu '+partner);label.className='sparkStage54';
+   add('p','Lu · '+a.mine);if(a.other)add('p',partner+' · '+a.other)
    const remove=add('button','Tarik jawaban hari ini')
    remove.onclick=()=>{remove.textContent='Konfirmasi hapus jawaban';remove.onclick=()=>run('remove')}
   }
@@ -52,9 +56,9 @@ window.addEventListener('ideas52',()=>{
   action.disabled=!a.mine||a.done;action.onclick=()=>run('done')
   const past=data.items.slice(1)
   if(past.length){
-   add('h4','Jejak 7 hari')
+   const journal=add('details','');journal.className='sparkHistory54';add('summary','Jejak 7 hari · '+past.length+' entri',journal)
    for(const entry of past){
-    const row=add('details','')
+    const row=add('details','',journal)
     add('summary',new Date(entry.day*86400000).toLocaleDateString('id-ID',{timeZone:'UTC'})+' · '+SPARK_DAILY[entry.day%SPARK_DAILY.length][0],row)
     add('p',entry.mine?'Lu · '+entry.mine:'Lu belum menjawab hari itu.',row)
     add('p',entry.other?partner+' · '+entry.other:'Jawaban bersama tidak tersedia.',row)

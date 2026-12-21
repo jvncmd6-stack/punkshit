@@ -17,18 +17,24 @@
   const stories=items.filter(i=>i.kind==='story'&&i.expires>Date.now());
   const active=items.filter(i=>i.kind!=='story'&&i.expires>Date.now()&&(!i.mine&&!i.accepted||i.accepted&&!i.done));
   const groups=new Map();
-  for(const i of stories){const key=i.mine?'':i.peer;if(!groups.has(key)||i.mine||!i.seen||groups.get(key).seen)groups.set(key,i)}
+  for(const i of stories){const key=i.mine?'':i.peer;if(!groups.has(key)||!i.mine&&!i.seen&&groups.get(key).seen)groups.set(key,i)}
   window.duoCount4=active.length;
   window.renderCompact?.();
   box.hidden=false;
   box.innerHTML='<button data-new36><i>+</i>Story</button>'+(window.rings41?.()||'')+[...groups.values()].map(i=>'<button data-story36="'+i.id+'"><i class="'+(!i.seen&&!i.mine?'fresh':'')+'">'+esc((i.mine?'Gue':i.peer).slice(0,2).toUpperCase())+'</i>'+esc(i.mine?'Gue':i.peer)+'</button>').join('')+
     (active.length?'<button data-rooms36><i>'+active.length+'</i>Duo</button>':'')+'<button data-archive36><i>⌑</i>Arsip</button><button data-refresh36><i>↻</i>Perbarui</button>';
+  const byId=new Map([...groups.values()].map(r=>[String(r.id),r]));
+  box.querySelectorAll('[data-story36]').forEach(b=>{
+   const row=byId.get(b.dataset.story36),label=row.mine?'Gue':row.peer;
+   b.setAttribute('aria-label',row.mine?'Story gue':'Story @'+label+(row.seen?'':' · Baru'));
+   window.storyAvatar54?.(b.querySelector('i'),row,label);
+  });
  }
  async function load(){
   const uid=String(C.S.user?.id||'');
   if(!uid)return;
   const n=++stamp;
-  if(owner!==uid){owner=uid;items=[];render()}
+  if(owner!==uid){window.closeStory54?.();owner=uid;items=[];render()}
   const data=await call('list');
   if(n!==stamp||uid!==String(C.S.user?.id||''))return;
   items=data;render();window.refresh41?.(render);
@@ -57,7 +63,10 @@
    window.preview41(p);
    const caption=p.querySelector('textarea'),count=document.createElement('small');
    count.className='meter49';caption.after(count);
-   const meter=()=>{count.textContent=caption.value.length+' / 280 · '+(p.querySelector('select').value==='single'?'Satu warga':'Semua warga')};
+   const meter=()=>{count.textContent=caption.value.length+' / 280 · '+(p.querySelector('select').value==='single'?'Privat: lu + penerima':'Tampil untuk warga yang punya akses')};
+   const audienceField=p.querySelector('select');
+   audienceField.insertAdjacentHTML('beforebegin','<label class="audience54">Siapa yang bisa lihat?</label>');
+   audienceField.id='story-audience54';p.querySelector('.audience54').htmlFor=audienceField.id;
    caption.addEventListener('input',meter);p.querySelector('select').addEventListener('change',meter);meter();
    p.querySelector('select').onchange=e=>{p.querySelector('[type=text]').parentElement.style.display=e.target.value==='community'?'none':''};
   }
@@ -82,8 +91,11 @@
   const rows=archived?[i]:items.filter(r=>r.kind==='story'&&r.expires>Date.now()&&r.mine===i.mine&&(i.mine||r.peer===i.peer)).reverse();
   if(!rows.includes(i))return;
   C.shut();
+  const viewerId=String(C.S.user?.id||'');
   window.viewer41(rows,rows.indexOf(i),async(op,b)=>{
+   if(viewerId!==String(C.S.user?.id||''))throw Error('Akun berubah.');
    const result=await call(op,b);
+   if(viewerId!==String(C.S.user?.id||''))throw Error('Akun berubah.');
    if(op==='seen'){const row=items.find(r=>r.id===b.id);if(row){row.seen=true;render()}}
    return result;
   },async id=>{await call('delete',{id});load().catch(()=>{})},archived);
@@ -194,7 +206,7 @@
  window.check36=()=>{
   const id=String(C.S.user?.id||'');
   if(id===owner)return;
-  items=[];owner='';stamp++;window.duoCount4=0;
+  window.closeStory54?.();items=[];owner='';stamp++;window.duoCount4=0;
   if($('moments'))$('moments').hidden=true;
   if(id)load().catch(()=>{});
  };

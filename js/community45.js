@@ -62,20 +62,26 @@
    default:return r.status==='rejected'?['Menfess ditolak','Lihat pesan di Kiriman gua.']:['Menfess disetujui',({sent:'Terkirim ke semua tujuan Telegram.',partial:'Terkirim ke sebagian tujuan Telegram.',failed:'Pengiriman Telegram gagal.',unavailable:'Tujuan Telegram belum tersedia.'})[r.delivery]||'Pengiriman Telegram belum terkonfirmasi.'];
   }
  }
+ const related54=new Set(['idea52','tandem','snow','visit']);
+ function next54(t){
+  return related54.has(t)?({idea52:'Buka partner',tandem:'Buka sesi Duo',snow:'Buka papan privat',visit:'Buka papan privat'})[t]:
+   ({gift:'Buka Hadiah',letter:'Buka Kotak',poll:'Buka Sidang',closed:'Lihat hasil',queue:'Tinjau antrean',issue:'Baca Chronicle',bday:'Buka Dompet',today50:'Buka Kalender',tomorrow50:'Buka Kalender'})[t]||'Lihat status';
+ }
  function feed(){
   const now=Date.now(),today=date(now),yesterday=date(now-86400000);
-  const subset=rows.filter(r=>mode==='all'||(mode==='unread'?!r.read:mode==='mail'?['gift','letter'].includes(r.type):!['gift','letter'].includes(r.type)));
+  const mail=r=>['gift','letter'].includes(r.type);
+  const subset=rows.filter(r=>mode==='all'||(mode==='unread'?!r.read:mode==='mail'?mail(r):mode==='play'?related54.has(r.type):!mail(r)&&!related54.has(r.type)));
   let last='',list='';
   for(const r of subset){
    const d=date(r.at),group=d===today?'Hari ini':d===yesterday?'Kemarin':'Sebelumnya';
    if(group!==last){list+='<h3>'+group+'</h3>';last=group}
    const [t,sub]=words(r);
-   list+='<button data-kind48="'+esc(r.type)+'" class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small>'+time(r.at)+'</small></span><em>›</em></button>';
+   list+='<button data-kind48="'+esc(r.type)+'" class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small>'+time(r.at)+'</small><small class="next54">'+next54(r.type)+'</small></span><em aria-hidden="true">›</em></button>';
   }
   return '<div class="cap45 scene48 post48"><div><small>POS MARKAS</small><b>'+(!loaded?(error?'Belum sinkron':'Memuat kabar…'):count()?count()+' belum dibaca':'Semua terbaca')+'</b><button data-read45 '+(count()?'':'disabled')+'>Tandai semua dibaca</button></div></div>'+
-   '<div class="tabs45">'+[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['group','Komunitas']].map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
+   '<div class="tabs45">'+[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['play','Spark & main'],['group','Komunitas']].map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
-   (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':'Belum ada kabar di sini.')+'</p>')+
+   (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
    '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado.</p>';
  }
  let again47=false;

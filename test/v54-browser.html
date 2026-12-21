@@ -1,0 +1,38 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../css/winter41.css"><link rel="stylesheet" href="../css/night48.css"><link rel="stylesheet" href="../css/refine54.css">
+<title>V5.4 browser fixture</title>
+<div id="ph"><div id="compact"><div id="moments" hidden></div></div></div><output id="result">RUNNING</output>
+<script>
+const stamp=Date.now(),end=stamp+86400000;
+const sample=[
+ {id:2,kind:'story',mine:true,peer:'rio',text:'A',expires:end,authorPhoto:'/uploads/banners/pfp-1.jpg?v=3'},
+ {id:1,kind:'story',mine:false,peer:'rio',text:'B',expires:end,authorPhoto:'/uploads/banners/pfp-2.jpg?v=1'}
+];
+window.PunkArena={};window.PunkCore={S:{user:{id:'1'}},shut(){}};
+window.PunkAPI={
+ assetUrl:p=>p.includes('pfp-1')?'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32"%3E%3Ccircle cx="16" cy="16" r="16" fill="%23cf5964"/%3E%3C/svg%3E':'data:image/png;base64,AAAA',
+ get:async()=>({data:sample}),post:async()=>({data:{ok:true}})
+};
+</script>
+<script src="../js/story54.js"></script><script src="../js/story41.js"></script><script src="../js/home/moments36.js"></script>
+<script>
+(async()=>{
+ const ok=(x,m)=>{if(!x)throw Error(m)};
+ const sleep=t=>new Promise(r=>setTimeout(r,t));
+ const until=async(f,m)=>{for(let i=0;i<30;i++){if(f())return;await sleep(35)}throw Error(m)};
+ const res=document.getElementById('result');
+ try{
+  await window.refresh36();
+  await until(()=>document.querySelector('[data-story36="2"] img.ready54'),'rail avatar did not load');
+  await until(()=>!document.querySelector('[data-story36="1"] img'),'fallback image did not finish');
+  ok(document.querySelector('[data-story36="1"] i').textContent==='RI','fallback initials');
+  document.querySelector('[data-story36="2"]').click();
+  await until(()=>document.querySelector('.viewer41 header img.ready54'),'viewer avatar did not load');
+  ok(document.querySelector('.viewer41 header .avatar48').offsetWidth===36,'portrait width');
+  window.PunkCore.S.user=null;window.check36();
+  await until(()=>!document.querySelector('dialog.viewer41'),'account switch did not clear viewer');
+  ok(document.getElementById('moments').hidden,'rail isolation');
+  res.textContent='PASS V5.4 avatar rail, viewer, fallback and account reset';
+ }catch(err){res.textContent='FAIL '+err.message}
+})()
+</script></html>

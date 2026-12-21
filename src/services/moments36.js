@@ -22,6 +22,12 @@ export function moments36(db,clock=Date.now){
     CREATE INDEX IF NOT EXISTS m36_expiry ON moments36(expires);
   `);
   const get=id=>db.prepare('SELECT id,username,is_frozen FROM users WHERE id=?').get(id);
+  const hasPhoto=db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='photo_url');
+  const photo=hasPhoto?db.prepare('SELECT photo_url FROM users WHERE id=?'):null;
+  const getPhoto=id=>{
+    const v=photo?.get(id)?.photo_url;
+    return typeof v==='string'&&/^\/uploads\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:jpe?g|png|webp|gif)(?:\?v=\d+)?$/i.test(v)?v:'';
+  };
   const active=u=>u&&u.username&&!Number(u.is_frozen);
   const purge=db.transaction(()=>{
     db.prepare('DELETE FROM views41 WHERE story IN (SELECT id FROM moments36 WHERE expires<=?)').run(clock());
@@ -57,14 +63,14 @@ export function moments36(db,clock=Date.now){
       return [a+' '+sign+' '+b+' = ?',...Array.from({length:3},(_,j)=>String(n+j-correct)),correct];
     });
   }
-  function display(row,uid){
+  function display(row,uid,tgPhoto=''){
     const mine=row.owner===uid;
     const community=row.peer==='*'&&row.kind==='story';
     const other=get(mine&&!community?row.peer:row.owner);
     const archived=row.expires<=clock();
     if(!archived&&(!active(other)||!(mine&&community)&&blocked(db,uid,other.id)))return null;
     const item={id:row.id,kind:row.kind,mine,peer:archived?'':other.username,expires:row.expires};
-    if(row.kind==='story')return {...item,community,media:db.prepare('SELECT mime FROM media41 WHERE id=?').get(row.id)?.mime,text:row.body,seen:community?!!db.prepare("SELECT 1 FROM views41 WHERE story=? AND viewer=?").get(row.id,uid):!!row.opened,keep:mine&&!!row.keep};
+    if(row.kind==='story')return {...item,authorPhoto:getPhoto(row.owner),...(mine&&tgPhoto?{telegramPhoto:tgPhoto}:{}),community,media:db.prepare('SELECT mime FROM media41 WHERE id=?').get(row.id)?.mime,text:row.body,seen:community?!!db.prepare("SELECT 1 FROM views41 WHERE story=? AND viewer=?").get(row.id,uid):!!row.opened,keep:mine&&!!row.keep};
     const questions=JSON.parse(row.body),ready=!!(row.first&&row.second);
     const data={...item,accepted:!!row.accepted,done:!!(mine?row.first:row.second),ready};
     if(row.accepted)data.questions=questions.map(q=>q.slice(0,row.kind==='sync'?3:4));
@@ -81,7 +87,8 @@ export function moments36(db,clock=Date.now){
     if(op==='list'||op==='archive'){
       const rows=op==='list'?db.prepare("SELECT * FROM moments36 WHERE (owner=? OR peer=? OR (kind='story' AND peer='*')) AND expires>? ORDER BY id DESC").all(uid,uid,now):
         db.prepare("SELECT * FROM moments36 WHERE owner=? AND kind='story' AND keep=1 AND expires<=? ORDER BY id DESC LIMIT 100").all(uid,now);
-      return rows.map(r=>display(r,uid)).filter(Boolean);
+      const tgPhoto=typeof req.tgUser.photo_url==='string'&&req.tgUser.photo_url.length<=2048&&req.tgUser.photo_url.startsWith('https://')?req.tgUser.photo_url:'';
+      return rows.map(r=>display(r,uid,tgPhoto)).filter(Boolean);
     }
     if(op==='create'){
       const {kind,text,keep}=input;

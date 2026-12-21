@@ -74,8 +74,11 @@
       const rows=club?.owner===owner?club.people.filter(r=>r.birthday===day.dataset.date52):[]
       box.querySelector('p').textContent=day.dataset.date52+' · '+day.dataset.label
       const midnight=Number(day.dataset.time53)
-      const dayItems=event53.owner===owner?event53.items.filter(v=>v.startsAt<midnight+86400000&&v.endsAt>=midnight):[]
-      box.querySelector('.chosen52').innerHTML=list50(rows,owner)+dayItems.map(v=>'<article><span><b>'+C.esc(v.title)+'</b><small>Acara resmi</small></span><button data-open-event-center data-focus-event="'+v.id+'">Detail</button></article>').join('')
+      const dayItems=event53.owner===owner?event53.items.filter(v=>v.startsAt<midnight+86400000&&(v.endsAt||v.startsAt)>midnight):[]
+      const winter=day.classList.contains('winter54');
+      box.querySelector('.chosen52').innerHTML=list50(rows,owner)+dayItems.map(v=>'<article><span><b>'+C.esc(v.title)+'</b><small class="agendaMeta54">'+(v.phase==='ended'?'Selesai':v.joined?'RSVP tersimpan':v.phase==='active'?'Sedang berjalan':'Acara resmi')+'</small></span><button data-open-event-center data-focus-event="'+v.id+'">'+(v.joined?'RSVP':'Detail')+'</button></article>').join('')+
+       (winter?'<article><span><b>December Afterglow</b><small class="agendaMeta54">Musim dingin · Snowman</small></span><button data-w41="snow">Buka</button></article>':'')+
+       (!rows.length&&!dayItems.length&&!winter?'<small class="emptyDay54">Tidak ada aksi tambahan untuk tanggal ini.</small>':'')
     }
     const b=e.target.closest('[data-month42]');
     if(!b||S.curApp!=='event')return;
@@ -139,7 +142,7 @@
       const idea=y===2027?slate46.filter(([mo,a,b])=>mo===m+1&&d>=a&&d<=b):[];
       const marked=names.length;
       idea.forEach(row=>names.push('Usulan · '+row[3]));
-      return '<button data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
+      return '<button data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46 ':'')+(winter?'winter54':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
     '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p><section class="chosen52 party50"></section></div>';

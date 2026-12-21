@@ -1,9 +1,9 @@
 (()=>{
  const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
  const colors={ceri:'#cc3652',cemara:'#10867c',senja:'#e47731'}
- function scene(look,stage=3){
+ function scene(look,stage=3,justPlaced=false){
   const red=colors[look.scarf]||colors.ceri
-  const ball=(y,r)=>'<circle cx="160" cy="'+y+'" r="'+r+'" fill="url(#frost52)" stroke="#e6fbff"/>'
+  const ball=(y,r)=>'<circle'+(justPlaced&&[0,157,111,66][stage]===y?' class="newBall54"':'')+' cx="160" cy="'+y+'" r="'+r+'" fill="url(#frost52)" stroke="#e6fbff"/>'
   const eye=look.face==='ceria'?'<path d="M145 67q4-7 8 0m14 0q4-7 8 0" stroke="#19233e" fill="none" stroke-width="3"/>':'<circle cx="149" cy="65" r="3"/><circle cx="171" cy="65" r="3"/>'
   return `<svg class="snow52" viewBox="0 0 320 220" role="img" aria-label="Snowman, ${stage} dari 3 bagian">
   <defs><radialGradient id="frost52" cx=".34" cy=".26" r=".76"><stop stop-color="#fff"/><stop offset=".66" stop-color="#e2f5ff"/><stop offset="1" stop-color="#94b1d7"/></radialGradient></defs>
@@ -25,11 +25,11 @@
   let stage=model.look||locked?3:0,dirty=false,busy=false
   const art=box.querySelector('.art52'),controls=box.querySelector('.build52'),status=box.querySelector('[data-note49]')
   const choices={hat:['Topi','kupluk','silinder','tanpa'],scarf:['Syal','ceri','cemara','senja'],face:['Ekspresi','tenang','ceria'],badge:['Pin','none','star']}
-  function draw(){
-   art.innerHTML=scene(look,stage)
-   controls.innerHTML=locked?'':stage<3?'<p>'+(stage+1)+'/3 · '+['Pilih bola terbesar untuk dasar.','Cari bola sedang untuk badan.','Lengkapi dengan kepala kecil.'][stage]+'</p><div class="balls52">'+[1,2,0].map(i=>'<button data-step52="'+i+'"><i style="width:'+(40-i*10)+'px"></i>'+['Besar','Sedang','Kecil'][i]+'</button>').join('')+'</div>':
+  function draw(justPlaced=false){
+   art.innerHTML=scene(look,stage,justPlaced)
+   controls.innerHTML=locked?'':'<div class="step54"><small>'+(stage<3?'Rakit · '+stage+'/3':'Hias · siap disimpan')+'</small><progress max="3" value="'+stage+'" aria-label="Bagian Snowman terpasang"></progress></div>'+(stage<3?'<p>'+(stage+1)+'/3 · '+['Pilih bola terbesar untuk dasar.','Cari bola sedang untuk badan.','Lengkapi dengan kepala kecil.'][stage]+'</p><div class="balls52">'+[1,2,0].map(i=>'<button data-step52="'+i+'"><i style="width:'+(40-i*10)+'px"></i>'+['Besar','Sedang','Kecil'][i]+'</button>').join('')+'</div>':
    Object.entries(choices).map(([key,[label,...values]])=>'<div><b>'+label+'</b>'+values.map(v=>'<button data-part="'+key+'" value="'+v+'" aria-pressed="'+(look[key]===v)+'">'+({none:'Tanpa',star:'Bintang'}[v]||esc(v))+'</button>').join('')+'</div>').join('')+
-   '<button data-save52 class="a35go">Simpan & buka papan</button><button data-reset52>Rakit ulang</button>'
+   '<button data-save52 class="a35go">Simpan & buka papan</button><button data-reset52>Rakit ulang</button>')
   }
   controls.onclick=async e=>{
    const b=e.target.closest('button');if(!b||busy||locked)return
@@ -39,13 +39,20 @@
     finally{busy=false;b.disabled=false}
     return
    }
-   if(b.hasAttribute('data-reset52'))stage=0
+   if(b.hasAttribute('data-reset52')){
+    if(dirty&&window.ask49&&!await window.ask49('Rakit ulang?','Desain di layar ini akan dirakit ulang. Desain tersimpan tidak berubah sampai lu menekan Simpan.','Rakit ulang'))return;
+    if(controls.isConnected===false)return;
+    stage=0
+   }
    else if(b.hasAttribute('data-step52')){
     if(Number(b.dataset.step52)!==stage){status.textContent=['Dasar perlu bola paling besar.','Pilih ukuran di antara besar dan kecil.','Kepalanya pakai bola paling kecil.'][stage];return}
     stage++
    }
    else if(b.dataset.part)look[b.dataset.part]=b.value
-   dirty=true;draw();status.textContent=stage===3?'Pilih aksesori lalu simpan.':'Progres lokal · desain lama tetap aman.'
+   dirty=true;draw(b.hasAttribute('data-step52'));
+   if(b.dataset.part)Array.from(controls.querySelectorAll?.('[data-part]')||[]).find(n=>n.dataset.part===b.dataset.part&&n.value===b.value)?.focus?.({preventScroll:true});
+   else controls.querySelector?.(stage===3?'[data-part]':'[data-step52]')?.focus?.({preventScroll:true});
+   status.textContent=stage===3?'Pilih aksesori lalu simpan.':'Progres lokal · desain lama tetap aman.'
   }
   status.textContent=locked?'Arsip musim dingin':model.look?'Desain tersimpan · pilih bagian untuk mengubahnya.':'Susun tiga bola salju, lalu pilih aksesori.'
   draw()

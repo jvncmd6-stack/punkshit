@@ -23,19 +23,23 @@
    box.append(node,remove);
   };
  };
+ let viewer;
+ window.closeStory54=()=>{if(viewer?.open)viewer.close()};
  window.viewer41=(rows,start,api,erase,archive)=>{
+  window.closeStory54();
+  const uid=String(window.PunkCore?.S.user?.id||'');
   const d=el('dialog');d.className='viewer41';
-  document.body.append(d);d.showModal();
+  viewer=d;document.body.append(d);d.showModal();
   let seq=0,index=start,frame,media,paused,down,expiry;
   let pause=()=>{};
   const clean=()=>{down=null;pause=()=>{};cancelAnimationFrame(frame);clearTimeout(expiry);media?.pause?.();media=null;seq++};
   const visibility=()=>{if(document.hidden)pause(true)};
   document.addEventListener('visibilitychange',visibility);
-  d.onclose=()=>{clean();document.removeEventListener('visibilitychange',visibility);d.remove()};
+  d.onclose=()=>{clean();document.removeEventListener('visibilitychange',visibility);d.remove();if(viewer===d)viewer=null};
   const change=n=>{if(n>=rows.length)d.close();else show(Math.max(0,n))};
   d.onkeydown=e=>{if(e.key==='ArrowLeft')change(index-1);if(e.key==='ArrowRight')change(index+1)};
   async function show(n){
-   clean();index=n;const token=seq,i=rows[n],live=()=>token===seq&&d.open;
+   clean();index=n;const token=seq,i=rows[n],live=()=>token===seq&&d.open&&uid===String(window.PunkCore?.S.user?.id||'');
    paused=false;
    if(!archive)expiry=setTimeout(()=>{if(live())d.close()},Math.max(0,i.expires-Date.now()));
    const bar=el('div'),head=el('header'),stage=el('section'),caption=el('p',i.text),foot=el('footer');
@@ -46,6 +50,7 @@
    const audience=archive?'Hanya gue':i.source?'Chronicle':i.community?'Semua warga':i.mine?'Untuk @'+i.peer:'Untuk lu';
    const monogram=el('span',Array.from(name.replace(/^@/,'').trim())[0]?.toUpperCase()||'•');
    monogram.className='avatar48';monogram.setAttribute('aria-hidden','true');
+   window.storyAvatar54?.(monogram,i,i.source?'PS':i.mine?'Gue':name);
    const info=el('div');info.append(el('strong',name),el('small',audience));head.append(monogram,info);
    function icon(b,label,path){
     b.setAttribute('aria-label',label);b.title=label;
@@ -80,7 +85,7 @@
     change(n+(e.clientX-rect.left<rect.width*.33?-1:1));
    };
    const tick=t=>{
-    if(!live())return;
+    if(!live()){if(d.open&&uid!==String(window.PunkCore?.S.user?.id||''))d.close();return}
     if(!paused)ms+=t-last;
     last=t;
     const ratio=video?media.currentTime/media.duration:ms/6500;

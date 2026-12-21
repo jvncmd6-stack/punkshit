@@ -1,0 +1,25 @@
+/* V5.4: profile portraits, compact states and touch targets. */
+#ph #compact #moments [data-story36] i,.viewer41 .avatar48{position:relative;isolation:isolate;flex:none}
+#ph #compact #moments [data-story36] img,.viewer41 header .avatar48 img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit;opacity:0}
+#ph #compact #moments [data-story36] img.ready54,.viewer41 header .avatar48 img.ready54{opacity:1}
+#ph #compact #moments [data-story36] i.fresh::after{z-index:1;box-shadow:0 0 0 2px #16243a}
+.viewer41 .avatar48{box-shadow:none;width:36px;height:36px}
+#ph .audience54{color:#dce8ff;font-size:12px;font-weight:700}
+#ph #sh .step54{display:grid;gap:5px;margin:3px 0 10px}
+#ph #sh .step54 progress{width:100%;height:5px;accent-color:#ffd893}
+#ph #sh .step54 small,.agendaMeta54{color:#c6daef;font:600 12px system-ui}
+#ph #sh .snow52 .newBall54{transform-box:fill-box;transform-origin:center;animation:snowPlace54 .23s ease-out both}
+@keyframes snowPlace54{from{opacity:.45;transform:translateY(-8px) scale(.91)}}
+#ph #sh .gallery53 .galleryActions54{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ph #sh .gallery53 details{padding:10px;background:#1a2c44;border-radius:13px}
+#ph #sh .gallery53 summary{min-height:34px;display:list-item;cursor:pointer}
+#ph #sh .gallery53 .back54{justify-self:start;min-width:100px}
+#ph .notice45 .next54{display:block;margin-top:3px;color:#ffdc9d;font-weight:650;font-size:11px}
+#ph .n45 .tabs45{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+#ph .n45 .tabs45 button{flex:0 0 auto;min-height:42px}
+#ph .month42 .chosen52{display:grid;gap:6px}
+#ph .month42 .chosen52 .emptyDay54{color:#c6d8ec;padding:6px 2px;font-size:12px}
+@media(prefers-reduced-motion:reduce){#ph #sh .snow52 .newBall54{animation:none}}
+#sparkDailyDialog .sparkStage54{display:block;color:#ffdc9d;font-weight:750;margin:6px 0}
+#sparkDailyDialog .sparkMeter54{display:block;color:#cddcef;text-align:right;font-variant-numeric:tabular-nums}
+#sparkDailyDialog .sparkHistory54>summary{cursor:pointer;min-height:32px;color:#ffdc9d;font-weight:650}
