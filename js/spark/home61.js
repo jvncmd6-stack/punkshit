@@ -8,7 +8,6 @@ const actions={
  journal:['Jurnal','Catatan privat berdua'],
  studio:['Studio foto','Bikin potret duo'],
  album:['Album','Lihat foto bersama'],
- history:['Jejak 7 hari','Baca jawaban lalu'],
  pet:['Panggung','Hias karakter Spark'],
 };
 const games={sync:['Mind Sync','5 pilihan'],duel:['Quick Duel','5 soal hitung'],tandem:['Capit Tandem','6 ronde']};
@@ -23,10 +22,10 @@ const isHub=()=>!$('pairGate').hidden;
 function snapshot(){
  const row=summary?.items?.[0],p=row&&progress57(row);
  return {day:summary?.day??today(),reply:!p?'':p.revealed?'Kedua jawaban terbuka':row.mine?'Jawaban lu tersimpan':row.waiting?'Partner sudah jawab':'Belum ada jawaban',
-  progress:!p?'':p.count+'/2 selesai',history:summary?String(Math.max(0,summary.items.length-1))+' hari tercatat':''};
+  progress:!p?'':p.count+'/2 selesai'};
 }
 function repaint(){
- const display=snapshot(),{day,reply,progress,history}=display;
+ const {day,reply,progress}=snapshot();
  const {prompt}=activity57(day,SPARK_DAILY);
  const root=$('sparkHome61');
  if(!root.dataset.ready61)return;
@@ -34,7 +33,6 @@ function repaint(){
  set(g('[data-today-title61]'),prompt[0]);set(g('[data-prompt61]'),prompt[1]);set(g('[data-challenge61]'),prompt[2]);
  set(g('[data-reply-stat61]'),reply||(serviceState==='error'?'Status belum bisa dimuat':'Cek status bersama…'));
  set(g('[data-progress61]'),progress||'Opsional');
- set(g('[data-history61]'),history||actions.history[1]);
  const retry=g('[data-retry61]');retry.hidden=serviceState!=='error';
 }
 async function load(force=false){
@@ -132,10 +130,10 @@ export function renderHome61(opts){
  const toolbox=add(root,'section','','tools61');add(toolbox,'h3','Ruang kenangan');root.insertBefore(toolbox,todayBox);
  const cards=add(toolbox,'div','','cards61');
  for(const [mode,[label,hint]] of Object.entries(actions)){
-  if(mode==='pet'||mode==='history')continue;
+  if(mode==='pet')continue;
   const b=action(cards,'',()=>show(mode,viewer),'tile61');
   icon(b,mode);const copy=add(b,'span');add(copy,'strong',label);
-  const note=add(copy,'small',hint);if(mode==='history')note.dataset.history61='';
+  add(copy,'small',hint);
  }
  const more=add(root,'details','','more62');add(more,'summary','Ide & aktivitas berdua');more.append(todayBox);
  action(more,'Jejak jawaban 7 hari ›',()=>show('history',viewer),'plain61');

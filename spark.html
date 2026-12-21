@@ -415,7 +415,7 @@
 </script>
 
 <script type="module">
-  import("./js/spark/main.js?v=6301").catch(() => {
+  import("./js/spark/main.js?v=6411").catch(() => {
     const loader = document.getElementById("bootLoader");
     if (!loader) return;
 
@@ -423,7 +423,13 @@
       "Spark gagal dimuat";
 
     loader.querySelector(".boot-sub").textContent =
-      "Tutup dan buka ulang Mini App.";
+      "Halaman Spark belum berhasil dimuat.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "pg-btn";
+    retry.textContent = "Coba lagi";
+    retry.addEventListener("click", () => window.location.reload());
+    loader.append(retry);
   });
 </script>
 
