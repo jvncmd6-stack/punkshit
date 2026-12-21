@@ -46,7 +46,7 @@ const click=async action=>{const b=find(root,n=>n.dataset.work58===action);asser
  const parts={},box={querySelector:k=>parts[k]??={}};
  let saved;
  const get=window.build52(box,{phase:'open',look:{hat:'kupluk',face:'tenang',scarf:'ceri',badge:'none'}},async v=>saved=v,()=>{});
- const choose=key=>parts['.art52'].onclick({target:{closest:()=>({dataset:{zone59:key}})}});
+ const choose=key=>parts['.build52'].onclick({target:{closest:()=>({hasAttribute:()=>false,dataset:{zone59:key}})}});
  const go=(attr,key,value)=>parts['.build52'].onclick({target:{closest:()=>({hasAttribute:x=>attr===x,dataset:{part:key},value})}});
  choose('scarf');
  assert.match(parts['.build52'].innerHTML,/Aurora · Terkunci/);

@@ -36,7 +36,7 @@
    const card=el('div','');card.className='scene41 winter52 boardScene57';
    const tag=document.createElement('small');tag.textContent=header||'24 DES 2026 — 1 JAN 2027 · WIB';
    const title=document.createElement('h3');title.textContent=d.name;
-   const art=document.createElement('div');art.className='snowScene57';art.innerHTML=window.scene52(d.look);
+   const art=document.createElement('div');art.className='snowScene57 vistaBoard60';art.innerHTML=window.scene52(d.look);
    const layer=document.createElement('div');layer.className='snowLayer57';art.append(layer);
    card.append(tag,title,art);return layer
   }

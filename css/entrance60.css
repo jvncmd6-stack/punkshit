@@ -1,0 +1,76 @@
+/* One event scene, then controls on demand. Paths relative to this stylesheet. */
+#ph #sh .after60panel{padding-top:0}
+#ph #sh .after60panel>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ph #sh .after60{position:relative;display:grid;gap:0;color:#f8edda;--ivory60:#f8ebd3;--mint60:#b8ecd8}
+#ph #sh .after60 :is([data-stage59],[data-workshop58],[data-dress60],[data-entry60])[hidden]{display:none!important}
+#ph #sh .field60{display:grid;min-width:0}
+#ph #sh .after60 .winter52.scene41.vista60{
+ position:relative;isolation:isolate;display:block;width:100%;min-height:clamp(290px,52dvh,396px);padding:0;overflow:hidden;text-align:left;
+ border-radius:18px 18px 7px 7px;background:linear-gradient(180deg,#080f1ddd 0%,#0c142880 24%,transparent 57%),url(../assets/afterglow-v60.webp) center 59%/cover,#142036;
+ border:1px solid #e7e8c52e;box-shadow:inset 0 0 34px #0b132b48
+}
+#ph #sh .after60 .worldHead60{position:absolute;inset:17px 12px auto 15px;margin:0;z-index:2;pointer-events:none}
+#ph #sh .after60 .worldHead60 small{font:700 9px/1.25 system-ui;letter-spacing:.24em;color:var(--mint60)}
+#ph #sh .after60 .worldHead60 h3{margin:6px 0;font:500 clamp(35px,10.9vw,53px)/.89 Georgia,serif;letter-spacing:-.065em;color:var(--ivory60);text-shadow:0 4px 16px #121625;max-width:78%}
+#ph #sh .after60 .worldHead60 p{margin:8px 0;font:750 9px/1.2 system-ui;letter-spacing:.14em;color:#ffe3b2}
+#ph #sh .after60 .vista60 .art52{position:absolute;z-index:1;inset:auto 0 0;width:100%;aspect-ratio:320/220}
+#ph #sh .after60 .vista60 .art52 .snow52{max-height:none;width:100%;height:100%;filter:drop-shadow(0 6px 10px #10203645)}
+#ph #sh .after60 .vista60 [data-board52]{position:absolute;z-index:3;right:9px;top:8px;min-height:44px;padding:7px 11px;border-radius:999px;border:1px solid #f2e1bb55;background:#121c2cdd;color:var(--ivory60);font:650 11px system-ui}
+#ph #sh .after60 .snowfall60{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.53;background:radial-gradient(circle at 20px 33px,#e4f4fa 1px,transparent 1.8px) 0 0/83px 67px,radial-gradient(circle at 49px 61px,#fff4cf 1px,transparent 1.6px) 0 0/119px 107px;mask-image:linear-gradient(transparent,#000 21%,#000 85%,transparent)}
+#ph #sh .after60 .entry60{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:6px;padding:8px 1px 0}
+#ph #sh .after60 .entry60 button,#ph #sh .after60 .forge59 [data-back60]{min-height:44px;margin:0;border-radius:9px;padding:5px 8px;font:750 12px/1.15 system-ui}
+#ph #sh .after60 .entry60 .a35go,#ph #sh .after60 [data-save52]{background:linear-gradient(112deg,#ffeccc,#e9b87e);color:#302436}
+#ph #sh .after60 .entry60 .a35go{display:flex;justify-content:space-between;align-items:center;padding-inline:12px}
+#ph #sh .after60 .entry60 [data-forge59]{border:1px solid #cbddce3d;background:#1b2c37;color:var(--mint60)}
+#ph #sh .after60 .afterFoot60{display:flex;justify-content:space-between;gap:10px;align-items:center;min-width:0;margin-top:7px;padding:3px 1px;color:#c5d5d8}
+#ph #sh .after60 .afterFoot60 small{font:600 10px/1.3 system-ui}
+#ph #sh .after60 .afterFoot60 button{color:#e9d5af;background:none;border:0;text-align:left;padding:0;margin:0;font:700 11px/1.15 system-ui;min-height:44px;width:auto;white-space:nowrap}
+#ph #sh .after60 .afterFoot60 button:last-child{margin-left:auto}
+#ph #sh .after60 [data-dress60]{min-width:0;padding-top:4px}
+#ph #sh .after60 [data-note49]{min-height:0;padding:4px 1px 5px}
+#ph #sh .after60 .kit60{background:#172532;border-radius:11px;padding:7px;gap:5px}
+#ph #sh .after60 .kit60 header{display:block}
+#ph #sh .after60 .kit60 header b{display:none}
+#ph #sh .kitSwitch60{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#ph #sh .kitSwitch60 button{min-height:44px;min-width:0;margin:0;padding:2px;font:650 11px/1.1 system-ui;border:0;border-bottom:2px solid transparent;border-radius:7px;color:#dbe8ef;background:none}
+#ph #sh .kitSwitch60 button[aria-pressed=true]{background:#263a46;border-bottom-color:var(--mint60);color:var(--mint60)}
+#ph #sh .after60 .kit60 button[data-part=scarf]{touch-action:none}
+#ph #sh .after60 .kit60 button[data-part=scarf]::before{display:inline-block;content:"";width:8px;height:8px;background:var(--swatch60);border-radius:2px;margin-inline-end:4px;vertical-align:1px}
+#ph #sh .after60 button[value=ceri]{--swatch60:#d45464}
+#ph #sh .after60 button[value=cemara]{--swatch60:#41b8a2}
+#ph #sh .after60 button[value=senja]{--swatch60:#e58a53}
+#ph #sh .after60 button[value=aurora]{--swatch60:#8ac3f6}
+#ph #sh .after60 .forge59{padding:0;margin:0}
+#ph #sh .after60 .forge59 [data-back60]{justify-self:start;padding-inline:12px;background:#273649;border:1px solid #d0e2f32c}
+#ph #sh .after60 [data-craft60]>header{background:linear-gradient(130deg,#2b3950,#20352f);padding:9px 11px;border-radius:10px}
+#ph #sh .after60 [data-craft60]>header h3{font-size:19px;margin:4px 0}
+#ph #sh .after60 [data-craft60]>header p{font-size:12px}
+#ph #sh .snowScene57.vistaBoard60,#ph #sh .village53 .snow52{border-radius:8px;background:url(../assets/afterglow-v60.webp) center 63%/cover,#122035}
+.scarfGhost60{position:absolute;z-index:9;pointer-events:none;width:32px;height:20px;border-radius:5px;background:repeating-linear-gradient(115deg,transparent 0 3px,#ffffff38 3px 4px),var(--scarf60,#769ecc);box-shadow:0 4px 11px #172631;transform:translate(-50%,-50%) rotate(-14deg)}
+.target60 [data-scarf58]{filter:drop-shadow(0 0 5px #fce5a3)}
+#ph #sh .after60 button:focus-visible{outline:2px solid #eaf5c7;outline-offset:-2px}
+#ph.winter44 #home #compact #priority{background:linear-gradient(90deg,#111827f5,#102631a3 67%,#101a2985),url(../assets/afterglow-v60.webp) center 62%/cover;border-radius:16px;box-shadow:none}
+#ph.winter44 #home #compact #priority:after{display:none}
+#ph.winter44 #home #compact #priority svg{width:27%;right:4%}
+#ph.winter44 #home #compact .appsTitle{margin-top:clamp(12px,3vh,23px);padding-inline:3px}
+#ph.winter44 #home #compact #grid .launcher-page{padding-inline:0!important;row-gap:clamp(9px,2.5vh,22px)!important}
+#ph.winter44 #home #compact .srch{margin-block:clamp(5px,2.5vh,17px)!important}
+@media(prefers-reduced-motion:no-preference){
+ #ph #sh .after60 .vista60{animation:arrive60 460ms cubic-bezier(.2,.7,.4,1) both}
+ #ph #sh .after60 .snowfall60{animation:fall60 8s linear 2 both}
+ .snow52.react60 .cloth60{transform-origin:175px 94px;animation:sway60 630ms cubic-bezier(.2,.7,.4,1) both}
+ .snow52.react60 .eyes60{transform-origin:160px 64px;animation:blink60 620ms ease-out both}
+ @keyframes arrive60{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes fall60{from{background-position:0 0,0 0}to{background-position:9px 67px,11px 107px}}
+ @keyframes sway60{0%{transform:rotate(-7deg)}38%{transform:rotate(13deg)}65%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+ @keyframes blink60{0%,24%,50%,100%{transform:scaleY(1)}38%{transform:scaleY(.12)}}
+}
+@media(max-height:700px){
+ #ph #sh .after60 .winter52.scene41.vista60{min-height:clamp(250px,51dvh,345px)}
+ #ph #sh .after60 .worldHead60 h3{font-size:clamp(32px,9vw,43px)}
+}
+#ph #sh .after60 .isDressing60 .winter52.scene41.vista60{min-height:clamp(228px,39dvh,302px)}
+#ph #sh .after60 .isDressing60 .vista60 .art52{width:min(100%,340px);left:50%;transform:translateX(-50%)}
+#ph #sh .after60 .isDressing60 .worldHead60 h3{font-size:clamp(20px,5.1vw,27px);letter-spacing:-.045em}
+#ph #sh .after60 .isDressing60 .worldHead60 h3 br,#ph #sh .after60 .isDressing60 .worldHead60 p{display:none}
+#ph #sh .after60panel>[data-outer-note60]:empty{display:none}
