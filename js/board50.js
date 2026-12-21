@@ -38,7 +38,8 @@
    const title=document.createElement('h3');title.textContent=d.name;
    const art=document.createElement('div');art.className='snowScene57 vistaBoard60';art.innerHTML=window.scene52(d.look);
    const layer=document.createElement('div');layer.className='snowLayer57';art.append(layer);
-   card.append(tag,title,art);return layer
+   const shake=document.createElement('button');shake.type='button';shake.className='shakeBtn62';shake.textContent='Goyang bola salju';shake.onclick=()=>window.shakeGlobe62?.(card,shake);
+   card.append(tag,title,art,shake);return layer
   }
   function marker(layer,kind,spot,title,action){
    const pin=action?btn(labels[kind].split(' ')[0],action):document.createElement('span');
@@ -65,7 +66,7 @@
    const mode=el('small',d.mine?'PAPAN GUE · ARSIP PRIVAT':'MODE PENGUNJUNG');mode.className='boardMode55';
    if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
    if(d.mine){
-    const edit=el('button','Hias Snowman & lihat Kristal');edit.dataset.w41='snow'
+    const edit=el('button','Pasang ornamen Snowman & lihat Kristal');edit.dataset.w41='snow'
     if(d.phase!=='closed'){
      const workshop=el('button','Buka Bengkel Snowman');workshop.dataset.w41='snow';workshop.dataset.workshopJump58='';
     }

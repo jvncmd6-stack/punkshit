@@ -77,6 +77,29 @@
    icon(btn(foot,'‹',()=>change(n-1)),'Sebelumnya','M15 5l-7 7 7 7').disabled=n===0;
    if(i.source)btn(foot,'Baca edisi',()=>{d.close();i.source()});
    foot.append(el('small',archive?'Arsip':new Date(i.expires-86400000).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB'));
+   if(i.mine&&!archive){
+    const seen=btn(head,'Penonton',async()=>{
+     pause(true);
+     if(d.querySelector('.storyViewers62'))return;
+     const panel=el('section'),line=el('p','Memuat penonton…');
+     panel.className='storyViewers62';panel.setAttribute('aria-label','Penonton Story');
+     panel.append(line);
+     const back=btn(panel,'Tutup daftar',()=>{panel.remove();if(live())seen.focus()});
+     head.after(panel);back.focus();seen.disabled=true;
+     try{
+      const result=await api('viewers',{id:i.id});
+      if(!live()||!panel.isConnected)return;
+      line.textContent='Dilihat '+result.count;
+      if(result.viewers.length){
+       const list=el('ul');
+       for(const viewer of result.viewers)list.append(el('li','@'+viewer.username));
+       panel.append(list);
+      }else panel.append(el('small','Belum ada penonton.'));
+     }catch{if(live()&&panel.isConnected)line.textContent='Daftar belum bisa dimuat. Tutup dan coba lagi.'}
+     finally{seen.disabled=false}
+    });
+    api('viewers',{id:i.id}).then(result=>{if(live())seen.textContent='Dilihat '+result.count}).catch(()=>{});
+   }
    if(i.mine)icon(btn(foot,'Hapus',async()=>{
     pause(true);
     if(await window.ask49('Hapus Story?','Story dan salinan arsipnya akan dihapus. Tindakan ini tidak bisa dibatalkan.','Hapus',true)&&live())try{await erase(i.id);d.close()}catch(e){alert(e.message)}

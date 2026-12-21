@@ -3,6 +3,7 @@ import {commissionRouter} from './marketplace/commissionRoutes.js';
 import {wargaStoreRouter} from './marketplace/storeRoutes.js';
 import { Router } from 'express';
 import crypto from 'crypto';
+import sharp from 'sharp';
 import { ENV } from '../config/env.js';
 import { db, addFeed, addAuditLog } from '../database/db.js';
 import { requireUser } from '../middlewares/authTma.js';
@@ -267,17 +268,34 @@ marketRouter.post('/warga-shop/delete', requireUser, (req, res) => {
   res.json({ ok: true, ...getShopSnapshot(u.id) });
 });
 
+marketRouter.get('/shop/collab-submissions',requireUser,(req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  const owner=String(req.dbUser.id);
+  const items=db.prepare('SELECT id,name,type,price,status,created_at AS createdAt FROM item_submissions WHERE creator_id=? ORDER BY created_at DESC,id DESC LIMIT 50').all(owner);
+  res.json({owner,items});
+});
+
 // POST /api/shop/collab-submit -> Warga mengajukan item Collab (Maks. 3 kreator)
 marketRouter.post('/shop/collab-submit', requireUser, uploadMem.single('media'), async (req, res) => {
   try {
     const u = req.dbUser;
-    const type = ['border', 'skin', 'gift'].includes(req.body?.type) ? req.body.type : 'border';
+    const type=req.body?.type;
+    if(!['gift','border'].includes(type))return res.status(400).json({error:'Pilih Gift Pin atau Border Avatar.'});
     const name = String(req.body?.name || '').trim().slice(0, 40);
     const price = Math.max(50, Math.min(5000, parseInt(req.body?.price, 10) || 150));
     const desc = String(req.body?.desc || '').trim().slice(0, 140);
 
     if (name.length < 3 || !req.file) {
       return res.status(400).json({ error: 'Nama item minimal 3 huruf dan wajib upload gambar/WebM desainnya!' });
+    }
+
+    if(type==='border'){
+      try{
+        const image=sharp(req.file.buffer,{limitInputPixels:16000000});
+        const meta=await image.metadata();
+        if(!['png','webp'].includes(meta.format)||!meta.hasAlpha||(meta.pages||1)>1)throw Error('Border');
+        req.file={...req.file,originalname:'border.png',mimetype:'image/png',buffer:await image.resize(512,512,{fit:'contain',background:'#00000000',withoutEnlargement:true}).png().toBuffer()};
+      }catch{ return res.status(400).json({error:'Border harus PNG atau WebP statis dengan latar transparan.'}); }
     }
 
     let rawPartners = [];

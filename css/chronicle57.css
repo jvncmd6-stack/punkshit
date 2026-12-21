@@ -42,3 +42,12 @@
 .chron57-neighbors button{flex:1 1 11rem;text-align:left;white-space:normal}
 .chron57 .chron57-danger{color:#ffd4d4}
 @media(max-width:340px){.chron57-filter{grid-template-columns:1fr}.chron57>*{max-width:100%}}
+/* V6.2 issue-first Chronicle: cover and editorial hierarchy */
+.chron62-mast h2{font-size:clamp(31px,10vw,58px);font-family:Georgia,serif}
+.chron62-feature{display:grid;gap:0;overflow:hidden;padding:0!important}
+.chron62-intro{padding:clamp(14px,5vw,26px);display:grid;gap:7px;justify-items:start}
+.chron62-leadCover{display:grid;place-items:center;min-height:78px;overflow:hidden;background:#131420}
+.chron62-leadCover :is(img,video){display:block;width:100%;max-height:50dvh;object-fit:contain}
+.chron62-teaser p,.chron62-intro h3{margin:0;overflow-wrap:anywhere}
+.chron62-archive>summary{cursor:pointer;min-height:44px;align-content:center;color:#f3d7aa;font-weight:700}
+.chron62-private{font-size:.8rem;padding:.65rem .8rem;background:#262a3b;color:#f9deae;border-radius:10px}

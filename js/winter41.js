@@ -21,10 +21,25 @@
  }
  const btn57=(label,key,id,classes='')=>'<button class="'+classes+'" data-w41="'+key+'"'+(id?' data-num="'+Number(id)+'"':'')+'>'+esc(label)+'</button>';
 
+ async function cover62(slot,edition,live){
+  if(!slot||!edition.mime)return;
+  try{
+   const src=await call('cover',{id:Number(edition.id)});
+   if(!live())return;
+   const {mime}=edition;
+   if(!['image/jpeg','image/png','image/webp','video/mp4'].includes(mime)||typeof src!=='string'||!src.startsWith('data:'+mime+';base64,'))throw Error('Format sampul tidak tersedia.');
+   const m=document.createElement(mime.startsWith('video')?'video':'img');
+   if(mime.startsWith('video')){m.controls=true;m.playsInline=true;m.preload='metadata';m.setAttribute('aria-label','Sampul video '+edition.title);}
+   else m.alt='Sampul '+edition.title;
+   m.onerror=()=>{if(live())slot.textContent='Sampul belum bisa ditampilkan.'};
+   m.src=src;slot.replaceChildren(m);
+  }catch{if(live())slot.textContent='Sampul belum bisa ditampilkan.'}
+ }
+
  let news;
  window.refresh41=async render=>{try{news=await call('news');render()}catch{}};
  window.rings41=()=>news?news.stories.map(r=>'<button data-w41="official" data-num="'+r.id+'"><i class="fresh">PS</i>Official</button>').join('')+(['soon','open'].includes(news.phase)?'<button data-w41="snow"><i>❄</i>Snowman</button>':''):'';
- const names={snow:'December Afterglow',profile:'Chapter & Spark',bag:'Koleksi permanen',book:'Chronicle',draft:'Meja redaksi',edit:'Ubah draf',issue:'Chronicle',official:'PUNKSHIT · Official'};
+ const names={snow:'December Afterglow',profile:'Chapter & Spark',bag:'Koleksi permanen',book:'Chronicle',draft:'Meja redaksi',edit:'Ubah draf',issue:'Chronicle',preview:'Chronicle',official:'PUNKSHIT · Official'};
  async function open(key,id,flash){
   const account=String(C.S.user?.id||'');
   if(!account)return;
@@ -69,9 +84,9 @@
      box.innerHTML='<section data-stage59 class="field60">'+
       '<div class="scene41 winter52 vista60"><div class="art52"></div><div class="snowfall60" aria-hidden="true"></div>'+
       '<header class="worldHead60"><small>PUNKSHIT.OS / SEASON 01</small><h3>December <br>Afterglow</h3><p>'+ (closed?'Arsip musim dingin':'24 DES — 1 JAN · WIB')+'</p></header>'+
-      '<button type="button" data-board52>Papan ›</button></div>'+
+      '<button type="button" data-board52>Papan ›</button><button type="button" class="shakeBtn62" data-shake62>Goyang bola salju</button></div>'+
       '<div class="entry60" data-entry60'+(closed?' hidden':'')+'><button type="button" data-studio59 class="a35go">'+(model.look?'Hias Snowman':'Mulai rakit')+' <span aria-hidden="true">›</span></button>'+
-      (window.SnowWorkshop58?'<button type="button" data-forge59>Racik Cahaya ›</button>':'')+'</div>'+
+      (window.SnowWorkshop58?'<button type="button" data-forge59>Nyalain Pohon ›</button>':'')+'</div>'+
       '<div data-dress60 hidden><small data-note49 role="status"></small><div class="build52"></div></div></section>'+
       (window.SnowWorkshop58?'<section class="workshop58 forge59" data-workshop58 aria-label="Workshop Snowman" hidden><button type="button" data-back60>‹ Kembali ke salju</button><div data-craft60></div></section>':'')+
       '<footer class="afterFoot60">'+(model.phase==='open'?(owned.includes('snow')?'<small>Kristal Senja tersimpan.</small>':'<button data-claim>Ambil Kristal Senja</button>'):'<small>'+(model.phase==='soon'?'Titipan buka 24 Des · 00.00 WIB':'Event usai. Titipan lama tetap ada.')+'</small>')+ '<button data-w41="bag">Koleksi ›</button></footer>';
@@ -83,6 +98,7 @@
      },()=>{if(own())box.querySelector('[data-note49]').textContent='✓ Tampilan tersimpan. Bisa dilihat di Papan.'});
      const openBoard=async()=>{if((!dirty()||await window.ask49('Buka papan?','Perubahan yang belum disimpan akan hilang.','Lanjut'))&&own())window.board50()};
      act('[data-board52]',openBoard);
+     const shake=box.querySelector('[data-shake62]');if(shake)shake.onclick=()=>window.shakeGlobe62?.(box.querySelector('.vista60'),shake);
      const studio=box.querySelector('[data-studio59]'),forge=box.querySelector('[data-forge59]'),stage=box.querySelector('[data-stage59]'),dress=box.querySelector('[data-dress60]');
      if(studio)studio.onclick=()=>{
       if(!own()||closed)return;
@@ -117,20 +133,31 @@
     const {issues,staff}=await call('book');
     if(!live())return;
     const pub=published57(issues),drafts=staff?issues.filter(r=>!r.published):[],lead=pub[0];
-    const years=[...new Set(pub.map(r=>year57(r.published)))];
+    const older=pub.slice(1),years=[...new Set(older.map(r=>year57(r.published)))];
     box.classList.add('chron57','chron57-book');
     const row=(r,i)=>'<button class="chron57-edition" data-w41="issue" data-num="'+Number(r.id)+'"><small>'+(r.published?'NO. '+String(pub.length-i).padStart(2,'0')+' · '+date(r.published):'DRAF PRIVAT')+'</small><strong>'+esc(r.title)+'</strong><span aria-hidden="true">↗</span></button>';
-    box.innerHTML='<header class="chron57-mast"><span>PUNKSHIT.OS / PERS WARGA</span><h2>Chronicle</h2><p>Edisi resmi yang bisa lu baca lagi kapan aja. Ruang ini terpisah dari Trace pribadi.</p></header>'+
-     (lead?'<article class="chron57-feature"><small>EDISI TERBARU · '+date(lead.published)+'</small><h3>'+esc(lead.title)+'</h3>'+btn57('Baca edisi terbaru','issue',lead.id,'chron57-primary')+'</article>':'')+
-     '<section aria-labelledby="chron57-archive"><div class="chron57-section"><h3 id="chron57-archive">Arsip edisi</h3><small>'+pub.length+' terbit</small></div>'+
-     (pub.length?'<div class="chron57-filter"><label>Judul edisi<input type="search" data-query57 placeholder="Cari judul"></label><label>Tahun terbit<select data-year57><option value="">Semua tahun</option>'+years.map(y=>'<option>'+esc(y)+'</option>').join('')+'</select></label></div><div data-list57>'+pub.map(row).join('')+'</div><p role="status" data-archive57></p>':'<p class="quiet48">Belum ada edisi terbit. Cek lagi saat redaksi menerbitkan edisi pertama.</p>')+'</section>'+
-     (staff?'<details class="chron57-drafts"><summary>Meja redaksi · '+drafts.length+' draf privat</summary><p>Warga tidak dapat melihat draf, sampulnya, atau pratinjaunya sebelum terbit.</p>'+btn57('Tulis draf baru','draft',0,'chron57-primary')+(drafts.length?drafts.map(row).join(''):'<p>Belum ada draf tersimpan.</p>')+'</details>':'');
+    box.innerHTML='<header class="chron57-mast chron62-mast"><span>PUNKSHIT.OS / PERS WARGA</span><h2>Chronicle</h2><p>Edisi resmi komunitas, bukan arsip Trace pribadi.</p></header>'+
+     (lead?'<article class="chron57-feature chron62-feature"><div data-lead62 hidden></div><div class="chron62-intro"><small>EDISI TERBARU · '+date(lead.published)+'</small><h3>'+esc(lead.title)+'</h3>'+btn57('Baca edisi terbaru','issue',lead.id,'chron57-primary')+'</div></article>':'<article class="chron57-feature chron62-teaser"><small>MEJA REDAKSI</small><h3>Edisi perdana belum terbit.</h3><p>Saat redaksi menerbitkannya, sampul dan edisi lengkap akan muncul di halaman ini.</p></article>')+
+     (older.length?'<details class="chron62-archive"><summary>Arsip edisi · '+older.length+' edisi sebelumnya</summary><div class="chron57-filter"><label>Judul edisi<input type="search" data-query57 placeholder="Cari judul"></label><label>Tahun terbit<select data-year57><option value="">Semua tahun</option>'+years.map(y=>'<option>'+esc(y)+'</option>').join('')+'</select></label></div><div data-list57>'+older.map((r,i)=>row(r,i+1)).join('')+'</div><p role="status" data-archive57></p></details>':lead?'<details class="chron62-archive"><summary>Arsip edisi</summary><p>Belum ada edisi sebelumnya.</p></details>':'')+
+     (staff?'<details class="chron57-drafts"><summary>Meja redaksi · '+drafts.length+' draf privat</summary><p>Pratinjau draf bukan publikasi. Warga tidak dapat melihat draf atau sampulnya.</p>'+btn57('Tulis draf baru','draft',0,'chron57-primary')+(drafts.length?drafts.map(row).join(''):'<p>Belum ada draf tersimpan.</p>')+'</details>':'');
+    if(lead){
+     // Only hydrate the published lead cover, never draft metadata on the front.
+     const slot=box.querySelector('[data-lead62]');
+     try{
+      const issue=await call('issue',{id:Number(lead.id)});
+      if(!live())return;
+      if(issue.published&&issue.mime){
+       slot.hidden=false;slot.className='chron62-leadCover';slot.textContent='Memuat sampul…';
+       cover62(slot,issue,live);
+      }
+     }catch{/* Keep the issue title and link usable. */}
+    }
     const q=box.querySelector('[data-query57]'),y=box.querySelector('[data-year57]');
     if(q&&y){
      const filter=()=>{
       const term=search57(q.value);let n=0;
       box.querySelectorAll('[data-list57] .chron57-edition').forEach((button,i)=>{
-       button.hidden=!(search57(pub[i].title).includes(term)&&(!y.value||year57(pub[i].published)===y.value));
+       button.hidden=!(search57(older[i].title).includes(term)&&(!y.value||year57(older[i].published)===y.value));
        if(!button.hidden)n++;
       });
       box.querySelector('[data-archive57]').textContent=term||y.value?(n?n+' edisi cocok.':'Tidak ada edisi yang cocok.'):'';
@@ -182,15 +209,17 @@
     }
     const {staff,issues}=await call('book');
     if(!live())return;
+    if(key==='preview'&&(!staff||r.published))throw Error('Pratinjau hanya untuk draf redaksi.');
     const pub=published57(issues),position=pub.findIndex(e=>Number(e.id)===id),reader=reader57(r.body);
     const next=position>0?pub[position-1]:null,previous=position>=0?pub[position+1]:null;
     box.classList.add('chron57','chron57-reader');
-    box.innerHTML='<div class="chron57-nav">'+btn57('‹ Arsip edisi','book')+'</div>'+
-     '<header class="chron57-mast"><span>'+(r.published?'CHRONICLE · EDISI RESMI':'PRATINJAU · DRAF PRIVAT')+'</span><h2>'+esc(r.title)+'</h2><p>'+(r.published?date(r.published):'Belum dibagikan ke warga')+' · '+reader.minutes+' menit baca</p></header>'+
+    box.innerHTML='<div class="chron57-nav">'+(key==='preview'?btn57('‹ Kembali ke draf','issue',id):btn57('‹ Chronicle','book'))+'</div>'+
+     (!r.published?'<p class="chron62-private" role="status">Pratinjau privat · hanya redaksi. Edisi belum terbit.</p>':'')+
+     '<header class="chron57-mast"><span>CHRONICLE · EDISI KOMUNITAS</span><h2>'+esc(r.title)+'</h2><p>'+(r.published?date(r.published):'Belum dibagikan ke warga')+' · '+reader.minutes+' menit baca</p></header>'+
      (r.mime?'<div class="preview41 chron57-cover" data-cover57 aria-label="Sampul edisi"><small>Memuat sampul…</small></div>':'')+
      reader.contents+'<article class="chron57-body">'+reader.out+'</article>'+
      (r.published&&(next||previous)?'<nav class="chron57-neighbors" aria-label="Edisi lain">'+(previous?btn57('‹ Lebih lama · '+previous.title,'issue',previous.id):'')+(next?btn57('Lebih baru · '+next.title+' ›','issue',next.id):'')+'</nav>':'')+
-     (staff?'<section class="chron57-controls"><h3>Meja redaksi</h3><div class="chron57-nav">'+(!r.published?btn57('Edit draf','edit',id)+'<button class="chron57-primary" data-publish>Terbitkan ke warga</button>':'')+'<button class="chron57-danger" data-withdraw>'+(r.published?'Tarik edisi':'Hapus draf')+'</button></div></section>':'');
+     (staff&&key!=='preview'?'<section class="chron57-controls"><h3>Meja redaksi</h3><div class="chron57-nav">'+(!r.published?btn57('Edit draf','edit',id)+btn57('Lihat sebagai pembaca','preview',id)+'<button class="chron57-primary" data-publish>Terbitkan ke warga</button>':'')+'<button class="chron57-danger" data-withdraw>'+(r.published?'Tarik edisi':'Hapus draf')+'</button></div></section>':'');
     box.querySelectorAll('[data-section57]').forEach(b=>b.onclick=()=>{
      const h=box.querySelector('#chron57-section-'+b.dataset.section57);h?.scrollIntoView({block:'start'});h?.focus({preventScroll:true});
     });
@@ -205,17 +234,7 @@
      if(publish)open('issue',id,'Edisi terbit. Official Story tayang 24 jam.');
      else open('book');
     });
-    if(r.mime){
-     const slot=box.querySelector('[data-cover57]');
-     try{
-      const src=await call('cover',{id});
-      if(!live())return;
-      const m=document.createElement(r.mime.startsWith('video')?'video':'img');
-      m.controls=m.playsInline=true;m.src=src;m.alt='Sampul '+r.title;
-      m.onerror=()=>{if(live())slot.textContent='Sampul belum bisa ditampilkan.'};
-      slot.replaceChildren(m);
-     }catch{if(live())slot.textContent='Sampul belum bisa ditampilkan. Isi edisi tetap tersedia.'}
-    }
+    if(r.mime)await cover62(box.querySelector('[data-cover57]'),r,live);
    }
   }catch(e){if(live()){if(box.textContent==='Memuat…')box.textContent='';p.note(e.message)}}
  }

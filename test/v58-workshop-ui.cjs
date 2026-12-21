@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function node(tag='div'){
- return {tagName:tag,isConnected:true,children:[],dataset:{},append(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},
+ return {tagName:tag,isConnected:true,children:[],dataset:{},style:{setProperty(k,v){this[k]=v}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},
   querySelector(sel){const m=sel.match(/data-work58="(.+)"/);return m?find(this,n=>n.dataset.work58===m[1]):undefined}};
 }
 function find(root,fn){if(fn(root))return root;for(const child of root.children){const found=find(child,fn);if(found)return found}}
@@ -29,14 +29,13 @@ const click=async action=>{const b=find(root,n=>n.dataset.work58===action);asser
 (async()=>{
  window.SnowWorkshop58.mount(root,api,{owner:'1'});await sync();assert.match(text(),/Kirim satu kado simbolis/);
  await click('start');assert.match(text(),/Ronde 1 \/ 3/);
- await click('reveal');assert.match(text(),/❄ Es ✦ Bara ▲ Cemara/);
- assert.equal(find(root,n=>n.dataset.work58==='cue-frost'),undefined);
- await click('reveal');assert(!text().includes('❄ Es ✦ Bara ▲ Cemara ·'));
- await click('cue-gold');await click('cue-ember');await click('cue-pine');await click('check');
- assert.match(text(),/Belum cocok/);assert.match(text(),/Ronde 1 \/ 3/);
+ assert.match(text(),/Nyalain Pohon/);
+ assert(find(root,n=>n.dataset.work58==='check').disabled);
  for(const pattern of patterns){
-  await click('reveal');await click('reveal');
-  for(const cue of pattern)await click('cue-'+cue);
+  for(let i=0;i<pattern.length;i++){
+   const action='socket-'+i;
+   for(let turn=0;turn<4&&!find(root,n=>n.children.some(c=>c.dataset.work58===action)&&n.dataset.connected62==='true');turn++)await click(action);
+  }
   await click('check');
  }
  assert.match(text(),/Syal Aurora dan ekspresi Kedip terbuka/);
@@ -60,5 +59,5 @@ const click=async action=>{const b=find(root,n=>n.dataset.work58===action);asser
  await go('data-save52');assert.equal(saved.scarf,'aurora');
  phase='closed';window.SnowWorkshop58.mount(root,api,{owner:'1'});await sync();
  assert.match(text(),/Workshop sudah tutup/);assert(!find(root,n=>n.dataset.work58==='start'));
- console.log('OK V5.8 Workshop UI: 3 rounds, hide, wrong/retry, craft, milestone, locked wardrobe and closed state');
+ console.log('OK V5.8 Workshop UI: 3 circuits, visible sockets, rotation, craft, milestone, locked wardrobe and closed state');
 })().catch(e=>{console.error(e);process.exitCode=1});

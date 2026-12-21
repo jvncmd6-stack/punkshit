@@ -55,6 +55,14 @@ export function initDb() {
       created_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS profile_showcase62 (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      chapter TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      featured TEXT NOT NULL DEFAULT '',
+      caption TEXT NOT NULL DEFAULT ''
+    );
+
     CREATE TABLE IF NOT EXISTS items (
       id TEXT PRIMARY KEY,
       type TEXT NOT NULL,

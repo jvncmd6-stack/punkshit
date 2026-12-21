@@ -9,32 +9,6 @@
     return window.PunkIDMod.resolveProfileTitle(u);
   }
 
-  function renderPublicSpotify(url) {
-    return window.PunkIDMod.renderSpotifyCard(url);
-  }
-
-  function renderPublicGifts(u) {
-    var ids = Array.isArray(u.pinnedGifts) ? u.pinnedGifts : (u.pinnedGiftId ? [u.pinnedGiftId] : []);
-    if (!ids.length) return '';
-    var badges = ids.map(function (gid) {
-      var it = C.findItem(gid);
-      if (!it && Array.isArray(u.pinnedGiftItems)) {
-        it = u.pinnedGiftItems.find(function (x) { return String(x.id) === String(gid); });
-      }
-      if (!it) return '';
-      var isLim = it.isLimited || it.isArchived || String(it.rarity || '').toLowerCase().indexOf('limited') !== -1;
-      return (
-        '<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 5px;' +
-                    'background:rgba(255,255,255,.07);border:1px solid ' + (isLim ? 'rgba(255,214,51,.38)' : 'rgba(255,255,255,.12)') + ';border-radius:999px">' +
-          C.renderItemVisual(it, 18, false) +
-          '<span style="font-size:11px;font-weight:600;color:#f5f5f7">' + C.esc(it.name) + '</span>' +
-          (isLim ? '<span class="lim-tag">✦ LIMITED</span>' : '') +
-        '</div>'
-      );
-    }).filter(Boolean);
-    return badges.length ? '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:10px">' + badges.join('') + '</div>' : '';
-  }
-
   function renderPublicCard(u, itemCount) {
     var dg = (u.memberNo || 'ID belum tersedia').replace('PSK-', '');
     var rk = resolvePublicTitle(u);
@@ -144,37 +118,23 @@
       if (!current()) return;
       var u = res.user;
       if (!u || !u.id) throw new Error('Profil tidak tersedia.');
-      var rk = resolvePublicTitle(u);
-      var bannerStyle = u.bannerUrl
-        ? 'background-image:url(\'' + C.esc(API.assetUrl(u.bannerUrl)) + '\');background-size:cover;background-position:center'
-        : 'background:radial-gradient(circle at 25% 20%,#8FC7FF,transparent 55%),linear-gradient(135deg,#176BFF,#0b2a6e)';
-      var roleBadge = (u.role && u.role !== 'member') ? '<span class="role-tag">' + C.esc(u.role) + '</span>' : '';
-
       C.sheet(
-        '<div class="pc id42 lp-profile lp-public-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:12px;overflow:visible">' +
-          '<div class="cv" style="'+(u.bannerUrl?bannerStyle:'')+'"><span>PUNKSHIT &nbsp; / &nbsp; ID</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
-          '<div class="pb"><div class="identity42"><div class="portrait43"><div class="av-slot">'+C.renderAvatar(u,'full')+'</div></div>'+
-          '<div class="name42"><div class="nm">'+C.esc(u.name)+' '+roleBadge+'</div>'+
-          '<div class="hd">'+(u.username?'@'+C.esc(u.username):'')+'</div><span class="title42">'+C.esc(rk.display)+'</span></div></div>'+
-          (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
-            renderPublicGifts(u) +
-            (u.spotifyUrl ? renderPublicSpotify(u.spotifyUrl) : '') +
-            '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="' +
-              C.esc(u.id) + '"></div>' +
-          '</div>' +
-        '</div>' +
+        '<div class="pid62 pid62-public">'+window.PunkIDMod.hero62(u)+window.PunkIDMod.shelf62(u)+
+        '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="'+C.esc(u.id)+'"></div></div>'+
+        '<div class="pid62-public-action">'+
+        '<button class="btn b2" data-open-post-office data-peer="'+C.esc(u.id)+'">Kirim surat</button>'+
+        '<button class="btn b2" data-act="wg-gift-open" data-uid="'+C.esc(u.id)+'" data-name="'+C.esc(u.name)+'">Kirim hadiah</button></div>'+
+        '<details class="pid62-settings"><summary>Aksi lain</summary>'+
         '<div class="lp-social-actions">' +
         '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +
         '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Relasi</button>' +
         (String(u.id)!==String(S.user?.id)?
-          '<button class="btn b2" data-open-post-office data-peer="'+C.esc(u.id)+'">Kirim surat</button>'+
           (u.username?'<button class="btn b2" data-duo55="'+C.esc(u.username)+'">Ajak main</button>':''):'') +
         '</div>' +
         '<div class="lp-social-actions">' +
           '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Sapa</button>' +
           '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Transfer PSC</button>' +
-          '<button class="btn b2" style="margin:0" data-act="wg-gift-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Kirim hadiah</button>' +
-        '</div>' +
+        '</div></details>' +
         '<details class="vbrief"><summary>Kartu PunkID</summary>'+renderPublicCard(u,res.itemCount)+'</details>'
       );
     } catch (err) {

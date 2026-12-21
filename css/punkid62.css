@@ -1,0 +1,29 @@
+#ph .pid62,#sh .pid62{--id62-bg:#131b2b;--id62-line:#e9cb9a2b;--id62-gold:#f2c991;--id62-text:#f9eddb;min-width:0}
+#ph .pid62-hero,#sh .pid62-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:end;min-height:212px;padding:57px 15px 12px;box-sizing:border-box;border-radius:19px;background:radial-gradient(ellipse at 80% 2%,#563845,#13213a 66%,#121823);color:var(--id62-text);border:1px solid var(--id62-line)}
+.pid62-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#1216217d,#121a2638 26%,#121a26 88%)}
+.pid62-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 39%;z-index:-2}
+.pid62-stamp{position:absolute;top:0;left:13px;right:13px;display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #fbdfb753;color:#fff1d9;letter-spacing:.075em;font:700 10px/1.2 system-ui}
+.pid62-identity{display:grid;grid-template-columns:88px minmax(0,1fr);gap:13px;align-items:center}
+.pid62-identity .av-wrap{transform:scale(.82);transform-origin:center;margin:0!important}
+#ph .pid62-identity h2,#sh .pid62-identity h2{margin:0;color:var(--id62-text);font:700 clamp(24px,7vw,34px)/1 Georgia,serif;overflow-wrap:anywhere}
+.pid62-identity p{margin:4px 0 0;color:#ffdeae;font:600 12px/1.25 system-ui;overflow-wrap:anywhere}
+.pid62-bio{margin:4px 0 0;color:#e5ebf2;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
+.pid62-owner-actions,.pid62-public-action{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
+#ph .pid62-owner-actions button,#ph .pid62-section button,#ph .pid62-empty{min-height:39px;padding:7px 11px;border:1px solid var(--id62-line);border-radius:9px;background:#152239;color:#ffe1b2;font:650 12px system-ui}
+#ph .pid62-owner-actions button:first-child{color:#192338;background:#f4cf9f}
+.pid62-public-action button{flex:1;min-width:105px;margin:0!important}
+.pid62-chapter,.pid62-shelf,.pid62-settings{margin:11px 0;padding:12px;border-radius:15px;border:1px solid #e9cb9a2b;background:#151f31;color:#f9eddb}
+.pid62-chapter{background:linear-gradient(117deg,#2d2537,#17243a 95%);border-left:3px solid #eab781}
+.pid62-chapter h3,.pid62-section h3{margin:3px 0;color:#f9eddb;font:700 22px/1.15 Georgia,serif;overflow-wrap:anywhere}
+.pid62-chapter small,.pid62-feature small{color:#e9be90;letter-spacing:.11em;font:750 10px system-ui}
+.pid62-chapter p,.pid62-feature p{margin:5px 0 0;color:#dce6ee;line-height:1.4;overflow-wrap:anywhere}
+.pid62-section{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:7px}
+.pid62-feature{display:grid;grid-template-columns:87px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:12px;background:radial-gradient(ellipse at 12% 60%,#69564670,#26354b 58%,#1c293d)}
+.pid62-feature strong{display:block;font:700 19px/1.2 Georgia,serif;color:#fff1db;overflow-wrap:anywhere}
+.pid62-shelf ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 0;padding:0;list-style:none}
+.pid62-shelf li{display:flex;align-items:center;gap:6px;min-width:0;padding:5px;border-radius:8px;background:#202e43;color:#e9edf2;font-size:11px;overflow-wrap:anywhere}
+.pid62-settings summary,.pid62-shelf summary{cursor:pointer;color:#f8d8ae;font-weight:650;padding:4px 0}
+.pid62-section h3{font-size:19px}
+.pid62-empty{width:100%;text-align:left}
+.pid62-form label{display:grid;gap:5px;margin:10px 0}
+.pid62-form :is(input,textarea,select){width:100%;min-width:0}

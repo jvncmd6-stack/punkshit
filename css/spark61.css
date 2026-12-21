@@ -39,3 +39,13 @@
 #sparkDailyDialog #ideaHistory61>.sparkHistory54{background:transparent;border:0;padding:0;margin:0}
 #pairGate #sparkInviteJump61{margin-left:auto;min-height:44px;padding:6px 8px;border-radius:9px;background:#4a3448;color:#ffddca;font:650 10px system-ui}
 #sparkDailyDialog[data-mode61=challenge] :is(.sparkDuo4,.sparkDuo4+.optIn57){display:none!important}
+#sparkHome61 .more62 summary,#jrEditor summary,.studioMore62 summary{min-height:44px;cursor:pointer;padding:10px 3px;font-weight:700;color:#ffd9bd}
+#sparkHome61 .more62[open]>*+*{margin-top:7px}
+#sparkHome61 .cards61{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studioDialog .studio-preview{padding:5px;background:#090e19}
+#studioDialog canvas{max-height:44dvh;width:auto;max-width:100%;height:auto}
+#studioDialog .template62{margin:8px 0}
+#studioDialog .studio-actions button{width:100%;background:#ffd9ad;color:#352238}
+#studioDialog .studio-actions button:disabled{opacity:.55}
+#studioDialog .studioMore62>#studioShare,#studioDialog .studioMore62>.album-save{margin:1px 4px 6px 0}
+#journalDialog .jr-summary{display:none}

@@ -17,9 +17,10 @@
    return '<g'+(justPlaced&&i===stage-1?' class="newBall54"':'')+'><clipPath id="'+clip+'"><path d="'+d+'"/></clipPath><path d="'+d+'" fill="url(#'+id+')" stroke="#c8e4ed" stroke-width=".7"/><g clip-path="url(#'+clip+')">'+Array.from({length:57},(_,j)=>'<circle cx="'+(x+j*17%w)+'" cy="'+(y+j*13%h)+'" r="'+(j%5===0?.92:.49)+'" fill="'+(j%3===0?'#4f708f':'#fff')+'" opacity="'+(j%3===0?.22:.61)+'"/>').join('')+'</g></g>';
   };
   const eye=look.face==='ceria'?'<path d="M145 65q4-7 8 0m14 0q4-7 8 0" stroke="#19233e" fill="none" stroke-width="3"/>':look.face==='wink'?'<path data-unlock58="wink" d="M142 64q5-5 11 0" stroke="#202939" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="171" cy="65" r="3.5"/>':'<ellipse cx="149" cy="64" rx="3.5" ry="4.1"/><ellipse cx="171" cy="64" rx="3.5" ry="4.1"/><g fill="#f7faff"><circle cx="148" cy="62.5" r="1"/><circle cx="170" cy="62.5" r="1"/></g>';
-  return `<svg class="snow52" viewBox="0 0 320 220" role="img" aria-label="Snowman, ${stage} dari 3 bagian">
+  return `<svg class="snow52 globeScene62" viewBox="0 0 320 220" role="img" aria-label="Snowman, ${stage} dari 3 bagian">
   <defs><radialGradient id="${id}" cx="21%" cy="24%" r="83%"><stop stop-color="#fffcf1"/><stop offset=".45" stop-color="#d9edf2"/><stop offset=".81" stop-color="#94b7ce"/><stop offset="1" stop-color="#527491"/></radialGradient><linearGradient id="${aurora}" x2="100%" y2="100%"><stop stop-color="#5df4d5"/><stop offset=".48" stop-color="#5999eb"/><stop offset="1" stop-color="#925eb5"/></linearGradient>
   <radialGradient id="${id}-shade"><stop stop-color="#18293a" stop-opacity=".84"/><stop offset="1" stop-color="#243853" stop-opacity="0"/></radialGradient><linearGradient id="${id}-wood" x2="0" y2="100%"><stop stop-color="#b48469"/><stop offset="1" stop-color="#4e3137"/></linearGradient></defs>
+  <g class="globeTree62"><ellipse cx="260" cy="194" rx="38" ry="6" fill="#1c4361" opacity=".45"/><path d="M255 165h10v25h-10z" fill="#715450"/><path d="M260 36l-26 50h14l-28 38h16l-27 47h102l-27-47h16l-28-38h14Z" fill="#154c47" stroke="#9bd0bd" stroke-width="1.3"/><path d="M241 97q19 13 40 5m-53 34q29 21 66 9" stroke="#efd39a" fill="none" stroke-width="2" stroke-dasharray="2 4"/><path d="m260 24 3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#ffe68f"/><g stroke="#fff3c6" stroke-width="1"><circle cx="246" cy="86" r="4" fill="#eb816b"/><circle cx="271" cy="113" r="4" fill="#d9a5f0"/><circle cx="244" cy="142" r="5" fill="#79d4de"/><circle cx="275" cy="149" r="4" fill="#f0ad55"/></g></g>
   <ellipse cx="160" cy="198" rx="72" ry="15" fill="url(#${id}-shade)"/>
   ${stage?ball(0):'<ellipse cx="160" cy="166" rx="42" ry="37" fill="#1224326a" stroke="#eaf4d8" stroke-dasharray="4 6"/>'}
   ${stage>1?'<path d="M139 119Q105 103 87 91l-7-14m7 14-15 2m108 26q31-14 54-34l4-16m-4 16 18-4" stroke="url(#'+id+'-wood)" stroke-width="6" stroke-linecap="round" fill="none"/>'+ball(1)+'<g fill="#2c3648" stroke="#7d8fac" stroke-width=".6"><path d="M158 107l4-1 3 4-2 4-5-1-1-3zM156 122l4-2 4 3-1 5-4 1-4-4zM155 137l5-2 3 2 1 4-4 2-4-1z"/></g>':''}
@@ -30,6 +31,18 @@
   ${look.badge==='star'?'<path d="M180 98l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffca52" stroke="#ca7134"/>':look.badge==='lantern'?'<g data-unlock58="lantern"><path d="M183 108q0-9 9-9t9 9" fill="none" stroke="#65344f" stroke-width="2.5"/><path d="M184 109h16l-2 13h-12z" fill="#ffd67b" stroke="#7a4163" stroke-width="2"/><path d="M189 117l3-6 3 6-3 3z" fill="#fff5ca"/></g>':''}`:''}</svg>`
  }
  window.scene52=scene
+ const globeTimers62=new WeakMap();
+ window.shakeGlobe62=(globe,button)=>{
+  if(!globe)return;
+  clearTimeout(globeTimers62.get(globe));
+  globe.classList.remove('shaken62');
+  void globe.offsetWidth;
+  globe.classList.add('shaken62');
+  if(button)button.textContent='Salju berputar';
+  globeTimers62.set(globe,setTimeout(()=>{
+   globe.classList.remove('shaken62');if(button)button.textContent='Goyang bola salju';
+  },850));
+ }
  window.build52=(box,model,save,openBoard)=>{
   const locked=model.phase==='closed',look={hat:'kupluk',scarf:'ceri',face:'tenang',badge:'none',...model.look}
   let stage=model.look||locked?3:0,dirty=false,busy=false

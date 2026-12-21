@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const handlers={};
+const S={user:{id:'1'},curTab:{},curApp:'lapak'};
+const Core={S,Views:{},esc:String,refresh(){},renderItemVisual(){return '<i>item</i>'}};
+const API={get:async()=>({items:[{id:'w',title:'Karya Rio',seller_name:'Rio',category:'Jasa',stock:1,status:'open'}]}),assetUrl:v=>v};
+const catalog=[{id:'o',type:'gift',name:'Official Bell'},{id:'c',type:'gift',name:'Collab Star',isCollab:true,creatorName:'Ken'},{id:'t',type:'theme',name:'Official Snow'}];
+const Lapak={extractInvMap:()=>({map:{},order:[],totalCount:0}),getMergedCatalogWithThemes:()=>catalog,getStockNum:()=>1};
+const document={addEventListener:(event,fn)=>{handlers[event]=fn;}};
+vm.runInNewContext(fs.readFileSync('js/modules/08-lapak.js','utf8'),{window:{PunkCore:Core,PunkAPI:API,PunkLapak:Lapak},document});
+(async()=>{
+ let html=Core.Views.lapak();assert.match(html,/Ajukan collectible/);
+ await new Promise(resolve=>setImmediate(resolve));
+ html=Core.Views.lapak();assert.match(html,/Karya Rio/);assert.match(html,/Official Bell/);assert.match(html,/Collab Star/);
+ S.curTab.lpSource62='official';html=Core.Views.lapak();assert.match(html,/Official Bell/);assert.doesNotMatch(html,/Collab Star|Karya Rio/);
+ S.curTab.lpSource62='collab';html=Core.Views.lapak();assert.match(html,/Collab Star/);assert.doesNotMatch(html,/Official Bell|Karya Rio/);
+ S.curTab.lpSource62='warga';html=Core.Views.lapak();assert.match(html,/Karya Rio/);assert.doesNotMatch(html,/Official Bell|Collab Star/);
+ S.curTab.lpSource62='all';S.curTab.lpType='gift';html=Core.Views.lapak();assert.match(html,/Official Bell/);assert.doesNotMatch(html,/Karya Rio|Official Snow/);
+ S.user={id:'2'};S.curTab.lpType='all';assert.doesNotMatch(Core.Views.lapak(),/Karya Rio/);
+ const server=fs.readFileSync('src/api/marketRoutes.js','utf8');
+ assert.match(server,/get\('\/shop\/collab-submissions',requireUser/);
+ assert.match(server,/FROM item_submissions WHERE creator_id=\?/);
+ assert.match(server,/\['gift','border'\]\.includes\(type\)/);
+ assert.match(server,/meta\.hasAlpha/);
+ const review=fs.readFileSync('src/api/admin/adminCatalogRoutes.js','utf8');
+ assert.match(review,/post\('\/admin\/collab\/review', requireUser, async \(req, res\) => \{\s*if \(!isAdminUser/);
+ console.log('OK V6.2 Lapak sources, gift filter, account isolation, protected submissions and staff review wiring');
+})().catch(e=>{console.error(e);process.exitCode=1});

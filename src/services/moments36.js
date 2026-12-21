@@ -116,6 +116,14 @@ export function moments36(db,clock=Date.now){
     const r=db.prepare("SELECT * FROM moments36 WHERE id=? AND (owner=? OR peer=? OR (peer='*' AND kind='story'))").get(input.id,uid,uid);
     check(r);
     const mine=r.owner===uid;
+    if(op==='viewers'){
+      check(mine&&r.kind==='story'&&r.expires>now&&display(r,uid));
+      const ids=new Set(db.prepare('SELECT viewer FROM views41 WHERE story=?').all(r.id).map(v=>v.viewer));
+      if(r.peer!=='*'&&r.opened)ids.add(r.peer);
+      const viewers=[...ids].filter(id=>id!==uid&&(r.peer==='*'||id===r.peer)&&!blocked(db,uid,id))
+        .map(get).filter(active).map(u=>({username:u.username}));
+      return {count:viewers.length,viewers};
+    }
     if(op==='media'){
       check(r.kind==='story'&&(r.expires>now||mine&&r.keep)&&display(r,uid));
       const f=db.prepare('SELECT * FROM media41 WHERE id=?').get(r.id);
@@ -130,8 +138,8 @@ export function moments36(db,clock=Date.now){
     check(r.expires>now&&display(r,uid));
     if(op==='seen'){
       check(!mine&&r.kind==='story');
-      if(r.peer==='*')db.prepare('INSERT OR IGNORE INTO views41 VALUES(?,?)').run(r.id,uid);
-      else db.prepare('UPDATE moments36 SET opened=1 WHERE id=?').run(r.id);
+      db.prepare('INSERT OR IGNORE INTO views41 VALUES(?,?)').run(r.id,uid);
+      if(r.peer!=='*')db.prepare('UPDATE moments36 SET opened=1 WHERE id=?').run(r.id);
     }else if(op==='accept'){
       check(!mine&&r.kind!=='story'&&!r.accepted);
       db.prepare('UPDATE moments36 SET accepted=1 WHERE id=?').run(r.id);
@@ -142,5 +150,5 @@ export function moments36(db,clock=Date.now){
     }
     return {ok:true};
   });
-  return {purge,run:(req,op,input={})=>['list','archive','media'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
+  return {purge,run:(req,op,input={})=>['list','archive','media','viewers'].includes(op)?act(req,op,input):act.immediate(req,op,input)};
 }

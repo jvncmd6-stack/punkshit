@@ -21,7 +21,7 @@ import {
   lvl, unl, need, toast,
   saveCurrentPetStyle, doSave, save, load, autoDetectIdentity
 } from "./state.js?v=3301";
-import { renderHub } from "./hub.js?v=6101";
+import { renderHub } from "./hub.js?v=6201";
 const styleTimers = new Map();
 function scheduleStyleSync() {
   const partner = normUsn(store.S.p2);

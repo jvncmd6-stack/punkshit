@@ -212,7 +212,7 @@
       '<p class="sub">Bisa solo atau tim (<b>maks. 3 orang</b>). Kalau di-ACC admin, semua kreator dapat item gratis & <b>royalti 20% PSC</b> dibagi rata tiap laku!</p>' +
 
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-        '<div><label>Jenis karya</label><select id="col-type"><option value="border">🖼️ Avatar Border</option><option value="skin">🪪 Card Skin</option><option value="gift">🎁 Gift Pin</option></select></div>' +
+        '<div><label>Jenis karya</label><select id="col-type"><option value="gift">Benda pajangan (Gift Pin)</option><option value="border">Border avatar</option></select></div>' +
         '<div><label>AJUAN Harga PSC</label><input id="col-price" type="number" min="50" max="5000" value="150"></div>' +
       '</div>' +
 
@@ -229,12 +229,12 @@
       '<div class="up-box" id="col-drop">' +
         '<input type="file" id="col-file" accept="image/png,image/webp,image/gif,video/webm,.png,.gif,.webm" hidden>' +
         '<div id="col-file-label" style="font-size:14px;font-weight:600;color:var(--gblue)">Pilih karya</div>' +
-        '<small style="color:var(--mut);font-size:14px">Disarankan PNG transparan / WebM rasio 1:1</small>' +
+        '<small style="color:var(--mut);font-size:14px">Border: PNG / WebP transparan. Gift Pin juga menerima GIF atau WebM.</small>' +
       '</div>' +
 
       '<div id="col-stage-wrap" style="margin:10px 0;padding:14px 12px;border-radius:16px;background:radial-gradient(circle,rgba(56,189,248,.14),rgba(15,23,42,.95));border:1px solid rgba(255,255,255,.12)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-          '<b style="font-size:14px;color:#7DD3FC" id="col-stage-title">Preview avatar</b>' +
+          '<b style="font-size:14px;color:#7DD3FC" id="col-stage-title">Pratinjau item pajangan</b>' +
           '<button type="button" class="pill" id="col-adj-reset" style="font-size:10px;padding:3px 8px">↺ Reset</button>' +
         '</div>' +
 
@@ -350,12 +350,12 @@
       } else if (kind === 'gift') {
         avatarGuide.style.display = 'block';
         cardGuide.style.display = 'none';
-        stageTitle.textContent = 'Preview gift';
+        stageTitle.textContent = 'Pratinjau Gift Pin';
         mediaLayer.style.transform = 'translate(' + (px + 48) + 'px,' + (py - 32) + 'px) scale(' + (sc * 0.34) + ')';
       } else {
         avatarGuide.style.display = 'block';
         cardGuide.style.display = 'none';
-        stageTitle.textContent = 'Preview avatar';
+        stageTitle.textContent = 'Pratinjau border di avatar';
         mediaLayer.style.transform = 'translate(' + px + 'px,' + py + 'px) scale(' + sc + ')';
       }
     }

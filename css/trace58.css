@@ -12,3 +12,27 @@
 .mb-wrap :is([data-mb-event-remove],[data-mb-event-refresh],[data-mb-source=snowman]){min-height:44px;padding:9px 13px;margin:10px 0;border:0;border-radius:11px;color:#f2ead7;background:#34463b}
 .mb-wrap [data-mb-event-remove]{color:#ffd5cd}
 .mb-event-note58{display:block}
+
+/* Trace must cover its entire Mini App, not the height of the current results. */
+html body > .mb-shell{
+  position:fixed!important;inset:0!important;box-sizing:border-box;display:block!important;
+  width:100%!important;height:100vh!important;height:100dvh!important;max-height:none!important;
+  margin:0!important;overflow:auto!important;overscroll-behavior:contain;
+  background:#111a2b!important;color:#edf1fa;isolation:isolate;
+}
+html body > .ps-nav-managed.mb-shell{
+  inset:auto!important;top:var(--ps-viewport-top,0px)!important;left:var(--ps-viewport-left,0px)!important;
+  width:var(--ps-viewport-width,100vw)!important;height:var(--ps-viewport-height,100dvh)!important;
+}
+@media(min-width:650px){html body > .ps-nav-managed.mb-shell{
+  width:min(620px,var(--ps-viewport-width,100vw))!important;
+  left:calc(var(--ps-viewport-left,0px) + (var(--ps-viewport-width,100vw) - min(620px,var(--ps-viewport-width,100vw)))/2)!important;
+}}
+.mb-shell .mb-wrap{width:100%;min-height:100%;box-sizing:border-box;padding:0 14px max(28px,env(safe-area-inset-bottom));background:#111a2b}
+.mb-shell .mb-header{margin:0 -14px;padding:5px 12px;background:#202f47}
+.mb-shell .mb-intro{margin:14px 0 11px}
+.mb-shell .mb-grid{gap:11px}
+.mb-shell .mb-search{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.mb-shell .mb-filters{overflow-x:auto;margin:13px 0}
+.mb-shell .mb-filters button{flex:none;max-width:100%}
+.mb-shell [data-mb-main]{min-width:0}

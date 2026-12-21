@@ -129,7 +129,7 @@ export function renderHome61(opts){
  add(todayBox,'h3').dataset.todayTitle61='';add(todayBox,'p').dataset.prompt61='';
  action(todayBox,'Buka jawaban ›',()=>show('answer',viewer),'primary61');
  const retry=action(todayBox,'Coba muat status lagi',()=>load(true),'plain61');retry.dataset.retry61='';retry.hidden=true;
- const toolbox=add(root,'section','','tools61');add(toolbox,'h3','Bikin bareng');
+ const toolbox=add(root,'section','','tools61');add(toolbox,'h3','Ruang kenangan');root.insertBefore(toolbox,todayBox);
  const cards=add(toolbox,'div','','cards61');
  for(const [mode,[label,hint]] of Object.entries(actions)){
   if(mode==='pet')continue;
@@ -137,16 +137,17 @@ export function renderHome61(opts){
   icon(b,mode);const copy=add(b,'span');add(copy,'strong',label);
   const note=add(copy,'small',hint);if(mode==='history')note.dataset.history61='';
  }
- const chal=add(root,'section','','today61 challenge61');chal.setAttribute('aria-label','Tantangan bersama');
+ const more=add(root,'details','','more62');add(more,'summary','Ide & aktivitas berdua');more.append(todayBox);
+ const chal=add(more,'section','','today61 challenge61');chal.setAttribute('aria-label','Tantangan bersama');
  const stat=add(chal,'div','','eyebrow61');add(stat,'small','TANTANGAN BERSAMA');add(stat,'small','', 'live61').dataset.progress61='';
  add(chal,'p').dataset.challenge61='';action(chal,'Buka langkah main ›',()=>show('challenge',viewer),'secondary61');
  if(window.parent!==window){
-  add(root,'h3','Main bareng','roomTitle61');const row=add(root,'nav','','games61');row.setAttribute('aria-label','Arena Duo');
+  add(more,'h3','Main bareng','roomTitle61');const row=add(more,'nav','','games61');row.setAttribute('aria-label','Arena Duo');
   for(const [game,[title,hint]] of Object.entries(games)){
    const b=action(row,'',()=>show('game',{...viewer,game}));add(b,'strong',title);add(b,'small',hint)
   }
-  add(root,'small','Partner tetap pilih terima atau tolak ajakan.','consent61');
+  add(more,'small','Partner tetap pilih terima atau tolak ajakan.','consent61');
  }
- action(root,'Hias karakter Spark ›',()=>show('pet',viewer),'plain61');
+ action(more,'Hias karakter Spark ›',()=>show('pet',viewer),'plain61');
  repaint();load();
 }

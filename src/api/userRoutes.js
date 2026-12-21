@@ -88,6 +88,9 @@ function attachExtraUserFields(row, catalogMap = null) {
       ? formatted.pinnedGifts
       : parsePinnedGifts(row.pinned_gift_id);
     formatted.pinnedGifts = pinnedIds;
+    const show = db.prepare('SELECT chapter,note,featured,caption FROM profile_showcase62 WHERE user_id = ?').get(row.id);
+    if (show && !pinnedIds.includes(show.featured)) {show.featured = ''; show.caption = ''}
+    formatted.showcase62 = show || null;
     formatted.pinnedGiftItems = pinnedIds
       .map((gid) => map.get(String(gid)))
       .filter(Boolean);
@@ -270,6 +273,22 @@ userRouter.post('/profile', requireUser, (req, res) => {
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(req.dbUser.id);
   res.json({ user: attachExtraUserFields(updated) });
+});
+
+userRouter.post('/profile/showcase62', requireUser, (req, res) => {
+  const uid=req.dbUser.id;
+  const clean=(key,cap)=> typeof req.body?.[key] === 'string' ? req.body[key].trim().slice(0,cap) : '';
+  const chapter=clean('chapter',52), note=chapter ? clean('note',96) : '';
+  const featured=clean('featured',100), caption=featured ? clean('caption',100) : '';
+  const fresh=db.prepare('SELECT * FROM users WHERE id=?').get(uid);
+  if(featured && (!parsePinnedGifts(fresh.pinned_gift_id).includes(featured) ||
+     !db.prepare('SELECT 1 FROM inventory WHERE user_id=? AND item_id=?').get(uid,featured))) {
+    return res.status(400).json({error:'Pilih benda yang masih lu punya dan dipajang.'});
+  }
+  db.prepare(`INSERT INTO profile_showcase62(user_id,chapter,note,featured,caption) VALUES(?,?,?,?,?)
+    ON CONFLICT(user_id) DO UPDATE SET chapter=excluded.chapter,note=excluded.note,featured=excluded.featured,caption=excluded.caption`)
+    .run(uid,chapter,note,featured,caption);
+  res.json({user:attachExtraUserFields(fresh)});
 });
 
 userRouter.post('/profile/tuner', requireUser, (req, res) => {

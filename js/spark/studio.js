@@ -1,4 +1,4 @@
-import { createPhotobooth } from "./photobooth.js?v=3301";
+
 
 /* Batch 21 - Spark Studio */
 
@@ -208,6 +208,30 @@ function decoration(W,H,t,key) {
   }
 }
 
+function layout62({W,H,t}){
+  const layout=$("studioLayout").value;
+  const available=H-280;
+  const frame=(i,x,y,w,h,angle=0)=>{
+    ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(angle);
+    box(-w/2-8,-h/2-8,w+16,h+55,"#f5ecde",8);
+    photo(photos[i],i?duo.partner:duo.me,-w/2,-h/2,w,h,t);
+    text(i?duo.partner:duo.me,0,h/2+31,22,"#251e29",t.font,700,"center",w-30);
+    ctx.restore();
+  };
+  if(layout==="film"){
+    box(162,140,756,available+34,"#17171e",16);
+    for(let y=162;y<140+available;y+=65)for(const x of [178,872])box(x,y,27,19,"#f5ecde",3);
+    const h=(available-108)/2;frame(0,241,165,598,h);frame(1,241,215+h,598,h);
+  }else if(layout==="stack"){
+    const h=available*.56,w=557;
+    frame(0,149,150,w,h,-.12);frame(1,375,150+available*.38,w,h,.105);
+  }else{
+    const h=available*.76,w=418;
+    frame(0,101,150,w,h);frame(1,561,150,w,h);
+    text("DUO / VOL. 01",W/2,150+h+111,56,t.accent,t.font,800,"center",W-110);
+  }
+}
+
 function render() {
   if (!duo || !ctx) return;
 
@@ -227,10 +251,7 @@ function render() {
   text("SPARK STUDIO",W-60,100,27,t.fg,t.font,600,"right");
 
   if (mode === "photo") {
-    photobooth.draw({
-      W,H,t,duo,photos,petImage,
-      box,text,photo,contain
-    });
+    layout62({W,H,t});
 
   } else {
     const milestone = mode === "milestone";
@@ -269,11 +290,8 @@ function render() {
   );
 
   $("studioPhotoFields").hidden = mode !== "photo";
-  canvas.classList.toggle("pb-editing",mode === "photo");
-
-  ready = mode === "photo"
-    ? !photobooth.visible || Boolean(petImage)
-    : Boolean(petImage);
+  $("studioLayout").parentElement.hidden = mode !== "photo";
+  ready = mode === "photo" ? photos.some(Boolean) : Boolean(petImage);
 
   $("studioSave").disabled = !ready;
   $("studioShare").disabled = !ready;
@@ -312,13 +330,13 @@ async function pickPhoto(index,input) {
   }
 }
 
-async function openStudio(mode="card") {
+async function openStudio(mode="photo") {
   if (!$("pairGate").hidden) return;
 
   const version = ++renderVersion;
 
   duo = snapshot();
-  photobooth.reset(false);
+  $("studioLayout").value="film";
   petImage = null;
   photos = [null,null];
 
@@ -334,7 +352,7 @@ async function openStudio(mode="card") {
 
   if (!dialog.open) dialog.showModal();
 
-  status("Menyiapkan karakter...");
+  status(mode==="photo"?"Tambah minimal satu foto untuk menyimpan. Slot kedua opsional.":"Menyiapkan karakter…");
   render();
 
   try {
@@ -344,9 +362,9 @@ async function openStudio(mode="card") {
 
     petImage = image;
     render();
-    status("Siap disimpan.");
+    if($("studioMode").value!=="photo")status("Siap disimpan.");
   } catch (_) {
-    status("Karakter gagal dimuat. Mode Photobooth tetap tersedia.");
+    if($("studioMode").value!=="photo")status("Karakter gagal dimuat. Foto duo tetap tersedia.");
   }
 }
 
@@ -366,7 +384,7 @@ function filename() {
     /[^\p{L}\p{N}_-]+/gu,"-"
   ) || "spark";
 
-  return `spark-${name}.png`;
+  return `spark-${name}-${$("studioMode").value==="photo"?$("studioLayout").value:$("studioMode").value}.png`;
 }
 
 async function saveStudio(share=false) {
@@ -412,7 +430,7 @@ async function saveStudio(share=false) {
   }
 }
 
-const photobooth = createPhotobooth(canvas,render);
+
 
 window.openSparkStudio61=openStudio;
 $("studioOpen").onclick = ()=>openStudio();
@@ -428,7 +446,7 @@ dialog.addEventListener("close",() => {
   canvas.height = 1;
 });
 
-["studioMode","studioRatio","studioTheme"]
+["studioMode","studioRatio","studioTheme","studioLayout"]
   .forEach(id => {
     $(id).onchange = render;
   });

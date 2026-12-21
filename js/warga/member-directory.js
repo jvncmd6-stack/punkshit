@@ -250,7 +250,29 @@
       </header>
 
 
-      <div class="md35"><button type="button"
+      <input type="search" aria-label="Cari warga" data-md-search
+        placeholder="Nama, @username, atau PunkID"
+        value="${esc(query)}">
+
+      <div class="sort44"><div class="chips md-filters">
+        ${Object.entries(filters).map(([key,label])=>`
+          <button class="chip ${filter===key?'on':''}"
+            data-md-filter="${key}">${label}</button>
+        `).join('')}
+      </div>
+
+      <select aria-label="Urutan warga" data-md-sort>
+        <option value="online"
+          ${sorting==='online'?'selected':''}>Aktif dahulu</option>
+
+        <option value="name"
+          ${sorting==='name'?'selected':''}>Nama A–Z</option>
+
+      </select></div>
+
+      <div data-md-list>${cards()}</div>
+
+      <details class="md-tools62"><summary>Teman, minat &amp; ajakan main</summary>      <div class="md35"><button type="button"
         class="md-connections-entry"
         data-open-connections>
         <span>
@@ -275,28 +297,7 @@
       </button>
 
       <button type="button" class="md-connections-entry" data-act="app" data-id="wanted"><span><strong>Cari teman main</strong><small>Ajakan terbuka ke grup</small></span><span aria-hidden="true">›</span></button>
-      </div>      <input type="search" aria-label="Cari warga" data-md-search
-        placeholder="Nama, @username, atau PunkID"
-        value="${esc(query)}">
-
-      <div class="sort44"><div class="chips md-filters">
-        ${Object.entries(filters).map(([key,label])=>`
-          <button class="chip ${filter===key?'on':''}"
-            data-md-filter="${key}">${label}</button>
-        `).join('')}
-      </div>
-
-      <select aria-label="Urutan warga" data-md-sort>
-        <option value="online"
-          ${sorting==='online'?'selected':''}>Aktif dahulu</option>
-
-        <option value="name"
-          ${sorting==='name'?'selected':''}>Nama A–Z</option>
-
-      </select></div>
-
-      <div data-md-list>${cards()}</div>
-
+      </div></details>
       <p style="font-size:11px;opacity:.6">
         Online OS berbeda dengan status online Telegram.
       </p>

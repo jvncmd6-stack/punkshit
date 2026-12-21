@@ -54,8 +54,8 @@ dialog.innerHTML = `
     </small>
   </section>
 
-  <section id="jrEditor" class="jr-panel" hidden>
-    <h3>Tulis kenangan</h3>
+  <details id="jrEditor" class="jr-panel" hidden>
+    <summary>+ Momen</summary>
     <form id="jrForm">
       <label>Jenis kenangan
         <select id="jrKind">
@@ -86,7 +86,7 @@ dialog.innerHTML = `
         Simpan kenangan
       </button>
     </form>
-  </section>
+  </details>
 
   <section id="jrTimelineWrap" hidden>
     <div class="jr-heading">
@@ -186,6 +186,7 @@ function clearPrivateView() {
   $("jrCount").textContent = "";
 
   $("jrEditor").hidden = true;
+  $("jrEditor").open = false;
   $("jrTimelineWrap").hidden = true;
   $("jrTimeline").replaceChildren();
 
@@ -376,6 +377,7 @@ async function open(showAlbum=false) {
     if (g===generation&&ownerAtOpen===ownerNow()){
       const draft=draftStore.read(currentDraft);
       if(current?.active&&draft&&draft.pair===session){
+        $("jrEditor").open=true;
         $("jrKind").value=draft.kind;
         $("jrTitle").value=draft.title;
         $("jrBody").value=draft.body;
@@ -472,6 +474,7 @@ $("jrForm").onsubmit = e => {
     $("jrDateWrap").hidden = true;
     $("jrDate").required = false;
 
+    $("jrEditor").open=false;
     await reload(g,pair);
 
     if (g === generation) {

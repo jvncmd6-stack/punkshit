@@ -63,3 +63,6 @@ dialog.viewer41{background:linear-gradient(145deg,#172437,#090e18 64%,#181426);p
 #ph #sh .a35play label.pick41{border-radius:17px;border:1px dashed #f6cc9d80;padding:17px;background:linear-gradient(115deg,#182c43f2,#352338a6),url(night48.svg) center 65%/cover;color:#ffdeaa;font-weight:700;gap:12px}
 #ph #sh .pick41 input::file-selector-button{background:#ffda97;color:#251b2a;border:0;border-radius:12px;padding:10px 13px;margin-right:9px;font-weight:700}
 #ph #sh .rooms36>button{padding:12px 14px;white-space:normal;overflow-wrap:anywhere;text-align:left;border-radius:15px;background:linear-gradient(110deg,#243751,#1a2338);border:1px solid #bce4f521}
+.viewer41 .storyViewers62{position:absolute;z-index:5;inset:92px 12px auto;display:block;padding:14px;max-height:62%;height:auto;overflow:auto;background:#192a40;color:#f3eadc;text-align:left;touch-action:pan-y;font:14px system-ui}
+.viewer41 .storyViewers62 ul{padding-left:1.2em;overflow-wrap:anywhere}
+.viewer41 header>button{flex:none}

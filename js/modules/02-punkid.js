@@ -186,6 +186,75 @@
     return isLim ? '<span class="lim-tag">Edisi terbatas</span>' : '';
   }
 
+  function ids62(u) {
+    return Array.isArray(u.pinnedGifts) ? u.pinnedGifts : (u.pinnedGiftId ? [u.pinnedGiftId] : []);
+  }
+
+  function items62(u) {
+    const list=ids62(u).map(id=>C.findItem(id)||u.pinnedGiftItems?.find(it=>String(it.id)===String(id))).filter(Boolean);
+    const lead=list.findIndex(it=>String(it.id)===u.showcase62?.featured);
+    if(lead>0)list.unshift(...list.splice(lead,1));
+    return list;
+  }
+
+  M.hero62=(u,owner=false)=>{
+    const title=M.resolveProfileTitle(u).display;
+    const cover=u.bannerUrl ? '<img class="pid62-cover" src="'+C.esc(API.assetUrl(u.bannerUrl))+'" alt="">' : '';
+    const avatar=C.renderAvatar({...u,pinnedGifts:[],pinnedGiftId:''},'full');
+    return '<header class="pid62-hero">'+cover+'<div class="pid62-stamp"><span>PUNKSHIT.OS / WARGA</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
+      '<div class="pid62-identity">'+avatar+'<div><h2>'+C.esc(u.name||'Warga')+'</h2>'+
+      '<p>'+(u.username?'@'+C.esc(u.username):C.esc(title))+'</p></div></div>'+
+      (u.bio ? '<p class="pid62-bio">'+C.esc(u.bio)+'</p>':'')+
+      (owner?'<div class="pid62-owner-actions"><button data-act="pid-edit">Edit profil</button><button data-new36>+ Story</button></div>':'')+'</header>';
+  };
+
+  M.shelf62=(u,owner=false)=>{
+    const show=u.showcase62||{}, items=items62(u), first=items[0];
+    const small=items.slice(1,3).map(it=>'<li>'+C.renderItemVisual(it,44,false)+'<span>'+C.esc(it.name)+'</span></li>').join('');
+    return (show.chapter||u.spotifyUrl ? '<section class="pid62-chapter"><small>CHAPTER AKTIF</small>'+
+      (show.chapter?'<h3>'+C.esc(show.chapter)+'</h3>'+(show.note?'<p>'+C.esc(show.note)+'</p>':''):'')+
+      (u.spotifyUrl&&M.renderSpotifyCard?M.renderSpotifyCard(u.spotifyUrl):'')+'</section>':'')+
+      (first||owner?'<section class="pid62-shelf"><div class="pid62-section"><h3>Etalase</h3>'+
+      (owner?'<button data-act="pid-display62">Atur etalase</button>':'')+'</div>'+
+      (first?'<div class="pid62-feature">'+C.renderItemVisual(first,78,false)+'<div><small>BENDA ANDALAN</small><strong>'+C.esc(first.name)+'</strong>'+
+        (show.caption&&show.featured===String(first.id)?'<p>'+C.esc(show.caption)+'</p>':'')+'</div></div>'+
+        (small?'<ul>'+small+'</ul>':'')+
+        (items.length>3?'<details><summary>+ '+(items.length-3)+' pajangan lainnya</summary><ul>'+
+          items.slice(3).map(it=>'<li>'+C.renderItemVisual(it,38,false)+'<span>'+C.esc(it.name)+'</span></li>').join('')+'</ul></details>':''):
+        '<button class="pid62-empty" data-act="pid-customize">Pilih benda dari koleksi</button>')+'</section>':'');
+  };
+
+  function editDisplay62(){
+    const u=S.user||{},show=u.showcase62||{},items=items62(u);
+    C.sheet('<form class="pid62-form"><h2>Atur etalase</h2><p>Isian ini bisa dilihat warga. Chapter privat tetap di riwayat lu.</p>'+
+      '<label>Chapter aktif<input name="chapter" maxlength="52" value="'+C.esc(show.chapter||'')+'" placeholder="Contoh: STATION 192X"></label>'+
+      '<label>Satu kalimat<textarea name="note" maxlength="96" rows="2">'+C.esc(show.note||'')+'</textarea></label>'+
+      '<label>Benda andalan<select name="featured"><option value="">Ikuti urutan pajangan</option>'+items.map(it=>'<option value="'+C.esc(it.id)+'"'+(show.featured===String(it.id)?' selected':'')+'>'+C.esc(it.name)+'</option>').join('')+'</select></label>'+
+      '<label>Caption benda<textarea name="caption" maxlength="100" rows="2">'+C.esc(show.caption||'')+'</textarea></label>'+
+      '<button class="btn" type="submit">Simpan etalase</button><p role="status"></p></form>');
+    const form=document.querySelector('.pid62-form'),uid=String(u.id||'');
+    if(!form)return;
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const button=form.querySelector('button[type=submit]');
+      if(button.disabled||String(S.user?.id||'')!==uid)return;
+      button.disabled=true;
+      try{
+        const fields=Object.fromEntries(new FormData(form));
+        const result=await API.post('/api/profile/showcase62',fields);
+        if(String(S.user?.id||'')!==uid || !form.isConnected)return;
+        if(String(result?.user?.id||'')!==uid)throw Error('Profil belum tersimpan.');
+        S.user=result.user; C.shut();C.refresh();C.notify('PUNKSHIT','Etalase','Pajangan profil tersimpan.');
+      }catch(err){if(form.isConnected)form.querySelector('[role=status]').textContent=err.message}
+      finally{button.disabled=false}
+    };
+    const featured=form.querySelector('[name=featured]'), caption=form.querySelector('[name=caption]');
+    const sync=()=>{caption.disabled=!featured.value; if(!featured.value)caption.value=''};
+    featured.addEventListener('change',sync);sync();
+  }
+
+  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62()});
+
   let profileTab='profile', profileOwner;
   document.addEventListener('click',e=>{
     const t=e.target.closest('[data-pid38]');
@@ -199,45 +268,19 @@
     var u = S.user || {};
     var tier = getTongkronganTier(u);
 
-    var bannerStyle = u.bannerUrl
-      ? 'background-image:url(\'' + C.esc(API.assetUrl(u.bannerUrl)) + '\');background-size:cover;background-position:center'
-      : 'background:radial-gradient(circle at 25% 20%,#8FC7FF,transparent 55%),linear-gradient(135deg,#176BFF,#0b2a6e)';
-
     var gifts = groupInventoryByType('gift');
     var borders = groupInventoryByType('border');
     var skins = groupInventoryByType('skin');
-    var pinnedIds = M.getPinnedList ? M.getPinnedList(u) : (Array.isArray(u.pinnedGifts) ? u.pinnedGifts : []);
-
-    var roleBadge = (u.role && u.role !== 'member')
-      ? '<span class="role-tag">' + C.esc(u.role) + '</span>'
-      : '';
-
-    const currentPhoto=String(u.photoUrl||'');
-    const isTele=currentPhoto.includes('/pfp-')||/^https:\/\/(?:t\.me|[^/]+\.telegram-cdn\.org)\//i.test(currentPhoto);
-    const photoSource=currentPhoto?(isTele?'Telegram':'Foto profil tersimpan'):'Inisial sampai foto tersedia';
+    var pinnedIds = M.getPinnedList ? M.getPinnedList(u) : ids62(u);
     if(profileOwner!==u.id){profileOwner=u.id;profileTab='profile'}
     const page=k=>'<section data-page38="'+k+'"'+(profileTab===k?'':' hidden')+'>';
-    const display=pinnedIds.map(id=>C.findItem(id)).filter(Boolean).slice(0,6);
-    const shelf=display.length?'<div class="shelf38">'+display.map(it=>
-      '<div>'+C.renderItemVisual(it,42,false)+'<small>'+C.esc(it.name)+'</small></div>').join('')+'</div>':
-      '<button class="empty38" data-act="pid-customize">Pilih hadiah untuk dipajang ›</button>';
     return (
-      '<section class="pid38">'+
-      '<div class="pc id42 lp-profile" data-living-member="' + C.esc(u.id) + '" style="margin-bottom:10px;overflow:visible">' +
-        '<div class="cv" style="'+(u.bannerUrl?bannerStyle:'')+'"><span>PUNKSHIT &nbsp; / &nbsp; ID</span><span>'+C.esc(u.memberNo||'')+'</span></div>'+
-          '<div class="pb"><div class="identity42"><div class="portrait43"><div class="av-slot">'+C.renderAvatar(u,'full')+'</div></div>'+
-          '<div class="name42"><div class="nm">'+C.esc(u.name)+' '+roleBadge+'</div>'+
-          '<div class="hd">'+(u.username?'@'+C.esc(u.username):'')+'</div><span class="title42">'+C.esc(tier.title)+'</span></div></div>'+
-          (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
-          (u.spotifyUrl && M.renderSpotifyCard ? M.renderSpotifyCard(u.spotifyUrl) : '') +
-          '<div class="quick42"><button data-new36>＋ Story</button><button data-act="pid-edit">Edit profil</button><button data-act="pid-copy-id" aria-label="Salin ID">Salin ID</button></div>'+
-          '<div class="source55"><span>Foto aktif · '+photoSource+'</span><button data-act="pid-photo55">Pakai foto Telegram</button></div>'+
-        '</div></div>'+
-
+      '<section class="pid38 pid62">'+M.hero62(u,true)+
       '<nav aria-label="Bagian PunkID">'+[['profile','Profil'],['card','Kartu'],['items','Koleksi']].map(([key,label])=>
         '<button data-pid38="'+key+'" aria-pressed="'+(key===profileTab)+'">'+label+'</button>').join('')+'</nav>'+
       page('profile')+
-      '<div class="tray42"><div><h3>Pajangan</h3><button data-act="pid-customize">Atur profil ›</button></div>'+shelf+'</div>'+
+      M.shelf62(u,true)+
+      '<details class="pid62-settings"><summary>Ruang pribadi & pengaturan</summary>'+
       '<div class="private42" data-owner42="'+C.esc(u.id)+'"><div><h3>Ruang pribadi</h3><small>Hanya lu</small></div>'+
       '<button data-w41="profile"><small>Chapter terbaru</small><b data-ch42>Riwayat identitas ›</b></button>'+
       '<button data-w41="profile"><small>Primary Spark</small><b data-sp42>Pilih partner ›</b></button>'+
@@ -246,7 +289,9 @@
       '<div class="settings42"><button data-act="pid-presence-sheet">Status <strong>'+C.esc(u.presence||'Atur status')+' ›</strong></button>'+
       '<button data-act="pid-titles-sheet">Gelar <strong>'+C.esc(tier.title)+' ›</strong></button>'+
       '<button data-act="app" data-id="spark">Spark <strong>Buka relasi ›</strong></button>'+
-      '<button data-open-memory-box>Trace <strong>Kenangan ›</strong></button></div>'+
+      '<button data-open-memory-box>Trace <strong>Kenangan ›</strong></button>'+
+      '<button data-act="pid-photo55">Foto profil <strong>Pakai foto Telegram ›</strong></button>'+
+      '<button data-act="pid-copy-id">ID <strong>Salin ›</strong></button></div></details>'+
 
       '</section>'+page('card')+
       '<h3 class="gh">Kartu PunkID</h3>' +

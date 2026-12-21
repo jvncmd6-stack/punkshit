@@ -1,0 +1,17 @@
+#ph #sh .after60 .winter52.scene41.vista60,#ph #sh .boardScene57{isolation:isolate;background:radial-gradient(ellipse at 51% 57%,#295472,#0c253b 62%,#101e32);overflow:hidden}
+#ph #sh .vista60::after,#ph #sh .boardScene57::after{content:"";position:absolute;z-index:2;left:50%;bottom:8%;width:min(81%,380px);aspect-ratio:1;border-radius:50%;border:2px solid #cbeeff80;box-shadow:inset 9px 3px 18px #d2ebfb30,inset -8px -6px 15px #64cdfd29,0 4px 16px #b1daff28;background:radial-gradient(ellipse at 28% 20%,#eaffff28,transparent 35%);transform:translateX(-50%);pointer-events:none}
+#ph #sh .vista60::before,#ph #sh .boardScene57::before{content:"";position:absolute;z-index:2;left:50%;bottom:2%;width:min(64%,320px);height:9%;border-radius:50% 50% 16% 16%;background:linear-gradient(#a47154,#392b35 70%);transform:translateX(-50%);pointer-events:none}
+#ph #sh .boardScene57{position:relative;padding-bottom:45px}#ph #sh .boardScene57 .vistaBoard60{background:none}
+#ph #sh .vista60 .shakeBtn62,#ph #sh .boardScene57 .shakeBtn62{position:absolute;right:8px;bottom:9px;z-index:4;min-height:42px;background:#10253e;color:#fae6bd}
+#ph #sh .shaken62 .globeScene62{animation:globeWobble62 .8s ease}
+#ph #sh .shaken62::after{background:radial-gradient(circle at 18% 70%,white 0 1%,transparent 1.4%),radial-gradient(circle at 75% 46%,white 0 1%,transparent 1.4%),radial-gradient(circle at 45% 54%,white 0 1%,transparent 1.4%),radial-gradient(circle at 26% 29%,white 0 1%,transparent 1.4%),radial-gradient(circle at 57% 75%,white 0 1%,transparent 1.4%),radial-gradient(circle at 80% 24%,white 0 1%,transparent 1.4%);animation:globeSpark62 .8s ease-out}
+@keyframes globeWobble62{20%{transform:rotate(-5deg)}45%{transform:rotate(4deg)}68%{transform:rotate(-2deg)}}
+@keyframes globeSpark62{from{opacity:.6;rotate:-30deg}40%{opacity:1}to{opacity:.55;rotate:30deg}}
+.sockets62{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px}
+.sockets62 li{display:grid;gap:4px;text-align:center}.sockets62 li small{color:#c0d6e9}
+#ph #sh .socket62{position:relative;display:grid;place-items:center;aspect-ratio:1;min-height:52px;padding:0;background:#1b3651;border:1px solid #506f88}
+.socketLamp62{position:absolute;color:#b4caff;left:calc(50% - 7px);top:2px;font-size:14px;line-height:1}
+.socketLamp62[data-dir62="1"]{left:auto;right:2px;top:calc(50% - 7px)}.socketLamp62[data-dir62="2"]{top:auto;bottom:2px}.socketLamp62[data-dir62="3"]{left:2px;top:calc(50% - 7px)}
+.socketWire62{display:inline-block;font-size:31px;line-height:1;color:#ded5b9;transform:rotate(var(--turn62))}
+[data-connected62=true] .socketLamp62{color:#ffdf75;text-shadow:0 0 9px #ffcf69}[data-connected62=true] .socketWire62{color:#a2f3ca}
+@media(prefers-reduced-motion:reduce){#ph #sh .shaken62 .globeScene62,#ph #sh .shaken62::after{animation:none}}

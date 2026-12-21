@@ -1,6 +1,6 @@
 import "./recap.js?v=3301";
 import { store } from "./state.js?v=3301";
-import { getStudioAlbumSnapshot } from "./studio.js?v=3301";
+import { getStudioAlbumSnapshot } from "./studio.js?v=6201";
 
 const $ = id => document.getElementById(id);
 
@@ -329,12 +329,12 @@ async function compress(source) {
 }
 
 const save = element(
-  "button","Simpan ke Memories","album-save"
+  "button","Simpan ke Album Bersama","album-save"
 );
 
 save.type = "button";
 
-$("studioSave").parentElement.after(save);
+$("studioShare").after(save);
 
 save.onclick = async () => {
   if (saving) return;

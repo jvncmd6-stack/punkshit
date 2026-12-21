@@ -38,10 +38,10 @@ for (const f of ['index.html','spark.html']){
  for(const [,asset] of body.matchAll(/(?:href|src)="(?:[.]\/)?((?:js|css)\/[^"?]+)/g))assert(fs.existsSync(asset),asset);
 }
 console.log('OK V4 menu + local assets');
-assert(html.includes('identity42')&&html.includes('data-owner42="1"'));
+assert(html.includes('pid62-identity')&&html.includes('data-owner42="1"'));
 for(const attr of ['data-ch42','data-sp42','data-bag42','pid-edit','pid-copy-id','pid-customize','data-archive36'])assert(html.includes(attr));
 const publicSource=fs.readFileSync('js/warga/profile-modal.js','utf8');
-assert(publicSource.includes('identity42')&&!/data-owner42|data-ch42|data-sp42|winter41/.test(publicSource));
+assert(publicSource.includes('PunkIDMod.hero62(u)')&&!/data-owner42|data-ch42|data-sp42|winter41/.test(publicSource));
 s.user.name='<b>Test</b>';s.user.bio='<script>bad</script>';assert(!v.gue().includes('<script>bad</script>')&&!v.gue().includes('<b>Test</b>'));
 s.events=[{title:'<img src=x>',startsAt:Date.now()},{title:'Hidden event',status:'draft',startsAt:Date.now()}];
 const cal=v.event();assert(cal.includes('data-month42')&&!cal.includes('Hidden event')&&!cal.includes('<img src=x>'));
