@@ -12,6 +12,7 @@ window.PunkCore = (function () {
   var $ = function (id) { return document.getElementById(id); };
   var banTimer = null;
   var sessionReady = false;
+  var sheetTrigger55 = null;
 
   function notify(who, tag, txt) {
     if (who === 'Mas Raka') who = 'PUNKSHIT';
@@ -28,17 +29,24 @@ window.PunkCore = (function () {
   }
 
   function sheet(html) {
+    if (!$('sh').classList.contains('open')) sheetTrigger55 = document.activeElement;
     $('sh').innerHTML = '<div class="grab"></div>' +
       '<div class="ps-sheet-nav"><button type="button" data-act="shut" aria-label="Tutup panel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' + html;
     $('sh').scrollTop=0;
     $('sh').classList.add('open');
     $('scr').classList.add('open');
     bindDrag($('sh'));
+    var input = $('sh').querySelector('[data-focus55], [data-filter4], .ps-sheet-nav button');
+    if (input && !input.matches('input, textarea, select')) input.focus?.({preventScroll:true});
   }
 
   function shut() {
+    var wasOpen = $('sh').classList.contains('open');
     $('sh').classList.remove('open');
     $('scr').classList.remove('open');
+    var focus = sheetTrigger55;
+    sheetTrigger55 = null;
+    if (wasOpen && focus?.isConnected) focus.focus?.({preventScroll:true});
   }
 
   function openExternalLink(url, label) {
@@ -185,19 +193,23 @@ window.PunkCore = (function () {
     $('lt').textContent = $('nt').textContent = meta[0];
     $('nav-extra').innerHTML = '<button class="menu4" aria-label="Semua menu" data-menu4>•••</button>';
 
+    var owner55 = String(S.user.id);
     if (id === 'lapakwarga') {
       API.get('/api/shop').then(function (r) {
+        if (owner55 !== String(S.user?.id)) return;
         S.market = r.items || [];
         S.marketOrders = r.orders || [];
         if (S.curApp === 'lapakwarga') refresh();
       }).catch(function () {});
     } else if (id === 'rules' || id === 'pasal' || id === 'help') {
       API.get('/api/rules-help').then(function (r) {
+        if (owner55 !== String(S.user?.id)) return;
         S.rulesHelp = r || {};
         if (S.curApp === id) refresh();
       }).catch(function () {});
     } else if (id === 'dalang') {
       API.get('/api/admin/stats').then(function (r) {
+        if (owner55 !== String(S.user?.id) || !['owner','admin','moderator'].includes(S.user?.role)) return;
         S.adminStats = r || { totalUsers: 0, users: [] };
         if (S.curApp === 'dalang') refresh();
       }).catch(function () {});

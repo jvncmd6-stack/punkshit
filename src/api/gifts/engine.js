@@ -265,6 +265,16 @@ export function createGiftEngine(db){
     };
   }
 
+  function receipt(uid, requestId){
+    if(typeof requestId!=='string'||!/^[a-zA-Z0-9_-]{16,100}$/.test(requestId)){
+      error('Permintaan tidak valid.');
+    }
+    const sender=active(uid);
+    if(!sender)error('Akun dibatasi.',403);
+    const row=db.prepare('SELECT * FROM studio_gift_deliveries WHERE sender_id=? AND request_id=?').get(uid,requestId);
+    return row?{item:view(row,uid),balance:sender.psc}:{item:null,balance:sender.psc};
+  }
+
   function settings(uid,value){
     if(typeof value!=='boolean'){
       error('Pengaturan tidak valid.');
@@ -304,7 +314,7 @@ export function createGiftEngine(db){
   return {
     send:(uid,p)=>send.immediate(uid,p),
     open:(uid,id)=>open.immediate(uid,id),
-    list,settings,block,active,
+    list,receipt,settings,block,active,
     catalog:()=>({items:GIFTS,wraps:WRAPS})
   };
 }

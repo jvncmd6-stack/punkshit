@@ -142,7 +142,7 @@
     var mediaHtml = '';
     if (fullSrc) {
       mediaHtml = /\.webm$/i.test(mediaUrl)
-        ? '<video src="' + fullSrc + '" autoplay loop muted playsinline style="width:100%;max-height:190px;object-fit:contain;border-radius:12px;background:#080B12;margin-bottom:10px"></video>'
+        ? '<video src="' + fullSrc + '" controls preload="metadata" playsinline style="width:100%;max-height:190px;object-fit:contain;border-radius:12px;background:#080B12;margin-bottom:10px"></video>'
         : '<img src="' + fullSrc + '" style="width:100%;max-height:190px;object-fit:contain;border-radius:12px;background:#080B12;margin-bottom:10px">';
     }
 
@@ -182,6 +182,8 @@
         '<button class="btn b2" data-act="shut">Batal</button>';
     }
 
+    const previewName=String(mediaUrl).split(/[?#]/)[0];
+    const ext=previewName.match(/\.([A-Za-z0-9]{2,5})$/)?.[1]?.toUpperCase();
     C.sheet(
       mediaHtml +
       '<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);padding:8px 10px;border-radius:10px;margin-bottom:10px">' +
@@ -191,6 +193,9 @@
       '<h2>' + C.esc(m.title) + '</h2>' +
       '<div style="color:#FFD633;font-size:18px;font-weight:800;margin:4px 0">' + price + ' PSC</div>' +
       '<p class="sub">' + C.esc(m.description || 'Tidak ada deskripsi tambahan.') + '</p>' +
+      '<div class="economyRongsok55"><strong>'+(m.category==='Jasa'?'Jasa kreator':'Produk kreator')+'</strong><small>'+
+        (ext?'Format pratinjau: '+C.esc(ext)+'. ':'Format pratinjau tidak dicantumkan. ')+
+        'Cek deskripsi dan sepakati hak pakai serta cara menerima hasil dengan kreator sebelum membayar.</small></div>' +
       actionSection
     );
   }

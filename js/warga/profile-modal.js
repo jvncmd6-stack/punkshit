@@ -166,6 +166,9 @@
         '<div class="lp-social-actions">' +
         '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +
         '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Relasi</button>' +
+        (String(u.id)!==String(S.user?.id)?
+          '<button class="btn b2" data-open-post-office data-peer="'+C.esc(u.id)+'">Kirim surat</button>'+
+          (u.username?'<button class="btn b2" data-duo55="'+C.esc(u.username)+'">Ajak main</button>':''):'') +
         '</div>' +
         '<div class="lp-social-actions">' +
           '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Sapa</button>' +

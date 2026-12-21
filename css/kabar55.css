@@ -1,0 +1,11 @@
+#ph .n45 [data-feed45]{min-width:0;padding-bottom:20px}
+#ph .n45 .tabs45{overscroll-behavior-inline:contain}
+#ph .n45 .tabs45 button:focus-visible,#ph .n45 .notice45:focus-visible{outline:2px solid #ffd99a;outline-offset:-2px}
+#ph .notice45 .kabMeta55{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#bbcce0;font-size:11px}
+#ph .notice45 .kabMeta55>span{font-size:10px;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:#bdcce2}
+#ph .notice45 .kabMeta55>span[data-action55=true]{color:#ffdb99}
+#ph .ballot45 .ballotFocus55{box-shadow:0 0 0 2px #ffd99a66;scroll-margin-block:16px}
+@media(max-width:360px){#ph .notice45 .kabMeta55{gap:4px 6px}}
+#ph .appBuild55{white-space:nowrap;font-weight:750;color:#d6c39d;padding-inline-start:6px}
+#ph .ballot45 article h3{overflow-wrap:anywhere}
+#ph .ballot45 .pick45{min-height:44px;text-wrap:balance}

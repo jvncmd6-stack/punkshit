@@ -7,6 +7,8 @@
   const base='/api/gift-studio';
 
   let overlay=null;
+  // Keep the exact pending send across panel reopens without persisting private messages to disk.
+  const unresolved=new Map();
 
   function requestId(){
     const bytes=crypto.getRandomValues(
@@ -18,7 +20,7 @@
     ).join('');
   }
 
-  async function open(initialPeer=''){
+  async function open(initialPeer='',options={}){
     if(overlay)return;
 
     const owner=String(C.S.user?.id||'');
@@ -69,12 +71,13 @@
     };
     viewport?.addEventListener('resize',resize50);
     resize50();
-    let tab='shop';
+    const noticeId=String(options?.noticeId||'');
+    let tab=noticeId?'inbox':options?.tab==='privacy'?'privacy':'shop';
     let catalog=null;
     let inbox=null;
     let members=[];
     let chosen=null;
-    let pending=null;
+    let pending=unresolved.get(owner)||null;
     let busy=false;
     let closing=false;
     let animationTimer=null;
@@ -122,7 +125,7 @@
     function compose(item){
       scroll.scrollTop=0;
       chosen=item;
-      pending=null;
+      pending=unresolved.get(owner)||null;
 
       body.innerHTML=`
         <button data-gs-back>Kembali</button>
@@ -166,13 +169,14 @@
             placeholder="Tulis sesuatu buat dia..."></textarea>
         </label>
 
-        <div class="gs-total">
+        <div class="gs-total economyPay55" aria-label="Ringkasan pembayaran">
+          <small data-gs-summary>Pilih penerima dan kemasan</small>
           <span>Total pembayaran</span>
           <strong data-gs-total>${Number(item.price)+Number(catalog.wraps[0]?.price||0)} PSC</strong>
         </div>
 
         <button class="gs-primary" data-gs-send>
-          Kirim hadiah
+          Periksa &amp; kirim
         </button>`;
     }
 
@@ -191,7 +195,7 @@
 
         <div class="gs-list">
           ${items.map(item=>`
-            <article class="gs-delivery">
+            <article class="gs-delivery" data-delivery55="${esc(item.id)}">
               <div class="gs-delivery-art">
                 ${item.item?A.visual(item.item):
                   A.packageArt(item.wrap)}
@@ -200,6 +204,7 @@
                 <strong>${esc(item.item?.name||'Hadiah baru')}</strong>
                 <p>${incoming?'Dari':'Untuk'} ${esc(item.peer.name)}</p>
                 <small>${item.openedAt?'Sudah dibuka':'Masih terbungkus'}</small>
+                ${incoming?'':'<small class="economyRef55">'+esc(item.price)+' PSC · Ref '+esc(item.id)+'</small>'}
               </div>
               ${incoming?`
                 <button data-gs-open="${esc(item.id)}">
@@ -259,17 +264,57 @@
 
     function paint(){
       scroll.scrollTop=0;
-      pending=null;
 
       root.querySelectorAll('[data-gs-tab]')
         .forEach(b=>{
           b.dataset.active=b.dataset.gsTab===tab?'1':'0';
         });
 
+      if(pending){recovery();return}
       if(tab==='shop')shop();
       if(tab==='inbox')history(true);
       if(tab==='history')history(false);
       if(tab==='privacy')privacy();
+    }
+
+    function recovery(){
+      body.innerHTML='<section class="economyRecovery55"><h2>Cek pengiriman terakhir</h2><p>Belum ada kepastian dari server. Cek bukti dulu sebelum mengirim lagi. Jika belum tercatat, lanjut dengan permintaan yang sama.</p><button class="gs-primary" data-gs-check>Cek bukti kirim</button></section>';
+    }
+
+    function amountSummary(){
+      const peer=$('[data-gs-peer]'), packId=$('[data-gs-wrap][data-active="1"]')?.dataset?.gsWrap;
+      const wrap=catalog.wraps.find(w=>String(w.id)===packId);
+      const summary=$('[data-gs-summary]');
+      if(!summary||!chosen||!wrap)return;
+      const total=Number(chosen.price)+Number(wrap.price);
+      summary.textContent=(peer?.value?'Untuk '+peer.selectedOptions[0].textContent.trim():'Penerima belum dipilih')+' · barang '+chosen.price+' PSC · kemasan '+wrap.price+' PSC';
+      $('[data-gs-total]').textContent=total+' PSC';
+    }
+
+    async function sent(result){
+      if(!active())return;
+      if(Number.isFinite(result.balance))C.S.user.psc=result.balance;
+      const receipt=result.item;
+      unresolved.delete(owner);pending=null;tab='history';
+      root.querySelectorAll('[data-gs-tab]').forEach(b=>{b.dataset.active=b.dataset.gsTab===tab?'1':'0'});
+      body.innerHTML='<section class="economyRecovery55"><h2>Hadiah terkirim</h2>'+
+        (receipt?'<p>Untuk <b>'+esc(receipt.peer?.name||'warga')+'</b><br>Biaya '+esc(receipt.price)+' PSC<br>Referensi '+esc(receipt.id)+'</p>':'<p>Pengiriman dikonfirmasi server.</p>')+
+        '<button data-gs-back>Lihat riwayat</button></section>';
+      status('');
+    }
+
+    async function sendPending(){
+      try{await sent(await API.post(base+'/send',pending));}
+      catch(err){
+        if(err.status>=400&&err.status<500&&err.status!==408){
+          unresolved.delete(owner);pending=null;
+          if(!$('[data-gs-send]')){tab='shop';shop();}
+          status(err.message||'Pengiriman ditolak.');
+        }else if(active()){
+          recovery();
+          status('Koneksi terputus. Jangan buat pembayaran baru sebelum mengecek bukti.');
+        }
+      }
     }
 
     async function load(){
@@ -306,13 +351,11 @@
           busy=false;
         }
       }else{
-        pending=null;
+        amountSummary();
       }
     });
 
-    root.addEventListener('input',()=>{
-      if(!busy)pending=null;
-    });
+    root.addEventListener('input',()=>{if(!busy)amountSummary();});
 
     root.onclick=async e=>{
       const b=e.target.closest('button');
@@ -332,7 +375,17 @@
       status('');
 
       try{
-        if(b.hasAttribute('data-down51')){
+        if(b.hasAttribute('data-gs-check')){
+          const result=await API.post(base+'/receipt',{requestId:pending.requestId});
+          if(!active())return;
+          if(result.item)await sent(result);
+          else {
+            body.innerHTML='<section class="economyRecovery55"><h2>Belum tercatat</h2><p>Lanjutkan pengiriman yang sama. Jika permintaan awal masuk belakangan, saldo tetap hanya dipotong sekali.</p><button class="gs-primary" data-gs-retry>Lanjutkan kiriman</button><button data-gs-check>Cek lagi tanpa mengirim</button></section>';
+          }
+        }else if(b.hasAttribute('data-gs-retry')){
+          await sendPending();
+        }else if(pending){recovery();}
+        else if(b.hasAttribute('data-down51')){
           scroll.scrollTop=scroll.scrollHeight;
         }else if(b.dataset.gsTab){
           saved51=0;
@@ -344,14 +397,13 @@
           compose(
             catalog.items.find(i=>i.id===b.dataset.gsItem)
           );
+          amountSummary();
 
         }else if(b.hasAttribute('data-gs-back')){
           await load();
           scroll.scrollTop=saved51;
 
         }else if(b.dataset.gsWrap){
-          pending=null;
-
           root.querySelectorAll('[data-gs-wrap]')
             .forEach(el=>{
               const selected=el===b;
@@ -362,12 +414,7 @@
               );
             });
 
-          const wrap=catalog.wraps.find(
-            w=>String(w.id)===b.dataset.gsWrap
-          );
-
-          $('[data-gs-total]').textContent=
-            Number(chosen.price)+Number(wrap.price)+' PSC';
+          amountSummary();
 
         }else if(b.hasAttribute('data-gs-send')){
           if(!pending){
@@ -375,7 +422,7 @@
 
             if(!peer)throw new Error('Pilih penerima dulu.');
 
-            const wrapId=$('[data-gs-wrap][data-active="1"]')?.dataset.gsWrap;
+            const wrapId=$('[data-gs-wrap][data-active="1"]')?.dataset?.gsWrap;
             const pack=catalog.wraps.find(w=>String(w.id)===wrapId);
             const total=Number(chosen.price)+Number(pack?.price??0);
             if(!pack||!Number.isFinite(total)||total<0)throw new Error('Periksa harga dan kemasan.');
@@ -391,26 +438,9 @@
             };
           }
 
+          unresolved.set(owner,pending);
           b.disabled=true;
-
-          try{
-            const result=await API.post(
-              base+'/send',pending
-            );
-
-            if(!active())return;
-
-            C.S.user.psc=result.balance;
-            pending=null;
-
-            tab='history';
-
-            await load();
-
-            status('Hadiah berhasil dikirim.');
-          }finally{
-            b.disabled=false;
-          }
+          try{await sendPending();}finally{b.disabled=false;}
 
         }else if(b.dataset.gsOpen){
           const id=b.dataset.gsOpen;
@@ -490,8 +520,17 @@
 
     try{
       body.textContent='Memuat koleksi...';
-
-      await load();
+      if(pending)recovery();else {
+        await load();
+        if(noticeId&&active()){
+          const target=Array.from(root.querySelectorAll('[data-gs-open]')).find(b=>b.dataset.gsOpen===noticeId);
+          if(target){
+            target.closest('[data-delivery55]')?.classList.add('economyFocus55');
+            target.focus();
+            target.scrollIntoView({block:'nearest'});
+          }else status('Hadiah yang dirujuk belum terlihat. Cek Hadiah masuk atau riwayat.');
+        }
+      }
     }catch(err){
       status(err.message||'Hadiah belum tersedia.');
     }

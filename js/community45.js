@@ -5,7 +5,7 @@
  icons.menfess=['Menfess',...icons.kotak.slice(1)];
  icons.tongkrongan=['Tongkrongan',...icons.warga.slice(1)];
  icons.sidang[0]='Sidang warga';
- let epoch=0,identity='',rows=[],mode='all',stage='open',focus='',loaded=false,error=false,pending=false,stamp=0,version=0,toastTimer;
+ let epoch=0,identity='',rows=[],mode='all',stage='open',focus='',loaded=false,error=false,pending=false,stamp=0,version=0,toastTimer,again47=false;
  const key=()=>String(S.user?.id||'')+'/'+String(S.user?.role||'');
  const time=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';
  const date=t=>new Date(t+25200000).toISOString().slice(0,10);
@@ -15,7 +15,7 @@
  function account(){
   if(key()===identity)return;
   identity=key();epoch++;rows=[];loaded=error=pending=false;stamp=0;mode='all';stage='open';focus='';version++;
-  q('#ban')?.classList.remove('on');
+  q('#ban')?.classList.remove('on');clearTimeout(toastTimer);again47=false;
   for(const node of document.querySelectorAll('[data-feed45],[data-polls45]'))node.textContent='';
   if(S.user?.id)queueMicrotask(()=>sync());
  }
@@ -23,10 +23,21 @@
  function paint(){
   account();
   const badge=q('#count');
-  badge.textContent=count()||'';
-  badge.parentElement.setAttribute('aria-label','Kabar, '+count()+' belum dibaca');
+  if(badge){
+   badge.textContent=count()||'';
+   badge.parentElement?.setAttribute('aria-label','Kabar, '+count()+' belum dibaca');
+  }
   const root=q('[data-feed45]');
-  if(root&&S.curApp==='markas')root.innerHTML=feed();
+  if(!root||S.curApp!=='markas')return;
+  const previous=document.activeElement,focused=root.contains?.(previous)?previous.dataset:null;
+  const oldScroll=root.querySelector?.('.tabs45')?.scrollLeft||0;
+  root.innerHTML=feed();
+  const tabs=root.querySelector?.('.tabs45');if(tabs)tabs.scrollLeft=oldScroll;
+  if(focused){
+   const candidates=Array.from(root.querySelectorAll('button[data-filter45],button[data-notice45],button[data-read45],[data-refresh45]'));
+   const next=candidates.find(b=>Object.keys(focused).some(k=>Object.hasOwn(b.dataset,k)&&b.dataset[k]===focused[k])&&!b.disabled);
+   next?.focus?.({preventScroll:true});
+  }
  }
  window.toast45=(who,title,body)=>{
   account();
@@ -63,28 +74,32 @@
   }
  }
  const related54=new Set(['idea52','tandem','snow','visit']);
+ const tabs55=[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['play','Spark & main'],['agenda','Agenda'],['group','Komunitas']];
+ const agenda55=new Set(['today50','tomorrow50','bday','poll','closed']);
+ const mail55=new Set(['gift','letter']);
+ const groups55=r=>mail55.has(r.type)?'mail':related54.has(r.type)?'play':agenda55.has(r.type)?'agenda':'group';
+ const needs55=r=>r.type==='queue'||(r.type==='tandem'&&r.phase!=='done');
+ const label55=r=>needs55(r)?'Perlu respons':r.read?'Dibaca':'Baru';
  function next54(t){
   return related54.has(t)?({idea52:'Buka partner',tandem:'Buka sesi Duo',snow:'Buka papan privat',visit:'Buka papan privat'})[t]:
    ({gift:'Buka Hadiah',letter:'Buka Kotak',poll:'Buka Sidang',closed:'Lihat hasil',queue:'Tinjau antrean',issue:'Baca Chronicle',bday:'Buka Dompet',today50:'Buka Kalender',tomorrow50:'Buka Kalender'})[t]||'Lihat status';
  }
  function feed(){
   const now=Date.now(),today=date(now),yesterday=date(now-86400000);
-  const mail=r=>['gift','letter'].includes(r.type);
-  const subset=rows.filter(r=>mode==='all'||(mode==='unread'?!r.read:mode==='mail'?mail(r):mode==='play'?related54.has(r.type):!mail(r)&&!related54.has(r.type)));
+  const subset=rows.filter(r=>mode==='all'||(mode==='unread'?!r.read:groups55(r)===mode));
   let last='',list='';
   for(const r of subset){
    const d=date(r.at),group=d===today?'Hari ini':d===yesterday?'Kemarin':'Sebelumnya';
    if(group!==last){list+='<h3>'+group+'</h3>';last=group}
    const [t,sub]=words(r);
-   list+='<button data-kind48="'+esc(r.type)+'" class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small>'+time(r.at)+'</small><small class="next54">'+next54(r.type)+'</small></span><em aria-hidden="true">›</em></button>';
+   list+='<button data-kind48="'+esc(r.type)+'" class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small class="kabMeta55"><time datetime="'+new Date(r.at).toISOString()+'">'+time(r.at)+'</time><span data-action55="'+needs55(r)+'">'+label55(r)+'</span></small><small class="next54">'+next54(r.type)+'</small></span><em aria-hidden="true">›</em></button>';
   }
   return '<div class="cap45 scene48 post48"><div><small>POS MARKAS</small><b>'+(!loaded?(error?'Belum sinkron':'Memuat kabar…'):count()?count()+' belum dibaca':'Semua terbaca')+'</b><button data-read45 '+(count()?'':'disabled')+'>Tandai semua dibaca</button></div></div>'+
-   '<div class="tabs45">'+[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['play','Spark & main'],['group','Komunitas']].map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
-   (error?'<p class="hint45">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
+   '<div class="tabs45" role="group" aria-label="Filter Kabar">'+tabs55.map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
+   (error?'<p class="hint45" role="status">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
-   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado.</p>';
+   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V5.5</span></p>';
  }
- let again47=false;
  window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){
   account();if(!S.user?.id||pending||document.hidden||(!force&&Date.now()-stamp<(Date.now()-A.lastPulse47<45000?120000:40000)))return;
@@ -92,17 +107,19 @@
   try{
    const res=await A.get('/api/community45/notices');
    if(gen!==epoch||identity!==key()||String(res.owner)!==String(S.user?.id)||v!==version)return;
-   rows=res.items;loaded=true;error=false;
+   rows=Array.isArray(res.items)?res.items.filter(r=>r&&typeof r.key==='string'&&Number.isFinite(r.at)&&Math.abs(r.at)<8.64e15-25200000):[];loaded=true;error=false;
   }catch{if(gen===epoch)error=true}
   finally{if(gen===epoch){pending=false;paint();if(again47){again47=false;sync(true)}}}
  }
  async function read(keys){
   if(!keys.length)return;
-  const gen=epoch;version++;
+  const gen=epoch;
   try{
-   await A.post('/api/community45/read',{keys});
-   if(gen!==epoch||key()!==identity)return;
-   version++;rows.forEach(r=>{if(keys.includes(r.key))r.read=true});paint();
+   const result=await A.post('/api/community45/read',{keys});
+   if(gen!==epoch||key()!==identity||result?.owner&&result.owner!==String(S.user?.id))return;
+   const applied=new Set(Array.isArray(result?.applied)?result.applied:keys);
+   version++;rows.forEach(r=>{if(applied.has(r.key))r.read=true});paint();
+   if(applied.size!==keys.length)sync(true);
   }catch{if(gen===epoch&&identity===key())window.toast45('','Gagal sinkron','Tanda dibaca belum tersimpan.')}
  }
  window.news45=()=>{
@@ -116,9 +133,10 @@
    const data=await A.get('/api/community45/polls');
    if(!root.isConnected||gen!==epoch||key()!==identity||String(data.owner)!==String(S.user.id))return;
    const target=data.items.find(r=>r.id===focus);
+   const missing=!!focus&&!target;
    if(target)stage=target.closed?'done':'open';
    const list=data.items.filter(r=>r.closed===(stage==='done')).sort((a,b)=>Number(b.id===focus)-Number(a.id===focus));
-   root.innerHTML='<div class="tabs45">'+[['open','Berlangsung'],['done','Selesai']].map(([k,t])=>'<button data-phase45="'+k+'" aria-pressed="'+(stage===k)+'">'+t+'</button>').join('')+'</div>'+
+   root.innerHTML=(missing?'<p class="hint45" role="status">Sidang ini tidak ada lagi di daftar terbaru.</p>':'')+'<div class="tabs45">'+[['open','Berlangsung'],['done','Hasil']].map(([k,t])=>'<button data-phase45="'+k+'" aria-pressed="'+(stage===k)+'">'+t+'</button>').join('')+'</div>'+
     (list.map(r=>{
      const total=r.options.reduce((s,o)=>s+Number(o.votes),0);
      const options=r.options.map((o,i)=>{
@@ -126,8 +144,12 @@
       const pick=r.mine===i?'✓ ':'';
       return r.closed||r.mine!=null?'<div class="result45">'+pick+esc(o.label)+' · '+Number(o.votes)+' suara ('+pct+'%)<progress max="100" value="'+pct+'"></progress></div>':'<button class="pick45" data-act="wg-vote" data-pid="'+esc(r.id)+'" data-idx="'+i+'">'+esc(o.label)+'</button>';
      }).join('');
-     return '<article><small>'+(r.ends?(r.closed?'Selesai ':'Tutup ')+time(r.ends):'Sidang lama · ditutup pengurus')+'</small><h3>'+esc(r.question)+'</h3>'+options+'<p>'+total+' suara'+(r.mine!=null?' · Pilihan lu ditandai ✓':'')+'</p>'+(!r.closed&&['admin','owner'].includes(S.user.role)?'<button data-close45="'+esc(r.id)+'">Tutup voting sekarang</button>':'')+'</article>';
+     return '<article class="'+(r===target?'ballotFocus55':'')+'" tabindex="-1"><small>'+(r.closed?'HASIL SIDANG':'VOTING AKTIF')+'</small><h3>'+esc(r.question)+'</h3><p class="hint45">'+(r.ends?(r.closed?'Ditutup ':'Batas pilih ')+time(r.ends):'Jadwal tutup ditentukan pengurus')+(r.mine!=null?' · Suara lu tercatat':'')+'</p>'+options+'<p>'+total+' suara'+(r.mine!=null?' · Pilihan lu ditandai ✓':'')+'</p>'+(!r.closed&&['admin','owner'].includes(S.user.role)?'<button data-close45="'+esc(r.id)+'">Tutup voting sekarang</button>':'')+'</article>';
     }).join('')||'<p class="blank45 note46">Belum ada voting di bagian ini.</p>');
+   if(target){
+    const card=root.querySelector?.('.ballotFocus55');
+    card?.scrollIntoView?.({block:'center'});card?.focus?.({preventScroll:true});
+   }
    focus='';
   }catch{if(root.isConnected)root.innerHTML='<button data-retry45>Gagal memuat. Coba lagi</button>'}
  }
@@ -138,7 +160,7 @@
   const d=b.dataset;
   if('dismiss45'in d)q('#ban').classList.remove('on');
   if('refresh45'in d)sync(true);
-  if('filter45'in d){mode=d.filter45;paint()}
+  if('filter45'in d&&tabs55.some(([k])=>k===d.filter45)){mode=d.filter45;paint()}
   if('read45'in d){b.disabled=true;await read(rows.filter(r=>!r.read).map(r=>r.key));b.disabled=false}
   if('notice45'in d){
    const r=rows.find(x=>x.key===d.notice45);if(!r)return;
@@ -146,13 +168,23 @@
    if(r.type==='idea52'){window.sparkFocus53={owner:String(S.user?.id),peer:r.partner};C.openApp('spark');}
    else if(r.type==='tandem')window.tandem51(r.id);
    else if(['snow','visit'].includes(r.type))window.board50();
-   else if(['tomorrow50','today50'].includes(r.type))C.openApp('event');
+   else if(['tomorrow50','today50'].includes(r.type)){
+    if(/^\d{2}-\d{2}$/.test(r.date||''))window.calendarFocus55={owner:String(S.user?.id),date:r.date};
+    C.openApp('event');
+   }
    else if(r.type==='bday')C.openApp('kas');
-   else if(r.type==='queue'){S.curTab.dalang='mod';C.openApp('dalang')}
+   else if(r.type==='queue'){
+    if(!['owner','admin','moderator'].includes(S.user?.role))return;
+    S.curTab.dalang='mod';C.openApp('dalang')
+   }
    else if(r.type==='review'){C.openApp('menfess');q('[data-mid="mine"]')?.click()}
    else if(r.type==='issue'){const a=document.createElement('button');a.dataset.w41='issue';a.dataset.num=r.id;a.hidden=true;document.body.appendChild(a);a.click();a.remove()}
-   else if(['letter','gift'].includes(r.type)){C.openApp('kotak');q(r.type==='letter'?'[data-open-post-office]':'[data-open-gift-studio]')?.click()}
-   else{focus=r.id;C.openApp('sidang')}
+   else if(['letter','gift'].includes(r.type)){
+    const panel=r.type==='letter'?window.PunkPostOffice:window.PunkGiftStudio;
+    if(panel?.open)panel.open('',{noticeId:String(r.id||'')});
+    else{C.openApp('kotak');q(r.type==='letter'?'[data-open-post-office]':'[data-open-gift-studio]')?.click()}
+   }else if(['poll','closed'].includes(r.type)){focus=r.id;C.openApp('sidang')}
+   else window.toast45('','Kabar tidak tersedia','Tujuannya sudah tidak aktif.');
   }
   if('phase45'in d||'retry45'in d){stage=d.phase45||stage;polls()}
   if('close45'in d&&confirm('Tutup sekarang? Warga tidak bisa memilih lagi.')){

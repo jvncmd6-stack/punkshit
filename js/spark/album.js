@@ -70,9 +70,9 @@ album.hidden = true;
 
 album.innerHTML = `
   <div class="jr-heading">
-    <h3>Shared Album</h3>
+    <h3 id="albumTitle55">Album bersama</h3>
     <button type="button" id="albumRefresh">
-      Refresh
+      Perbarui
     </button>
   </div>
   <p id="albumCount"></p>
@@ -170,7 +170,7 @@ async function loadAlbum(force=false) {
 
     if (!data.photos.length) {
       grid.appendChild(element(
-        "p","Belum ada foto."
+        "p","Belum ada foto bersama. Simpan foto dari Studio setelah kalian sama-sama menyetujui Jurnal."
       ));
     }
 
@@ -269,6 +269,7 @@ document.addEventListener(
     if (current !== data.pairId) {
       clear();
       current = data.pairId;
+      $("albumTitle55").textContent=data.partner?"Album bersama @"+data.partner:"Album bersama";
       album.hidden = false;
       loadAlbum();
     }

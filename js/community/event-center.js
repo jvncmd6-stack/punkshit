@@ -70,7 +70,7 @@
       }
     }
 
-    return `<article class="ec-card" data-event53="${Number(e.id)}">
+    return `<article class="ec-card" tabindex="-1" data-event53="${Number(e.id)}">
 
       <small>${esc(labels[e.category]||e.category)}</small>
 
@@ -95,7 +95,7 @@
         · ${e.checkedCount} hadir
       </small>
 
-      ${e.checked?'<p>✓ Kehadiran tercatat</p>':''}
+      ${e.checked?'<p>✓ Kehadiran tercatat</p>':e.joined?'<p>✓ RSVP lu tersimpan</p>':''}
 
       <div class="ec-actions">${actions}</div>
     </article>`;
@@ -164,19 +164,19 @@
         </div>
 
         <div class="ec-actions">
-          <button data-ec-tab="all">Jelajah</button>
-          <button data-ec-tab="history">Acara saya</button>
+          <button data-ec-tab="all" aria-pressed="${!history}">Jelajah</button>
+          <button data-ec-tab="history" aria-pressed="${history}">Acara saya</button>
           <button data-ec-refresh>Muat ulang</button>
           ${data.staff?'<button data-ec-create>+ Event</button>':''}
         </div>
 
         <div data-ec-editor></div>
 
-        <div data-ec-status
+        <div data-ec-status role="status"
           style="font-size:12px;margin:10px 0"></div>
 
         ${data.events.map(card).join('')||
-          '<p>Belum ada event.</p>'}
+          (history?'<p>Acara yang lu ikuti akan muncul di sini.</p>':'<p>Belum ada acara resmi yang diterbitkan.</p>')}
       </div>`;
   }
 
@@ -203,7 +203,12 @@
        const f=root.querySelector('.ec-form');for(const k of ['title','description','start','end'])f.elements[k].value=String(preset[k]||'')
        f.scrollIntoView({block:'start'})
       }else preset53=null
-      if(focus53){root.querySelector('[data-event53="'+focus53+'"]')?.scrollIntoView({block:"start"});focus53=0}
+      if(focus53){
+        const card=root.querySelector('[data-event53="'+focus53+'"]');
+        if(card){card.scrollIntoView({block:'start'});card.focus({preventScroll:true})}
+        else message('Acara tidak ada di daftar ini. Pilih Jelajah untuk melihat agenda resmi.');
+        focus53=0;
+      }
 
     }catch(e){
       if(root===target&&version===generation){
@@ -327,6 +332,7 @@
          !confirm('Lanjutkan aksi ini?'))return;
 
       busy=true;
+      const actionOwner=owner,actionRoot=root,eventId=Number(t.dataset.id);
       t.disabled=true;
 
       try{
@@ -334,14 +340,18 @@
 
         await API.post(
           base+'/'+(manage?'manage':action),
-          {eventId:Number(t.dataset.id),action}
+          {eventId,action}
         );
 
+        if(root!==actionRoot||actionOwner!==String(S.user?.id||''))return;
+        focus53=eventId;
         await load();
+        if(root!==actionRoot||actionOwner!==String(S.user?.id||''))return;
+        message(({join:'RSVP tercatat.',leave:'RSVP dibatalkan.',checkin:'Kehadiran tercatat.',cancel:'Acara dibatalkan.',complete:'Acara diselesaikan.'})[action]||'Perubahan disimpan.');
         window.dispatchEvent(new Event("events53"));
 
       }catch(err){
-        message(err.message);
+        if(root===actionRoot&&actionOwner===String(S.user?.id||''))message(err.message);
       }finally{
         busy=false;
         t.disabled=false;

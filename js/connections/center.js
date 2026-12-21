@@ -452,7 +452,7 @@
           }else if(action==='letter'){
             window.PunkPostOffice.open(peer);
           }else if(action==='social'){
-            window.PunkPersonalization.openSocialStudio(peer);
+            window.PunkPersonalization?.openSocialStudio?.(peer);
           }
         }
       }catch(err){

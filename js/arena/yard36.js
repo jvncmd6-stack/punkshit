@@ -35,12 +35,12 @@
   .jc37 .meter37 i{display:block;background:#74e6d3;height:100%;transition:width .1s}
   .jc37 footer{margin-top:10px}.jc37 footer button{flex:1}.jc37 footer small{font-size:11px;color:#a7bbd7}
   .jc37 details{margin:8px 0;color:#c4d3e9}.jc37 summary{cursor:pointer}
-  </style><div class="jc37"><nav><button>Tantangan</button><button>Latihan 2 sumbu</button></nav><button class="link51" data-tandem51>Capit Tandem · Undang partner online ›</button>
+  </style><div class="jc37"><nav><button>Tantangan</button><button>Latihan 1 perangkat</button></nav><button class="link51" data-tandem51>Capit Tandem · Undang partner online ›</button>
   <div class="bar37"><b></b><span></span></div>
   <canvas tabindex="0" aria-label="Mesin capit. Gunakan panah untuk mengarahkan dan spasi untuk menjepit atau melepas."></canvas>
   <p role="status"></p><div class="desk37"><button class="joy37" aria-label="Joystick"><i></i></button>
   <div class="meter37"><span>POSISI</span><div><i></i></div></div><button class="push37">DROP</button></div>
-  <footer><button class="reset37">Isi ulang</button><button class="sound37">Suara mati</button><small>Tanpa PSC</small></footer>
+  <div class="clawBreak55" aria-live="polite"></div><footer><button class="reset37">Isi ulang</button><button class="sound37">Suara mati</button><small>Tanpa PSC</small></footer>
   <details><summary>Cara main &amp; skor</summary>Geser joystick atau sentuh lantai mesin. Bidik pusat benda dengan tanda + lalu tekan DROP. Bawa perlahan ke lubang kuning di kiri dan tekan LEPAS. Jepitan miring dan ayunan mengurangi daya cengkeram. Tiap benda yang masuk bernilai 100 poin ditambah bonus presisi hingga 50. Di mode Tantangan, benda bergerak. Dapat bonus 100 untuk target yang diminta. Latihan dua sumbu bergantian mengarahkan sumbu kiri–kanan dan jauh–dekat di satu perangkat. Bonus berturut-turut mulai benda kedua sebesar 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Skor hanya berlaku selama sesi ini.</details></div>`);
   const $=s=>p.querySelector(s),can=$('canvas'),ctx=can.getContext('2d'),btn=$('.push37'),joy=$('.joy37'),modes=[...p.querySelectorAll('nav button')];
   can.width=720;can.height=760;ctx.scale(2,2);
@@ -74,6 +74,7 @@
   function reset(n){
    mode=n;modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)));
    combo=bestCombo=missed=0;
+   $('.clawBreak55').textContent='Bidik → Jepit → Bawa ke OUT → Lepas';
    belt=0;x=184;y=237;depth=swing=omega=turn=won=score=jx=jy=0;grip=1;held=aim=null;keys={};
    items=Array.from({length:14},(_,k)=>{
     const i=k%8,r=[22,23,23,24,22,20,24,22][i];
@@ -100,12 +101,16 @@
    if(ok){
     combo++;bestCombo=Math.max(bestCombo,combo);
     const bonus=Math.min(3,combo-1)*25;
-    score+=100+Math.round(50*accuracy)+(target&&target.i===it.i?100:0)+bonus;won++;
+    const precision=Math.round(50*accuracy),match=target&&target.i===it.i?100:0;
+    score+=100+precision+match+bonus;won++;
+    $('.clawBreak55').textContent='+'+(100+precision+match+bonus)+' poin · 100 dasar + '+precision+' presisi'+(match?' + 100 target':'')+(bonus?' + '+bonus+' kombo':'');
     missed=turn-won;
     if(mode===1&&target?.i===it.i)target=items[Math.floor(Math.random()*items.length)];
     aim=it;beep(960,.24);set('prize',pieces[it.i][0]+' masuk!'+(bonus?' Kombo ×'+combo+' · +'+bonus+' poin':''));return;
    }
-   items.push(it);beep(165,.2);set('return',drop?'Di luar lubang.':'Terlepas! Kurangi ayunan.');
+   items.push(it);
+   $('.clawBreak55').textContent=drop?'0 poin · benda belum di atas OUT.':'0 poin · jepitan lepas selama dibawa.';
+   beep(165,.2);set('return',drop?'Di luar lubang. Posisikan di atas OUT sebelum lepas.':'Terlepas! Kurangi ayunan.');
   }
   function action(){
    if(phase==='end'){reset(mode);return}
@@ -179,7 +184,8 @@
       held=aim;items.splice(items.indexOf(held),1);beep(710);set('raise','Terjepit! Angkat perlahan.');
      }else{
       if(aim){aim.dx=(aim.x-x)*3;aim.dy=(aim.y-y)*3;aim.a+=.27}
-      beep(180);set('return','Meleset.');
+      $('.clawBreak55').textContent='0 poin · '+(aim?'jepitannya terlalu jauh dari pusat benda.':'tidak ada benda di bawah bidikan.');
+      beep(180);set('return',aim?'Terlalu ke tepi. Sejajarkan bidikan ke tengah benda.':'Belum ada target. Gerakkan capit ke atas benda.');
      }
     }
    }else if(phase==='raise'||phase==='return'){

@@ -1,3 +1,4 @@
+import {wantedList55} from '../services/wanted55.mjs';
 import {missions} from './missionRoutes.js';
 import { Router } from 'express';
 import { ENV } from '../config/env.js';
@@ -178,18 +179,7 @@ userRouter.get('/me', async (req, res) => {
     };
   });
 
-  const wanted = db.prepare('SELECT * FROM wanted ORDER BY created_at DESC LIMIT 15').all().map((w) => {
-    const joined = db.prepare('SELECT COUNT(*) AS c FROM wanted_joins WHERE wanted_id = ?').get(w.id).c;
-    return {
-      id: w.id,
-      authorId: w.author_id,
-      authorName: w.author_name,
-      category: w.category,
-      slots: w.slots,
-      note: w.note,
-      joined
-    };
-  });
+  const wanted=wantedList55(db,uid);
 
   const polls = db.prepare('SELECT * FROM polls ORDER BY created_at DESC LIMIT 10').all().map((p) => {
     const opts = JSON.parse(p.options_json || '[]');

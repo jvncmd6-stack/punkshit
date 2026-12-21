@@ -6,7 +6,7 @@
   var eventFilter = 'ALL';
 
   function getFutureDateStr(days) {
-    var d = new Date(Date.now() + days * 86400000);
+    var d = new Date(Date.now() + days * 86400000 + 7 * 3600000);
     return d.toISOString().slice(0, 10);
   }
 
@@ -40,7 +40,7 @@
   window.setInterval?.(()=>{if(!document.hidden&&S.curApp==='event'){loadClub();loadEvents53()}},60000);
   function list50(rows,id){
    return rows.map(r=>'<article><span><b>'+C.esc(r.name||'Warga')+'</b><small>'+(r.birthday===club?.today?'Hari ini':r.birthday===club?.tomorrow?'Besok':r.birthday)+'</small></span>'+
-    (r.id===id?'<small>Gue</small>':'<button data-open-post-office data-peer="'+C.esc(r.id)+'">Surat</button><button data-open-gift-studio data-peer="'+C.esc(r.id)+'">Kado</button>')+'</article>').join('');
+    (String(r.id)===id?'<small>Gue</small>':'<button data-open-post-office data-peer="'+C.esc(r.id)+'">Surat</button><button data-open-gift-studio data-peer="'+C.esc(r.id)+'">Kado</button>')+'</article>').join('');
   }
 
   // Komponen Terpadu Time Capsule (dipakai oleh Kalender & Museum)
@@ -48,7 +48,7 @@
     var minDate = getFutureDateStr(1);
     return (
       '<div class="grp" style="margin-bottom:14px">' +
-        '<div class="rw"><div><b>Kapsul waktu</b><small>Simpan pesan atau harapan buat diri sendiri maupun tongkrongan. PUNKSHIT bakal ngingetin pas tanggalnya tiba!</small></div></div>' +
+        '<div class="rw"><div><b>Kapsul waktu</b><small>Tulis pesan privat untuk diri lu. Kapsul bisa dibuka pukul 09.00 WIB pada tanggal pilihan.</small></div></div>' +
       '</div>' +
       '<label>PILIH DURASI CEPAT ATAU TANGGAL BUKA</label>' +
       '<div class="chips" style="margin-bottom:8px">' +
@@ -64,25 +64,30 @@
     );
   }
 
-  let offset42=0;
+  let offset42=0, selected55=null, calendarOwner55='';
+  const epoch55=t=>!t?0:Number.isFinite(Number(t))?Number(t)*(Number(t)<1e11?1000:1):Date.parse(t)||0;
+  const onDay55=(e,at)=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch55(e.startsAt)>0&&
+    epoch55(e.startsAt)<at+86400000&&(e.endsAt?epoch55(e.endsAt)>at:epoch55(e.startsAt)>=at);
+  function dayContent55(at,date,winter,people,owner){
+    const rows=people.filter(r=>r.birthday===date);
+    const events=all53().filter(e=>e.structured53&&onDay55(e,at));
+    return list50(rows,owner)+events.map(v=>'<article><span><b>'+C.esc(v.title)+'</b><small class="agendaMeta54">'+(v.phase==='ended'||v.phase==='completed'?'Selesai':v.joined?'RSVP tersimpan':v.phase==='live'?'Sedang berjalan':'Acara resmi')+'</small></span><button data-open-event-center data-focus-event="'+v.id+'">'+(v.joined&&v.phase==='upcoming'?'Kelola RSVP':'Detail')+'</button></article>').join('')+
+      (winter?'<article><span><b>December Afterglow</b><small class="agendaMeta54">Musim dingin · Snowman</small></span><button data-w41="snow">Buka</button></article>':'')+
+      (!rows.length&&!events.length&&!winter?'<small class="emptyDay54">Tidak ada aksi tambahan untuk tanggal ini.</small>':'');
+  }
   document.addEventListener('click',e=>{
     const day=e.target.closest('[data-day42]');
-    if(day){
-      const box=day.closest('.month42');
-      box.querySelectorAll('[data-day42]').forEach(x=>x.setAttribute('aria-pressed',String(x===day)));
-      const owner=String(S.user?.id||'')
-      const rows=club?.owner===owner?club.people.filter(r=>r.birthday===day.dataset.date52):[]
-      box.querySelector('p').textContent=day.dataset.date52+' · '+day.dataset.label
-      const midnight=Number(day.dataset.time53)
-      const dayItems=event53.owner===owner?event53.items.filter(v=>v.startsAt<midnight+86400000&&(v.endsAt||v.startsAt)>midnight):[]
-      const winter=day.classList.contains('winter54');
-      box.querySelector('.chosen52').innerHTML=list50(rows,owner)+dayItems.map(v=>'<article><span><b>'+C.esc(v.title)+'</b><small class="agendaMeta54">'+(v.phase==='ended'?'Selesai':v.joined?'RSVP tersimpan':v.phase==='active'?'Sedang berjalan':'Acara resmi')+'</small></span><button data-open-event-center data-focus-event="'+v.id+'">'+(v.joined?'RSVP':'Detail')+'</button></article>').join('')+
-       (winter?'<article><span><b>December Afterglow</b><small class="agendaMeta54">Musim dingin · Snowman</small></span><button data-w41="snow">Buka</button></article>':'')+
-       (!rows.length&&!dayItems.length&&!winter?'<small class="emptyDay54">Tidak ada aksi tambahan untuk tanggal ini.</small>':'')
+    if(day&&S.curApp==='event'){
+      selected55=Number(day.dataset.time53);
+      const position=day.dataset.time53;
+      C.refresh();
+      document.querySelector?.('[data-time53="'+position+'"]')?.focus?.({preventScroll:true});
+      return;
     }
     const b=e.target.closest('[data-month42]');
     if(!b||S.curApp!=='event')return;
     offset42=b.dataset.month42==='0'?0:offset42+Number(b.dataset.month42);
+    selected55=null;
     C.refresh();
   });
   // Drafts only. Never mixed with S.events, registration, rewards or scheduled messages.
@@ -115,15 +120,35 @@
   }
   function renderKalender() {
     var u = S.user || {};
+    const viewer55=String(u.id||'');
+    if(viewer55!==calendarOwner55){calendarOwner55=viewer55;offset42=0;selected55=null;eventFilter='ALL'}
     loadClub();loadEvents53();
     const id50=String(u.id||''),people=club?.owner===id50?club.people:(u.birthday?[{name:u.name,id:id50,birthday:u.birthday}]:[]);
     const now=Date.now();
-    const epoch=t=>!t?0:Number.isFinite(Number(t))?Number(t)*(Number(t)<1e11?1000:1):Date.parse(t)||0;
+    const epoch=epoch55;
     const ended=e=>/ended|closed|archived|completed/i.test(e.status||'')||!!epoch(e.endsAt||e.startsAt)&&epoch(e.endsAt||e.startsAt)<now;
     const events=all53().filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||''))
       .filter(e=>ended(e)===(eventFilter==='PAST'))
       .sort((a,b)=>((epoch(a.startsAt)||Infinity)-(epoch(b.startsAt)||Infinity))*(eventFilter==='PAST'?-1:1));
     const today=new Date(now+7*3600000),year=today.getUTCFullYear();
+    const todayAt55=Date.UTC(year,today.getUTCMonth(),today.getUTCDate())-25200000;
+    const focus55=window.calendarFocus55;
+    if(focus55){
+      window.calendarFocus55=null;
+      const md=/^(\d{2})-(\d{2})$/.exec(String(focus55.date||''));
+      if(focus55.owner===viewer55&&md){
+        const asAt=y=>Date.UTC(y,Number(md[2])-1,Number(md[1]))-25200000;
+        const date=new Date(asAt(year)+25200000);
+        if(date.getUTCDate()===Number(md[1])&&date.getUTCMonth()===Number(md[2])-1){
+          const targetYear=asAt(year)<todayAt55?year+1:year;
+          const target=new Date(asAt(targetYear)+25200000);
+          if(target.getUTCDate()===Number(md[1])){
+            offset42=(targetYear-year)*12+target.getUTCMonth()-today.getUTCMonth();
+            selected55=asAt(targetYear);
+          }
+        }
+      }
+    }
     const stamps=[[0,1,'Tahun Baru'],[7,17,'Kemerdekaan RI'],[11,25,'Natal']];
     const holidays=[year,year+1].flatMap(y=>stamps.map(([m,d,t])=>[Date.UTC(y,m,d)-7*3600000,t]))
       .filter(([time])=>time+86400000>now).slice(0,2);
@@ -131,9 +156,11 @@
       '<div><strong>'+t+'</strong><span>'+new Date(time).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric'})+'</span></div>').join('')+'</section>';
     const month=new Date(Date.UTC(year,today.getUTCMonth()+offset42,1));
     const y=month.getUTCFullYear(),m=month.getUTCMonth();
+    const selectedAt55=selected55??(offset42===0?todayAt55:null);
+    let chosen55='',status55='Pilih tanggal · WIB';
     const cells=Array.from({length:new Date(Date.UTC(y,m+1,0)).getUTCDate()},(_,k)=>{
       const d=k+1,midnight=Date.UTC(y,m,k+1)-25200000;
-      const dayEvents=all53().filter(e=>e&&!e.cancelled&&!/draft|cancel/i.test(e.status||'')&&epoch(e.startsAt)>0&&epoch(e.startsAt)<midnight+86400000&&epoch(e.endsAt||e.startsAt)>=midnight);
+      const dayEvents=all53().filter(e=>onDay55(e,midnight));
       const names=stamps.filter(([mm,dd])=>mm===m&&dd===d).map(r=>r[2]).concat(dayEvents.map(e=>e.title));
       const birthdays=people.filter(r=>r.birthday===String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'));
       birthdays.forEach(r=>names.push('Ultah · '+r.name));
@@ -142,10 +169,15 @@
       const idea=y===2027?slate46.filter(([mo,a,b])=>mo===m+1&&d>=a&&d<=b):[];
       const marked=names.length;
       idea.forEach(row=>names.push('Usulan · '+row[3]));
-      return '<button data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46 ':'')+(winter?'winter54':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
+      const selected=selectedAt55===midnight;
+      if(selected){
+        status55=new Date(midnight).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'})+' · '+(names.join(' · ')||'Belum ada agenda tercatat');
+        chosen55=dayContent55(midnight,String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'),winter,people,id50);
+      }
+      return '<button aria-pressed="'+String(selected)+'" data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46 ':'')+(winter?'winter54':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
-    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">Pilih tanggal · Emas untuk agenda dan hari penting'+(y===2027?' · Biru untuk usulan':'')+'</p><section class="chosen52 party50"></section></div>';
+    '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">'+C.esc(status55)+'</p><section class="chosen52 party50">'+chosen55+'</section></div>';
     const current50=club?.owner===id50?club:null;
     const soon=people.filter(r=>r.birthday===current50?.today||r.birthday===current50?.tomorrow);
     const month50=people.filter(r=>r.birthday?.slice(-2)===String(m+1).padStart(2,'0')&&!soon.includes(r)&&Number(r.birthday.slice(0,2))<=new Date(Date.UTC(y,m+1,0)).getUTCDate()).sort((a,b)=>a.birthday.localeCompare(b.birthday));
@@ -172,7 +204,7 @@
 
     return (
       todayCard+monthGrid+bdayCelebration+(y===2026&&m===11||y===2027&&m===0?'<button class="headline42 season42" data-w41="snow"><small>24 DES 2026 — 1 JAN 2027</small>December Afterglow ›</button>':'')+calendar+'<div class="link4"><button data-open-event-center>Acara warga ›</button><button data-open-festival>Kompetisi</button></div>'+
-      '<button class="boardLink50" data-board50>Snowman · Papan & arsip pribadi ↗</button>'+
+      '<div class="link4"><button class="boardLink50" data-board50>Snowman · Papan dan titipan</button><button data-act="app" data-id="kapsul">Kapsul Waktu · Arsip privat</button></div>'+
 
       '<div class="grp birth43">' +
         '<div class="rw">' +
@@ -210,8 +242,39 @@
     );
   }
 
+  let capsules55=null,capsuleLoading55='',capsuleEpoch55=0;
+  function loadCapsules55(force=false){
+    const owner=String(S.user?.id||'');
+    if(!owner||capsuleLoading55===owner||!force&&capsules55?.owner===owner&&Date.now()-capsules55.at<60000)return;
+    capsuleLoading55=owner;
+    const version=++capsuleEpoch55;
+    Promise.resolve().then(()=>API.get('/api/capsule')).then(data=>{
+      if(version!==capsuleEpoch55||String(S.user?.id||'')!==owner||data.owner!==owner)return;
+      capsules55={owner,items:Array.isArray(data.items)?data.items:[],at:Date.now()};
+      if(S.curApp==='kapsul')paintCapsules55();
+    }).catch(()=>{
+      if(version!==capsuleEpoch55||String(S.user?.id||'')!==owner)return;
+      capsules55={owner,error:true,at:Date.now()};
+      if(S.curApp==='kapsul')paintCapsules55();
+    }).finally(()=>{if(version===capsuleEpoch55)capsuleLoading55=''});
+  }
+  function capsuleRows55(){
+    const data=capsules55?.owner===String(S.user?.id||'')?capsules55:null;
+    if(!data)return '<p aria-live="polite">Memuat arsip privat…</p>';
+    if(data.error)return '<p>Arsip belum bisa dibuka.</p><button data-act="tc-retry55">Coba lagi</button>';
+    if(!data.items.length)return '<p>Belum ada kapsul. Tulis yang pertama di bawah.</p>';
+    return data.items.map(item=>{
+      const label=typeof item.unlockDate==='string'?C.esc(item.unlockDate):'';
+      return item.ready?'<details><summary>Siap dibuka · '+label+'</summary><p class="paper52">'+C.esc(item.message||'')+'</p></details>':
+        '<p>Tersegel sampai '+label+' · 09.00 WIB</p>';
+    }).join('');
+  }
+  function paintCapsules55(){
+    const archive=document.querySelector?.('[data-capsules55]');if(archive)archive.innerHTML=capsuleRows55();
+  }
   function renderKapsul() {
-    return renderCapsuleForm('kl');
+    loadCapsules55();
+    return '<section class="vpanel museum4 capsule55"><div class="cover51"><small>MUSEUM / CUMA LU</small><strong>Kapsul Waktu</strong>Pesan untuk diri lu di masa depan.</div><div class="link4"><button data-act="app" data-id="museum">Kembali ke Museum</button><button data-act="app" data-id="event">Kalender</button></div><h3>Arsip kapsul</h3><div data-capsules55>'+capsuleRows55()+'</div><h3>Segel pesan baru</h3>'+renderCapsuleForm('kl')+'</section>';
   }
 
   function openBirthdaySheet() {
@@ -267,7 +330,9 @@
       var id = t.getAttribute('data-id');
       t.disabled = true;
       try {
+        const actor=String(S.user?.id||'');
         var rRes = await API.post('/api/events/rsvp', { eventId: id });
+        if(actor!==String(S.user?.id||''))return;
         if (rRes.events) S.events = rRes.events;
         C.refresh();
         C.notify('PUNKSHIT', 'RSVP Tercatat 🙌', 'Mantap! Nama lo udah masuk daftar peserta event.');
@@ -275,6 +340,8 @@
         t.disabled = false;
         C.notify('PUNKSHIT', 'Info Event', err.message);
       }
+    } else if (act === 'tc-retry55') {
+      loadCapsules55(true);
     } else if (act === 'tc-preset') {
       var pref = t.getAttribute('data-prefix') || 'kl';
       var days = Number(t.getAttribute('data-days')) || 30;
@@ -292,8 +359,11 @@
       }
       t.disabled = true;
       try {
+        const actor=String(S.user?.id||'');
         await API.post('/api/capsule', { unlockDate: dt, message: msg });
+        if(actor!==String(S.user?.id||''))return;
         if (msgEl) msgEl.value = '';
+        capsules55=null;capsuleLoading55='';loadCapsules55(true);
         C.notify('PUNKSHIT', 'Kapsul Terkunci 🔒', 'Sip, pesan masa depan lo dikunci aman sampai ' + dt + '!');
       } catch (err) {
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);

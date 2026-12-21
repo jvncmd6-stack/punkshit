@@ -3,12 +3,13 @@
  const date=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'Asia/Jakarta'})
  document.addEventListener('click',e=>{const b=e.target.closest('[data-gallery53]');if(b)window.gallery53(b.dataset.gallery53)})
  window.gallery53=(filter='all')=>{
-  const me=String(C.S.user?.id||'')
+  const me=String(C.S.user?.id||''),role=C.S.user?.role
   if(!me)return
   const p=window.PunkArena.panel('Papan Warga','<div class="gallery53"></div><p role="status"></p>')
-  const root=p.querySelector('.gallery53'),q=s=>root.querySelector(s),live=()=>p.live()&&me===String(C.S.user?.id)
-  let items=[],next=null,busy=false,detail=null,mode=filter==='review'?'review':'all',url=null,selected=null
-  const staff=['owner','admin','moderator'].includes(C.S.user?.role)
+  const root=p.querySelector('.gallery53'),q=s=>root.querySelector(s),live=()=>p.live()&&me===String(C.S.user?.id)&&role===C.S.user?.role
+  const staff=['owner','admin','moderator'].includes(role);
+  const scroll=p.closest('#sh')||document.getElementById('sh');
+  let items=[],next=null,busy=false,detail=null,mode=filter==='review'&&staff?'review':'all',url=null,selected=null,scrollBefore=0
   const clear=()=>{if(url){URL.revokeObjectURL(url);url=null}}
   const safeMedia=(src,mime)=>typeof src==='string'&&src.startsWith('data:'+mime+';base64,')&&['image/webp','image/gif','video/mp4'].includes(mime)
   const media=(src,mime,full=false)=>safeMedia(src,mime)?mime==='video/mp4'?'<video controls playsinline preload="metadata" src="'+esc(src)+'"></video>':'<img alt="'+(full?'Media kiriman':'Pratinjau kiriman')+'" loading="lazy" src="'+esc(src)+'">':'<div class="emptyMedia53">▷<small>Video</small></div>'
@@ -16,8 +17,8 @@
   const guard=setInterval(()=>{if(!live()){clearInterval(guard);clear();if(p.live()){root.replaceChildren();C.shut()}}},600)
   function draw(){
    clear();detail=null
-   root.innerHTML='<div class="cover51 galleryCover53"><small>PAPAN WARGA</small><strong>Foto & cerita</strong>Bagikan momen kepada warga yang memiliki akses Markas.</div>'+
-    '<nav>'+btn('compose','＋ Kirim momen')+btn('reload','↻ Perbarui')+'</nav><nav class="filters4">'+['all','mine',...(staff?['review']:[])].map(k=>'<button data-filter="'+k+'" aria-pressed="'+(mode===k)+'">'+({all:'Terbaru',mine:'Kiriman gua',review:'Laporan'})[k]+'</button>').join('')+'</nav>'+
+   root.innerHTML='<div class="cover51 galleryCover53"><small>PAPAN WARGA / MINI APP</small><strong>'+(mode==='review'?'Laporan Galeri':'Foto & cerita')+'</strong>'+(mode==='review'?'Tinjau kiriman yang dilaporkan. Menutup laporan tidak menghapus kiriman.':'Kiriman Galeri hanya masuk Mini App, bukan Telegram.')+'</div>'+
+    '<nav class="galleryDoors55">'+btn('compose','＋ Bagikan ke Galeri')+btn('reload','Perbarui')+'</nav>'+((mode==='review')?'':'<button data-op="telegram" class="back54">Publikasi ke Telegram ›</button>')+'<nav class="filters4">'+['all','mine',...(staff?['review']:[])].map(k=>'<button data-filter="'+k+'" aria-pressed="'+(mode===k)+'">'+({all:'Terbaru',mine:'Kiriman gua',review:'Laporan'})[k]+'</button>').join('')+'</nav>'+
     '<div class="tiles53">'+(items.length?items.map(r=>'<button data-id="'+r.id+'"><div>'+media(r.thumb,'image/webp')+'</div><strong>'+esc(r.name)+'</strong><small>'+esc(r.caption||date(r.at))+'</small></button>').join(''):'<div class="empty53">'+(mode==='review'?'Tidak ada laporan aktif.':mode==='mine'?'Lu belum punya kiriman.':'Galeri masih kosong. Kirim foto pertama lu.')+'</div>')+'</div>'+
     (next?btn('more','Muat kiriman sebelumnya'):'')
   }
@@ -59,15 +60,21 @@
   root.onclick=async e=>{
    const b=e.target.closest('button');if(!b||busy||!live()||b.disabled)return
    const op=b.dataset.op
-   if(op==='compose'){compose();p.note('');return}
-   if(op==='back'&&items.length){
-    draw();if(selected!==null)q('[data-id="'+selected+'"]')?.focus();
-    p.note('');return
+   if(op==='telegram'){C.shut();C.openApp('meme');return}
+   if(op==='compose'){selected=null;scrollBefore=scroll?.scrollTop||0;compose();p.note('');return}
+   busy=true;b.disabled=true;
+   if(op==='back'&&(q('input[type=file]')?.files?.length||q('textarea')?.value.trim())){
+    const discard=await window.ask49('Buang draf Galeri?','Media dan keterangan belum terbit.','Buang draf',true)
+    if(!discard||!live()){busy=b.disabled=false;return}
    }
-   busy=true;b.disabled=true;p.note('Memproses…')
+   if(op==='back'&&items.length){
+    draw();if(scroll)scroll.scrollTop=scrollBefore;if(selected!==null)q('[data-id="'+selected+'"]')?.focus({preventScroll:true});
+    p.note('');busy=b.disabled=false;return
+   }
+   p.note('Memproses…')
    try{
-    if(b.dataset.filter){mode=b.dataset.filter;await list()}
-    else if(b.dataset.id){selected=Number(b.dataset.id);await view(selected);q('[data-op=back]')?.focus()}
+    if(b.dataset.filter){const old=mode;mode=b.dataset.filter;try{await list();selected=null;scrollBefore=0}catch(e){mode=old;throw e}}
+    else if(b.dataset.id){selected=Number(b.dataset.id);scrollBefore=scroll?.scrollTop||0;await view(selected);if(scroll)scroll.scrollTop=0;q('[data-op=back]')?.focus({preventScroll:true})}
     else if(op==='reload'||op==='back')await list()
     else if(op==='more')await list(true)
     else if(op==='publish'){
@@ -83,7 +90,7 @@
      }finally{f.disabled=cap.disabled=false}
     }else if(op==='heart'){await call('heart',{id:detail.id,on:!detail.hearted});await view(detail.id)}
     else if(op==='report'){const reason=q('[data-reason]').value;if(!reason)throw Error('Pilih alasan laporan.');await call('report',{id:detail.id,reason});await view(detail.id)}
-    else if(op==='dismiss'){await call('dismiss',{id:detail.id});await list()}
+    else if(op==='dismiss'){if(await window.ask49('Tutup laporan?','Kiriman tetap terlihat dan laporan aktif untuk kiriman ini ditutup.','Tutup laporan')&&live()){await call('dismiss',{id:detail.id});await list();p.note('Laporan ditutup. Kiriman tetap ada.')}return}
     else if(op==='remove'){if(await window.ask49('Hapus kiriman?', 'Media, apresiasi, dan laporan kiriman di galeri dihapus.','Hapus',true)&&live()){await call('remove',{id:detail.id});await list()}}
     if(live())p.note('')
    }catch(err){if(live()){p.note(err.message);if(!root.children.length)root.innerHTML=btn('reload','Coba lagi')}}

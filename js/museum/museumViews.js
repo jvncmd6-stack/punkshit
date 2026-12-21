@@ -108,16 +108,29 @@
     );
   }
 
+  let telegramReceipt55;
+  const targets55={group:['Grup'],channel:['Channel Info'],both:['Grup','Channel Info']};
+  function receipt55(){
+    if(!telegramReceipt55||String(S.user?.id)!==telegramReceipt55.owner)return '';
+    const {target,delivered}=telegramReceipt55;
+    const status=targets55[target].map(label=>'<li><b>'+label+'</b><small>'+(delivered.includes(label)?'Terkonfirmasi':'Belum terkonfirmasi')+'</small></li>').join('');
+    return '<section class="telegramReceipt55" role="status"><h3>Receipt Telegram terakhir</h3><ul>'+status+'</ul>'+
+      (targets55[target].some(n=>!delivered.includes(n))?'<small>Cek tujuan yang belum terkonfirmasi sebelum mengulang. Pilih hanya tujuan itu.</small>':'')+'</section>';
+  }
   function renderMeme() {
     return `<section class="post51">
-      <div class="cover51"><small>PUNKSHIT　/　PAPAN WARGA</small><strong>Papan warga</strong>Galeri di Markas dan kiriman ke Telegram.</div><button class="galleryEntry53" data-gallery53><b>Buka galeri warga ›</b><small>Foto, GIF, video, kiriman gua dan apresiasi</small></button><h3>Bagikan langsung ke Telegram</h3><small>Form ini terbit ke Grup dan Channel Info.</small>
+      <div class="cover51"><small>TONGKRONGAN / PAPAN WARGA</small><strong>Papan Warga</strong>Pilih tujuan sebelum bagikan momen. Tidak ada kirim silang otomatis.</div>
+      <button class="galleryEntry53" data-gallery53><b>Bagikan ke Galeri ›</b><small>Hanya di Mini App · foto, GIF, video dan apresiasi</small></button>
+      <h3>Terbitkan ke Telegram</h3><small>Kiriman ini tidak masuk Galeri Mini App.</small>
+      ${receipt55()}
+      <label for="mm-target55">Tujuan Telegram</label><select id="mm-target55"><option value="both">Grup dan Channel Info</option><option value="group">Grup saja</option><option value="channel">Channel Info saja</option></select>
       <input type="file" id="mm-file" accept="image/png,image/jpeg,image/webp,image/gif,video/webm" hidden>
       <button data-act="mm-pick"><b id="mm-file-status">＋ Pilih foto, GIF atau video</b><small>JPG · PNG · WebP · GIF · WebM　/　10 MB</small></button>
       <div id="mm-prev-wrap" style="display:none"></div>
       <button hidden data-act="mm-clear">Lepas media</button>
       <label for="mm-cap">Keterangan <output id="count51">0 / 90</output></label>
       <textarea rows="2" id="mm-cap" maxlength="90" placeholder="Ada cerita di baliknya?"></textarea>
-      <button class="btn" disabled data-act="mm-upload">Kirim ke Grup &amp; Channel</button>
+      <button class="btn" disabled data-act="mm-upload">Pratinjau &amp; kirim ke Telegram</button>
       <p role="status" id="note51">Pratinjau hanya terlihat oleh lu sampai pengiriman dikonfirmasi.</p></section>`;
   }
   document.addEventListener('input',e=>{
@@ -157,9 +170,10 @@
 
   }
   C.Views.museum = function(){
-    return '<section class="vpanel museum4"><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah, dan kenangan favorit.</small></button>'+
+    return '<section class="vpanel museum4 museum55"><header class="cover51"><small>MUSEUM / PUNKSHIT.OS</small><strong>Jejak &amp; edisi</strong><span>Pilih ruang pribadi atau baca edisi resmi warga.</span></header><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah dan kenangan yang lu pilih. Tidak otomatis dibagikan.</small></button>'+
       '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
-      '<button data-act="app" data-id="kapsul"><b>Kapsul waktu</b><small>Tulis untuk diri sendiri di masa depan.</small></button>'+
+      '<button data-act="app" data-id="kapsul"><b>Kapsul Waktu</b><small>Tulis, cek jadwal buka, atau baca pesan yang sudah jatuh tempo.</small></button>'+
+      '<button data-board50><b>Titipan Snowman</b><small>Arsip surat, kado simbolis dan Polaroid di papan lu.</small></button>'+
       '<h3>Untuk warga</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
       '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Galeri warga dan publikasi Telegram.</small></button></section>';
   };
@@ -351,21 +365,26 @@
       }
       t.disabled = true;
       var account=String(S.user?.id),cap=document.getElementById('mm-cap'),box=t.closest('.post51');
-      var lock=flag=>box.querySelectorAll('input,textarea,button').forEach(b=>b.disabled=flag);
+      const destination=document.getElementById('mm-target55').value;
+      if(!Object.hasOwn(targets55,destination)){t.disabled=false;return}
+      var lock=flag=>box.querySelectorAll('input,select,textarea,button').forEach(b=>b.disabled=flag);
       lock(true);
-      if(!await window.ask49('Terbitkan ke dua tempat?',mFile.name+' · '+(cap.value||'Tanpa keterangan')+' — Grup dan Channel Info dapat melihat kiriman ini.','Terbitkan')||!t.isConnected||account!==String(S.user?.id)){lock(false);return}
+      if(!await window.ask49('Terbitkan ke Telegram?',mFile.name+' · '+(cap.value||'Tanpa keterangan')+' — Tujuan: '+targets55[destination].join(' dan ')+'.','Terbitkan')||!t.isConnected||account!==String(S.user?.id)){lock(false);return}
       t.textContent = 'Mengunggah…';
       try {
         var fd = new FormData();
         fd.append('meme', mFile);
-        fd.append('caption', (document.getElementById('mm-cap').value || '').trim());
-        fd.append('target', 'both');
+        fd.append('caption', cap.value.trim());
+        fd.append('target',destination);
         const receipt=await API.upload('/api/meme', fd);
-        if(!t.isConnected||account!==String(S.user?.id))return;
+        if(account!==String(S.user?.id))return;
+        telegramReceipt55={owner:account,target:destination,delivered:(receipt.delivered||[]).filter(name=>targets55[destination].includes(name))};
+        if(!t.isConnected)return;
         URL.revokeObjectURL(document.getElementById('mm-prev-wrap').dataset.url);
         mInp.value = '';
         C.refresh();
-        C.notify('PUNKSHIT', 'Konfirmasi Telegram', 'Terkonfirmasi di '+(receipt.delivered||[]).join(' dan ')+'.'+(receipt.delivered?.length===2?'':' Tujuan lain belum terkonfirmasi.'));
+        const confirmed=telegramReceipt55.delivered;
+        C.notify('PUNKSHIT', 'Konfirmasi Telegram', (confirmed.length?'Terkonfirmasi di '+confirmed.join(' dan ')+'.':'Belum ada tujuan terkonfirmasi.')+(confirmed.length===targets55[destination].length?'':' Cek tujuan lain sebelum mengulang.'));
       } catch (err) {
         t.disabled = false;
         if(!t.isConnected||account!==String(S.user?.id))return;

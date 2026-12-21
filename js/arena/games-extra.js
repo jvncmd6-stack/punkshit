@@ -1,7 +1,7 @@
 (() => {
   const A=window.PunkArena;
   async function memory(){
-    const p=A.panel('Memory Rush','<div class="a35meta"><b>0 / 6 pasang</b><small>0 langkah</small></div><div class="a35cards"></div><p role="status">Menyiapkan kartu…</p>');
+    const p=A.panel('Memory Rush','<div class="a35meta"><b>0 / 6 pasang</b><small>0 langkah</small></div><div class="playGuide55">Lihat 12 kartu, lalu buka dua simbol yang sama. Jumlah pasangan tetap tampil sepanjang permainan.</div><div class="playMeter55" aria-hidden="true"><span></span></div><div class="a35cards"></div><p role="status">Menyiapkan kartu…</p>');
     let session;
     try{session=await window.PunkAPI.post('/api/arena/session/start',{game:'memory',mode:'easy'})}
     catch(err){A.end(p,err.message,memory);return}
@@ -24,7 +24,7 @@
       card.onclick=()=>{
         if(locked||card.className)return;
         card.className='up';card.setAttribute('aria-label',names[n]);
-        if(!first){first={n,card,hide};return}
+        if(!first){first={n,card,hide};p.note('Kartu pertama: '+names[n]+'. Cari pasangannya.');return}
         moves++;
         p.querySelector('small').textContent=moves+' langkah';
         if(n===first.n){
@@ -33,6 +33,7 @@
           first.card.disabled=card.disabled=true;
           first=null;
           p.querySelector('.a35meta b').textContent=hits+' / 6 pasang';
+          p.querySelector('.playMeter55 span').style.setProperty('--play-progress',100*hits/6+'%');
           p.note(combo>1?'Beruntun × '+combo+'!':'Cocok! Cari pasangan berikutnya.');
           if(hits===6){
             locked=true;

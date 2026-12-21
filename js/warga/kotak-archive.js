@@ -177,7 +177,18 @@
     }[status]||status;
   }
 
-  function submissionCard(m,type){
+  function delivery55(m){
+    if(m.status!=='approved')return '';
+    return ({
+      sent:'Telegram · terkonfirmasi ke semua tujuan yang dikonfigurasi.',
+      partial:'Telegram · terkirim ke sebagian tujuan.',
+      failed:'Telegram · pengiriman gagal.',
+      unavailable:'Telegram · tujuan belum tersedia.',
+      sending:'Telegram · sedang diproses.'
+    })[m.delivery]||'Telegram · tidak ada konfirmasi pengiriman.';
+  }
+
+  function submissionCard(m,type,isPost=false){
     var color={
       pending:'#e8b849',
       approved:'#65d69a',
@@ -191,14 +202,15 @@
       esc(statusLabel(m.status))+'</small></div>'+
       '<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+
       esc(m.text)+'</p>'+
-      '<small>'+esc(date(m.createdAt))+'</small></div>';
+      '<small>'+esc(date(m.createdAt))+' WIB</small>'+
+      (isPost&&delivery55(m)?'<small class="receipt55">'+esc(delivery55(m))+'</small>':'')+'</div>';
   }
 
   function mine(){
     return '<h3 class="gh">Menfess gua</h3>'+
       (state.posts.length
         ?state.posts.map(function(m){
-          return submissionCard(m,m.category);
+          return submissionCard(m,m.category,true);
         }).join('')
         :notice('Belum ada pengajuan menfess.'))+
       '<h3 class="gh">Balasan gua</h3>'+
@@ -270,7 +282,8 @@
 
     return '<div class="stream46">'+
       '<div class="rail46"><span>Pesan warga · 7 hari</span>'+btn('Perbarui','mf-refresh')+'</div>'+
-      '<div class="switch46">'+[['timeline','Terbit'],['mine','Kiriman gua'],...(staff()?[['moderation','Moderasi']]:[])].map(([id,title])=>btn(title,'mf-tab',id,'aria-pressed="'+(state.tab===id)+'"')).join('')+'</div>'+
+      '<div class="switch46">'+btn('Baca','mf-tab','timeline','aria-pressed="'+(state.tab==='timeline')+'"')+'<button class="pill" data-write46>Tulis</button>'+
+      btn('Kiriman gua','mf-tab','mine','aria-pressed="'+(state.tab==='mine')+'"')+(staff()?btn('Moderasi','mf-tab','moderation','aria-pressed="'+(state.tab==='moderation')+'"'):'')+'</div>'+
       '<div id="mf-archive-box">'+renderContent()+'</div>'+
       '</div>';
   };
@@ -297,7 +310,7 @@
 
   document.addEventListener('click',async function(e){
     if(e.target.closest('[data-write46]')){
-      const box=document.querySelector('.compose45');box.open=true;document.getElementById('mf-txt').focus();return;
+      const box=document.querySelector('.compose45');if(box){box.open=true;document.getElementById('mf-txt')?.focus();}return;
     }
     if(e.target.closest('[data-clear46]')){state.query='';state.category='ALL';redraw();return}
     var t=e.target.closest('[data-act]');
@@ -310,7 +323,8 @@
     if(!act.startsWith('mf-')) return;
 
     if(act==='mf-tab'){
-      if(id==='moderation' && !staff()) return;
+      if(!['timeline','mine','moderation'].includes(id)||id==='moderation'&&!staff())return;
+      const compose=document.querySelector('.compose45');if(compose)compose.open=false;
 
       state.tab=id;
       state.loaded=false;

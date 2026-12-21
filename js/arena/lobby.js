@@ -33,11 +33,11 @@
     return '<section class="a35"><div class="scene48 arcade48"><small>PUNKSHIT · ARCADE</small><strong>Night Shift</strong><span>5 Solo · 3 Duo online</span></div><div class="a35meta"><b>'+(s.loaded?'Level '+Number(s.profile.level||1)+' · '+Number(s.profile.xp||0)+' XP':'Arena')+'</b><small>'+(s.loaded?'Sisa kuota '+left+' PSC':'')+'</small></div>'+
       '<nav class="filters4">'+[['solo','Solo'],['duo','Duo'],['bag','Koleksi · '+bag.length]].map(([k,v])=>'<button data-arena4="'+k+'" aria-pressed="'+(k===tab)+'">'+v+'</button>').join('')+'</nav>'+
       panel('solo')+'<div class="a35tiles">'+
-      card('crane hero36',A.arm+'<span>'+[0,1,2,3].map(A.yardArt).join('')+'</span>','Junkyard Claw · Capit','6 giliran · Kombo · Latihan','data-vcap')+
+      card('crane hero36',A.arm+'<span>'+[0,1,2,3].map(A.yardArt).join('')+'</span>','Junkyard Claw · Capit','6 percobaan · Skor sesi · Tanpa PSC','data-vcap')+
       card('lake pond36',fishArt,'Mancing Galatama',s.loaded?Number(s.fishQuota.left)+' lemparan tersisa':'3 lokasi','data-act="ar-open" data-game="fish"')+
       card('deck',hand,'Memory Rush','6 pasang · Hadiah PSC','data-act="mem-tier"')+'</div>'+
       '<div class="duo36"><button data-reaction>'+A.icon(1)+'Reaction Rush<small>5 ronde · Rata-rata & terbaik</small></button><button data-quiz4>'+A.icon(5)+'Punk Quiz<small>3 tema · Rekor pribadi</small></button></div></section>'+
-      panel('duo')+'<button class="cover51" data-tandem51><small>DUO ONLINE　/　6 RONDE</small><strong>Capit Tandem　›</strong>Undang atau lanjutkan sesi. Dua layar, satu target. Tukar peran tiap ronde.</button><div class="a35meta"><b>Jawab bergantian</b><small>2 pemain · 5 ronde</small></div><div class="duo36"><button data-mode36="duel">'+A.icon(1)+'Quick Duel<small>Adu hitung</small></button><button data-mode36="sync">'+A.icon(4)+'Mind Sync<small>5 dari 20 situasi</small></button></div>'+
+      panel('duo')+'<button class="cover51" data-tandem51><small>DUO ONLINE　/　6 RONDE</small><strong>Capit Tandem　›</strong>Undang atau lanjutkan sesi. Dua layar, satu target. Tukar peran tiap ronde.</button><div class="a35meta"><b>Jawab sendiri, buka bareng</b><small>2 akun · 5 ronde</small></div><div class="duo36"><button data-mode36="duel">'+A.icon(1)+'Quick Duel<small>Adu hitung</small></button><button data-mode36="sync">'+A.icon(4)+'Mind Sync<small>5 dari 20 situasi</small></button></div>'+
       '<button data-rooms36>Sesi Quick Duel &amp; Mind Sync</button><p>Ajakan berlaku 30 menit. Jawaban dibuka setelah keduanya mengirim.</p></section>'+
       panel('bag')+'<button data-w41="bag">Koleksi permanen ›</button><div class="a35bag">'+
       (s.loaded?'<small>Sisa kuota penjualan dan hadiah hari ini · '+left+' PSC</small>'+(goods||'<p>Hasil pancingan lu bakal muncul di sini.</p>'):'Memuat koleksi…')+'</div></section>'+
@@ -52,10 +52,10 @@
   A.panel=(title,html)=>{
     A.clearGameLoops();
     C.sheet('<section class="a35 a35play"><h2>'+title+'</h2>'+html+'</section>');
-    const sh=document.getElementById('sh'),p=sh.querySelector('.a35play');
+    const sh=document.getElementById('sh'),p=sh.querySelector('.a35play'),owner=String(C.S.user?.id||'');
     sh.scrollTop=0;
     current=p;
-    p.live=()=>current===p&&p.isConnected&&sh.classList.contains('open');
+    p.live=()=>current===p&&p.isConnected&&sh.classList.contains('open')&&owner===String(C.S.user?.id||'');
     p.wait=(fn,ms)=>A.regTimeout(()=>{if(p.live())fn()},ms);
     p.note=t=>{p.querySelector('[role=status]').textContent=t};
     return p;
@@ -78,16 +78,30 @@
     p.note('Menyimpan hasil…');
     try{
       const r=await window.PunkAPI.post('/api/arena/session/finish',{sessionId,result});
-      if(r.user)C.S.user=r.user;
+      if(!p.live())return;
+      if(r.user&&String(r.user.id||C.S.user?.id||'')===String(C.S.user?.id||''))C.S.user=r.user;
       const label=result.moves?result.moves+' langkah · '+result.score+' poin':result.caught?'Ikan tertangkap':'Ikan lepas';
       p.shareable=true;
       A.end(p,r.resultText||label,again,result.moves?2:result.caught?5:3);
       if(p.live()&&r.resultText){
         const stat=document.createElement('small');
-        stat.textContent=result.moves?'6 pasang · '+result.moves+' langkah':result.caught?'Cek tangkapan di Koleksi Arena':'Coba tahan lebih singkat saat penanda mendekati batas.';
+        stat.className='playResult55';
+        stat.textContent=result.moves?'Skor sesi '+result.score+' · 6 pasang · '+result.moves+' langkah':result.caught?'Tangkapan masuk ke Koleksi Arena; PSC baru bertambah kalau ikannya dijual.':'Coba lepas lebih awal saat penanda mendekati batas atas zona.';
         p.querySelector('h2').after(stat);
+        if(Number.isFinite(r.xpEarned)&&Number.isFinite(r.pscEarned)){
+          const reward=document.createElement('small');
+          reward.className='playResult55';reward.textContent='Hadiah tercatat: '+r.xpEarned+' XP · '+r.pscEarned+' PSC';
+          p.querySelector('.a35end').append(reward);
+        }
       }
-    }catch(err){A.end(p,'Hasil belum terkonfirmasi. Cek koleksi sebelum main lagi. '+err.message,again)}
-    A.loadArenaState(true);
+    }catch(err){
+      if(!p.live())return;
+      A.end(p,'Hasil belum terkonfirmasi. Jangan ulangi klaim. '+err.message,again);
+      const check=document.createElement('button');
+      check.textContent='Cek Dompet atau Koleksi';
+      check.onclick=()=>{if(p.live()){C.shut?.();if(result.moves)C.openApp('kas');else {A.state.section4='bag';C.openApp('arena')}}};
+      p.querySelector('.a35end').append(check);
+    }
+    if(p.live())A.loadArenaState(true);
   };
 })();

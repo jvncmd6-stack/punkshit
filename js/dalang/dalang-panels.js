@@ -322,7 +322,7 @@
       var logs = (data.logs || []).slice(0,5);
 
       audit = '<div class="card" style="margin-top:12px">' +
-        '<h3>Aktivitas pengurus</h3><div class="grp">' +
+        '<h3>Riwayat tindakan pengurus</h3><div class="grp">' +
         (logs.map(function(l) {
           return '<div class="rw"><div style="min-width:0;overflow-wrap:anywhere">' +
             '<b>' + C.esc(l.action || '') + '</b>' +
@@ -349,11 +349,12 @@
       '</div>' +
 
       '<div class="card" style="margin-top:12px">' +
-      '<h3>Antrean pekerjaan</h3>' +
-      '<div class="grp">' + taskRows + '</div></div>' +
+      '<h3>Perlu ditinjau</h3><p class="sub">Angka di bawah berasal dari antrean yang sudah dimuat.</p>' +
+      '<div class="grp">' + taskRows +
+      '<div class="rw"><div><b>Laporan Galeri</b><small>Buka daftar kiriman yang dilaporkan.</small></div><button class="pill" data-gallery53="review">Buka</button></div></div></div>' +
 
       '<div class="card" style="margin-top:12px">' +
-      '<h3>Akses cepat</h3>' +
+      '<h3>Tindak lanjuti</h3>' +
       '<button class="btn b2" data-act="dl-tab" data-tab="mod">Moderasi warga</button>' +
       quick + '</div>' + audit +
       window.PunkRaka.render(data,role);

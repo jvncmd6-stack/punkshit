@@ -1,5 +1,7 @@
 import { initRadioQueue, radioQueueRouter, getRadioState } from './radioQueue.js';
 import { Router } from 'express';
+import {wantedList55,changeWanted55} from '../services/wanted55.mjs';
+import { capsuleArchive55, validateCapsule55 } from '../services/capsule55.mjs';
 import crypto from 'crypto';
 import fs from 'fs';
 import { InputFile, InlineKeyboard } from 'grammy';
@@ -167,45 +169,18 @@ socialRouter.post('/wanted', requireUser, async (req, res) => {
     feedText: `${req.dbUser.name} buka Wanted: ${category} (${note}).`
   });
 
-  const wanted = db.prepare('SELECT * FROM wanted ORDER BY created_at DESC LIMIT 15').all().map((w) => ({
-    id: w.id,
-    authorId: w.author_id,
-    authorName: w.author_name,
-    category: w.category,
-    slots: w.slots,
-    note: w.note,
-    joined: db.prepare('SELECT COUNT(*) AS c FROM wanted_joins WHERE wanted_id = ?').get(w.id).c
-  }));
-
-  res.json({ wanted });
+  res.json({ wanted:wantedList55(db,req.dbUser.id) });
 });
 
-// POST /api/wanted/join -> Gabung komplotan Wanted Board
-socialRouter.post('/wanted/join', requireUser, (req, res) => {
-  const wid = String(req.body?.wantedId || '');
-  const item = db.prepare('SELECT * FROM wanted WHERE id = ?').get(wid);
-  if (!item) return res.status(404).json({ error: 'Lowongan sudah ditutup.' });
-
-  const count = db.prepare('SELECT COUNT(*) AS c FROM wanted_joins WHERE wanted_id = ?').get(wid).c;
-  if (count >= item.slots) return res.status(400).json({ error: 'Slot komplotan sudah penuh!' });
-
-  const already = db.prepare('SELECT 1 FROM wanted_joins WHERE wanted_id = ? AND user_id = ?').get(wid, req.dbUser.id);
-  if (already) return res.status(400).json({ error: 'Lu sudah terdaftar di komplotan ini.' });
-
-  db.prepare('INSERT INTO wanted_joins (wanted_id, user_id, joined_at) VALUES (?, ?, ?)').run(wid, req.dbUser.id, Date.now());
-
-  const wanted = db.prepare('SELECT * FROM wanted ORDER BY created_at DESC LIMIT 15').all().map((w) => ({
-    id: w.id,
-    authorId: w.author_id,
-    authorName: w.author_name,
-    category: w.category,
-    slots: w.slots,
-    note: w.note,
-    joined: db.prepare('SELECT COUNT(*) AS c FROM wanted_joins WHERE wanted_id = ?').get(w.id).c
-  }));
-
-  res.json({ wanted });
-});
+// Kelola satu ajakan; status gabung tidak menambah slot lagi ketika diulang.
+for(const kind of ['join','delete']){
+  socialRouter.post('/wanted/'+kind,requireUser,(req,res)=>{
+    const id=String(req.body?.wantedId||'').trim();
+    const result=changeWanted55(db,{kind,id,user:req.dbUser.id,role:req.dbUser.role});
+    if(result.error)return res.status(result.status).json({error:result.error});
+    return res.json({wanted:wantedList55(db,req.dbUser.id)});
+  });
+}
 
 // POST /api/menfess -> Kirim Kotak Rahasia (Tujuan Channel: ENV.MENFESS_CHANNEL_ID)
 socialRouter.post('/menfess', requireUser, (req, res) => {
@@ -348,12 +323,16 @@ socialRouter.post('/events/rsvp', requireUser, (req, res) => {
   res.json({ events });
 });
 
+socialRouter.get('/capsule', requireUser, (req,res)=>{
+  res.setHeader('Cache-Control','private, no-store');
+  return res.json(capsuleArchive55(db,req.dbUser.id));
+});
 // POST /api/capsule -> Simpan Time Capsule
 socialRouter.post('/capsule', requireUser, (req, res) => {
   const unlockDate = String(req.body?.unlockDate || '').trim();
   const message = String(req.body?.message || '').trim().slice(0, 300);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(unlockDate) || message.length < 5) {
-    return res.status(400).json({ error: 'Tanggal dan isi pesan harus valid.' });
+  if (!validateCapsule55(unlockDate,message)) {
+    return res.status(400).json({ error: 'Pilih tanggal setelah hari ini (WIB) dan tulis minimal 5 karakter.' });
   }
 
   db.prepare('INSERT INTO capsules (user_id, unlock_date, message, created_at) VALUES (?, ?, ?, ?)')
@@ -445,9 +424,9 @@ socialRouter.get('/community45/notices',requireUser,session45,(req,res)=>{
  res.json({owner:String(req.dbUser.id),items:notices45(db,req.dbUser)});
 });
 socialRouter.post('/community45/read',requireUser,session45,(req,res)=>{
- if(!Array.isArray(req.body?.keys)||req.body.keys.length>50)return res.status(400).json({error:'Pilihan tidak valid.'});
- read45(db,req.dbUser,req.body.keys);
- res.json({ok:true});
+ if(!Array.isArray(req.body?.keys)||req.body.keys.length>50||req.body.keys.some(k=>typeof k!=='string'||k.length>160))return res.status(400).json({error:'Pilihan tidak valid.'});
+ const applied=read45(db,req.dbUser,req.body.keys);
+ res.json({ok:true,owner:String(req.dbUser.id),applied});
 });
 socialRouter.get('/community45/polls',requireUser,session45,(req,res)=>{
  res.json({owner:String(req.dbUser.id),items:ballot45(db,req.dbUser.id)});

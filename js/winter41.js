@@ -30,7 +30,7 @@
      if(!own())return;
      box.classList.add('studio49','work52')
      box.innerHTML='<div class="scene41 winter52"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="art52"></div></div><small data-note49 role="status"></small><div class="build52"></div>'+
-      '<button data-board52>Papan, tautan &amp; titipan pribadi ›</button>'+
+      '<p class="boardMode55">Rakit → Hias → Simpan → Buka papan</p><button data-board52>Papan, tautan &amp; titipan pribadi ›</button>'+
       (model.phase==='open'?(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>Ambil Kristal senja · Gratis</button>'):'<p>'+(model.phase==='soon'?'Rakit dan bagikan tautan sekarang. Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai. Titipan lama bisa dibaca di papan.')+'</p>')+'<button data-w41="bag">Koleksi permanen</button>'
      const dirty=window.build52(box,model,async look=>{
       if(!own())throw Error('Akun berubah.')

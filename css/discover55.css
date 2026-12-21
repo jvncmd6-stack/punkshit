@@ -1,0 +1,18 @@
+/* V5.5 resident discovery, profile and Story */
+#ph #sh .menu55{display:grid;gap:13px}
+#ph #sh .menu55 header{display:grid;gap:4px;padding:17px;background:linear-gradient(135deg,#263b53,#1c243b);border-radius:18px}
+#ph #sh .menu55 h2,#ph #sh .menu55 header p,#ph #sh .menu55 [data-count55]{margin:0}
+#ph #sh .menu55 header small{color:#ffe2a0;font-size:10px;font-weight:800;letter-spacing:.16em}
+#ph #sh .menu55 p,#ph #sh .menu55 button small{color:#c6d7ea;line-height:1.45}
+#ph #sh .menu55 [data-count55]{font-size:12px}
+#ph #sh .menu55 input{min-height:46px;font-size:16px}
+#ph #sh .menu55 .menuGroup55>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ph #sh .menu55 button{min-width:0;min-height:62px;border:none;background:#24334c;text-align:left;overflow-wrap:anywhere}
+#ph #sh .menu55 button:focus-visible,#ph .source55 button:focus-visible{outline:2px solid #ffd591;outline-offset:2px}
+#ph #sh .menu55 [hidden]{display:none!important}
+#ph .source55{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:8px;color:#c9d9ef;font-size:12px}
+#ph .source55 button,#ph #sh [data-kind55]{min-height:42px;padding:8px 12px;color:#efe8d8;background:#2d3d56;border-radius:11px}
+#ph .storySummary55{padding:10px 12px;border-radius:12px;background:#25344d;color:#e5ecf8;font-weight:650;font-size:13px}
+.viewer41 p{max-height:26dvh;overflow:auto;overscroll-behavior:contain}
+.viewer41 .type48:focus-visible{outline:2px solid #ffd591;outline-offset:-2px}
+@media(max-width:340px){#ph #sh .menu55 .menuGroup55>div{grid-template-columns:1fr}}

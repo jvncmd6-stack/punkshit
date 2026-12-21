@@ -212,6 +212,9 @@
       ? '<span class="role-tag">' + C.esc(u.role) + '</span>'
       : '';
 
+    const currentPhoto=String(u.photoUrl||'');
+    const isTele=currentPhoto.includes('/pfp-')||/^https:\/\/(?:t\.me|[^/]+\.telegram-cdn\.org)\//i.test(currentPhoto);
+    const photoSource=currentPhoto?(isTele?'Telegram':'Foto profil tersimpan'):'Inisial sampai foto tersedia';
     if(profileOwner!==u.id){profileOwner=u.id;profileTab='profile'}
     const page=k=>'<section data-page38="'+k+'"'+(profileTab===k?'':' hidden')+'>';
     const display=pinnedIds.map(id=>C.findItem(id)).filter(Boolean).slice(0,6);
@@ -228,7 +231,7 @@
           (u.bio ? '<p class="bio">' + C.esc(u.bio) + '</p>' : '') +
           (u.spotifyUrl && M.renderSpotifyCard ? M.renderSpotifyCard(u.spotifyUrl) : '') +
           '<div class="quick42"><button data-new36>＋ Story</button><button data-act="pid-edit">Edit profil</button><button data-act="pid-copy-id" aria-label="Salin ID">Salin ID</button></div>'+
-          '<button hidden data-act="pid-sync-tele">Sinkron foto</button>'+
+          '<div class="source55"><span>Foto aktif · '+photoSource+'</span><button data-act="pid-photo55">Pakai foto Telegram</button></div>'+
         '</div></div>'+
 
       '<nav aria-label="Bagian PunkID">'+[['profile','Profil'],['card','Kartu'],['items','Koleksi']].map(([key,label])=>

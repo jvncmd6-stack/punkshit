@@ -29,18 +29,26 @@
   window.closeStory54();
   const uid=String(window.PunkCore?.S.user?.id||'');
   const d=el('dialog');d.className='viewer41';
+  d.setAttribute('aria-label',archive?'Arsip Story':'Lihat Story');
+  const previous=document.activeElement;
   viewer=d;document.body.append(d);d.showModal();
   let seq=0,index=start,frame,media,paused,down,expiry;
   let pause=()=>{};
   const clean=()=>{down=null;pause=()=>{};cancelAnimationFrame(frame);clearTimeout(expiry);media?.pause?.();media=null;seq++};
   const visibility=()=>{if(document.hidden)pause(true)};
   document.addEventListener('visibilitychange',visibility);
-  d.onclose=()=>{clean();document.removeEventListener('visibilitychange',visibility);d.remove();if(viewer===d)viewer=null};
+  d.onclose=()=>{
+   clean();document.removeEventListener('visibilitychange',visibility);d.remove();
+   if(viewer===d){
+    viewer=null;
+    if(uid===String(window.PunkCore?.S.user?.id||'')&&previous?.isConnected)previous.focus?.({preventScroll:true});
+   }
+  };
   const change=n=>{if(n>=rows.length)d.close();else show(Math.max(0,n))};
   d.onkeydown=e=>{if(e.key==='ArrowLeft')change(index-1);if(e.key==='ArrowRight')change(index+1)};
   async function show(n){
    clean();index=n;const token=seq,i=rows[n],live=()=>token===seq&&d.open&&uid===String(window.PunkCore?.S.user?.id||'');
-   paused=false;
+   paused=!!archive||!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
    if(!archive)expiry=setTimeout(()=>{if(live())d.close()},Math.max(0,i.expires-Date.now()));
    const bar=el('div'),head=el('header'),stage=el('section'),caption=el('p',i.text),foot=el('footer');
    bar.className='bars41';
@@ -79,8 +87,9 @@
    stage.onpointercancel=()=>{pause(!!down?.was);down=null};
    stage.onpointerup=e=>{
     if(!down)return;
-    if(e.clientY-down.y>75)return d.close();
-    if(Date.now()-down.t>220)return pause(down.was);
+    const {x,y,t,was}=down;down=null;
+    if(e.clientY-y>75&&e.clientY-y>Math.abs(e.clientX-x))return d.close();
+    if(Date.now()-t>220)return pause(was);
     const rect=stage.getBoundingClientRect();
     change(n+(e.clientX-rect.left<rect.width*.33?-1:1));
    };
@@ -111,7 +120,7 @@
       const bg=el('canvas');bg.width=48;bg.height=72;bg.setAttribute('aria-hidden','true');
       bg.getContext('2d').drawImage(m,0,0,48,72);stage.prepend(bg);
      }catch{}
-    }else{stage.className='type48';stage.textContent=i.text;caption.textContent=''}
+    }else{stage.className='type48';stage.tabIndex=0;stage.textContent=i.text;caption.textContent=''}
     if(!i.mine&&!i.seen)api('seen',{id:i.id}).catch(()=>{});
     pause(paused||document.hidden);frame=requestAnimationFrame(tick);
    }catch{if(live()){stage.textContent='Story tidak tersedia.';btn(foot,'Coba lagi',()=>show(n))}}

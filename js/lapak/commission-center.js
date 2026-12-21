@@ -30,7 +30,7 @@
     </button>`;
   }
 
-  function open(){
+  function open(initial='list'){
     if(root)return;
 
     const el=document.createElement('div');
@@ -78,6 +78,7 @@
 
         <div class="com-row">
           ${button('Pesanan saya','list')}
+          ${button('Butuh karya','create')}
 
           ${button('Tutup','close')}
         </div>
@@ -120,7 +121,7 @@
             <small>${esc(labels[o.status]||o.status)}</small>
             <h3>${esc(o.title)}</h3>
 
-            <p>${String(o.buyer_id)===uid?'Buying':'Selling'}
+            <p>${String(o.buyer_id)===uid?'Pembeli':'Kreator'}
               · ${esc(String(o.buyer_id)===uid
                 ?o.seller_name:o.buyer_name)}</p>
 
@@ -128,7 +129,7 @@
 
             <div class="com-row">
               <button data-com-id="${esc(o.id)}">
-                View Order
+                Lihat detail
               </button>
             </div>
           </div>`).join('')||'<p>Belum ada pesanan.</p>'}`;
@@ -142,24 +143,25 @@
       );
 
       body.innerHTML=`
-        <h3>Request Commission</h3>
+        <h3>Butuh Karya</h3>
+        <p>Ceritakan kebutuhan ke kreator pilihan lu. Ini permintaan penawaran, bukan pembelian.</p>
 
         <form data-com-create>
-          <small>Choose Creator</small>
+          <label for="com-seller55">Pilih kreator</label>
 
-          <select name="sellerId" required>
+          <select id="com-seller55" name="sellerId" required><option value="">Pilih toko</option>
             ${stores.map(s=>`
               <option value="${esc(s.id)}">
                 ${esc(s.name)}
               </option>`).join('')}
           </select>
 
-          <small>Order Title</small>
-          <input name="title" required
+          <label for="com-title55">Judul kebutuhan</label>
+          <input id="com-title55" name="title" required
             minlength="3" maxlength="80">
 
-          <small>Project Brief</small>
-          <textarea name="brief" required
+          <label for="com-brief55">Brief, format, hak pakai, dan tenggat</label>
+          <textarea id="com-brief55" name="brief" placeholder="Contoh: poster 4:5, PNG + file edit, untuk satu channel RP" required
             minlength="10" maxlength="1000"
             rows="5"></textarea>
 
@@ -167,7 +169,7 @@
             PSC belum dipotong sebelum penawaran disetujui.
           </p>
 
-          <button type="submit">Send Request</button>
+          <button type="submit" ${stores.length?'':'disabled'}>Minta penawaran</button>
         </form>`;
     }
 
@@ -359,7 +361,7 @@
 
       await API.post(base+'/action',payload);
       await detail(payload.id);
-      message('Order updated.');
+      message('Status pesanan diperbarui.');
     }
 
     async function run(fn){
@@ -396,7 +398,7 @@
 
       run(()=>{
         if(a==='list')return list();
-        if(a==='new')return;
+        if(a==='create')return create();
         if(a==='disputes')return disputes();
         return action(a);
       });
@@ -416,36 +418,25 @@
       });
     };
 
-    run(list);
+    run(initial==='create'?create:list);
   }
 
   L.openCommissionCenter=open;
 
   const previous=C.Views.lapakwarga;
-
-  if(typeof previous==='function'){
-    C.Views.lapakwarga=function(){
-      return `
-        <div class="grp" style="
-          margin:10px 0;padding:14px;border-radius:16px">
-          <small>CREATOR SERVICES</small>
-          <h3>Riwayat komisi</h3>
-          <p style="font-size:12px">
-            Pesan karya custom, kelola jasa dan
-            transaksi PSC dengan escrow.
-          </p>
-
-          <button data-open-commission
-            style="width:100%;border:0;padding:12px;
-              border-radius:10px;background:#bdd96a;
-              color:#20251b;font-weight:800">
-            Open Order Center
-          </button>
-        </div>`+previous.apply(this,arguments);
-    };
-  }
+  C.Views.lapakwarga=function(){
+    const market=typeof previous==='function'?previous.apply(this,arguments):
+      window.PunkCoreFallback?.getFallbackView('lapakwarga')||'';
+    return `<section class="economyRongsok55">
+      <small>KARYA WARGA</small><strong>Butuh karya sesuai brief?</strong>
+      <small>Pilih kreator dan minta penawaran. PSC baru ditahan jika lu menyetujui penawaran.</small>
+      <button type="button" data-open-commission="create">Minta penawaran ›</button>
+      <button type="button" data-open-commission="list">Status pesanan ›</button>
+    </section>`+market;
+  };
 
   document.addEventListener('click',e=>{
-    if(e.target.closest('[data-open-commission]'))open();
+    const target=e.target.closest('[data-open-commission]');
+    if(target)open(target.dataset.openCommission);
   });
 })();

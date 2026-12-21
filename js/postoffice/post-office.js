@@ -7,7 +7,7 @@
 
   let overlay=null;
 
-  async function open(initialPeer=''){
+  async function open(initialPeer='',navigation={}){
     if(overlay)return;
 
     const uid=String(C.S.user?.id||'');
@@ -46,8 +46,9 @@
     const $=s=>root.querySelector(s);
     const main=$('[data-body]');
 
+    const noticeId=String(navigation?.noticeId||'');
     let box,catalog,members=[],draft;
-    let tab='inbox',busy=false,writing=false;
+    let tab=(!noticeId&&navigation?.tab==='privacy')?'privacy':'inbox',busy=false,writing=false;
     let current=null,pending=null,replyTo='';
 
     const alive=()=>root.isConnected&&
@@ -159,7 +160,7 @@
         <label>Judul surat</label>
         <input data-subject maxlength="80" value="${esc(d.subject||'')}">
 
-        <label>Signature stationery</label>
+        <label>Kertas &amp; amplop</label>
         <div class="po-stationery">
           ${catalog.items.map(s=>`
             <button data-paper="${esc(s.id)}"
@@ -183,8 +184,8 @@
           <small data-count></small>
           <strong data-cost></strong>
         </div>
-        <p class="po-note">Saldo tersedia ${catalog.balance} PSC</p>
-        <button class="po-primary" data-send>Kirim surat</button>
+        <p class="po-note economyPay55">Saldo tersedia ${catalog.balance} PSC. Pemeriksaan penerima dan biaya belum mengirim surat.</p>
+        <button class="po-primary" data-send>Periksa &amp; kirim</button>
         <button class="po-secondary" data-draft>Simpan draf</button>`;
 
       updatePaper();
@@ -312,8 +313,8 @@
           pending=null;
           tab='outbox';
 
-          await load();
-          status('Surat berhasil dikirim.');
+          try{await load();status('Surat berhasil dikirim.');}
+          catch{if(alive()){main.innerHTML='<div class="economyRecovery55"><h2>Surat terkirim</h2><p>Daftar surat belum bisa dimuat. Jangan kirim ulang.</p><button data-back>Lihat Terkirim</button></div>';}}
 
         }else if(b.dataset.letter){
           const item=box.items.find(i=>i.id===b.dataset.letter);
@@ -401,7 +402,14 @@
     try{
       main.textContent='Memuat korespondensi...';
       await load();
-      if(alive()&&initialPeer&&members.some(m=>String(m.id)===initialPeer)){
+      if(alive()&&noticeId){
+        const ref=box.items.find(r=>String(r.id)===noticeId&&r.direction==='incoming');
+        if(ref?.archived){tab='archive';paint();}
+        const target=Array.from(root.querySelectorAll('[data-letter]')).find(b=>b.dataset.letter===noticeId);
+        if(target){target.classList.add('economyFocus55');target.focus();target.scrollIntoView({block:'nearest'});}
+        else status('Surat yang dirujuk belum terlihat. Coba Muat surat lainnya atau cek Arsip.');
+      }
+      if(alive()&&!noticeId&&tab!=='privacy'&&initialPeer&&members.some(m=>String(m.id)===initialPeer)){
         if(draft)status('Ada draf pribadi. Buka Tulis surat untuk memeriksa penerima sebelum mengirim.');
         else compose({peerId:initialPeer});
       }

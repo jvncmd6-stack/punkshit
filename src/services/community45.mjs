@@ -27,7 +27,7 @@ export function notices45(db,user,now=Date.now()){
  const allow=hidden44(db,'d.sender_id',['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks']);
  for(const [type,table,extra] of [['letter','post_letters',' AND NOT EXISTS (SELECT 1 FROM post_archive a WHERE a.user_id=@me AND a.letter_id=d.id)'],['gift','studio_gift_deliveries','']]){
   for(const r of db.prepare('SELECT d.id,d.created_at FROM '+table+' d WHERE d.recipient_id=@me AND d.created_at>=@since AND '+allow+extra+' ORDER BY d.created_at DESC LIMIT 50').all({me,since}))
-   rows.push({key:type+':'+r.id,type,at:r.created_at});
+   rows.push({key:type+':'+r.id,type,id:String(r.id),at:r.created_at});
  }
  for(const r of db.prepare('SELECT id,title,published FROM issues41 WHERE withdrawn=0 AND published BETWEEN ? AND ? ORDER BY published DESC LIMIT 50').all(since,now))
   rows.push({key:'issue:'+r.id,type:'issue',at:r.published,title:r.title,id:r.id});
@@ -58,7 +58,7 @@ export function notices45(db,user,now=Date.now()){
   const midnight=Math.floor((now+25200000)/DAY)*DAY-25200000
   for(const [type,delta] of [['tomorrow50',DAY],['today50',0]]){
    const names=dates.filter(r=>normal50(r.birthday)===date50(now+delta).tag).map(r=>r.name||'Warga')
-   if(names.length)rows.push({names:names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):''),key:type+':'+midnight,type,at:midnight})
+   if(names.length)rows.push({names:names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):''),key:type+':'+midnight,type,at:midnight,date:date50(now+delta).tag})
   }
  }
  if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='ideas52'").get()&&process.env.PUNKSHIT_SPARK_V34!=='0'){
@@ -77,9 +77,11 @@ export function notices45(db,user,now=Date.now()){
 export function read45(db,user,keys,now=Date.now()){
  const visible=notices45(db,user,now);
  const wanted=new Set(keys.slice(0,50));
+ const applied=visible.filter(r=>wanted.has(r.key)).map(r=>r.key);
  const stmt=db.prepare('INSERT OR IGNORE INTO notice_read45(owner,k,seen) VALUES(?,?,?)');
  db.transaction(()=>{
   db.prepare('DELETE FROM notice_read45 WHERE seen<?').run(now-30*DAY);
-  for(const r of visible)if(wanted.has(r.key))stmt.run(String(user.id),r.key,now);
+  for(const id of applied)stmt.run(String(user.id),id,now);
  })();
+ return applied;
 }

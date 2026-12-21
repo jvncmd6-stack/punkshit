@@ -24,13 +24,15 @@
     return
    }
    const playing=['x','y'].includes(r.phase),end=['closed','done'].includes(r.phase),x=r.phase==='x'
-   const log=r.log.map((v,i)=>'<li>Ronde '+(i+1)+'　'+(v.hit?'✦ Kena':'× Luput')+' · selisih '+v.distance+'</li>').reverse().join('')
+   const log=r.log.map((v,i)=>'<li><span>Ronde '+(i+1)+'</span><strong>'+(v.hit?'Kena · +1 poin':'Luput · 0 poin')+'</strong><small>Selisih dari pusat: '+Number(v.distance)+' unit</small></li>').reverse().join('');
+   const roundProgress=Array.from({length:6},(_,j)=>'<i data-result="'+(j<r.log.length?r.log[j].hit?'hit':'miss':j===r.log.length&&playing?'turn':'waiting')+'">'+(j+1)+'</i>').join('');
    root.innerHTML=button('home','‹ Semua sesi')+'<div class="cover51"><small>'+esc(r.peer)+'　/　'+r.hits+' POIN TIM</small><strong>'+(playing?'Ronde '+r.round+' dari 6':label(r))+'</strong>'+
     (end?(r.phase==='done'?'Hasil bersama · tersimpan 24 jam':'Sesi sudah berakhir'):playing?(r.mine?'Giliran lu':'Giliran '+esc(r.peer))+' · '+label(r):r.mine?'Terima untuk mulai. Partner membidik lebih dulu.':'Partner bisa menerima lewat Kabar atau Arena → Duo.')+'</div>'+
-    (playing?'<div class="field51"><i style="left:'+r.tx+'%;top:'+r.ty+'%">'+window.PunkArena.yardArt(r.round-1)+'</i><b>⊕</b></div><p>'+(r.mine?'Tekan saat bidikan sejajar dengan pusat benda.':'Bidikan terkunci muncul setelah partner menekan tombol.')+' Toleransi '+(12-r.round)+' unit.</p>'+(r.mine?button('lock',x?'Kunci horizontal':'Turunkan capit'):''):'')+
+    ((playing||end)?'<div class="round55" aria-label="'+r.log.length+' dari 6 ronde tercatat">'+roundProgress+'</div>':'')+
+    (playing?'<div class="field51"><i style="left:'+r.tx+'%;top:'+r.ty+'%">'+window.PunkArena.yardArt(r.round-1)+'</i><b>⊕</b></div><p>'+(r.mine?(x?'Geser otomatis kiri–kanan. Kunci saat sejajar dengan benda.':'Posisi kiri–kanan sudah terkunci. Turunkan saat sejajar dengan pusat benda.'):'Tunggu partner mengunci bidikannya. Lu tidak perlu menekan apa pun.')+' Toleransi '+(12-r.round)+' unit.</p>'+(r.mine?button('lock',x?'Kunci horizontal':'Turunkan capit'):''):'')+
     (r.phase==='invite'&&r.mine?button('accept','Terima ajakan'):'')+
     (!end?'<small>Batas giliran '+new Date(r.expires).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB</small>'+button('stop',r.phase==='invite'?(r.mine?'Tolak':'Batalkan ajakan'):'Akhiri sesi'):button('home','Pilih partner lagi'))+
-    (log?'<h3>Rekap tim</h3><ul>'+log+'</ul>':'')
+    (log?'<h3>Rekap tim</h3><p>Skor sesi ini tidak mengubah PSC.</p><ul class="teamRounds55">'+log+'</ul>':'')
    if(!playing)return
    const mark=q('.field51 b'),start=performance.now()
    function tick(t){
@@ -69,14 +71,15 @@
     }else if(p.dataset.retry||p.querySelector('[role=status]').textContent.startsWith('Sinkronisasi')){p.note('Terhubung kembali.');delete p.dataset.retry}
    }catch(e){
     if(!live())return
-    p.dataset.retry='1';p.note(e.message||'Koneksi terputus, mencoba lagi…')
+    p.dataset.retry='1';p.note('Belum tersinkron. '+(e.message||'Koneksi terputus. Memuat status terbaru…'));
+    root.querySelectorAll?.('[data-turn=lock], [data-turn=accept], [data-turn=invite]').forEach(b=>b.disabled=true)
     if(!root.firstChild)root.innerHTML=button('reload','Coba lagi')
     last=''
    }finally{busy=false}
   }
   root.onclick=async e=>{
    const b=e.target.closest('button')
-   if(!b||!live())return
+   if(!b||!live()||b.disabled)return
    const op=b.dataset.turn
    if(b.dataset.room||op==='home'){if(busy)return;id=b.dataset.room||'';last='';draw();last=id?JSON.stringify(r):JSON.stringify(items);p.note('');return}
    if(busy){p.note('Sinkronisasi berlangsung. Tekan lagi setelah selesai.');return}

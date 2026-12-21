@@ -56,15 +56,20 @@
     return bdayBanner+'<div class="hub45"><button data-act="app" data-id="tongkrongan"><b>Tongkrongan ↗</b><small>Menfess, voting, ajakan main dan papan warga</small></button></div>'+window.PunkMemberDirectory.render();
   }
   C.Views.tongkrongan=function(){
-    const cards=[['menfess','Menfess','Baca atau titip pesan publik tanpa nama.'],['sidang','Sidang warga','Ikut voting dan lihat hasil pilihan warga.'],['wanted','Cari teman main','Pasang ajakan ke grup atau gabung aktivitas.'],['meme','Papan warga','Lihat kiriman publik dan unggah meme.']];
-    return '<div class="hub45">'+cards.map(([id,t,d])=>'<button data-act="app" data-id="'+id+'"><b>'+t+' ↗</b><small>'+d+'</small></button>').join('')+'</div>'+renderIcebreaker();
+    const cards=[
+      ['menfess','01 · Titip pesan','Menfess','Pesan publik tanpa nama. Cek status dan balasan di Kiriman gua.'],
+      ['sidang','02 · Ikut putuskan','Sidang Warga','Beri satu suara pada voting aktif atau baca hasil keputusan.'],
+      ['wanted','03 · Cari barengan','Cari Teman Main','Buka ajakan yang masih ada slot atau buat ajakan ke grup.'],
+      ['meme','04 · Bagikan karya','Papan Warga','Pilih Galeri di Mini App atau kiriman ke Telegram. Tujuannya terpisah.']
+    ];
+    return '<section class="community55"><header class="communityHead55"><small>RUANG WARGA</small><h2>Tongkrongan</h2><p>Tempat ngobrol, main bareng dan ikut ambil keputusan.</p></header><div class="hub45 communityDoors55">'+cards.map(([id,k,t,d])=>'<button data-act="app" data-id="'+id+'"><span>'+k+'</span><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div></section>'+renderIcebreaker();
   };
-  C.Views.menfess=function(){return '<div class="mf45">'+renderKotak()+'</div>'};
+  C.Views.menfess=function(){return '<div class="mf45 community55"><header class="communityHead55"><small>TONGKRONGAN / PESAN KOMUNITAS</small><h2>Menfess</h2><p>Titip pesan publik tanpa nama. Semua kiriman ditinjau, bukan langsung tayang.</p></header>'+renderKotak()+'</div>'};
 
   // 2. Halaman Wanted Board (Cari Komplotan -> Auto-Post ke Grup, Auto-Expired 24 Jam)
   function renderWanted() {
 
-    var allPosts=S.wanted||[];
+    var allPosts=(S.wanted||[]).filter(p=>!p.expires||p.expires>Date.now());
 
     var posts=allPosts.filter(function(p){
       return wantedFilter==='ALL' ||
@@ -84,7 +89,7 @@
       }).join('')+'</div>';
 
     var myId = S.user ? String(S.user.id) : '';
-    var isStaff = Boolean(S.user && S.user.role && S.user.role !== 'member');
+    var isStaff = ['owner','admin','moderator'].includes(S.user?.role);
 
     var clearBtn = isStaff
       ? '<button class="btn b2" style="margin-top:0;margin-bottom:16px" data-act="wg-wanted-clear">🧹 Hapus semua ajakan</button>'
@@ -97,7 +102,10 @@
       '<div class="grp">' +
         (posts.length
           ? posts.map(function (p) {
-              var canDel = isStaff || (myId && String(p.authorId) === myId);
+              var hosting=myId&&String(p.authorId)===myId,joined=hosting||p.mine;
+              var full=Number(p.joined||1)>=Number(p.slots);
+              var closes=p.expires?new Date(p.expires).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'';
+              var canDel = isStaff || hosting;
               var delBtn = canDel
                 ? '<button class="pill" style="background:#ef444426;color:#f87171" data-act="wg-wanted-del" data-id="' + C.esc(p.id) + '">🗑️ Hapus</button>'
                 : '';
@@ -110,13 +118,13 @@
                   '</div>' +
                   '<div style="font-size:14px;margin:4px 0">' + C.esc(p.note) + '</div>' +
                   '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:4px">' +
-                    '<small>Oleh: ' + C.esc(p.authorName) + '</small>' +
+                    '<small>Oleh: ' + C.esc(p.authorName) + (closes?' · Tutup '+C.esc(closes):'') + '</small>' +
                     '<div style="display:flex;gap:6px">' +
                       delBtn +
                       '<button class="pill" data-act="wg-wanted-join" data-id="' +
 C.esc(p.id) + '"' +
-(Number(p.joined||1)>=Number(p.slots) ? ' disabled' : '') +
-'>' + (Number(p.joined||1)>=Number(p.slots) ? 'Penuh' : 'Ikut main') +
+(joined||full?' disabled':'') +
+'>' + (hosting?'Ajakan lu':joined?'Sudah ikut':full?'Penuh':'Ikut main') +
 '</button>' +
                     '</div>' +
                   '</div>' +
@@ -147,7 +155,7 @@ C.esc(p.id) + '"' +
       '</select>' +
       '<label>Isi pesan · minimal 5 karakter <span id="counter46">0 / 280</span></label>' +
       '<textarea id="mf-txt" aria-label="Pesan publik 5 sampai 280 karakter" maxlength="280" placeholder="Tulis pesan atau apresiasi lo di sini..."></textarea>' +
-      '<button class="btn" data-act="wg-menfess-send">Ajukan untuk ditinjau</button>' +
+      '<button class="btn" data-act="wg-menfess-send">Pratinjau &amp; ajukan</button><p class="submissionNote55" role="status"></p>' +
       '</details>'+archiveSection
     );
   }
@@ -155,7 +163,7 @@ C.esc(p.id) + '"' +
   // 4. Halaman Sidang Warga (Polling Komunitas)
 
   function renderSidang(){
-    if(window.ballot45)return window.ballot45();
+    if(window.ballot45)return '<section class="community55"><header class="communityHead55"><small>TONGKRONGAN / KEPUTUSAN BERSAMA</small><h2>Sidang Warga</h2><p>Satu suara per sidang. Buka hasil lama tanpa mengubah pilihan yang sudah masuk.</p></header>'+window.ballot45()+'</section>';
     var polls=S.polls||[];
 
     return '<p class="bal">COMMUNITY POLL · Suara lu berarti.</p>'+
@@ -320,22 +328,31 @@ C.esc(p.id) + '"' +
         C.notify('PUNKSHIT', 'Info', err.message);
       }
     } else if (act === 'wg-menfess-send') {
-      var mCat = document.getElementById('mf-cat').value;
-      var mTxt = (document.getElementById('mf-txt').value || '').trim();
+      const category=document.getElementById('mf-cat'),input=document.getElementById('mf-txt');
+      if(!category||!input)return;
+      const owner=String(S.user?.id||''),live=()=>owner&&owner===String(S.user?.id||'')&&t.isConnected;
+      const note=t.closest('details')?.querySelector('.submissionNote55');
+      var mCat = category.value;
+      var mTxt = input.value.trim();
       if (mTxt.length < 5) {
-        C.notify('PUNKSHIT', 'Cek Pesan', 'Pesannya kependekan cuy, tambahin dikit lagi ya!');
+        if(note)note.textContent='Pesan minimal 5 karakter.';
+        input.focus();
         return;
       }
       t.disabled = true;
       try {
+        if(!await window.ask49('Ajukan Menfess publik?',mCat+' · '+mTxt+' — Pengurus meninjau dulu sebelum publikasi.','Ajukan')||!live())return;
+        if(note)note.textContent='Mengajukan pesan…';
         await API.post('/api/menfess', { category: mCat, text: mTxt });
-        const box=document.getElementById('mf-txt');
-        if(box){box.value='';document.getElementById('counter46').textContent='0 / 280';box.closest('details').open=false;document.querySelector('[data-mid="mine"]')?.click()}
+        if(!live())return;
+        input.value='';document.getElementById('counter46').textContent='0 / 280';input.closest('details').open=false;
+        if(note)note.textContent='';
+        document.querySelector('[data-mid="mine"]')?.click();
         C.notify('PUNKSHIT', 'Menfess menunggu tinjauan', 'Cek statusnya di Kiriman gua.');
       } catch (err) {
-        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
+        if(live()&&note)note.textContent='Status belum terkonfirmasi. Cek Kiriman gua sebelum mencoba ulang.';
       } finally {
-        t.disabled = false;
+        if(live())t.disabled = false;
       }
     } else if (act === 'wg-vote') {
       var pid = t.getAttribute('data-pid');

@@ -6,7 +6,7 @@
       spots.map(([id,label,level,hint])=>'<button class="a35row" data-act="fish-cast" data-spot="'+id+'"><span><b>'+label+'</b><small>'+hint+'</small></span>'+level+' ›</button>').join(''));
   };
   A.startFishingCast=async spot=>{
-    const p=A.panel('Mancing Galatama','<div class="a35water">'+A.lake+'<div class="a35float"></div><svg class="a35swim" viewBox="0 0 120 80">'+A.fish+'</svg></div><div class="a35meter"><i></i><b></b></div><div class="a35meta"><small>Tarikan</small><b id="a35pct">35%</b></div><progress max="100" value="35"></progress><p role="status">Melempar kail…</p><button class="a35go" disabled>Tahan untuk menarik</button>');
+    const p=A.panel('Mancing Galatama','<div class="a35water">'+A.lake+'<div class="a35float"></div><svg class="a35swim" viewBox="0 0 120 80">'+A.fish+'</svg></div><div class="a35meter"><i></i><b></b></div><div class="a35meta"><small>Progres tangkap</small><b id="a35pct">35%</b></div><progress max="100" value="35"></progress><p role="status">Melempar kail…</p><button class="a35go" disabled>Tahan untuk menarik</button>');
     const btn=p.querySelector('button'),zone=p.querySelector('.a35meter i'),needle=p.querySelector('.a35meter b'),fish=p.querySelector('.a35swim');
     let held=false;
     btn.onpointerdown=e=>{if(!btn.disabled){btn.setPointerCapture(e.pointerId);held=true}};
@@ -39,7 +39,7 @@
         fish.style.left=target+'%';
         p.querySelector('progress').value=progress;
         p.querySelector('#a35pct').textContent=Math.round(progress)+'%';
-        const tip=inside?'Pas! Ikuti zona hijau.':pos<target?'Tahan tombol untuk naik.':'Lepas tombol untuk turun.';
+        const tip=inside?'Di dalam zona · tangkapan bertambah.':pos<target-radius?'Di bawah zona · tahan untuk naik.':'Di atas zona · lepas untuk turun.';
         if(last!==tip){p.note(tip);last=tip}
         if(progress===100||progress===0||elapsed>=45){
           btn.disabled=true;

@@ -42,18 +42,21 @@
  async function submit(p,op,data,after){
   if(p.busy)return;p.busy=true;
   try{
-   if(data.file){p.querySelector('video')?.pause();p.note('Mengolah media…')}
+   if(data.kind==='story')p.note(data.file?'Mengunggah dan mengolah media…':'Menerbitkan Story…');
+   if(data.file)p.querySelector('video')?.pause();
    await call(op,data);
    if(p.live())after();
    if(data.kind==="story"||op==="delete")load().catch(()=>{});
-  }catch(err){if(p.live())p.note(err.message)}
+  }catch(err){
+   if(p.live())p.note(data.kind==='story'&&(!err.status||err.status>=500)?'Status kirim belum pasti. Draf masih di sini; cek Story sendiri sebelum kirim ulang.':err.message);
+  }
   finally{p.busy=false}
  }
  window.inviteDuo4=(kind,peer)=>compose(kind,'',peer);
  function compose(kind,text='',peer=''){
   const story=kind==='story';
   const p=sheet(story?'Buat Story':title(kind),'<small>'+(story?'Tayang 24 jam. Pilih siapa yang boleh melihat.':'Undangan berlaku 30 menit. Bisa main tanpa Spark atau biaya PSC.')+'</small>'+
-    (story?'<label class="pick41">＋ Foto atau video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"></label><small>16 MB · video hingga 30 detik</small><div class="preview41"></div><textarea rows="2" maxlength="280" aria-label="Isi Story" placeholder="Caption opsional atau tulis Story…"></textarea>':'<p>'+(kind==='sync'?'Pilih jawaban masing-masing. Setelah keduanya selesai, buka pilihan bersama tanpa penilaian hubungan.':'Jawab lima soal hitung yang sama. Setiap jawaban benar bernilai satu poin.')+'</p>')+
+    (story?'<div class="storySummary55" data-story-target55 aria-live="polite"></div><label class="pick41">＋ Foto atau video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"></label><small>16 MB · video hingga 30 detik</small><div class="preview41"></div><textarea rows="2" maxlength="280" aria-label="Isi Story" placeholder="Caption opsional atau tulis Story…"></textarea>':'<p>'+(kind==='sync'?'Pilih jawaban masing-masing. Setelah keduanya selesai, buka pilihan bersama tanpa penilaian hubungan.':'Jawab lima soal hitung yang sama. Setiap jawaban benar bernilai satu poin.')+'</p>')+
     (story?'<select aria-label="Audiens Story"><option value="single">Satu warga</option><option value="community">Semua warga</option></select>':'')+
     '<label>Username warga<input type="text" maxlength="33" placeholder="@username" autocapitalize="none"></label>'+
     (story?'<label><input type="checkbox"> Simpan ke arsip privat setelah 24 jam</label>':'')+
@@ -63,7 +66,14 @@
    window.preview41(p);
    const caption=p.querySelector('textarea'),count=document.createElement('small');
    count.className='meter49';caption.after(count);
-   const meter=()=>{count.textContent=caption.value.length+' / 280 · '+(p.querySelector('select').value==='single'?'Privat: lu + penerima':'Tampil untuk warga yang punya akses')};
+   const recipient=p.querySelector('[type=text]');
+   const meter=()=>{
+    const group=p.querySelector('select').value==='community';
+    const target=recipient.value.trim().replace(/^@/,'');
+    count.textContent=caption.value.length+' / 280 karakter';
+    p.querySelector('[data-story-target55]').textContent=group?'Semua warga yang punya akses · 24 jam':target?'Pribadi untuk @'+target+' · 24 jam':'Pribadi · pilih satu warga';
+   };
+   recipient.addEventListener('input',meter);
    const audienceField=p.querySelector('select');
    audienceField.insertAdjacentHTML('beforebegin','<label class="audience54">Siapa yang bisa lihat?</label>');
    audienceField.id='story-audience54';p.querySelector('.audience54').htmlFor=audienceField.id;
@@ -72,18 +82,24 @@
   }
   if(peer)p.querySelector('[type=text]').value=peer;
   const creator=C.S.user?.id;
-  p.querySelector('.a35go').onclick=async()=>{
+  p.querySelector('.a35go').onclick=async e=>{
+   const send=e.currentTarget;
+   if(p.busy)return;
    const audience=p.querySelector('select')?.value||'single',all=audience==='community';
    const peer=all?'':p.querySelector('[type=text]').value.trim();
    const body={audience,peer,kind,text:p.querySelector('textarea')?.value.trim(),keep:!!p.querySelector('[type=checkbox]')?.checked};
    if(story)body.file=p.querySelector('[type=file]').files[0];
-   if(!all&&!peer||story&&!body.text&&!body.file)return p.note('Lengkapi isian dulu.');
-   if(all&&!await window.ask49('Bagikan ke semua warga?',body.keep?'Tayang 24 jam. Salinan akan masuk arsip privat.':'Tayang 24 jam tanpa salinan arsip.','Bagikan'))return;
-   if(!p.live()||creator!==C.S.user?.id)return;
-   submit(p,'create',body,()=>{
+   if(!all&&!/^@?[A-Za-z0-9_]{1,32}$/.test(peer))return p.note('Masukkan @username warga yang valid.');
+   if(story&&!body.text&&!body.file)return p.note('Tulis caption atau pilih media dulu.');
+   send.disabled=true;
+   try{
+    if(story&&!await window.ask49(all?'Bagikan ke semua warga?':'Bagikan hanya untuk '+(peer.startsWith('@')?'':'@')+peer+'?',body.keep?'Tayang 24 jam. Salinan akan masuk arsip privat.':'Tayang 24 jam tanpa salinan arsip.','Bagikan'))return;
+    if(!p.live()||creator!==C.S.user?.id)return;
+    await submit(p,'create',body,()=>{
     if(story)sheet('Story dibagikan',all?'<p>Terlihat oleh warga selama 24 jam.</p><button data-act="shut">Selesai</button>':'<p>Hanya @'+esc(peer.replace(/^@/,''))+' dan lu yang bisa melihatnya.</p><button data-act="shut">Selesai</button>');
-    else rooms();
-   });
+      else rooms();
+    });
+   }finally{send.disabled=false}
   };
  }
  window.writeStory36=text=>compose('story',text);
@@ -192,6 +208,12 @@
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mode36)compose(b.dataset.mode36);
   if(b.hasAttribute('data-new36'))compose('story');
+  if(b.dataset.duo55){
+   const peer=b.dataset.duo55,id=C.S.user?.id;
+   if(!id||!/^@?[A-Za-z0-9_]{1,32}$/.test(peer))return;
+   const picker=sheet('Ajak main','<div class="storySummary55">Ajakan untuk '+esc(peer.startsWith('@')?peer:'@'+peer)+' · Tanpa PSC</div><button data-kind55="duel">Quick Duel · Lima soal hitung</button><button data-kind55="sync">Mind Sync · Cocokkan pilihan</button>');
+   picker.querySelectorAll('[data-kind55]').forEach(choice=>choice.onclick=()=>{if(id===C.S.user?.id&&picker.live())compose(choice.dataset.kind55,'',peer)});
+  }
   if(b.hasAttribute('data-rooms36'))rooms();
   if(b.hasAttribute('data-archive36'))archive();
   if(b.hasAttribute('data-refresh36'))load().catch(e=>sheet('Story','<p>'+esc(e.message)+'</p>'));

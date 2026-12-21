@@ -39,6 +39,7 @@
    root.dataset.hat=d.look.hat
    root.style.setProperty('--scarf',colors[d.look.scarf]||colors.ceri)
    root.innerHTML='<div class="scene41 winter52"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>'+esc(d.name)+'</h3>'+window.scene52(d.look)+'</div>'
+   const mode=el('small',d.mine?'PAPAN GUE · ARSIP PRIVAT':'MODE PENGUNJUNG');mode.className='boardMode55';
    if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
    if(d.mine){
     const edit=el('button','Hias Snowman & lihat Kristal');edit.dataset.w41='snow'
@@ -55,7 +56,7 @@
     }
     if(d.phase!=='closed'&&!d.paused){
      if(d.url){
-      el('small',d.discover?'Papan tercantum dalam daftar kunjungan warga.':'Papan hanya tersedia melalui tautan yang lu bagikan.')
+      el('small',d.discover?'Publik di daftar warga · titipan privat.':'Tidak muncul di daftar · kunjungan lewat tautan aktif.')
       btn(d.discover?'Sembunyikan dari daftar':'Tampilkan di daftar Snowman',async()=>{
        if(!d.discover&&!await window.ask49('Tampilkan papan?', 'Warga dapat menemukan nama dan desain lu tanpa menerima tautan pribadi. Isi titipan tetap privat.','Tampilkan'))return
        paint(await call({op:'discover',on:!d.discover}))
@@ -67,23 +68,27 @@
     el('h3','Titipan pribadi')
     if(!d.items.length)el('small',d.open?'Bagikan tautan papan untuk menerima surat, kado simbolis, atau Polaroid.':'Surat, kado simbolis dan Polaroid akan muncul di sini.')
     d.items.forEach((r,i)=>{
-     const read=async()=>{
-      const item=await call({op:'read',id:r.id});if(!live())return
-      root.replaceChildren()
-      el('small',labels[item.kind]+' · Dari '+item.name)
-      if(item.photo){const image=el('img','');image.alt='Polaroid dari '+item.name;image.src=item.photo}
-      if(item.kind==='kado'){
-       const surprise=el('p',item.body);surprise.hidden=true
-       btn('Buka kado ✦',b=>{surprise.hidden=false;b.remove()})
-      }else el('p',item.body).className='paper52'
-      btn('Kembali ke papan',load)
-      btn('Hapus titipan',async()=>{if(await window.ask49('Hapus titipan?','Isi tidak dapat dipulihkan.','Hapus',true))paint(await call({op:'remove',id:r.id}))})
-     }
-     if(i<4){const pin=btn(labels[r.kind].split(' ')[0],read);pin.setAttribute('aria-label','Buka '+labels[r.kind]);rail.append(pin)}
-     btn(labels[r.kind]+' · '+new Date(r.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB',read)
+     const sealed=()=>{
+      root.replaceChildren();
+      const title=el('h3',r.kind==='kado'?'Kado tersegel':r.kind==='surat'?'Surat tertutup':'Polaroid privat');title.tabIndex=-1;title.focus?.();
+      el('small','Isi titipan cuma terlihat oleh lu. Membuka tidak mengirim ulang atau menarik PSC.');
+      btn(r.kind==='kado'?'Buka segel kado':r.kind==='surat'?'Buka surat':'Lihat Polaroid',async()=>{
+       const item=await call({op:'read',id:r.id});if(!live()||!item)return;
+       root.replaceChildren();
+       const heading=el('h3',labels[item.kind]);heading.tabIndex=-1;heading.focus?.();
+       el('small','Dari '+item.name+' · hanya lu');
+       if(item.photo){const image=el('img','');image.alt='Polaroid dari '+item.name;image.src=item.photo}
+       if(item.body)el('p',item.body).className='paper52';
+       btn('Kembali ke papan',load);
+       btn('Hapus titipan',async()=>{if(await window.ask49('Hapus titipan?','Isi tidak dapat dipulihkan.','Hapus',true)&&live())paint(await call({op:'remove',id:r.id}))});
+      });
+      btn('Kembali ke papan',load);
+     };
+     if(i<4){const pin=btn(labels[r.kind].split(' ')[0],sealed);pin.setAttribute('aria-label','Lihat segel '+labels[r.kind]);rail.append(pin)}
+     btn(labels[r.kind]+' · '+new Date(r.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB',sealed)
     })
    }else{
-    el('small','Kunjungan saat event dihitung sekali. Nama dan titipan lu hanya terlihat oleh penerima. Satu titipan per jenis.')
+    el('small','Lu sedang mampir ke papan '+d.name+'. Isi titipan dan nama pengirim hanya terlihat oleh pemilik. Satu titipan per jenis; kado simbolis tanpa PSC.')
     for(const kind in labels){
      if(d.sent.includes(kind))el('p',labels[kind]+' · Terkirim')
      else if(d.open)btn(labels[kind],()=>compose(kind,d))
@@ -147,7 +152,7 @@
    })
    btn('Batal',()=>paint(d))
   }
-  load().catch(e=>{if(live()){root.textContent=e.message;btn('Coba lagi',load)}})
+  load().catch(e=>{if(live()){root.textContent=e.message;btn('Coba lagi',load);if(token)btn('Papan gue',()=>window.board50())}})
  }
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-board50]'))window.board50()

@@ -286,6 +286,7 @@
       actionBtn = qtySelectorHtml + buyBtnHtml;
     }
 
+    var use55=it.type==='theme'?'Terapkan sebagai tema OS setelah dimiliki.':it.type==='gift'?'Bisa dipajang jika dimiliki. Kirim hanya jika tombol Kirim hadiah tersedia.':'Cek akses pemasangan setelah benda dimiliki.';
     var typeLabel = it.type === 'theme' ? 'TEMA OS' : (it.type || 'item').toUpperCase();
 
     var themePreview = '';
@@ -319,6 +320,7 @@
         '<h2 style="margin-top:6px">' + C.esc(it.name) + '</h2>' +
         '<div style="color:#FFD633;font-size:16px;font-weight:800;margin:4px 0">' + (price > 0 ? price + ' PSC ' : '') + '<small style="color:' + (isOutOfStock ? '#FCA5A5' : 'var(--mut)') + ';font-weight:600">(' + stockInfo + ')</small></div>' +
         '<p class="sub">' + C.esc(it.desc || 'Koleksi PUNKSHIT.OS') + '</p>' +
+        '<div class="economyRongsok55"><strong>Seri: '+C.esc(it.collection||'Koleksi resmi')+'</strong><small>'+C.esc(archived?'Koleksi arsip. Tidak dapat dibeli dari etalase ini.':use55)+'</small></div>' +
       '</div>' +
       (!isOutOfStock&&price>0?'<div class="balance49"><span>Saldo '+myPsc.toLocaleString('id-ID')+' PSC</span><strong id="after49" aria-live="polite">'+(myPsc>=price?'Sisa '+(myPsc-price).toLocaleString('id-ID'):'Kurang '+(price-myPsc).toLocaleString('id-ID'))+' PSC</strong></div>':'')+
       actionBtn +

@@ -112,7 +112,7 @@
     tabsHtml += '<button class="tab' + (tab === 'mod' ? ' on' : '') + '" data-act="dl-tab" data-tab="mod">Moderasi' + (badgeMod ? ' (' + badgeMod + ')' : '') + '</button>';
     if (isAdminOrOwner()) {
       tabsHtml += '<button class="tab' + (tab === 'lapak' ? ' on' : '') + '" data-act="dl-tab" data-tab="lapak">Lapak' + (badgeCol ? ' (' + badgeCol + ')' : '') + '</button>';
-      tabsHtml += '<button class="tab' + (tab === 'event' ? ' on' : '') + '" data-act="dl-tab" data-tab="event">Komunitas</button>';
+      tabsHtml += '<button class="tab' + (tab === 'event' ? ' on' : '') + '" data-act="dl-tab" data-tab="event">Event &amp; Sidang</button>';
       tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? 'Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
     }
     tabsHtml += '</div><p class="hint45">'+tips45[tab]+'</p>';
@@ -120,9 +120,10 @@
     if(tab==='event')tabsHtml+='<div class="links44"><button data-open-event-center>Kelola event &amp; RSVP</button><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
 
     if (tab === 'overview') {
-      return tabsHtml + (isOwner()?'<button class="monitor47" data-admin50>December Afterglow <small>Atur papan ↗</small></button><button class="monitor47" data-health47>Kondisi server <small>API · SQLite · Memori ↗</small></button>':'') + window.PunkDalang.renderOverview(
+      const desk='<header class="communityHead55"><small>RUANG DALANG / '+C.esc(u.role.toUpperCase())+'</small><h2>Meja Kerja</h2><p>Pilih pekerjaan sesuai akses lu. Antrean berubah setelah data dari server masuk.</p></header>';
+      return '<div class="staffDesk55">'+desk+tabsHtml + (isOwner()?'<div class="staffSystem55"><button class="monitor47" data-admin50>December Afterglow <small>Atur papan ↗</small></button><button class="monitor47" data-health47>Kondisi server <small>API · SQLite · Memori ↗</small></button></div>':'') + window.PunkDalang.renderOverview(
         adminData,u.role,panelLoading,panelError
-      );
+      )+'</div>';
     }
 
     if (tab === 'accounts') return tabsHtml + window.PunkDalang.renderSecurityTab(adminData,true);
@@ -422,17 +423,19 @@
       var decision = act === 'dl-mf-approve'
         ? 'Setujui dan coba kirim ke grup serta channel Telegram?'
         : 'Tolak pesan ini?';
-      if (!confirm(
-        decision + '\\n\\n' +
-        String(item.text || '').slice(0,1000)
-      )) return;
-      t.disabled = true;
+      const epoch=staff45(),canReview=()=>epoch===staff45()&&['owner','admin','moderator'].includes(S.user?.role);
+      const approve=act==='dl-mf-approve';
+      const siblings=Array.from(t.closest('.dl-mf-row')?.querySelectorAll('button')||[t]);
+      siblings.forEach(button=>button.disabled=true);
       try {
-        var mRes = await API.post('/api/admin/menfess/review', { id: t.getAttribute('data-id'), decision: act === 'dl-mf-approve' ? 'approve' : 'reject' });
+        if(!await window.ask49(decision,String(item.text||'').slice(0,1000),approve?'Setujui':'Tolak',!approve)||!canReview()||!t.isConnected)return;
+        var mRes = await API.post('/api/admin/menfess/review', { id:mfId, decision:approve?'approve':'reject' });
+        if(!canReview())return;
         adminData.pendingMenfess = mRes.pendingMenfess || [];
         C.refresh();
-        C.notify('Mas Raka', 'Moderasi', act === 'dl-mf-approve' ? 'Disetujui. Telegram '+({sent:'terkirim',partial:'terkirim sebagian',failed:'gagal dikirim',unavailable:'tidak tersedia'}[mRes.delivery]||'belum terkonfirmasi') : 'Menfess ditolak.');
-      } catch (err) { t.disabled = false; C.notify('Mas Raka', 'Info', err.message); }
+        C.notify('Mas Raka', 'Moderasi', approve ? 'Disetujui. Telegram '+({sent:'terkirim',partial:'terkirim sebagian',failed:'gagal dikirim',unavailable:'tidak tersedia'}[mRes.delivery]||'belum terkonfirmasi') : 'Menfess ditolak.');
+      } catch (err) { if(canReview())C.notify('Mas Raka', 'Info', err.message); }
+      finally { siblings.forEach(button=>button.disabled=false); }
     } else if (act === 'dl-req-psc') {
       var rqUser = (document.getElementById('dl-req-user').value || '').trim();
       var rqAmt = Number(document.getElementById('dl-req-amt').value);

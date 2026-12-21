@@ -34,7 +34,7 @@
     }).join('');
     return '<section class="vshop"><div class="shop42"><small>DOMPET</small><h3>'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC</h3><button data-act="app" data-id="kas">Riwayat ↗</button></div>'+
       tabs([['katalog','Katalog'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab')+
-      (mine?'<button data-w41="bag">Koleksi permanen ›</button>':'')+
+      (mine?'<div class="economyRongsok55"><strong>Benda milik lu</strong><small>Buka detail untuk cek pajangan atau sumber barang. Hadiah eksklusif terpisah.</small><button data-w41="bag">Koleksi permanen &amp; eksklusif ›</button></div>':'<div class="economyRongsok55"><strong>Rongsok resmi</strong><small>Lihat detail dulu: fungsi, seri, ketersediaan, dan total PSC.</small><button data-open-gift-studio>Hadiah &amp; kemasan ›</button></div>')+
       '<input type="search" data-find-item aria-label="Cari benda" placeholder="Cari barang atau kreator">'+
       '<div class="stock4"><label><input type="checkbox" data-stock4> '+(mine?'Terpasang':'Tersedia')+'</label><select aria-label="Urutkan benda" data-sort4><option value="base">Urutkan</option><option value="az">Nama A–Z</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></div>'+
       (mine?'':tabs([['all','Semua'],...kinds.map(k=>[k,label[k]||k])],filter,'lp-type','type'))+

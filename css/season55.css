@@ -1,0 +1,10 @@
+.museum55>.cover51,.capsule55>.cover51{display:grid;gap:6px;margin-bottom:12px}
+.museum55>.cover51 strong,.capsule55>.cover51 strong{font:700 clamp(22px,6vw,32px) Georgia;color:#ffdead}
+.museum55>.cover51 span,.capsule55>.cover51 span{color:#c4d6e8}
+.boardMode55{display:block;padding:7px 10px;border-radius:10px;background:#182e42;color:#f8dca4;font:650 12px system-ui;letter-spacing:.05em}
+.capsule55 [data-capsules55]{display:grid;gap:6px;margin:8px 0 16px}
+.capsule55 [data-capsules55] details,.capsule55 [data-capsules55]>p{padding:9px 10px;margin:0;background:#20354c;color:#e7edf7;border-radius:10px;overflow-wrap:anywhere}
+.capsule55 summary{cursor:pointer;min-height:33px}
+.capsule55 .paper52{white-space:pre-wrap}
+.ec-panel [data-ec-tab][aria-pressed=true]{color:#1c2834;background:#ffdb9c}
+.ec-panel .ec-card:focus-visible{outline:2px solid #ffdb9c;outline-offset:2px}

@@ -1,5 +1,6 @@
 
 import { store } from "./state.js?v=3301";
+import {drafts55} from "./draft55.js?v=5501";
 
 const $ = id => document.getElementById(id);
 
@@ -10,6 +11,9 @@ let current = null;
 let session = null;
 let generation = 0;
 let busy = false;
+let currentDraft = "", ownerAtOpen = "";
+const draftStore = drafts55();
+const ownerNow = () => clean(store.MY_USN || store.S.p1);
 
 const dialog = document.createElement("dialog");
 
@@ -76,6 +80,7 @@ dialog.innerHTML = `
         Tanggal dibuka (WIB)
         <input type="date" id="jrDate">
       </label>
+      <small id="jrDraft55"></small>
 
       <button id="jrSubmit" type="submit">
         Simpan kenangan
@@ -85,9 +90,9 @@ dialog.innerHTML = `
 
   <section id="jrTimelineWrap" hidden>
     <div class="jr-heading">
-      <h3>Memory Timeline</h3>
+      <h3>Linimasa kenangan</h3>
       <button type="button" id="jrRefresh">
-        Refresh
+        Perbarui
       </button>
     </div>
     <div id="jrTimeline"></div>
@@ -206,7 +211,8 @@ function render(data) {
     "spark:journal-state",{
       detail:{
         active:data.active,
-        pairId:data.pairId
+        pairId:data.pairId,
+        partner:data.partner
       }
     }
   ));
@@ -296,13 +302,13 @@ function render(data) {
 async function reload(g,sessionId) {
   const data = await request("/"+sessionId);
 
-  if (g !== generation || !dialog.open) return;
+  if (g !== generation || !dialog.open || ownerAtOpen!==ownerNow()) return;
 
   render(data);
 }
 
 async function action(fn) {
-  if (busy || !session || !dialog.open) return;
+  if (busy || !session || !dialog.open || ownerAtOpen!==ownerNow()) return;
 
   const g = generation;
   const id = session;
@@ -324,17 +330,21 @@ async function action(fn) {
   }
 }
 
-async function open() {
+async function open(showAlbum=false) {
   if (!$("pairGate").hidden) return;
 
   const g = ++generation;
   const partner = clean($("p2Name").textContent);
+  ownerAtOpen=ownerNow();
+  currentDraft=draftStore.scope(ownerAtOpen,partner,"journal");
 
   clearPrivateView();
   session = null;
 
   $("jrForm").reset();
   $("jrDateWrap").hidden = true;
+  $("jrDate").required = false;
+  $("jrDraft55").textContent="";
 
   $("sparkDailyDialog").close();
 
@@ -346,7 +356,7 @@ async function open() {
   try {
     const data = await request("/pairs");
 
-    if (g !== generation) return;
+    if (g !== generation || ownerAtOpen!==ownerNow()) return;
 
     const matches = data.pairs.filter(
       p => clean(p.partner) === partner
@@ -362,7 +372,20 @@ async function open() {
 
     await reload(g,session);
 
-    if (g === generation) notify("");
+    if (g===generation&&ownerAtOpen===ownerNow()){
+      const draft=draftStore.read(currentDraft);
+      if(current?.active&&draft&&draft.pair===session){
+        $("jrKind").value=draft.kind;
+        $("jrTitle").value=draft.title;
+        $("jrBody").value=draft.body;
+        $("jrDate").value=draft.date;
+        $("jrDateWrap").hidden=draft.kind!=="capsule";
+        $("jrDate").required=draft.kind==="capsule";
+        $("jrDraft55").textContent="Draf belum dikirim · hanya di sesi ini.";
+      }
+      notify(showAlbum&&!current?.active?"Album terbuka setelah kedua partner menyetujui Jurnal.":"");
+      if(showAlbum&&current?.active)$("memoryAlbum")?.scrollIntoView({block:"start"});
+    }
 
   } catch (err) {
     if (g === generation) {
@@ -412,6 +435,12 @@ $("jrConsent").onclick = () => {
   });
 };
 
+$("jrForm").addEventListener("input",()=>{
+  if(!currentDraft||!session||!current?.active||ownerAtOpen!==ownerNow())return;
+  const title=$("jrTitle").value,body=$("jrBody").value,date=$("jrDate").value,kind=$("jrKind").value;
+  draftStore.write(currentDraft,title||body||date?{title,body,date,kind,pair:session}:null);
+  $("jrDraft55").textContent=title||body||date?"Draf belum dikirim · hanya di sesi ini.":"";
+});
 $("jrKind").onchange = () => {
   const capsule = $("jrKind").value === "capsule";
 
@@ -436,6 +465,8 @@ $("jrForm").onsubmit = e => {
 
     if (g !== generation) return;
 
+    draftStore.write(currentDraft,null);
+    $("jrDraft55").textContent="";
     $("jrForm").reset();
     $("jrDateWrap").hidden = true;
     $("jrDate").required = false;
@@ -471,10 +502,12 @@ document.addEventListener("visibilitychange",() => {
   }
 });
 
-trigger.onclick = open;
+trigger.onclick = () => open();
+document.addEventListener("spark:album-open",()=>open(true));
 
 // Refresh persetujuan dan isi ketika Journal aktif.
 setInterval(() => {
+  if(dialog.open&&ownerAtOpen!==ownerNow()){dialog.close();draftStore.scope(ownerNow(),"");return}
   if (dialog.open && session && !busy) {
     action((pair,g) => reload(g,pair));
   }

@@ -212,12 +212,13 @@ const review=db.transaction((uid,body)=>{
 });
 
 function mySubmissions(uid){
+  const hasReceipts=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='review45'").get();
   const posts=db.prepare(`
-    SELECT id,category,text,status,
-           created_at AS createdAt
-    FROM menfess
-    WHERE sender_id=?
-    ORDER BY created_at DESC
+    SELECT m.id,m.category,m.text,m.status,
+           m.created_at AS createdAt,${hasReceipts?'r.delivery':'NULL'} AS delivery
+    FROM menfess m ${hasReceipts?'LEFT JOIN review45 r ON r.id=m.id':''}
+    WHERE m.sender_id=?
+    ORDER BY m.created_at DESC
     LIMIT 50
   `).all(uid);
 

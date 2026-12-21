@@ -83,6 +83,8 @@ endpoint('post','/send',req=>({
   ...G.send(req.giftUser,req.body||{})
 }));
 
+endpoint('post','/receipt',req=>G.receipt(req.giftUser,req.body?.requestId));
+
 endpoint('post','/open',req=>({
   ok:true,
   ...G.open(

@@ -201,6 +201,22 @@
         t.textContent = 'Simpan perubahan';
         C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
       }
+    } else if (act === 'pid-photo55') {
+      const uid=String(S.user?.id||'');
+      if(!uid||t.disabled||!window.ask49)return;
+      t.disabled=true;
+      try{
+        const confirmed=await window.ask49('Pakai foto Telegram?', 'Foto aktif bisa terganti. Nama IC, bio dan sampul tetap sama.', 'Sinkron foto');
+        if(!confirmed||uid!==String(S.user?.id||''))return;
+        const res=await API.post('/api/profile/sync-telegram',{photoOnly:true});
+        if(uid!==String(S.user?.id||'')||uid!==String(res.user?.id||''))return;
+        S.user=res.user;
+        C.refresh();
+        window.reload41?.();
+        C.notify('PUNKSHIT','Foto Telegram',String(res.user.photoUrl||'').includes('/pfp-')?'Foto Telegram sekarang dipakai.':'Foto Telegram belum tersedia; foto sebelumnya tetap dipakai.');
+      }catch(err){
+        if(uid===String(S.user?.id||''))C.notify('PUNKSHIT','Foto belum diperbarui',err.message);
+      }finally{t.disabled=false}
     } else if (act === 'pid-sync-tele') {
       t.disabled = true;
       try {

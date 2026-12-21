@@ -131,7 +131,7 @@
         </div>
 
         ${!me?`
-          <details class="actions44" data-key="${esc(u.id)}" ${expanded.has(u.id)?"open":""}><summary aria-label="Aksi untuk ${esc(u.name)}">•••</summary><div class="md-actions">
+          <details class="actions44" data-key="${esc(u.id)}" ${expanded.has(u.id)?"open":""}><summary aria-label="Aksi untuk ${esc(u.name)}">Aksi</summary><div class="md-actions">
             <button type="button"
               data-act="wg-sapa"
               data-uid="${esc(u.id)}"
@@ -140,13 +140,15 @@
             <button type="button"
               data-open-social-studio
               data-peer="${esc(u.id)}">
-              Interaksi
+              Opsi interaksi
             </button>
+            <button type="button" data-open-post-office data-peer="${esc(u.id)}">Kirim surat</button>
+            ${u.username?'<button type="button" data-duo55="'+esc(u.username)+'">Ajak main</button>':''}
 
             ${u.username?`
               <button type="button"
                 data-act="wg-spark-invite"
-                data-usn="${esc(u.username)}">Spark</button>
+                data-usn="${esc(u.username)}">Ajukan Spark</button>
             `:''}
           </div></details>`:''}
       </article>`;
@@ -266,12 +268,13 @@
         class="md-connections-entry"
         data-open-discovery>
         <span>
-          <strong>Cari teman</strong>
+          <strong>Teman seminat</strong>
           <small>Lewat minat serupa</small>
         </span>
         <span aria-hidden="true">›</span>
       </button>
 
+      <button type="button" class="md-connections-entry" data-act="app" data-id="wanted"><span><strong>Cari teman main</strong><small>Ajakan terbuka ke grup</small></span><span aria-hidden="true">›</span></button>
       </div>      <input type="search" aria-label="Cari warga" data-md-search
         placeholder="Nama, @username, atau PunkID"
         value="${esc(query)}">
