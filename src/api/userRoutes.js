@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto';
+import sharp from 'sharp';
+import { getProfile65,saveProfile65,addThumb65 } from '../services/profile65.mjs';
 import {wantedList55} from '../services/wanted55.mjs';
 import {missions} from './missionRoutes.js';
 import { Router } from 'express';
@@ -79,6 +82,7 @@ function attachExtraUserFields(row, catalogMap = null) {
     formatted.equippedThemeId = row.equipped_theme_id || '';
     formatted.borderAdj = parseJsonObject(row.border_adj);
     formatted.giftAdj = parseJsonObject(row.gift_adj);
+    formatted.profile65 = getProfile65(db,row,true);
     formatted.activeTitleId = row.active_title || '';
     formatted.active_title = row.active_title || '';
     formatted.unlockedTitles = parseUnlockedTitles(row.unlocked_titles);
@@ -87,11 +91,13 @@ function attachExtraUserFields(row, catalogMap = null) {
     const pinnedIds = Array.isArray(formatted.pinnedGifts)
       ? formatted.pinnedGifts
       : parsePinnedGifts(row.pinned_gift_id);
-    formatted.pinnedGifts = pinnedIds;
+    const visiblePins=pinnedIds.filter(id=>map.get(String(id))?.type==='gift');
+    formatted.pinnedGifts = visiblePins;
+    formatted.pinnedGiftId = visiblePins[0]||'';
     const show = db.prepare('SELECT chapter,note,featured,caption FROM profile_showcase62 WHERE user_id = ?').get(row.id);
-    if (show && !pinnedIds.includes(show.featured)) {show.featured = ''; show.caption = ''}
+    if (show && !visiblePins.includes(show.featured)) {show.featured = ''; show.caption = ''}
     formatted.showcase62 = show || null;
-    formatted.pinnedGiftItems = pinnedIds
+    formatted.pinnedGiftItems = visiblePins
       .map((gid) => map.get(String(gid)))
       .filter(Boolean);
   }
@@ -273,6 +279,28 @@ userRouter.post('/profile', requireUser, (req, res) => {
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(req.dbUser.id);
   res.json({ user: attachExtraUserFields(updated) });
+});
+
+userRouter.post('/profile/presentation65', requireUser, (req,res)=>{
+  try{
+    saveProfile65(db,req.dbUser,req.body);
+    const latest=db.prepare('SELECT * FROM users WHERE id=?').get(req.dbUser.id);
+    return res.json({user:attachExtraUserFields(latest)});
+  }catch(err){return res.status(400).json({error:err.message||'Profil belum tersimpan.'});}
+});
+
+userRouter.post('/profile/media65', requireUser, (req,res)=>{
+  uploadMem.single('media')(req,res,async err=>{
+    if(err||!req.file||req.file.size>4*1024*1024)return res.status(400).json({error:'Pilih JPEG, PNG, atau WebP statis maksimal 4 MB.'});
+    try{
+      const image=sharp(req.file.buffer,{limitInputPixels:12000000,failOn:'error'});
+      const info=await image.metadata();
+      if(!['jpeg','png','webp'].includes(info.format)||(info.pages||1)>1)throw Error('Format');
+      const clean=await image.rotate().resize(512,512,{fit:'inside',withoutEnlargement:true}).webp({quality:80}).toBuffer();
+      const url=addThumb65(db,req.dbUser.id,randomBytes(16).toString('hex'),clean);
+      return res.json({url});
+    }catch{return res.status(400).json({error:'Sampul tidak bisa dibaca. Gunakan JPEG, PNG, atau WebP statis.'});}
+  });
 });
 
 userRouter.post('/profile/showcase62', requireUser, (req, res) => {
@@ -514,6 +542,7 @@ userRouter.get('/users/profile/:target', (req, res) => {
   const pubUser = attachExtraUserFields(row);
   delete pubUser.psc;
   delete pubUser.birthday;
+  delete pubUser.profile65.showBirthday;
 
   res.json({
     user: pubUser,

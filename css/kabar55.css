@@ -9,3 +9,6 @@
 #ph .appBuild55{white-space:nowrap;font-weight:750;color:#d6c39d;padding-inline-start:6px}
 #ph .ballot45 article h3{overflow-wrap:anywhere}
 #ph .ballot45 .pick45{min-height:44px;text-wrap:balance}
+
+#ph #av #bd .n45 .shortcuts48 button {min-height:44px;display:flex;justify-content:center;align-items:center;gap:5px}
+#ph #av #bd .n45 .shortcuts48 svg {width:22px;height:22px;flex:0 0 22px}

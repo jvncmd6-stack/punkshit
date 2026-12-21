@@ -197,11 +197,16 @@ C.esc(p.id) + '"' +
   C.Views.warga = renderWarga;
   C.Views.wanted = renderWanted;
   C.Views.kotak = function () {
-    return '<div data-inbox44="mail" aria-live="polite"></div><div class="mail-options mail42">' +
-      '<button data-open-post-office><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><b>Surat pribadi</b><small>Tulis atau baca surat ›</small></button>' +
-      '<button data-open-gift-studio><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6Q2 6 6 2Q10 0 12 6Q22 6 18 2Q14 0 12 6Z"/></svg><b>Hadiah</b><small>Kirim atau buka kado ›</small></button></div>' +
-      '<div class="link4"><button data-open-memory-box>Trace privat</button><button data-archive36>Arsip Story</button></div>'+
-      '<div class="hub45"><button data-act="app" data-id="rahasia"><b>Pesan anonim ↗</b><small>Untuk satu warga, lewat moderasi pengurus.</small></button><button data-act="app" data-id="menfess"><b>Menfess publik ↗</b><small>Baca pesan warga atau cek status kiriman gua.</small></button></div>';
+    const row=(attr,icon,title,hint)=>'<button type="button" class="door65-row" '+attr+'><svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="./assets/doors65.svg?v=6501#'+icon+'"/></svg><span class="door65-copy"><b>'+title+'</b><small>'+hint+'</small></span><span class="door65-next" aria-hidden="true">›</span></button>';
+    return '<div class="doors65 kotak65"><div data-inbox44="mail" aria-live="polite"></div>'+
+      '<section aria-labelledby="kotak-private65"><h3 id="kotak-private65">Pribadi</h3>'+
+        row('data-open-post-office','letter','Surat pribadi','Tulis atau baca surat lu.')+
+        row('data-open-gift-studio','gift','Hadiah','Kirim atau buka kado.')+
+        row('data-act="app" data-id="rahasia"','anon','Pesan anonim','Untuk satu warga, lewat moderasi.')+
+      '</section><section aria-labelledby="kotak-public65"><h3 id="kotak-public65">Publik</h3>'+
+        row('data-act="app" data-id="menfess"','menfess','Menfess publik','Baca pesan warga atau cek kiriman lu.')+
+      '</section><nav class="door65-links" aria-label="Arsip pribadi">'+
+      '<button type="button" data-open-memory-box>Trace privat</button><button type="button" data-archive36>Arsip Story</button></nav></div>';
   };
   C.Views.rahasia=()=>window.renderSocialHub();
   C.Views.sidang = renderSidang;

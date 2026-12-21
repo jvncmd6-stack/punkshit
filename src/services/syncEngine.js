@@ -128,7 +128,9 @@ export function formatUser(row) {
     if (bItem) equippedBorderUrl = bItem.image_url || '';
   }
 
-  const pinnedGifts = parsePinnedGifts(row.pinned_gift_id);
+  const rawPins = parsePinnedGifts(row.pinned_gift_id);
+  const owned = rawPins.length ? db.prepare('SELECT 1 FROM inventory WHERE user_id=? AND item_id=?') : null;
+  const pinnedGifts = rawPins.filter(id => owned.get(row.id,id));
   const show = db.prepare('SELECT chapter,note,featured,caption FROM profile_showcase62 WHERE user_id=?').get(row.id);
   const showcase62 = show ? (pinnedGifts.includes(show.featured) ? show : {...show,featured:'',caption:''}) : null;
 

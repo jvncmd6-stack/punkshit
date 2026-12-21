@@ -4,7 +4,9 @@
   window.syncCompactNews = () => {
     const id = C.S.user?.id;
     if (user !== id) { items.length = 0; user = id; unread = 0; }
-    document.getElementById('count').textContent = window.badge45 ? window.badge45() : unread || '';
+    const count=window.badge45 ? window.badge45() : unread||'';
+    const badge=document.getElementById('count');
+    if(badge){badge.textContent=count;badge.parentElement?.setAttribute?.('aria-label',count?'Kabar, '+count+' belum dibaca':'Kabar');}
   };
   window.recordCompact = tag => {
     window.syncCompactNews();

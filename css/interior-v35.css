@@ -182,8 +182,8 @@
 .arena64 .arena64launch:hover,.arena64 .arena64launch:focus-visible{background:rgba(160,190,255,.10)}
 .arena64launch b{display:block;font-size:14px;line-height:1.25}
 .arena64launch small{display:block;margin-top:3px;font-size:11px;line-height:1.3}
-.arena64icon{display:grid;place-items:center;width:32px;height:32px;background:rgba(160,190,255,.10);border-radius:9px}
-.arena64icon svg{width:18px;height:18px}
+.arena64icon{display:grid;place-items:center;width:32px;height:32px}
+.arena64icon svg{display:block;width:28px;height:28px}
 .arena64arrow{font-size:18px}
 .arena64rules{grid-column:1/-1;grid-row:2}
 .arena64rules>summary{position:absolute;top:6px;right:0;width:60px;min-height:44px;display:grid;place-items:center;cursor:pointer;font-size:11px;text-decoration:underline;text-underline-offset:3px}

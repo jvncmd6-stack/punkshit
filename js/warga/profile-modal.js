@@ -118,26 +118,23 @@
       if (!current()) return;
       var u = res.user;
       if (!u || !u.id) throw new Error('Profil tidak tersedia.');
-      C.sheet(
-        '<div class="pid62 pid62-public">'+window.PunkIDMod.hero62(u)+
-        '<div class="pid62-public-action">'+
-        '<button class="btn b2" data-open-post-office data-peer="'+C.esc(u.id)+'">Kirim surat</button>'+
-        '<button class="btn b2" data-act="wg-gift-open" data-uid="'+C.esc(u.id)+'" data-name="'+C.esc(u.name)+'">Kirim hadiah</button></div>'+
+      const uid=C.esc(u.id), name=C.esc(u.name);
+      const actions='<div class="pid62-public-action">'+
+        '<button class="btn b2" data-open-post-office data-peer="'+uid+'">Kirim surat</button>'+
+        '<button class="btn b2" data-act="wg-gift-open" data-uid="'+uid+'" data-name="'+name+'">Kirim hadiah</button></div>';
+      const menu='<details class="pid65-more"><summary aria-label="Aksi lain" title="Aksi lain"><span aria-hidden="true">•••</span></summary>'+
+        '<div class="pid65-menu">'+
+        '<button data-open-showcase data-author="'+uid+'">Portofolio</button>'+
+        '<button data-open-connections data-peer="'+uid+'">Relasi</button>'+
+        (u.username?'<button data-duo55="'+C.esc(u.username)+'">Ajak main</button>':'')+
+        '<button data-act="wg-sapa" data-uid="'+uid+'" data-name="'+name+'">Sapa</button>'+
+        '<button data-act="wg-tf-open" data-uid="'+uid+'" data-name="'+name+'">Transfer PSC</button>'+
+        '<details><summary>Kartu PunkID</summary>'+renderPublicCard(u,res.itemCount)+'</details>'+
+        '</div></details>';
+      C.sheet('<div class="pid62 pid62-public">'+window.PunkIDMod.hero62(u,false,actions,menu)+
         window.PunkIDMod.publicBody64(u)+
-        '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="'+C.esc(u.id)+'"></div></div>'+
-        '<details class="pid62-settings"><summary>Aksi lain</summary>'+
-        '<div class="lp-social-actions">' +
-        '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +
-        '<button class="btn b2" data-open-connections data-peer="' + C.esc(u.id) + '">Relasi</button>' +
-        (String(u.id)!==String(S.user?.id)?
-          (u.username?'<button class="btn b2" data-duo55="'+C.esc(u.username)+'">Ajak main</button>':''):'') +
-        '</div>' +
-        '<div class="lp-social-actions">' +
-          '<button class="btn" style="margin:0" data-act="wg-sapa" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Sapa</button>' +
-          '<button class="btn b2" style="margin:0" data-act="wg-tf-open" data-uid="' + C.esc(u.id) + '" data-name="' + C.esc(u.name) + '">Transfer PSC</button>' +
-        '</div></details>' +
-        '<details class="vbrief"><summary>Kartu PunkID</summary>'+renderPublicCard(u,res.itemCount)+'</details>'
-      );
+        '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="'+uid+'"></div></div>');
+
     } catch (err) {
       if (!current()) return;
       C.sheet(
@@ -147,6 +144,16 @@
       );
     }
   };
+
+  window.addEventListener?.('keydown',function(e){
+    if(e.key!=='Escape')return;
+    const menu=e.target.closest?.('.pid65-more[open]');
+    if(!menu)return;
+    e.stopPropagation();e.preventDefault();menu.open=false;menu.querySelector('summary')?.focus();
+  },true);
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.pid65-more'))document.querySelectorAll('.pid65-more[open]').forEach(menu=>menu.open=false);
+  });
 
   document.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-act]');

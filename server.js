@@ -1,3 +1,4 @@
+import { publishedThumb65 } from './src/services/profile65.mjs';
 import {moments36,MomentError} from "./src/services/moments36.js";
 import {installSparkMaintenance} from './src/services/spark/maintenance.js';
 import {districtRouter} from './src/api/districtRoutes.js';
@@ -330,6 +331,15 @@ function socialBotCooldown(req, res, next) {
 // Middleware dan routing
 
 app.use(express.json({ limit: '5mb' }));
+
+app.use('/uploads/profile65',(req,res)=>{
+  const id=req.path.match(/^\/([a-f0-9]{32})\.webp$/)?.[1];
+  const bytes=(req.method==='GET'||req.method==='HEAD')&&id?publishedThumb65(db,id):null;
+  res.set('Cache-Control','no-store');
+  if(!bytes)return res.sendStatus(404);
+  res.set('X-Content-Type-Options','nosniff');
+  return res.type('image/webp').send(Buffer.from(bytes));
+});
 
 app.use(
   '/uploads',

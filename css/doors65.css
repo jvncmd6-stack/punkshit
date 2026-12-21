@@ -1,0 +1,65 @@
+/* The Kotak and Museum hubs share a single, calm list grammar. */
+#ph #av #bd .doors65 {
+  --doors65-line:color-mix(in srgb,currentColor 14%,transparent);
+  --doors65-sub:#bdceda;
+  color:#edf4f7;
+  width:100%;
+  min-width:0;
+  padding-block:2px 12px;
+}
+#ph #av #bd .doors65 > section {margin:0 0 14px;}
+#ph #av #bd .doors65 > section > h3 {
+  margin:0;
+  padding:4px 0 6px;
+  border-bottom:1px solid var(--doors65-line);
+  color:#c8d7e0;
+  font:650 12px/1.35 system-ui,sans-serif;
+}
+#ph #av #bd .doors65 .door65-row {
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr) 14px;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-height:52px;
+  margin:0;
+  padding:7px 3px 7px 0;
+  border:0;
+  border-bottom:1px solid var(--doors65-line);
+  border-radius:0;
+  background:none;
+  color:inherit;
+  text-align:start;
+  white-space:normal;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+#ph #av #bd .doors65 .door65-row:active {background:#ffffff0e;}
+#ph #av #bd .doors65 button:focus-visible {
+  outline:2px solid #b7e2ec;
+  outline-offset:-2px;
+  border-radius:4px;
+}
+#ph #av #bd .doors65 .door65-row svg {display:block;width:31px;height:31px;}
+#ph #av #bd .doors65 .door65-copy {display:grid;min-width:0;gap:2px;overflow-wrap:anywhere;}
+#ph #av #bd .doors65 .door65-copy b {color:inherit;font:660 14px/1.2 system-ui,sans-serif;}
+#ph #av #bd .doors65 .door65-copy small {color:var(--doors65-sub);font:400 12px/1.3 system-ui,sans-serif;}
+#ph #av #bd .doors65 .door65-next {color:#a8c0d0;font:450 19px/1 system-ui,sans-serif;text-align:end;}
+#ph #av #bd .doors65 .door65-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:0 14px;
+  margin-top:-7px;
+}
+#ph #av #bd .doors65 .door65-links button {
+  min-height:44px;
+  padding:3px 4px;
+  margin:0;
+  border:0;
+  background:none;
+  color:#c1dceb;
+  font:600 12px/1.3 system-ui,sans-serif;
+  text-align:start;
+}
+#ph #av #bd .doors65 > [data-inbox44]:not(:empty) {margin:0 0 12px;}
+#ph #av #bd .doors65.museum65 > .cover51 {margin-top:0;margin-bottom:12px;}

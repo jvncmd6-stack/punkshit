@@ -198,19 +198,86 @@
     return list;
   }
 
-  M.hero62=(u,owner=false)=>{
+  const profile65Icon=(d)=>'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+
+  function dated65(date) {
+    const m=/^(\d{2})-(\d{2})$/.exec(String(date||''));
+    const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    return m&&+m[2]>0&&+m[2]<=12&&+m[1]>0&&+m[1]<=[31,29,31,30,31,30,31,31,30,31,30,31][+m[2]-1] ? +m[1]+' '+months[+m[2]-1] : '';
+  }
+
+  function mediaLink65(value){
+    if(typeof value!=='string'||value.length>400)return '';
+    try{
+      const u=new URL(value), h=u.hostname.toLowerCase(), p=u.pathname;
+      if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+      const good=
+        (h==='youtu.be'&&/^\/[\w-]{11}\/?$/.test(p))||
+        (['youtube.com','www.youtube.com','m.youtube.com'].includes(h)&&
+          ((p==='/watch'&&/^[\w-]{11}$/.test(u.searchParams.getAll('v').length===1?u.searchParams.get('v')||'':''))||/^\/(shorts|live)\/[\w-]{11}\/?$/.test(p)))||
+        (['instagram.com','www.instagram.com'].includes(h)&&/^\/(reel|p)\/[\w-]{4,30}\/?$/.test(p))||
+        (['tiktok.com','www.tiktok.com'].includes(h)&&/^\/@[A-Za-z0-9_.]{1,35}\/video\/\d{8,25}\/?$/.test(p))||
+        (h==='vm.tiktok.com'&&/^\/[A-Za-z0-9]{4,30}\/?$/.test(p))||
+        (h==='t.me'&&/^\/[A-Za-z][A-Za-z0-9_]{3,31}\/[1-9]\d{0,11}\/?$/.test(p));
+      return good?u.href:'';
+    }catch{return '';}
+  }
+
+  function mediaRows65(u){
+    return (Array.isArray(u.profile65?.media)?u.profile65.media:[]).slice(0,3).map(row=>{
+      const url=mediaLink65(row?.url),title=typeof row?.title==='string'?row.title.trim().slice(0,56):'';
+      const raw=typeof row?.thumbnail==='string'?row.thumbnail:'';
+      const thumbnail=/^\/uploads\/profile65\/[a-f0-9]{32}\.webp$/.test(raw)?API.assetUrl(raw):
+        /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/(hqdefault|mqdefault|sddefault|maxresdefault|default)\.jpg$/i.test(raw)?raw:'';
+      return url&&title?{title,url,thumbnail,storedThumbnail:thumbnail?raw:''}:null;
+    }).filter(Boolean);
+  }
+
+  const giftMark65='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><rect x="5" y="12" width="22" height="15" rx="3" fill="#996e93"/><path d="M4 13a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3H4z" fill="#ddadbc"/><path d="M16 27V11m0 0c-8 .3-9-6-5-6 3 0 5 6 5 6m0 0c8 .3 9-6 5-6-3 0-5 6-5 6" stroke="#f4c6ba" stroke-width="2" stroke-linecap="round"/></svg>';
+  function giftVisual65(it){
+    const raw=String(it.imageUrl||it.image_url||it.url||'').trim();
+    const valid=/^(https?:\/\/[^\s]+|\/?(?:uploads|assets)\/[a-z\d_./%?-]+)$/i.test(raw)&&!/(?:\.|%2e)(?:\.|%2e)(?:\/|%2f)/i.test(raw);
+    const path=String(it.svgPath||it.svg_path||'');
+    const draw=path.length<=1800&&/^[MLHVCSQTAZmlhvcsqtaz\d.eE ,+\n\r\t-]+$/.test(path)
+      ? '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+C.esc(path)+'" fill="#d5a789" stroke="#ffe1cc" stroke-width="2" stroke-linejoin="round"/></svg>' : giftMark65;
+    return '<span class="pid65-item-art" aria-hidden="true">'+
+      (valid&&!/\.(webm|mp4|gif|apng)(?:[?#]|$)/i.test(raw)?'<img src="'+C.esc(API.assetUrl(raw))+'" alt="" referrerpolicy="no-referrer" data-pid65-art>':'')+draw+'</span>';
+  }
+
+  function creator65(it){
+    const names=Array.isArray(it.creators)?it.creators.map(c=>c?.username?'@'+String(c.username).replace(/^@/,''):c?.name).filter(Boolean):[];
+    return names.length?names.slice(0,3).join(' · '):String(it.creatorName||it.creator_name||'');
+  }
+
+  function mediaPage65(u,owner){
+    const items=mediaRows65(u);
+    return '<section class="pid65-media" aria-label="Media profil">'+
+      (items.length?'<div class="pid65-media-title"><h3>Edit pilihan</h3></div><div class="pid65-media-grid">'+items.map(({title,url,thumbnail})=>
+        '<a href="'+C.esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Buka edit: '+C.esc(title)+'">'+
+        '<span class="pid65-media-frame">'+(thumbnail?'<img src="'+C.esc(thumbnail)+'" alt="" referrerpolicy="no-referrer" loading="lazy" data-pid65-art>':'')+
+        '<span>'+profile65Icon('M9 5v14l11-7Z')+'</span></span><b>'+C.esc(title)+'</b></a>').join('')+'</div>':
+        (owner?'<p>Belum ada edit. Tambahkan sampai tiga tautan media publik.</p>':''))+
+      (owner?'<button type="button" class="pid64-text-action" data-act="pid-presentation65">Atur media profil</button>':'')+'</section>';
+  }
+
+  M.hero62=(u,owner=false,actions='',menu='')=>{
     const title=M.resolveProfileTitle(u).display;
-    const cover=u.bannerUrl ? '<img class="pid62-cover" src="'+C.esc(API.assetUrl(u.bannerUrl))+'" alt="">' : '';
+    const cover=u.bannerUrl ? '<img class="pid62-cover" src="'+C.esc(API.assetUrl(u.bannerUrl))+'" alt="" data-pid65-art>' : '';
     const pins=items62(u).slice(0,3);
     const avatar=C.renderAvatar({...u,pinnedGifts:[],pinnedGiftId:''},'full');
+    const birth=dated65(u.profile65?.birthday),location=typeof u.profile65?.location==='string'?u.profile65.location.trim().slice(0,56):'';
     return '<header class="pid62-hero">'+cover+
       (u.memberNo?'<span class="pid64-id">'+C.esc(u.memberNo)+'</span>':'')+
-      (pins.length?'<div class="pid64-pins" role="group" aria-label="Hadiah yang dipajang">'+pins.map(it=>
-        '<button type="button" data-pid-gift64="'+C.esc(it.id)+'" aria-label="Lihat '+C.esc(it.name)+'" title="'+C.esc(it.name)+'">'+C.renderItemVisual(it,35,false)+'</button>').join('')+'</div>':'')+
-      '<div class="pid62-identity">'+avatar+'<div><h2>'+C.esc(u.name||'Warga')+'</h2>'+
-      '<p>'+(u.username?'@'+C.esc(u.username):C.esc(title))+'</p></div></div></header>'+
-      (u.spotifyUrl&&M.renderSpotifyCard?M.renderSpotifyCard(u.spotifyUrl):'')+
-      (owner?'<div class="pid62-owner-actions"><button type="button" data-act="pid-edit">Edit profil</button><button type="button" data-new36>Story baru</button><button type="button" data-act="pid-pin63">Pajang item</button></div>':'');
+      (pins.length?'<div class="pid64-pins pid65-bouquet" data-count65="'+pins.length+'" role="group" aria-label="Hadiah yang dipajang">'+pins.map(it=>
+        '<button type="button" data-pid-gift64="'+C.esc(it.id)+'" aria-label="Lihat '+C.esc(it.name)+'" title="'+C.esc(it.name)+'">'+giftVisual65(it)+'</button>').join('')+'</div>':'')+'</header>'+
+      '<div class="pid62-identity pid65-identity">'+avatar+'<div><h2>'+C.esc(u.name||'Warga')+'</h2>'+
+      '<p>'+(u.username?'@'+C.esc(u.username):C.esc(title))+'</p></div>'+menu+'</div>'+
+      (u.bio?'<p class="pid62-bio">'+C.esc(u.bio)+'</p>':'')+
+      (birth||location?'<div class="pid65-meta">'+
+        (birth?'<span>'+profile65Icon('M5 6h14v14H5zM8 4v4m8-4v4M5 11h14M9 15h2')+C.esc(birth)+'</span>':'')+
+        (location?'<span>'+profile65Icon('M18 10c0 4-6 10-6 10s-6-6-6-10a6 6 0 1 1 12 0zM12 10h.01')+C.esc(location)+'</span>':'')+'</div>':'')+
+      (owner?'<div class="pid62-owner-actions"><button type="button" data-act="pid-edit">Edit profil</button><button type="button" data-new36>Story baru</button><button type="button" data-act="pid-pin63">Pajang item</button></div>':actions)+
+      (u.spotifyUrl&&M.renderSpotifyCard?M.renderSpotifyCard(u.spotifyUrl):'');
   };
 
   function profileNav64(tabs,active){
@@ -223,27 +290,32 @@
 
   M.shelf62=(u,owner=false)=>{
     const show=u.showcase62||{};
-    return (u.bio?'<p class="pid62-bio">'+C.esc(u.bio)+'</p>':'')+
-      (show.chapter?'<section class="pid62-chapter"><small>Chapter</small><h3>'+C.esc(show.chapter)+'</h3>'+
+    return (show.chapter?'<section class="pid62-chapter"><small>Chapter</small><h3>'+C.esc(show.chapter)+'</h3>'+
         (show.note?'<p>'+C.esc(show.note)+'</p>':'')+'</section>':'')+
-      (owner?'<button type="button" class="pid64-text-action" data-act="pid-display62">Atur etalase & chapter</button>':'');
+      (owner?'<div class="pid65-settings-links"><button type="button" class="pid64-text-action" data-act="pid-display62">Atur etalase & chapter</button><button type="button" class="pid64-text-action" data-act="pid-presentation65">Lokasi, ulang tahun &amp; media</button></div>':'');
   };
 
   M.gifts64=(u,owner=false)=>{
     const show=u.showcase62||{},items=items62(u);
     return '<section class="pid64-gifts" aria-label="Pajangan profil">'+
       (items.length?'<div class="pid64-gift-list">'+items.map((it,i)=>
-        '<details data-pid-item64="'+C.esc(it.id)+'"><summary>'+C.renderItemVisual(it,40,false)+'<strong>'+C.esc(it.name)+'</strong><span aria-hidden="true">›</span></summary>'+
+        '<details data-pid-item64="'+C.esc(it.id)+'"><summary>'+giftVisual65(it)+'<strong>'+C.esc(it.name)+'</strong><span aria-hidden="true">›</span></summary>'+
         '<div class="pid64-gift-info">'+(i<3?'Tersemat di sampul':'Dipajang di profil')+
+        (creator65(it)?'<p>Karya '+C.esc(creator65(it))+'</p>':'')+
         (show.caption&&show.featured===String(it.id)?'<p>'+C.esc(show.caption)+'</p>':'')+'</div></details>').join('')+'</div>':
         '<p>'+ (owner?'Pilih hadiah dari koleksi buat dipajang di sini.':'Belum ada hadiah yang dipajang.')+'</p>')+
       (owner?'<button type="button" class="pid64-text-action" data-act="'+(items.length?'pid-display62':'pid-pin63')+'">'+
         (items.length?'Atur etalase':'Pilih hadiah')+'</button>':'')+'</section>';
   };
 
-  M.publicBody64=u=>profileNav64([['profile','Tentang'],['gifts','Hadiah']],'profile')+
-    profilePage64('profile','profile')+M.shelf62(u)+'</section>'+
-    profilePage64('gifts','profile')+M.gifts64(u)+'</section>';
+  M.publicBody64=u=>{
+    const has=mediaRows65(u).length>0, tabs=[['profile','Tentang'],['gifts','Hadiah']];
+    if(has)tabs.push(['media','Media']);
+    return profileNav64(tabs,'profile')+
+      profilePage64('profile','profile')+M.shelf62(u)+'</section>'+
+      profilePage64('gifts','profile')+M.gifts64(u)+'</section>'+
+      (has?profilePage64('media','profile')+mediaPage65(u,false)+'</section>':'');
+  };
 
   function choosePin63(){
     const uid=String(S.user?.id||'');
@@ -299,7 +371,68 @@
     featured.addEventListener('change',()=>{caption.value='';sync()});sync();
   }
 
-  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62();else if(e.target.closest('[data-act="pid-pin63"]'))choosePin63()});
+  function editPresentation65(){
+    const u=S.user||{},uid=String(u.id||''); if(!uid)return;
+    const pres=u.profile65||{},media=mediaRows65(u),date=dated65(u.birthday);
+    C.sheet('<form class="pid62-form pid65-form"><h2>Tampilan profil</h2><p class="sub">Yang lu isi di sini bisa dilihat warga setelah disimpan. Semua bagian opsional.</p>'+
+      '<label>Wording lokasi<input name="location" maxlength="56" value="'+C.esc(pres.location||'')+'" placeholder="Contoh: Afterhours, BLK 07"></label><small>Teks bebas, bukan lokasi perangkat.</small>'+
+      '<label class="pid65-check"><input name="showBirthday" type="checkbox" '+(pres.showBirthday===true&&date?'checked ':'')+(date?'':'disabled')+'> Tampilkan ulang tahun'+(date?' · '+C.esc(date):'')+'</label>'+
+      (date?'<small>Hanya hari dan bulan, tanpa tahun.</small>':'<small>Atur tanggal dulu di Kalender.</small>')+
+      '<h3>Media pilihan</h3><small>Maksimal 3 edit publik dari YouTube, Instagram, TikTok, atau Telegram. Tidak autoplay.</small>'+
+      [0,1,2].map(i=>{const row=media[i]||{};return '<fieldset data-media-row65><legend>Edit '+(i+1)+'</legend>'+
+        '<label>Judul<input name="title" maxlength="56" value="'+C.esc(row.title||'')+'"></label>'+
+        '<label>Tautan publik<input name="url" type="url" maxlength="400" value="'+C.esc(row.url||'')+'" placeholder="https://..."></label>'+
+        '<label>Gambar sampul (opsional)<input name="thumb" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
+        (row.storedThumbnail?'<label class="pid65-check"><input name="removeThumb" type="checkbox"> Lepas gambar sampul lama</label>':'')+
+      '</fieldset>'}).join('')+
+      '<button type="submit" class="btn">Simpan tampilan</button><p role="status" aria-live="polite"></p></form>');
+    const form=document.querySelector('.pid65-form');if(!form)return;
+    const button=form.querySelector('[type="submit"]'),status=form.querySelector('[role="status"]');
+    const owns=()=>form.isConnected&&uid===String(S.user?.id||'');
+    form.onsubmit=async e=>{
+      e.preventDefault();if(!owns()||button.disabled)return;
+      status.textContent='';
+      const rows=[...form.querySelectorAll('[data-media-row65]')];
+      const payload={location:form.elements.location.value.trim(),showBirthday:form.elements.showBirthday.checked,media:[]};
+      const edits=[];
+      for(const [i,f] of rows.entries()){
+        const title=f.querySelector('[name="title"]').value.trim(), raw=f.querySelector('[name="url"]').value.trim();
+        const file=f.querySelector('[name="thumb"]').files[0], clear=f.querySelector('[name="removeThumb"]')?.checked;
+        if(!title&&!raw&&!file)continue;
+        const url=mediaLink65(raw);
+        if(!title||!url){status.textContent='Edit '+(i+1)+' perlu judul dan tautan publik yang didukung.';return;}
+        if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>4*1024*1024)){
+          status.textContent='Gambar Edit '+(i+1)+' harus PNG, JPEG, atau WebP (maks. 4 MB).';return;
+        }
+        const old=media[i];
+        edits.push({title,url,file,thumbnail:clear||old?.url!==url?'':old?.storedThumbnail||''});
+      }
+      button.disabled=true;status.textContent='Menyimpan tampilan…';
+      try{
+        for(const row of edits){
+          if(row.file){
+            const fd=new FormData();fd.append('media',row.file);
+            const saved=await API.upload('/api/profile/media65',fd);
+            if(!owns())return;
+            if(typeof saved?.url!=='string'||!saved.url.startsWith('/uploads/profile65/'))throw Error('Gambar belum tersimpan.');
+            row.thumbnail=saved.url;
+          }
+          payload.media.push({title:row.title,url:row.url,thumbnail:row.thumbnail});
+        }
+        if(!owns())return;
+        const saved=await API.post('/api/profile/presentation65',payload);
+        if(!owns())return;
+        if(String(saved?.user?.id||'')!==uid)throw Error('Tampilan belum tersimpan.');
+        S.user=saved.user;C.shut();C.refresh();C.notify?.('PUNKSHIT','Profil','Tampilan profil tersimpan.');
+      }catch(err){if(owns())status.textContent=err?.message||'Tampilan belum tersimpan.'}
+      finally{if(owns())button.disabled=false}
+    };
+  }
+
+  document.addEventListener('error',e=>{
+    if(e.target.matches?.('img[data-pid65-art]'))e.target.hidden=true;
+  },true);
+  document.addEventListener('click',e=>{if(e.target.closest('[data-act="pid-display62"]'))editDisplay62();else if(e.target.closest('[data-act="pid-presentation65"]'))editPresentation65();else if(e.target.closest('[data-act="pid-pin63"]'))choosePin63()});
 
   let profileTab='profile', profileOwner;
   function selectProfile64(box,key){
@@ -334,7 +467,7 @@
     const page=k=>profilePage64(k,profileTab);
     return (
       '<section class="pid38 pid62">'+M.hero62(u,true)+
-      profileNav64([['profile','Tentang'],['gifts','Hadiah'],['card','Kartu'],['items','Koleksi']],profileTab)+
+      profileNav64([['profile','Tentang'],['gifts','Hadiah'],['media','Media'],['card','Kartu'],['items','Koleksi']],profileTab)+
       page('profile')+
       M.shelf62(u,true)+
       '<details class="pid62-settings"><summary>Ruang pribadi & pengaturan</summary>'+
@@ -350,7 +483,7 @@
       '<button data-act="pid-photo55">Foto profil <strong>Pakai foto Telegram ›</strong></button>'+
       '<button data-act="pid-copy-id">ID <strong>Salin ›</strong></button></div></details>'+
 
-      '</section>'+page('gifts')+M.gifts64(u,true)+'</section>'+page('card')+
+      '</section>'+page('gifts')+M.gifts64(u,true)+'</section>'+page('media')+mediaPage65(u,true)+'</section>'+page('card')+
       '<h3 class="gh">Kartu PunkID</h3>' +
       renderPunkCard(u) + '<p class="hint38">Ketuk kartu untuk melihat sisi belakang.</p></section>'+page('items')+
 

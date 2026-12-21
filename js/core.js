@@ -150,7 +150,7 @@ window.PunkCore = (function () {
 
     $('dock').innerHTML = (CFG.DOCK || []).map(function (id) {
       var label = (CFG.ICONS && CFG.ICONS[id] && CFG.ICONS[id][0]) || id;
-      return '<button class="app" data-act="app" data-id="' + id + '" aria-label="' + esc(label) + '">' + ico(id) + '<span>' + esc(label) + '</span></button>';
+      return '<button class="app" data-act="app" data-id="' + id + '" aria-label="' + esc(label) + '">' + ico(id) + '<span>' + esc(label) + '</span>' + (id==='markas'?'<i id="count" aria-hidden="true"></i>':'') + '</button>';
     }).join('');
 
     window.renderCompact?.();

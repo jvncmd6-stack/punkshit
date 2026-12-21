@@ -1,0 +1,47 @@
+import { DatabaseSync } from 'node:sqlite';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {addThumb65,getProfile65,initProfile65,mediaUrl65,publishedThumb65,saveProfile65} from '../src/services/profile65.mjs';
+
+const db=new DatabaseSync(':memory:');
+db.exec("PRAGMA foreign_keys=ON;CREATE TABLE users(id TEXT PRIMARY KEY,birthday TEXT DEFAULT '',is_frozen INTEGER DEFAULT 0);INSERT INTO users VALUES ('1','2002-05-22',0),('2','',0)");
+db.transaction=f=>({immediate:()=>{
+  db.exec('BEGIN IMMEDIATE');
+  try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}
+}});
+initProfile65(db);
+initProfile65(db);
+const one=db.prepare("SELECT * FROM users WHERE id='1'").get(),two=db.prepare("SELECT * FROM users WHERE id='2'").get();
+assert.deepEqual(getProfile65(db,one),{location:'',birthday:'',media:[]});
+assert.equal(getProfile65(db,one,true).showBirthday,false);
+const id='a'.repeat(32);
+const thumb=addThumb65(db,one.id,id,Buffer.from('fixture-webp'));
+assert.equal(publishedThumb65(db,id),null);
+const sample={title:'Night Shift',url:'https://youtu.be/abcdefghijk?t=0',thumbnail:thumb};
+assert.throws(()=>saveProfile65(db,two,{media:[sample]}),/bukan unggahan/);
+assert.throws(()=>saveProfile65(db,two,{showBirthday:true}),/Kalender/);
+for(const url of ['http://youtu.be/abcdefghijk','https://youtube.com.example.test/watch?v=abcdefghijk','https://www.youtube.com/redirect?q=x','https://t.me/+private','https://www.tiktok.com/@user','https://t.me/c/123456789/123'])assert.equal(mediaUrl65(url),null);
+assert.equal(mediaUrl65('https://t.me/afterhours/17?foo=bar').url,'https://t.me/afterhours/17');
+assert.equal(mediaUrl65('https://instagram.com/reel/ABCDEF/?utm=xxx').url,'https://www.instagram.com/reel/ABCDEF/');
+saveProfile65(db,one,{location:'Afterhours, BLK 07',showBirthday:true,media:[sample]});
+assert.deepEqual(getProfile65(db,one),{location:'Afterhours, BLK 07',birthday:'22-05',media:[{title:'Night Shift',url:'https://www.youtube.com/watch?v=abcdefghijk',thumbnail:thumb}]});
+assert.equal(Buffer.from(publishedThumb65(db,id)).toString(),'fixture-webp');
+assert.equal(getProfile65(db,one,true).showBirthday,true);
+db.exec("UPDATE users SET is_frozen=1 WHERE id='1'");
+assert.equal(publishedThumb65(db,id),null);
+db.exec("UPDATE users SET is_frozen=0 WHERE id='1'");
+assert.throws(()=>saveProfile65(db,one,{media:[sample,sample]}),/sama/);
+assert.throws(()=>saveProfile65(db,one,{media:[{...sample,thumbnail:'https://i.ytimg.com/vi/different01/hqdefault.jpg'}]}),/bukan unggahan/);
+assert.equal(getProfile65(db,one).media.length,1);
+saveProfile65(db,one,{media:[{title:'Short',url:'https://www.youtube.com/shorts/abcdefghijk'}],showBirthday:false});
+assert.equal(getProfile65(db,one).birthday,'');
+assert.equal(publishedThumb65(db,id),null);
+assert.match(getProfile65(db,one).media[0].thumbnail,/^https:\/\/i\.ytimg\.com\/vi\/abcdefghijk/);
+saveProfile65(db,one,{location:'',media:[]});
+assert.deepEqual(getProfile65(db,one),{location:'',birthday:'',media:[]});
+assert.equal(db.prepare("SELECT birthday FROM users WHERE id='1'").get().birthday,'2002-05-22');
+const route=readFileSync('src/api/userRoutes.js','utf8');
+assert.match(route,/presentation65', requireUser/);
+assert.match(route,/media65', requireUser/);
+assert.match(route,/delete pubUser\.profile65\.showBirthday/);
+console.log('OK V6.5 PunkID: opt-in birthday/date only, bounded links, draft image rights and removal, account isolation');

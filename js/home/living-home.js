@@ -33,7 +33,6 @@
     const now = Date.now(), u = S.user, e = u && agenda([...(S.events||[]),...activeEvents], now);
     const start = stamp(e?.startsAt);
     const duo=!!u&&Number(window.duoCount4)>0;
-    const unread=u&&window.badge45?Number(window.badge45())||0:0;
     $('priority').dataset.act='app';
     $('priority').removeAttribute?.('data-rooms36');
     $('priority').dataset.id = e ? 'event' : 'gue';
@@ -48,11 +47,6 @@
       $('eyebrow').textContent='ARENA · DUO';
       $('headline').textContent=window.duoCount4+' sesi perlu dicek';
       $('subtitle').textContent='Buka undangan dan sesi →';
-    }else if(unread){
-      $('priority').dataset.id='markas';
-      $('eyebrow').textContent='KABAR LU';
-      $('headline').textContent=unread+' kabar belum dibaca';
-      $('subtitle').textContent='Lihat kabar dan langkah lanjut →';
     }
     $('headline').parentElement.title = $('headline').textContent;
   };

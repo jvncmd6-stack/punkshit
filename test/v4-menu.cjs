@@ -25,7 +25,7 @@ const a=v.arena();assert(a.includes('Lele')&&a.includes('Memory Rush')&&a.includ
 console.log('Modul OK')
 assert(PunkCoreFallback.getFallbackView('lapakwarga').includes('lw-tab')); console.log('Kelola OK')
 s.inv=[];s.user={id:1,name:'Ken',cred:2,memberNo:'PSK-01',pinnedGifts:[]};
-const html=v.gue();assert.deepEqual(Array.from(html.matchAll(/data-page38="([^"]+)"/g), m=>m[1]), ["profile","gifts","card","items"]);assert(html.includes('data-new36'));assert.equal((html.match(/<section/g)||[]).length,(html.match(/<\/section>/g)||[]).length);console.log('Profile OK');
+const html=v.gue();assert.deepEqual(Array.from(html.matchAll(/data-page38="([^"]+)"/g), m=>m[1]), ["profile","gifts","media","card","items"]);assert(html.includes('data-new36'));assert.equal((html.match(/<section/g)||[]).length,(html.match(/<\/section>/g)||[]).length);console.log('Profile OK');
 assert(a.includes('Punk Quiz')&&a.includes('Quick Duel')&&a.includes('Reaction Rush'));
 assert(v.kas().includes('data-fin4'));
 assert(v.event().includes('Tanggal penting'));
@@ -41,7 +41,7 @@ console.log('OK V4 menu + local assets');
 assert(html.includes('pid62-identity')&&html.includes('data-owner42="1"'));
 for(const attr of ['data-ch42','data-sp42','data-bag42','pid-edit','pid-copy-id','pid-pin63','data-archive36'])assert(html.includes(attr));
 const publicSource=fs.readFileSync('js/warga/profile-modal.js','utf8');
-assert(publicSource.includes('PunkIDMod.hero62(u)')&&!/data-owner42|data-ch42|data-sp42|winter41/.test(publicSource));
+assert(publicSource.includes('PunkIDMod.hero62(u,false,actions,menu)')&&!/data-owner42|data-ch42|data-sp42|winter41/.test(publicSource));
 s.user.name='<b>Test</b>';s.user.bio='<script>bad</script>';assert(!v.gue().includes('<script>bad</script>')&&!v.gue().includes('<b>Test</b>'));
 s.events=[{title:'<img src=x>',startsAt:Date.now()},{title:'Hidden event',status:'draft',startsAt:Date.now()}];
 const cal=v.event();assert(cal.includes('data-month42')&&!cal.includes('Hidden event')&&!cal.includes('<img src=x>'));

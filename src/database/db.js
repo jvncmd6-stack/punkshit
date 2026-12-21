@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import { ENV } from '../config/env.js';
+import { initProfile65 } from '../services/profile65.mjs';
 
 export const db = new Database(ENV.DB_PATH);
 db.pragma('journal_mode = WAL');
@@ -252,6 +253,8 @@ export function initDb() {
     );
   `);
 
+  initProfile65(db);
+  db.exec("CREATE INDEX IF NOT EXISTS idx_inventory65_pin ON inventory(user_id,item_id)");
   safeAddColumn('users', 'is_frozen INTEGER DEFAULT 0');
   safeAddColumn('users', 'extra_spark_slots INTEGER DEFAULT 0');
   safeAddColumn('users', "equipped_theme_id TEXT DEFAULT ''");

@@ -25,7 +25,7 @@
   const badge=q('#count');
   if(badge){
    badge.textContent=count()||'';
-   badge.parentElement?.setAttribute('aria-label','Kabar, '+count()+' belum dibaca');
+   badge.parentElement?.setAttribute('aria-label',count()?'Kabar, '+count()+' belum dibaca':'Kabar');
   }
   window.renderCompact?.();
   const root=q('[data-feed45]');
@@ -101,7 +101,7 @@
    '<div class="tabs45" role="group" aria-label="Filter Kabar">'+tabs55.map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45" role="status">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
-   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.4.2</span></p>';
+   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.5</span></p>';
  }
  window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){
@@ -125,9 +125,15 @@
    if(applied.size!==keys.length)sync(true);
   }catch{if(gen===epoch&&identity===key())window.toast45('','Gagal sinkron','Tanda dibaca belum tersimpan.')}
  }
+ const shortcuts65={
+  duo:'<g transform="rotate(-14 8 12)"><rect x="2" y="4" width="12" height="15" rx="2.2" fill="#79a9ae"/><path d="M5 8h6v4H5Z" fill="#254252"/><circle cx="8" cy="15.4" r="1.2" fill="#e1efdb"/></g><g transform="rotate(13 16 14)"><rect x="10" y="7" width="12" height="15" rx="2.2" fill="#ca98b4"/><path d="M13 11h6v4h-6Z" fill="#60435e"/><circle cx="16" cy="18.4" r="1.2" fill="#fde2e9"/></g>',
+  chronicle:'<path d="M12 5C8.6 3.3 6.4 3.1 3 4v15c3.4-.8 6-.4 9 1.1 3-1.5 5.7-1.9 9-1.1V4c-3.4-.9-5.6-.7-9 1Z" fill="#eed0aa"/><path d="M12 5v14m-7-9 4.7.5M5 13l4.7.5M14 10.5l4.7-.5M14 13.5l4.7-.5" fill="none" stroke="#986c68" stroke-width="1.2" stroke-linecap="round"/>',
+  kalender:'<rect x="3.1" y="5" width="17.8" height="16" rx="3" fill="#ecd8bb"/><path d="M6.1 5h11.8a3 3 0 0 1 3 3v2H3.1V8a3 3 0 0 1 3-3Z" fill="#c18487"/><path d="M8 3v5m8-5v5" stroke="#fae2cc" stroke-linecap="round" stroke-width="1.6"/><path d="M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2" stroke="#a47a7a" stroke-width="1.4" stroke-linecap="round"/>'
+ };
+ const shortcut65=type=>'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">'+shortcuts65[type]+'</svg>';
  window.news45=()=>{
   account();queueMicrotask(()=>sync(true));
-  return '<section class="n45"><div class="links44 shortcuts48"><button data-rooms36><i aria-hidden="true">⚄</i> Duo</button><button data-w41="book"><i aria-hidden="true">▤</i> Chronicle</button><button data-act="app" data-id="event"><i aria-hidden="true">◷</i> Kalender</button></div><div data-feed45>'+feed()+'</div></section>';
+  return '<section class="n45"><div class="links44 shortcuts48"><button data-rooms36>'+shortcut65('duo')+' Duo</button><button data-w41="book">'+shortcut65('chronicle')+' Chronicle</button><button data-act="app" data-id="event">'+shortcut65('kalender')+' Kalender</button></div><div data-feed45>'+feed()+'</div></section>';
  };
  async function polls(){
   const root=q('[data-polls45]'),gen=epoch,requested=focus,opened=pollOpened;

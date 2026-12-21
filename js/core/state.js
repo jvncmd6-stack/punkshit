@@ -27,6 +27,7 @@ window.PunkCoreState = (function () {
       const pins=new Set((Array.isArray(next.pinnedGifts)?next.pinnedGifts:[next.pinnedGiftId]).map(String));
       next={...next,pinnedGiftItems:currentUser.pinnedGiftItems.filter(it=>pins.has(String(it.id)))};
     }
+    if(same&&!Object.hasOwn(next,'profile65')&&currentUser.profile65){next={...next,profile65:currentUser.profile65};}
     currentUser=next;
   }});
 

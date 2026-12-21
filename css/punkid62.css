@@ -113,3 +113,86 @@
 .pid64-gift-info p{margin:3px 0 0;color:var(--id64-ink);white-space:pre-line}
 .pid62 :is(button,summary,a):focus-visible{outline:2px solid #a9d1ff;outline-offset:1px}
 @media(prefers-reduced-motion:reduce){.pid64-gift-list summary>span:last-child{transition:none}}
+
+/* V6.5: the banner is art; avatar, bio, and actions occupy one compact rail. */
+#ph .pid62,#sh .pid62{
+  --id64-line:#e7d5e328;--id64-muted:#c2b9c7;--id64-ink:#f8eff3;--id65-accent:#e4b1c1;
+}
+#ph .pid62-hero,#sh .pid62-hero{
+  min-height:142px;padding:0;border-radius:16px;
+  background:radial-gradient(ellipse at 72% 5%,#63485b,#3b3149 51%,#252636);
+}
+.pid62-hero::before{background:linear-gradient(180deg,#1d17212b 42%,#1c17239f 100%)}
+.pid64-id{z-index:2;background:#181420c7;color:#f2e2e9}
+#ph .pid65-bouquet,#sh .pid65-bouquet{
+  position:absolute;top:7px;right:10px;width:140px;height:100px;display:block;isolation:isolate;
+}
+.pid65-bouquet::before{
+  content:"";position:absolute;left:15px;right:0;bottom:6px;height:16px;
+  border-radius:50%;background:#120b1a;opacity:.38;filter:blur(7px);pointer-events:none;
+}
+#ph .pid65-bouquet button,#sh .pid65-bouquet button{
+  position:absolute;width:48px;height:44px;display:grid;place-items:center;
+  border:0;border-radius:7px;box-shadow:none;background:none;transform:none;padding:0;
+}
+#ph .pid65-bouquet button:first-child,#sh .pid65-bouquet button:first-child{top:4px;right:32px}
+#ph .pid65-bouquet button:nth-child(2),#sh .pid65-bouquet button:nth-child(2){top:49px;left:6px}
+#ph .pid65-bouquet button:nth-child(3),#sh .pid65-bouquet button:nth-child(3){top:49px;right:4px}
+#ph .pid65-bouquet[data-count65="1"] button:first-child,#sh .pid65-bouquet[data-count65="1"] button:first-child{top:19px;right:12px}
+#ph .pid65-bouquet[data-count65="2"] button:nth-child(2),#sh .pid65-bouquet[data-count65="2"] button:nth-child(2){left:auto;right:4px}
+.pid65-item-art{
+  display:grid;place-items:center;position:relative;width:40px;height:40px;
+  pointer-events:none;filter:drop-shadow(0 3px 5px #110b1ba3);
+}
+.pid65-item-art :is(img,svg){position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+.pid65-item-art img[hidden],.pid62-cover[hidden],.pid65-media-frame img[hidden],.pid65-item-art img:not([hidden])+svg{display:none!important}
+.pid65-bouquet .pid65-item-art{width:54px;height:54px;transform:rotate(-7deg)}
+.pid65-bouquet button:first-child .pid65-item-art{width:72px;height:72px;transform:translate(-4px,5px) rotate(-12deg)}
+.pid65-bouquet button:nth-child(3) .pid65-item-art{transform:rotate(9deg)}
+#ph .pid65-identity,#sh .pid65-identity{
+  position:relative;display:grid;grid-template-columns:68px minmax(0,1fr) auto;
+  align-items:start;gap:8px;min-height:55px;padding:8px 4px 0;
+}
+.pid65-identity .av-wrap{position:absolute!important;top:-19px;left:3px;transform:scale(.68);transform-origin:left top}
+.pid65-identity>div:nth-child(2){grid-column:2;min-width:0}
+#ph .pid65-identity h2,#sh .pid65-identity h2{font-size:clamp(21px,6.5vw,28px);line-height:1.08}
+.pid65-identity p{margin-top:3px;color:var(--id64-muted);font-size:12px;font-weight:500}
+.pid62 .pid62-bio{margin:5px 3px 8px}
+.pid65-meta{display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 3px;margin:5px 0 9px;color:var(--id64-muted);font-size:12px}
+.pid65-meta>span{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
+.pid65-meta svg{flex:none}
+#ph .pid62-public-action,#sh .pid62-public-action {margin:8px 0 5px}
+#ph .pid62-public-action button,#sh .pid62-public-action button{
+  flex:1;min-height:44px;min-width:100px;background:#302a39;color:#f7edf2;border:0;border-radius:9px;font-size:13px
+}
+#ph .pid62-public-action button:first-child,#sh .pid62-public-action button:first-child{background:#ddb4c1;color:#251d2a}
+#ph .pid65-more,#sh .pid65-more {grid-column:3;position:relative;z-index:7;margin:0}
+.pid65-more>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;min-height:44px;
+  padding:0;color:var(--id65-accent);font-size:20px;font-weight:700;border-radius:8px}
+.pid65-more>summary::-webkit-details-marker{display:none}
+.pid65-more[open]>summary{background:#393042}
+.pid65-menu{
+  position:absolute;top:100%;right:0;z-index:9;width:min(265px,calc(100vw - 48px));max-height:50dvh;overflow:auto;
+  padding:5px;border:1px solid var(--id64-line);border-radius:12px;background:#242030;box-shadow:0 9px 26px #100b18a8;
+}
+#ph .pid65-menu button,#sh .pid65-menu button,.pid65-menu>details>summary{
+  display:block;width:100%;min-height:44px;text-align:left;padding:10px;margin:0;border:0;border-radius:0;
+  border-bottom:1px solid var(--id64-line);background:none;color:var(--id64-ink);font:600 13px system-ui;
+}
+.pid65-menu>details>summary{cursor:pointer}
+.pid65-menu .id-card-wrap{max-width:100%}
+.pid65-media-title h3{font:650 15px/1.25 system-ui;color:var(--id64-ink);margin:10px 0 7px}
+.pid65-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pid65-media-grid>a{display:grid;align-content:start;gap:4px;min-width:0;color:var(--id64-ink);font-size:11px;line-height:1.25;text-decoration:none}
+.pid65-media-grid b{padding-inline:2px;overflow-wrap:anywhere}
+.pid65-media-frame{display:grid;place-items:center;position:relative;overflow:hidden;aspect-ratio:1.12;
+  border-radius:8px;background:radial-gradient(ellipse at 63% 25%,#715064,#373146);color:#f8d3cf}
+.pid65-media-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pid65-media-frame span{display:grid;place-items:center;z-index:1;width:29px;height:29px;border-radius:50%;background:#241d2bdc}
+.pid65-media p,.pid65-form small{color:#cfbfce;font-size:12px}
+.pid65-settings-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.pid65-form fieldset{border:1px solid #ead5e433;border-radius:10px;padding:4px 10px;margin:9px 0}
+.pid65-form legend{color:#eec4cc;font-size:12px;padding-inline:4px}
+.pid65-form .pid65-check{display:flex;align-items:center;gap:7px;min-height:44px;margin:2px 0}
+.pid65-form .pid65-check input{width:auto;min-height:0;margin:0;flex:none}
+#ph #bd .pid62 .pid64-tabs button[aria-pressed=true],#sh .pid62 .pid64-tabs button[aria-pressed=true]{border-bottom-color:var(--id65-accent)}
