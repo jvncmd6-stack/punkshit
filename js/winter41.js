@@ -30,7 +30,7 @@
   if(!account)return;
   const p=window.PunkArena.panel(names[key],'<div class="w41">Memuat…</div><p role="status"></p>'),box=p.querySelector('.w41');
   const live=()=>p.live()&&account===String(C.S.user?.id||'');
-  if(['profile','book','draft','edit','issue'].includes(key)&&window.setInterval){
+  if(['snow','profile','book','draft','edit','issue'].includes(key)&&window.setInterval){
    const timer=window.setInterval(()=>{
     if(live())return;
     window.clearInterval(timer);
@@ -62,9 +62,11 @@
      const model=await call('snow49'),own=()=>live()&&account===String(model.owner);
      if(!own())return;
      box.classList.add('studio49','work52')
-     box.innerHTML='<div class="scene41 winter52"><small>24 DES 2026 — 1 JAN 2027 · WIB</small><h3>Build a Snowman</h3><div class="art52"></div></div><small data-note49 role="status"></small><div class="build52"></div>'+
-      '<p class="boardMode55">Gulir → Pasang → Hias → Simpan</p><button data-board52>Papan, tautan &amp; titipan pribadi ›</button>'+
-      (model.phase==='open'?(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>Ambil Kristal senja · Gratis</button>'):'<p>'+(model.phase==='soon'?'Rakit dan bagikan tautan sekarang. Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai. Titipan lama bisa dibaca di papan.')+'</p>')+ '<button data-w41="bag">Koleksi permanen</button>'+(window.SnowWorkshop58?'<section class="workshop58" data-workshop58 aria-label="Workshop Snowman"></section>':'')
+     box.innerHTML='<header class="worldHead59"><small>DECEMBER AFTERGLOW / 24 DES–1 JAN · WIB</small><h3>Build a Snowman</h3></header>'+
+      '<nav class="worldNav59" aria-label="Area Snowman"><button type="button" data-studio59 aria-pressed="true">Studio</button>'+(window.SnowWorkshop58?'<button type="button" data-forge59 aria-pressed="false">Racik Cahaya</button>':'')+'<button type="button" data-board52>Papan ›</button></nav>'+
+      '<section data-stage59><div class="scene41 winter52"><div class="art52"></div></div><small data-note49 role="status"></small><div class="build52"></div></section>'+
+      (window.SnowWorkshop58?'<section class="workshop58 forge59" data-workshop58 aria-label="Workshop Snowman" hidden></section>':'')+
+      (model.phase==='open'?(owned.includes('snow')?'<small>Kristal senja tersimpan.</small>':'<button data-claim>Ambil Kristal senja · Gratis</button>'):'<p>'+(model.phase==='soon'?'Rakit dan bagikan tautan sekarang. Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai. Titipan lama bisa dibaca di papan.')+'</p>')+ '<button data-w41="bag">Koleksi permanen</button>'
      const dirty=window.build52(box,model,async look=>{
       if(!own())throw Error('Akun berubah.')
       const r=await call('snow49',{save:true,...look})
@@ -77,7 +79,16 @@
       window.SnowWorkshop58.mount(workshop,b=>call('workshop58',b),{
        owner:account,live:own,unlocks:values=>dirty.updateWardrobe?.(values),visit:openBoard
       });
-      if(flash==='workshop58'){workshop.tabIndex=-1;workshop.focus({preventScroll:true});workshop.scrollIntoView({block:'start'});}
+      const studio=box.querySelector('[data-studio59]'),forge=box.querySelector('[data-forge59]'),stage=box.querySelector('[data-stage59]');
+      const select=b=>{
+       if(!own())return;
+       workshop.hidden=!b;stage.hidden=b;
+       studio.setAttribute('aria-pressed',String(!b));forge.setAttribute('aria-pressed',String(b));
+      };
+      studio.onclick=()=>select(false);forge.onclick=()=>select(true);
+      if(flash==='workshop58')select(true);
+      // The two views live in the same panel: switching preserves draft and active round.
+      if(model.phase==='closed'&&flash!=='workshop58')select(false);
      }
      act('[data-claim]',async()=>{await call('claim');if(own())box.querySelector('[data-claim]').replaceWith('Kristal senja tersimpan di koleksi.')})
     }

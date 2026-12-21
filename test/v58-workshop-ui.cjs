@@ -46,9 +46,13 @@ const click=async action=>{const b=find(root,n=>n.dataset.work58===action);asser
  const parts={},box={querySelector:k=>parts[k]??={}};
  let saved;
  const get=window.build52(box,{phase:'open',look:{hat:'kupluk',face:'tenang',scarf:'ceri',badge:'none'}},async v=>saved=v,()=>{});
+ const choose=key=>parts['.art52'].onclick({target:{closest:()=>({dataset:{zone59:key}})}});
  const go=(attr,key,value)=>parts['.build52'].onclick({target:{closest:()=>({hasAttribute:x=>attr===x,dataset:{part:key},value})}});
+ choose('scarf');
  assert.match(parts['.build52'].innerHTML,/Aurora · Terkunci/);
  assert.doesNotMatch(parts['.build52'].innerHTML,/value="aurora"/);
+ await go('data-preview59');
+ assert.match(parts['.art52'].innerHTML,/data-scarf58="aurora"/);
  await go('', 'scarf','aurora');
  await go('data-save52');assert.equal(saved.scarf,'ceri');
  get.updateWardrobe(earned);assert.match(parts['.build52'].innerHTML,/value="aurora"/);

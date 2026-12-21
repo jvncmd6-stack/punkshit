@@ -24,6 +24,9 @@
    const game=state.game;
    const crafted=state.unlocks?.scarf?.includes('aurora')&&state.unlocks?.face?.includes('wink');
    const panel=el('section','');panel.className='craftPanel58';
+   const lanternStage=el('div','',panel);lanternStage.className='lanternSky59';
+   lanternStage.setAttribute('aria-hidden','true');
+   for(const k of Object.keys(cues)){const lamp=el('span',cues[k][0],lanternStage);lamp.dataset.cue58=k;if(crafted||answer.at(-1)===k)lamp.dataset.lit59='';}
    const met=el('div','',panel);met.className='craftMeta58';
    el('strong',game&&!game.complete?'Ronde '+game.stage+' / '+game.total:crafted?'Karya selesai':'Tiga ronde',met);
    el('span',crafted?'SYAL + EKSPRESI':'MINIGAME / INGAT POLA',met);
@@ -38,14 +41,16 @@
     const pattern=el('ol','',panel);pattern.className='craftPattern58';pattern.setAttribute('aria-label',shown?'Pola ronde':'Pola disembunyikan');
     for(const [i,key] of (game.pattern||[]).entries()){
      const item=el('li',shown?(cues[key]?.[0]||'?'):'·',pattern);
-     if(shown&&cues[key]){item.dataset.cue58=key;item.setAttribute('aria-label',(i+1)+': '+cues[key][1]);el('small',cues[key][1],item)}
+     if(shown&&cues[key]){item.dataset.cue58=key;item.style?.setProperty('--sequence59',String(i));item.setAttribute('aria-label',(i+1)+': '+cues[key][1]);el('small',cues[key][1],item)}
     }
     button(panel,'reveal',shown?'Tutup pola dan jawab':'Lihat pola',()=>{shown?hide():reveal()});
     if(!shown&&match===game.session+':'+game.stage){
-     const input=el('div','',panel);input.className='craftInput58';input.setAttribute('role','group');input.setAttribute('aria-label','Pilihan simbol');
+     lanternStage.hidden=true;
+     const input=el('div','',panel);input.className='craftInput58 lanternPlay59';input.setAttribute('role','group');input.setAttribute('aria-label','Pilihan simbol');
      for(const [key,[icon,label]] of Object.entries(cues)){
       const b=button(input,'cue-'+key,icon+' '+label,()=>{answer.push(key);render(answer.length===progress()?'check':'cue-'+key)},answer.length>=progress());
       b.dataset.cue58=key;
+      if(answer.at(-1)===key)b.dataset.lit59='';
      }
      const tally=el('p','Jawaban: '+answer.length+' / '+progress()+(answer.length?' · '+answer.map(k=>cues[k][1]).join(' → '):''),panel);
      tally.className='craftTally58';tally.setAttribute('role','status');

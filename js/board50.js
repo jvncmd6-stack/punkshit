@@ -188,9 +188,11 @@
    if(!d.open||d.sent?.includes(kind))return paint(d);
    const title=el('h3',labels[kind]+' untuk '+d.name);title.tabIndex=-1;
    const layer=scene(d,'PILIH TITIK TITIPAN');
+   const piece=el('button',labels[kind]);piece.type='button';piece.className='snowPiece59';
+   piece.setAttribute('aria-label','Geser '+labels[kind].slice(2)+' ke penanda, atau pilih titik dengan tombol');
    const choice=el('div','');choice.className='snowChoices57';choice.setAttribute('role','group');choice.setAttribute('aria-label','Posisi '+labels[kind].slice(2));
-   const status=el('small','Pilih titik di adegan atau pakai tombol posisi. Pemilik akan melihat titipan di titik itu.');status.className='snowStatus57';status.setAttribute('role','status');
-   let spot='';const options=[];
+   const status=el('small','Geser ikon ke penanda, atau ketuk titik. Kiriman tetap privat sampai lu konfirmasi.');status.className='snowStatus57';status.setAttribute('role','status');
+   let spot='';const options=[],pins=[];
    function select(key,label){
     spot=key;
     for(const option of options)option.setAttribute('aria-pressed',String(option.dataset.spot57===key));
@@ -199,10 +201,42 @@
    }
    for(const [key,label] of slots[kind]){
     const pick=()=>select(key,label);
-    const pin=marker(layer,kind,key,'Pilih '+label,pick);
+    const pin=marker(layer,kind,key,'Pilih '+label,pick);pins.push({pin,key,label});
     const b=btn(label,pick);choice.append(b);b.dataset.spot57=key;
     for(const option of [pin,b]){option.setAttribute('aria-pressed','false');options.push(option)}
    }
+   let grab=null;
+   const targetAt=(x,y)=>pins.find(({pin})=>{
+    const r=pin.getBoundingClientRect();return x>=r.left-5&&x<=r.right+5&&y>=r.top-5&&y<=r.bottom+5;
+   });
+   const moveGhost=(ghost,x,y)=>{const r=root.getBoundingClientRect();ghost.style.left=(x-r.left)+'px';ghost.style.top=(y-r.top)+'px'};
+   const drop=ev=>{
+    if(!grab||grab.id!==ev.pointerId)return;
+    const mark=ev.type==='pointerup'&&grab.moved?targetAt(ev.clientX,ev.clientY):null;
+    grab.ghost.remove();grab=null;
+    for(const {pin} of pins)delete pin.dataset.hover59;
+    if(!live()||!piece.isConnected)return;
+    if(mark)select(mark.key,mark.label);
+    else if(ev.type==='pointerup')status.textContent='Lepas tepat di penanda atau ketuk salah satu titik.';
+   };
+   piece.onpointerdown=e=>{
+    if(!live()||p.busy||grab||!e.isPrimary||e.button!==0||!piece.setPointerCapture)return;
+    const ghost=document.createElement('span');
+    ghost.className='snowGhost59';ghost.textContent=labels[kind].split(' ')[0];ghost.setAttribute('aria-hidden','true');
+    root.append(ghost);
+    moveGhost(ghost,e.clientX,e.clientY);
+    grab={id:e.pointerId,x:e.clientX,y:e.clientY,ghost,moved:false};
+    try{piece.setPointerCapture(e.pointerId)}catch{ghost.remove();grab=null}
+   };
+   piece.onpointermove=e=>{
+    if(!grab||grab.id!==e.pointerId)return;
+    grab.moved||=Math.hypot(e.clientX-grab.x,e.clientY-grab.y)>6;
+    moveGhost(grab.ghost,e.clientX,e.clientY);
+    const current=targetAt(e.clientX,e.clientY);
+    for(const entry of pins)if(current===entry)entry.pin.dataset.hover59='';else delete entry.pin.dataset.hover59;
+   };
+   piece.onpointerup=piece.onpointercancel=piece.onlostpointercapture=drop;
+   piece.onclick=e=>{if(e.detail===0&&live())pins[0]?.pin.focus()};
    title.focus?.();
    if(kind==='kado')el('small','Kado simbolis gratis berisi pesan kejutan. Tanpa item Lapak atau PSC.')
    let photo
