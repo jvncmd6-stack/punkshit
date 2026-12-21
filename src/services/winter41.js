@@ -1,5 +1,6 @@
 import {MomentError} from './moments36.js';
 import {blocked} from './spark/relations.js';
+import {snowWorkshop58} from './snowWorkshop58.mjs';
 const start=Date.parse('2026-12-24T00:00:00+07:00'),end=Date.parse('2027-01-02T00:00:00+07:00');
 function check(ok,msg='Tidak tersedia.'){if(!ok)throw new MomentError(msg)}
 function clean(v,n){check(typeof v==='string'&&v.trim()&&v.length<=n,'Periksa isian dan panjang teks.');return v.trim()}
@@ -15,6 +16,7 @@ export function winter41(db,clock=Date.now){
  CREATE TABLE IF NOT EXISTS primary41(owner TEXT PRIMARY KEY,pair INTEGER);
  CREATE TABLE IF NOT EXISTS issues41(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,body TEXT,editor TEXT,published INTEGER,withdrawn INTEGER DEFAULT 0,mime TEXT,bytes BLOB);
  `);
+ const workshop58=snowWorkshop58(db,{start,end});
  const tx=db.transaction((req,op,b={})=>{
   const uid=String(req.tgUser?.id||''),now=clock(),id=Number.isSafeInteger(b.id)?b.id:0;
   const me=db.prepare('SELECT role,is_frozen FROM users WHERE id=?').get(uid);
@@ -57,16 +59,17 @@ export function winter41(db,clock=Date.now){
    return true;
   }
   if(op==='book')return {staff,issues:issues()};
+  if(op==='workshop58')return workshop58.run(uid,phase,now,b);
   if(op==='snow49'){
    if(b.save===true){
     check(phase!=='closed','Waktu menghias sudah berakhir.')
-    check(['ceri','cemara','senja'].includes(b.scarf)&&['kupluk','silinder','tanpa'].includes(b.hat),'Pilih syal dan topi dari daftar.')
+    check(workshop58.allowed(uid,'scarf',b.scarf)&&workshop58.allowed(uid,'hat',b.hat),'Pilih syal dan topi yang sudah lu miliki.')
     const face=b.face??'tenang',badge=b.badge??'none'
-    check(['tenang','ceria'].includes(face)&&['none','star'].includes(badge),'Pilih ekspresi dan pin.')
+    check(workshop58.allowed(uid,'face',face)&&workshop58.allowed(uid,'badge',badge),'Pilih ekspresi dan pin yang sudah lu miliki.')
      db.prepare('INSERT OR REPLACE INTO snow49 VALUES(?,?,?)').run(uid,b.scarf,b.hat)
      db.prepare('INSERT OR REPLACE INTO snow52 VALUES(?,?,?)').run(uid,face,badge)
    }
-   return {phase,owner:uid,look:db.prepare("SELECT scarf,hat,coalesce(face,'tenang') face,coalesce(badge,'none') badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?").get(uid)||null}
+   return {phase,owner:uid,unlocks:workshop58.unlocks(uid),look:db.prepare("SELECT scarf,hat,coalesce(face,'tenang') face,coalesce(badge,'none') badge FROM snow49 LEFT JOIN snow52 USING(owner) WHERE owner=?").get(uid)||null}
   }
   if(op==='claim'){check(phase==='open','Di luar jadwal event.');return award41(db,uid,'snow',now)}
   if(op==='bag')return {phase,owned:db.prepare('SELECT code FROM prizes41 WHERE owner=?').all(uid).map(x=>x.code)};
@@ -87,5 +90,5 @@ export function winter41(db,clock=Date.now){
   const selected=db.prepare('SELECT pair FROM primary41 WHERE owner=?').get(uid)?.pair;
   return {pairs,primary:pairs.find(p=>p.id===selected)?.id||0,chapters:db.prepare('SELECT id,title,body,created FROM chapters41 WHERE owner=? ORDER BY id DESC').all(uid)};
  });
- return (req,op,b)=>['news','issue','cover','book','bag','profile'].includes(op)?tx(req,op,b):tx.immediate(req,op,b);
+ return (req,op,b)=>['news','issue','cover','book','bag','profile'].includes(op)||op==='workshop58'&&b?.op==='view'?tx(req,op,b):tx.immediate(req,op,b);
 }

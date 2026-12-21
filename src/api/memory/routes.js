@@ -3,11 +3,13 @@ import {db} from '../../database/db.js';
 import {requireUser} from '../../middlewares/authTma.js';
 
 import {createMemoryBox} from './engine.js';
+import {createTrace58} from './trace58.js';
 import {lifeState as rakaState} from '../../services/raka/life.js';
 
 export const memoryRouter=Router();
 
 const M=createMemoryBox(db);
+const T=createTrace58(db);
 
 function auth(req,res,next){
   res.set('Cache-Control','private, no-store');
@@ -43,6 +45,11 @@ function route(method,path,fn){
 }
 
 route('get','', (uid,req)=>M.list(uid,req.query));
+
+route('get','/events',uid=>T.list(uid));
+route('get','/event',(uid,req)=>T.detail(uid,req.query.id));
+route('post','/event-save',(uid,req)=>T.save(uid,req.body?.id));
+route('post','/event-remove',(uid,req)=>T.remove(uid,req.body?.id));
 
 route('get','/:kind/:id',(uid,req)=>
   M.detail(uid,req.params.kind,req.params.id)

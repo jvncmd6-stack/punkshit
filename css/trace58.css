@@ -1,0 +1,14 @@
+.mb-wrap .mb-tabs58{margin:12px 0 16px}
+.mb-event-head58,.mb-polaroid-detail58{padding:16px;border-radius:17px;background:#24342e}
+.mb-event-head58 small,.mb-event-note58,.mb-event-card58 small{color:#bed5c9;font:600 12px system-ui}
+.mb-event-head58 h3,.mb-polaroid-detail58 h3{margin:6px 0;font:500 26px/1.2 Georgia,serif;color:#f5e2b5}
+.mb-event-head58 p,.mb-polaroid-detail58 p{margin:8px 0 0;color:#e0eae2;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.mb-event-list58{display:grid;gap:8px;margin:13px 0}
+.mb-wrap .mb-event-card58{display:grid;grid-template-columns:36px minmax(0,1fr) 20px;align-items:center;gap:11px;min-height:58px;padding:10px;width:100%;text-align:left;background:#293a32;color:#f5ebd5;border:none;border-radius:13px}
+.mb-event-card58 strong,.mb-event-card58 small{display:block;overflow-wrap:anywhere}
+.mb-event-card58 .mb-polaroid58{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#f3e0ab;color:#1a2d24;font-size:17px}
+.mb-polaroid-detail58 figure{min-height:72px;margin:0;padding:8px;border-radius:12px;background:#131e19;overflow-wrap:anywhere}
+.mb-polaroid-detail58 img{display:block;max-width:100%;max-height:min(52dvh,520px);margin:auto;object-fit:contain;border-radius:5px}
+.mb-wrap :is([data-mb-event-remove],[data-mb-event-refresh],[data-mb-source=snowman]){min-height:44px;padding:9px 13px;margin:10px 0;border:0;border-radius:11px;color:#f2ead7;background:#34463b}
+.mb-wrap [data-mb-event-remove]{color:#ffd5cd}
+.mb-event-note58{display:block}

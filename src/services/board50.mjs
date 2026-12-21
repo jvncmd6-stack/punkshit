@@ -19,6 +19,8 @@ export function board50(db,winter,link){
  CREATE TABLE IF NOT EXISTS discover53(owner TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS keeps50(id INTEGER PRIMARY KEY AUTOINCREMENT,recipient TEXT,sender TEXT,kind TEXT,body TEXT,photo BLOB,at INTEGER,UNIQUE(recipient,sender,kind));
  CREATE INDEX IF NOT EXISTS mail50 ON keeps50(recipient,at);
+ CREATE TABLE IF NOT EXISTS trace_event_open58(owner TEXT NOT NULL,keep_id INTEGER NOT NULL REFERENCES keeps50(id) ON DELETE CASCADE,PRIMARY KEY(owner,keep_id));
+ CREATE TRIGGER IF NOT EXISTS clean_trace_open58 AFTER DELETE ON keeps50 BEGIN DELETE FROM trace_event_open58 WHERE keep_id=OLD.id; END;
  CREATE TABLE IF NOT EXISTS snow_spots57(keep_id INTEGER PRIMARY KEY REFERENCES keeps50(id) ON DELETE CASCADE,spot TEXT NOT NULL);
  CREATE TRIGGER IF NOT EXISTS clean_snow_spot57 AFTER DELETE ON keeps50 BEGIN DELETE FROM snow_spots57 WHERE keep_id=OLD.id; END;
  CREATE TABLE IF NOT EXISTS visits50(recipient TEXT,visitor TEXT,at INTEGER,PRIMARY KEY(recipient,visitor));
@@ -73,6 +75,7 @@ export function board50(db,winter,link){
    check(Number.isSafeInteger(b.id))
    const r=db.prepare('SELECT k.sender,k.kind,k.body,k.photo,p.spot FROM keeps50 k LEFT JOIN snow_spots57 p ON p.keep_id=k.id WHERE k.id=? AND k.recipient=?').get(b.id,me)
    check(r&&who(r.sender)&&!blocked(db,me,r.sender))
+   if(r.kind==='foto'&&r.photo)db.prepare('INSERT OR IGNORE INTO trace_event_open58(owner,keep_id) VALUES(?,?)').run(me,b.id)
    return {owner:me,name:who(r.sender).name,body:r.body,kind:r.kind,spot:r.spot?slot57(r.kind,r.spot):null,photo:r.photo?'data:image/webp;base64,'+Buffer.from(r.photo).toString('base64'):null}
   }
   check(['share','remove','view','send','discover'].includes(b.op))

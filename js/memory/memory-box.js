@@ -37,20 +37,26 @@
     return '';
   }
 
-  async function open(){
-    if(overlay)return;
+  async function open(initial='all'){
+    if(overlay&&!overlay.isConnected)overlay=null;
+    if(overlay){
+      if(String(C.S.user?.id||'')===overlay.dataset.mbOwner)return;
+      overlay.remove();overlay=null;
+    }
 
     const uid=String(C.S.user?.id||'');
     if(!uid)return;
 
     const root=document.createElement('div');
 
+    const before=document.activeElement;
     root.className='ps-p-shell mb-shell';
+    root.dataset.mbOwner=uid;
     root.style.zIndex='100080';
 
     root.setAttribute('role','dialog');
     root.setAttribute('aria-modal','true');
-    root.setAttribute('aria-label','Memory Box');
+    root.setAttribute('aria-label','Trace privat');
 
     root.innerHTML=`
       <div class="mb-wrap">
@@ -68,7 +74,8 @@
     const $=s=>root.querySelector(s);
     const main=$('[data-mb-main]');
 
-    let data=null,busy=false,detail=null;
+    let data=null,busy=false,detail=null,view=initial==='event'?'event':'main';
+    let eventRows=[],eventDetail=null,eventBusy=false,revision=0,observer;
 
     const filter={
       kind:'all',
@@ -80,9 +87,20 @@
     const alive=()=>root.isConnected&&
       uid===String(C.S.user?.id||'');
 
-    function close(){
+    function close(restore=true){
+      revision++;
+      observer?.disconnect();
+      main.replaceChildren?.();
+      eventRows=[];eventDetail=null;
       root.remove();
       if(overlay===root)overlay=null;
+      if(restore&&uid===String(C.S.user?.id||'')&&before?.isConnected)before.focus?.({preventScroll:true});
+    }
+    if(typeof MutationObserver!=='undefined'&&document.body){
+      observer=new MutationObserver(()=>{
+        if(!alive()){observer.disconnect();if(root.isConnected)close(false)}
+      });
+      observer.observe(document.body,{childList:true,subtree:true});
     }
 
     function status(text){
@@ -114,6 +132,109 @@
       </article>`;
     }
 
+    const tabs=()=>`<nav class="mb-filters mb-tabs58" aria-label="Kategori Trace">${[
+      ['all','Semua surat & hadiah'],
+      ['letter','Surat'],
+      ['gift','Hadiah'],
+      ['favorite','Favorit'],
+      ['event','Event · Polaroid']
+    ].map(([id,label])=>{
+      const active=view==='event'?id==='event':id==='favorite'?filter.favorite:filter.kind===id&&!filter.favorite;
+      return `<button data-mb-filter="${id}" data-active="${active}" aria-pressed="${active}">${label}</button>`;
+    }).join('')}</nav>`;
+    const goodId=id=>Number.isSafeInteger(id)&&id>0;
+    const moments=()=>`<div class="mb-event-head58"><small>ARSIP EVENT · PRIVAT</small><h3>Polaroid Snowman</h3><p>Bookmark dari papan milik lu. Foto hanya dimuat saat momen dibuka.</p></div>`;
+    const eventDate=(value,prefix='')=>Number.isFinite(value)&&!Number.isNaN(new Date(value).getTime())?prefix+date(value):'';
+    function paintEvents(mode='ready'){
+      eventDetail=null;
+      main.innerHTML=tabs()+moments()+ (mode==='loading'
+        ?'<p class="mb-empty">Memuat momen event…</p>'
+        :mode==='error'?'<section class="mb-empty"><p>Momen event belum bisa dimuat.</p><button data-mb-event-refresh>Coba lagi</button></section>'
+        :eventRows.length?`<div class="mb-event-list58">${eventRows.map(item=>`
+          <button type="button" data-mb-event-id="${item.id}" class="mb-event-card58">
+            <span class="mb-polaroid58" aria-hidden="true">◇</span>
+            <span><strong>${esc(item.name||'Polaroid Snowman')}</strong>
+            <small>${esc(eventDate(item.at))}</small></span>
+            <span aria-hidden="true">›</span>
+          </button>`).join('')}</div>`
+        :'<section class="mb-empty"><p>Belum ada Polaroid di Trace.</p><small>Buka titipan foto di papan Snowman dan pilih Simpan ke Trace.</small><button data-mb-source="snowman">Buka papan Snowman</button></section>');
+    }
+
+    function invalidAccount(){
+      close(false);
+      return false;
+    }
+
+    async function loadEvents(){
+      const version=++revision;
+      view='event';eventRows=[];
+      paintEvents('loading');
+      try{
+        const result=await API.get(base+'/events');
+        if(!alive()){if(root.isConnected)invalidAccount();return}
+        if(version!==revision||view!=='event')return;
+        if(String(result?.owner)!==uid||!Array.isArray(result.items))throw Error('Respons momen belum siap.');
+        eventRows=result.items.filter(item=>goodId(item?.id));
+        paintEvents();
+      }catch(err){
+        if(!alive()){if(root.isConnected)invalidAccount();return}
+        if(version!==revision||view!=='event')return;
+        paintEvents('error');
+        status('Momen privat belum bisa dimuat. Coba lagi.');
+      }
+    }
+
+    async function openMoment(id){
+      if(!goodId(id)||eventBusy)return;
+      const version=++revision;eventBusy=true;
+      status('Memuat satu Polaroid…');
+      try{
+        const res=await API.get(base+'/event?id='+encodeURIComponent(id));
+        if(!alive()){if(root.isConnected)invalidAccount();return}
+        if(version!==revision||view!=='event')return;
+        if(String(res?.owner)!==uid||res.item?.id!==id)throw Error('Momen tidak tersedia.');
+        eventDetail=res.item;
+        main.innerHTML=`<div class="mb-detail-nav"><button data-mb-event-back>Kembali ke event</button><small>PREVIEW PRIVAT</small></div>
+          <article class="mb-polaroid-detail58"><figure data-mb-event-photo></figure><h3>${esc(eventDetail.name||'Polaroid Snowman')}</h3>
+          <small>${esc(eventDate(eventDetail.at))} ${esc(eventDate(eventDetail.savedAt,'· Disimpan '))}</small>
+          ${eventDetail.body?`<p>${esc(eventDetail.body)}</p>`:''}</article>
+          <button type="button" data-mb-event-remove>Hapus bookmark dari Trace</button>
+          <small class="mb-event-note58">Foto asli tetap di papan Snowman.</small>`;
+        const photo=String(eventDetail.photo||''),frame=$('[data-mb-event-photo]');
+        if(photo.length<=12000000&&/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)){
+          const img=document.createElement('img');
+          img.alt='Polaroid Snowman';img.decoding='async';
+          img.onerror=()=>{if(alive()&&revision===version)frame.textContent='Foto tidak bisa ditampilkan. Kembali lalu coba buka lagi.'};
+          frame.append(img);img.src=photo;
+        }else frame.textContent='Foto tidak tersedia untuk ditampilkan.';
+        status('');
+        $('[data-mb-event-back]')?.focus?.({preventScroll:true});
+      }catch(err){
+        if(!alive()){if(root.isConnected)invalidAccount();return}
+        if(version===revision&&view==='event')status('Polaroid ini belum bisa dibuka. Muat ulang daftar dan coba lagi.');
+      }finally{eventBusy=false}
+    }
+
+    async function removeMoment(){
+      const id=eventDetail?.id;
+      if(!goodId(id)||eventBusy)return;
+      const version=revision;eventBusy=true;
+      try{
+        const text='Foto asli tetap di papan Snowman.';
+        const yes=window.ask49?await window.ask49('Hapus bookmark dari Trace?',text,'Hapus bookmark',true):window.confirm('Hapus bookmark dari Trace? '+text);
+        if(!yes||!alive()||version!==revision||eventDetail?.id!==id)return;
+        const result=await API.post(base+'/event-remove',{id});
+        if(!alive()){if(root.isConnected)invalidAccount();return}
+        if(version!==revision||view!=='event')return;
+        if(String(result?.owner)!==uid||result.id!==id||result.saved!==false)throw Error('Bookmark belum dikonfirmasi.');
+        eventRows=eventRows.filter(item=>item.id!==id);revision++;
+        paintEvents();
+        status('Bookmark dihapus. Foto asli tetap di papan Snowman.');
+      }catch(err){
+        if(alive()&&version===revision)status('Bookmark belum bisa dihapus. Coba lagi.');
+      }finally{eventBusy=false}
+    }
+
     function paint(){
       detail=null;
 
@@ -140,20 +261,7 @@
           <button type="submit">Cari</button>
         </form>
 
-        <div class="mb-filters">
-          ${[
-            ['all','Semua'],
-            ['letter','Surat'],
-            ['gift','Hadiah'],
-            ['favorite','Favorit']
-          ].map(([id,name])=>`
-            <button data-mb-filter="${id}"
-              data-active="${id==='favorite'
-                ?filter.favorite
-                :filter.kind===id&&!filter.favorite}">
-              ${name}
-            </button>`).join('')}
-        </div>
+        ${tabs()}
 
         <select data-mb-peer aria-label="Filter pengirim">
           <option value="">Semua member</option>
@@ -186,6 +294,7 @@
     }
 
     async function load(more=false){
+      const version=revision;
       const params=new URLSearchParams({
         kind:filter.kind,
         favorite:filter.favorite?'1':'0',
@@ -196,7 +305,7 @@
 
       const result=await API.get(base+'?'+params.toString());
 
-      if(!alive())return;
+      if(!alive()||view!=='main'||version!==revision)return;
 
       if(more){
         result.items=[...new Map(
@@ -243,7 +352,7 @@
       if(!e.target.matches('[data-mb-search]'))return;
 
       e.preventDefault();
-      if(busy||!alive())return;
+      if(busy||!alive()||view!=='main')return;
 
       busy=true;
 
@@ -260,7 +369,7 @@
 
     root.addEventListener('change',async e=>{
       if(!e.target.matches('[data-mb-peer]')||
-         busy||!alive())return;
+         busy||!alive()||view!=='main')return;
 
       busy=true;
 
@@ -281,7 +390,27 @@
         return;
       }
 
-      if(busy||!alive()||!data)return;
+      if(!alive()){if(root.isConnected)invalidAccount();return}
+      if(b.dataset.mbFilter==='event'||b.hasAttribute('data-mb-event-refresh')){
+        status('');
+        if(!eventBusy&&(view!=='event'||b.hasAttribute('data-mb-event-refresh')))await loadEvents();
+        return;
+      }
+      if(b.dataset.mbEventId){await openMoment(Number(b.dataset.mbEventId));return}
+      if(b.hasAttribute('data-mb-event-back')){
+        if(!eventBusy){revision++;paintEvents();status('')}
+        return;
+      }
+      if(b.hasAttribute('data-mb-event-remove')){await removeMoment();return}
+      if(b.dataset.mbSource==='snowman'){
+        close();window.board50?.();return;
+      }
+      if(view==='event'){
+        if(!b.dataset.mbFilter||eventBusy)return;
+        view='main';revision++;eventDetail=null;
+        main.textContent='Memuat kenangan…';
+      }
+      if(busy||!alive()||(!data&&!b.dataset.mbFilter))return;
 
       busy=true;
       status('');
@@ -345,7 +474,8 @@
 
     try{
       main.textContent='Membuka koleksi...';
-      await load();
+      if(view==='event')await loadEvents();
+      else await load();
     }catch(err){
       status(err.message);
     }
@@ -354,8 +484,7 @@
   window.PunkMemoryBox={open};
 
   document.addEventListener('click',e=>{
-    if(e.target.closest('[data-open-memory-box]')){
-      open();
-    }
+    const button=e.target.closest('[data-open-memory-box]');
+    if(button)open(button.dataset.openMemoryBox==='event'?'event':'all');
   });
 })();

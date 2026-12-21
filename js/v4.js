@@ -21,7 +21,7 @@
    ['event','Kalender','Pilih tanggal, cek ulang tahun dan agenda','birthday ultah tanggal libur'],
    ['event55','Event Center','Buka detail acara atau cek RSVP','agenda daftar hadir acara pendaftaran'],
    ['markas','Kabar','Lihat kiriman dan aktivitas yang butuh respons','notifikasi notif update'],
-   ['snow52','Build a Snowman','Rakit, bagikan papan dan buka titipan','afterglow natal salju event']
+   ['snow52','Build a Snowman','Rakit, hias, buka Bengkel, dan lihat titipan','afterglow natal salju event aksesori pola workshop']
   ]],
   ['Tongkrongan',[
    ['tongkrongan','Tongkrongan','Buka ruang aktivitas komunitas','hub komunitas icebreaker obrolan'],

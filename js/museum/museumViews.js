@@ -170,9 +170,10 @@
 
   }
   C.Views.museum = function(){
-    return '<section class="vpanel museum4 museum55"><header class="cover51"><small>MUSEUM / PUNKSHIT.OS</small><strong>Jejak &amp; edisi</strong><span>Pilih ruang pribadi atau baca edisi resmi warga.</span></header><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah dan kenangan yang lu pilih. Tidak otomatis dibagikan.</small></button>'+
+    return '<section class="vpanel museum4 museum55"><header class="cover51"><small>MUSEUM / PUNKSHIT.OS</small><strong>Jejak &amp; edisi</strong><span>Pilih ruang pribadi atau baca edisi resmi warga.</span></header><h3>Arsip pribadi</h3><button data-open-memory-box><b>Trace</b><small>Surat, hadiah dan bookmark Polaroid pribadi. Tidak otomatis dibagikan.</small></button>'+
       '<button data-archive36><b>Arsip Story</b><small>Story yang lu pilih untuk disimpan.</small></button>'+
       '<button data-act="app" data-id="kapsul"><b>Kapsul Waktu</b><small>Tulis, cek jadwal buka, atau baca pesan yang sudah jatuh tempo.</small></button>'+
+      '<button data-open-memory-box="event"><b>Trace · Event</b><small>Polaroid pilihan yang lu simpan dari papan.</small></button>'+
       '<button data-board50><b>Titipan Snowman</b><small>Arsip surat, kado simbolis dan Polaroid di papan lu.</small></button>'+
       '<h3>Untuk warga</h3><button data-w41="book"><b>Chronicle</b><small>Edisi resmi komunitas</small></button><button data-open-showcase><b>Galeri karya</b><small>Lihat karya yang dipublikasikan warga.</small></button>'+
       '<button data-act="app" data-id="meme"><b>Papan warga</b><small>Galeri warga dan publikasi Telegram.</small></button></section>';

@@ -8,7 +8,7 @@
  }
  const slotName=key=>Object.values(slots).flat().find(([spot])=>spot===key)?.[1]||''
  const kindSpot=(kind,key)=>slots[kind]?.some(([spot])=>spot===key)
- const colors={ceri:'#bf3653',cemara:'#148275',senja:'#e09026'}
+ const colors={ceri:'#bf3653',cemara:'#148275',senja:'#e09026',aurora:'#738cd0'}
  window.board50=(token,admin=false)=>{
   const id=String(C.S.user?.id||'')
   if(!id)return
@@ -66,6 +66,9 @@
    if(!d.open)el('small',d.paused?'Papan sedang dijeda.':d.phase==='soon'?'Titipan dibuka 24 Desember pukul 00.00 WIB.':'Event selesai · Arsip pribadi')
    if(d.mine){
     const edit=el('button','Hias Snowman & lihat Kristal');edit.dataset.w41='snow'
+    if(d.phase!=='closed'){
+     const workshop=el('button','Buka Bengkel Snowman');workshop.dataset.w41='snow';workshop.dataset.workshopJump58='';
+    }
     el('small',d.visits+' pengunjung unik · '+d.items.length+' titipan pribadi')
     if(d.url){
      if(d.phase!=='closed'&&!d.paused){
@@ -103,6 +106,20 @@
        el('small','Dari '+item.name+' · hanya lu');
        if(item.photo){const image=el('img','');image.alt='Polaroid dari '+item.name;image.src=item.photo}
        if(item.body)el('p',item.body).className='paper52';
+       if(item.kind==='foto'&&item.photo){
+        const note=el('small','Pilihan pribadi. Polaroid tidak dikirim ke Story, Galeri, atau Chronicle.');note.className='traceSave58';
+        const saveBtn=btn('Simpan ke Trace',async b=>{
+         const res=await A.post('/api/memory-box/event-save',{id:Number(r.id)});
+         if(!live()||!b.isConnected)return;
+         if(String(res.owner)!==id||Number(res.id)!==Number(r.id)||res.saved!==true)throw Error('Simpanan belum terkonfirmasi.');
+         b.textContent='✓ Tersimpan di Trace';
+         note.textContent='Ada di Trace → Event. Hapus bookmark di sana tanpa menghapus Polaroid asli.';
+         if(!root.querySelector('[data-trace-event58]')){
+          const link=btn('Buka Trace · Event',()=>{if(live())window.PunkMemoryBox?.open('event')});link.dataset.traceEvent58='';
+         }
+        });
+        saveBtn.dataset.saveTrace58=String(r.id);
+       }
        btn('Kembali ke papan',load);
        btn('Hapus titipan',async()=>{if(await window.ask49('Hapus titipan?','Isi tidak dapat dipulihkan.','Hapus',true)&&live())paint(await call({op:'remove',id:r.id}))});
       });
