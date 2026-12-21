@@ -1,0 +1,56 @@
+/* V6.4 — products first, no stacked promo blocks. */
+#ph #av #bd :is(.lp64,[data-market-v2]){font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#f4f5f8}
+#ph #av #bd .lp64{gap:7px;--lp64-sub:#b9c5d4;--lp64-accent:#ffcf91;--lp64-line:#c5dbfa20;--lp64-fill:#ffffff0b}
+#ph #av #bd .lp64 [hidden]{display:none!important}
+#ph #av #bd .lp64 button{font:inherit}
+#ph #av #bd .lp64 :is(button,input,select):focus-visible,#ph #av #bd .kw64Links :is(button,summary,textarea):focus-visible{outline:2px solid #b2f1db;outline-offset:2px}
+#ph #av #bd .lp64 .lp64Top{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:0;padding:0;border:0;border-radius:0;background:none}
+#ph #av #bd .lp64Tabs{display:flex;align-items:stretch;min-width:0;margin:0}
+#ph #av #bd .lp64Tabs button{position:relative;min-height:44px;padding:4px 8px;color:var(--lp64-sub);background:none;border:0;border-radius:0;text-align:center;font-size:13px;font-weight:600;line-height:1.12;overflow-wrap:normal}
+#ph #av #bd .lp64Segment{max-width:100%;gap:2px;padding:2px;background:var(--lp64-fill);border:1px solid var(--lp64-line);border-radius:10px}
+#ph #av #bd .lp64Segment button{border-radius:8px;color:#d9e0ec;white-space:nowrap}
+#ph #av #bd .lp64Segment button[aria-pressed=true]{background:#384656;color:white;box-shadow:0 1px 2px #0005}
+#ph #av #bd .lp64Balance{display:flex;align-items:center;gap:1px;justify-content:flex-end;padding:0 2px;min-height:44px;color:var(--lp64-accent);background:none;border:0;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+#ph #av #bd .lp64 :is(.lp64Balance,.lp64Links) svg{height:14px;width:14px;flex:none}
+#ph #av #bd .lp64Find{display:flex;align-items:center;gap:7px}
+#ph #av #bd .lp64Find label{flex:1;position:relative;min-width:0;display:block}
+#ph #av #bd .lp64 .lp64Find input[type=search]{width:100%;height:44px;min-height:44px;margin:0;padding:6px 9px 6px 38px;color:#f4f5f8;border:1px solid var(--lp64-line);border-radius:12px;font:inherit;font-size:16px}
+#ph #av #bd .lp64Find input::placeholder{color:#a9b6c7;opacity:1;font-size:14px}
+#ph #av #bd .lp64Find button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:4px 9px;background:var(--lp64-fill);border:1px solid var(--lp64-line);border-radius:12px;text-align:center;font-size:13px}
+#ph #av #bd .lp64Find button[aria-expanded=true]{background:#2d3b4c}
+#ph #av #bd .lp64Dot{display:block;width:6px;height:6px;border-radius:50%;background:var(--lp64-accent)}
+#ph #av #bd .lp64Filters{display:grid;gap:7px;padding:0 6px 8px;background:var(--lp64-fill);border-radius:12px}
+#ph #av #bd .lp64Kinds{gap:5px;flex-wrap:wrap}
+#ph #av #bd .lp64Kinds button[aria-pressed=true]{color:var(--lp64-accent);text-decoration:underline;text-underline-offset:4px}
+#ph #av #bd .lp64Filters :is(select,label){font-size:13px;min-height:44px}
+#ph #av #bd .lp64Filters input[type=checkbox]{flex:none;margin:0}
+#ph #av #bd .lp64Origins{border-bottom:1px solid var(--lp64-line)}
+#ph #av #bd .lp64Origins button{flex:1 1 auto;padding:4px 5px}
+#ph #av #bd .lp64Origins button[aria-pressed=true]{color:var(--lp64-accent)}
+#ph #av #bd .lp64Origins button[aria-pressed=true]::after{content:"";position:absolute;height:2px;inset:auto 8px 0;background:currentColor;border-radius:99px}
+#ph #av #bd .lp64Links{display:flex;align-items:stretch;min-width:0;gap:7px;border-bottom:1px solid var(--lp64-line)}
+#ph #av #bd .lp64Links button{background:none;border:0;border-radius:0;padding:3px 2px;display:inline-flex;align-items:center;gap:1px;min-height:44px;color:#a7e9d5;text-align:left;overflow-wrap:normal;font-size:13px}
+#ph #av #bd .lp64Links button:first-child{margin-right:auto}
+#ph #av #bd .lp64 .vshelf{gap:8px}
+#ph #av #bd .lp64 .vshelf button{border-radius:12px;background:#142331;align-items:stretch;box-shadow:none;padding:0 0 8px;gap:2px}
+#ph #av #bd .lp64 .vshelf button .vart{aspect-ratio:1.55;margin-bottom:4px;background:radial-gradient(ellipse at 50% 60%,var(--tone),#24303d)}
+#ph #av #bd .lp64 .vshelf .vart>img{width:100%;height:100%;min-height:0;object-fit:cover;align-self:stretch}
+#ph #av #bd .lp64 .vshelf .vart>span{display:grid;justify-items:center;gap:4px;color:#d9e3ee;font-size:11px}
+#ph #av #bd .lp64 .vshelf button :is(b,small,strong){padding-inline:8px;text-align:left}
+#ph #av #bd .lp64 .vshelf b{font-size:14px;font-weight:650;line-height:1.2}
+#ph #av #bd .lp64 .vshelf .lp64Origin{margin:0;font-size:11px;color:#bccadb}
+#ph #av #bd .lp64 .vshelf strong{font-size:13px;color:var(--lp64-accent);padding-top:4px}
+#ph #av #bd .lp64 [data-empty-item]{background:none;border:0;padding:16px 8px;margin:0;font:inherit}
+#ph #av #bd .lp64 .lp64Progress{font:inherit;color:var(--lp64-sub);margin:0;padding:5px}
+#ph #av #bd [data-market-v2] .kw64Links{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;border-bottom:1px solid #c5dbfa20}
+#ph #av #bd [data-market-v2] .kw64Links :is(button,summary){min-height:44px;border:0;padding:0;background:none;display:flex;align-items:center;gap:4px;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#acead8}
+#ph #av #bd [data-market-v2] .kw64Links details[open]{flex-basis:100%}
+#ph #av #bd [data-market-v2] .kw64Links details{padding:0}
+#ph #av #bd [data-market-v2] .mv-nav button{font:600 12px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:44px;padding:3px}
+#ph #av #bd [data-market-v2] .mv-nav button svg{height:17px;width:17px}
+#ph #av #bd [data-market-v2] :is(.mv-section h3,.mv-heading h2){font:650 16px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#ph #av #bd [data-market-v2] .mv-product-media{aspect-ratio:1.3;border-radius:0}
+#ph #av #bd [data-market-v2] .mv-product-media img{object-fit:cover}
+#ph #av #bd [data-market-v2] .mv-product{border-radius:12px}
+@media(prefers-reduced-motion:reduce){#ph #av #bd .lp64 .rot{animation:none;transition:none}}
+@media(max-width:360px){#ph #av #bd .lp64Balance{font-size:12px}#ph #av #bd .lp64Links{gap:5px}#ph #av #bd .lp64Links button{font-size:12px}}

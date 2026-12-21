@@ -1,0 +1,60 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({args:['--no-sandbox'],executablePath:process.env.CHROMIUM_PATH});
+ const index=fs.readFileSync('index.html','utf8');
+ const styles=Array.from(index.matchAll(/href="\.\/(css\/[^"?]+)/g),m=>m[1]).filter(path=>fs.existsSync(path));
+ const failures=[];
+ for(const width of [320,390,430]){
+  const page=await browser.newPage({viewport:{width,height:590}});
+  page.on('pageerror',err=>failures.push(err.message));
+  await page.route('https://open.spotify.com/oembed?*',route=>route.fulfill({json:{title:'Let Me Go',author_name:'Artist'}}));
+  await page.route('http://profile.local/**',route=>{
+   const url=new URL(route.request().url());
+   if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><div id="ph" class="phone"><section class="av open" id="av"><div class="nav"><button>Beranda</button></div><div class="sc" id="sc"><div id="bd"></div></div></section><section id="sh" class="sh"></section></div>'});
+   const file=url.pathname.slice(1);
+   if(!fs.existsSync(file))return route.fulfill({status:404});
+   return route.fulfill({path:file});
+  });
+  await page.goto('http://profile.local/');
+  for(const path of styles)await page.addStyleTag({url:'/'.concat(path)});
+  await page.evaluate(()=>{
+   window.PUNK_CONFIG={};
+   const gifts=['Kopi','Hadiah ke-2','Hadiah ke-3','Hadiah ke-4','Hadiah ke-5','Hadiah ke-6'].map((name,i)=>({id:'p'+i,name,type:'gift',imageUrl:'/assets/gifts/'+['coffee.svg','crystal.svg','teddy.svg','musicbox.svg','vinyl.svg','watch.svg'][i]}));
+   window.warga={id:1,name:'Ken dengan nama lumayan panjang',username:'vajrick',memberNo:'PSK-1515',bio:'Sedang merapikan PUNKSHIT.',pinnedGifts:gifts.map(x=>x.id),pinnedGiftItems:gifts,spotifyUrl:'https://open.spotify.com/track/2BLHfPYFm9rIptazcmPxj5',showcase62:{featured:'p1',caption:'Benda kesayangan.',chapter:'ABOVE THE CLOUDS'}};
+   window.PunkAPI={assetUrl:u=>u,get:()=>Promise.resolve({user:{...window.warga,id:2,name:'Abey',username:'abey'}})};
+  });
+  await page.addScriptTag({url:'/js/core/state.js'});
+  await page.evaluate(()=>{
+   const ST=window.PunkCoreState;
+   window.PunkCore={...ST,sheet:html=>{
+    const sh=document.querySelector('#sh');sh.innerHTML=html;sh.classList.add('open');
+   }}; ST.S.user=window.warga; ST.S.inv=window.warga.pinnedGiftItems;
+  });
+  for(const path of ['js/punkid/spotify-card.js','js/modules/02-punkid.js','js/warga/profile-modal.js'])await page.addScriptTag({url:'/'.concat(path)});
+  await page.evaluate(()=>{document.querySelector('#bd').innerHTML=PunkCore.Views.gue()});
+  await page.getByText('Let Me Go').waitFor();
+  for(const scope of ['#bd','#sh']){
+   if(scope==='#sh'){await page.evaluate(()=>openWargaProfile('abey'));await page.waitForTimeout(520);}
+   const root=page.locator(scope+' .pid62');
+   assert.equal(await root.locator('[data-pid-gift64]').count(),3);
+   const sizes=await root.evaluate(el=>({w:el.getBoundingClientRect().width,scroll:el.scrollWidth,inner:el.clientWidth}));
+   assert.ok(sizes.w<=width&&sizes.scroll<=sizes.inner+1,JSON.stringify({width,scope,sizes}));
+   const [cover,music,tabs]=await Promise.all(['.pid62-hero','.pid64-music','.pid64-tabs'].map(sel=>root.locator(sel).boundingBox()));
+   assert.ok(cover.height<222&&music.height<=51&&tabs.y+tabs.height<590,JSON.stringify({width,scope,cover,music,tabs}));
+   const pin=root.getByRole('button',{name:'Lihat Hadiah ke-2'});
+   const pbox=await pin.boundingBox();
+   assert.ok(pbox.x+pbox.width<=width&&pbox.width>=44);
+   await pin.click();
+   assert.equal(await root.locator('details[data-pid-item64][open]').getAttribute('data-pid-item64'),'p1');
+   assert.equal(await page.evaluate(()=>document.activeElement.parentElement.dataset.pidItem64),'p1');
+   assert.equal(await root.locator('[data-pid-item64]').count(),6);
+   await root.getByRole('button',{name:'Tentang'}).click();
+  }
+  if(width===390&&process.env.PROFILE_SCREENSHOT)await page.screenshot({path:process.env.PROFILE_SCREENSHOT});
+  await page.close();
+ }
+ assert.deepEqual(failures,[]);
+ await browser.close();
+ console.log('Browser: owner, visitor at 320/390/430 × 590; no horizontal overflow; visible under first fold; gift focus opens; no page errors.');
+})().catch(e=>{console.error(e);process.exit(1)});

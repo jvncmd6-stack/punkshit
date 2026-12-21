@@ -83,14 +83,18 @@
      const closed=model.phase==='closed';
      const outer=p.querySelector(':scope > [role=status]');if(outer)outer.dataset.outerNote60='';
      box.innerHTML='<section data-stage59 class="field60">'+
-      '<header class="afterTitle63"><div><small>DECEMBER / 01</small><h3>Afterglow</h3></div><span>'+(closed?'Arsip musim dingin':'24 Des–1 Jan · WIB')+'</span></header>'+
+      '<header class="afterTitle63"><div><h3>December Afterglow</h3></div><span>'+(closed?'Arsip musim dingin':'24 Des–1 Jan · WIB')+'</span></header>'+
       '<div class="scene41 winter52 vista60 globeStage63"><div class="globe63"><div class="art52"></div><div class="snowfall60" aria-hidden="true"></div></div><div class="plinth63" aria-hidden="true"></div><button type="button" class="shakeBtn62" data-shake62 aria-label="Goyang bola salju">❄</button></div>'+
-      '<nav class="entry60 afterTabs63" aria-label="Afterglow">'+(closed?'':('<button type="button" data-studio59 aria-expanded="false">'+(model.look?'Snowman':'Rakit')+'</button><button type="button" data-tree63 aria-expanded="false">Pohon</button>'+
-      (window.SnowWorkshop58?'<button type="button" data-forge59>Dapur</button>':'')))+'<button type="button" data-board52>'+(closed?'Buka arsip titipan':'Papan')+'</button></nav>'+
+      '<div class="afterHome64" data-home64>'+(!closed?'<button type="button" class="afterPrimary64" data-tree63 aria-expanded="false">Hias pohon <span aria-hidden="true">›</span></button>':'')+
+      '<div class="afterLinks64" aria-label="Pilihan Afterglow">'+(closed?'':((window.SnowWorkshop58?'<button type="button" data-forge59>Dapur Natal</button>':'')+
+      '<button type="button" data-studio59 aria-expanded="false">'+(model.look?'Hias Snowman':'Rakit Snowman')+'</button>'))+
+      '<button type="button" data-board52'+(closed?' class="afterPrimary64"':'')+'>'+(closed?'Arsip titipan':'Papan titipan')+'</button></div>'+
+      '<p class="afterStatus64">'+(closed?'Pengiriman selesai. Buka titipan lama di arsip privat.':model.phase==='soon'?'Pengiriman titipan mulai 24 Desember, 00.00 WIB.':'Cek akses kunjungan dan pengiriman di Papan titipan.')+'</p></div>'+
+      '<div class="afterEdit64" data-edit64 hidden><button type="button" data-edit-back64>‹ Afterglow</button><h4 data-edit-title64 tabindex="-1"></h4></div>'+
       '<div data-dress60 hidden><small data-note49 role="status"></small><div class="build52"></div></div>'+
       '<section class="treeShelf63" data-tree-panel63 hidden aria-label="Hias pohon"><div class="treePicks63">'+[['gold','Kuningan'],['berry','Ceri'],['frost','Es']].map(([key,label])=>'<button type="button" data-tree-style63="'+key+'" aria-pressed="'+(model.tree===key)+'">'+label+'</button>').join('')+'</div><button type="button" data-save-tree63>Simpan ornamen</button><small role="status" data-tree-note63></small></section></section>'+
-      (window.SnowWorkshop58?'<section class="workshop58 forge59 afterGame63" data-workshop58 aria-label="Workshop Snowman" hidden><button type="button" data-back60>‹ Afterglow</button><div data-craft60></div></section>':'')+
-      '<footer class="afterFoot60">'+(model.phase==='open'?(owned.includes('snow')?'<small>Kristal Senja tersimpan.</small>':'<button data-claim>Ambil Kristal Senja</button>'):'<small>'+(model.phase==='soon'?'Titipan buka 24 Des · 00.00 WIB':'Titipan lama tetap tersimpan.')+'</small>')+'<button data-w41="bag">Koleksi ›</button></footer>';
+      (window.SnowWorkshop58?'<section class="workshop58 forge59 afterGame63" data-workshop58 aria-label="Dapur Natal" hidden><button type="button" data-back60>‹ Afterglow</button><div data-craft60></div></section>':'')+
+      '<footer class="afterFoot60">'+(model.phase==='open'?(owned.includes('snow')?'<small>Kristal Senja tersimpan.</small>':'<button data-claim>Ambil Kristal Senja</button>') :'')+'<button data-w41="bag">Koleksi ›</button></footer>';
      const dirty=window.build52(box,model,async look=>{
       if(!own())throw Error('Akun berubah.')
       const r=await call('snow49',{save:true,...look})
@@ -102,6 +106,7 @@
      const shake=box.querySelector('[data-shake62]');if(shake)shake.onclick=()=>window.shakeGlobe62?.(box.querySelector('.globeStage63'),shake);
      const studio=box.querySelector('[data-studio59]'),forge=box.querySelector('[data-forge59]'),stage=box.querySelector('[data-stage59]'),dress=box.querySelector('[data-dress60]');
      const treeTab=box.querySelector('[data-tree63]'),treePanel=box.querySelector('[data-tree-panel63]');
+     const homeActions=box.querySelector('[data-home64]'),editBar=box.querySelector('[data-edit64]'),editTitle=box.querySelector('[data-edit-title64]');
      let treeDraft=model.tree||'gold',treeBusy=false;
      const treeNote=box.querySelector('[data-tree-note63]');
      const chooseTree=key=>{
@@ -113,12 +118,21 @@
       dress.hidden=mode!=='snow';treePanel.hidden=mode!=='tree';
       stage.classList.toggle('isDressing60',mode!=='home');
       stage.dataset.mode63=mode;
+      homeActions.hidden=mode!=='home';editBar.hidden=mode==='home';
+      if(mode!=='home'){editTitle.textContent=mode==='tree'?'Hias pohon':'Snowman';editTitle.focus({preventScroll:true});}
       studio?.setAttribute('aria-expanded',String(mode==='snow'));
       treeTab?.setAttribute('aria-expanded',String(mode==='tree'));
       if(mode!=='tree'&&treeDraft!==model.tree)chooseTree(model.tree||'gold');
      };
-     if(studio)studio.onclick=()=>afterMode(dress.hidden?'snow':'home');
-     if(treeTab)treeTab.onclick=()=>afterMode(treePanel.hidden?'tree':'home');
+     if(studio)studio.onclick=()=>afterMode('snow');
+     if(treeTab)treeTab.onclick=()=>afterMode('tree');
+     box.querySelector('[data-edit-back64]').onclick=async()=>{
+      if(!own()||closed||treeBusy)return;
+      const fromTree=stage.dataset.mode63==='tree';
+      if(fromTree&&treeDraft!==model.tree&&!await window.ask49('Kembali tanpa menyimpan?','Pratinjau ornamen belum tersimpan.','Kembali'))return;
+      if(!own())return;
+      afterMode('home');(fromTree?treeTab:studio)?.focus({preventScroll:true});
+     };
      if(!closed){
       treePanel.querySelectorAll('[data-tree-style63]').forEach(b=>b.onclick=()=>{if(!treeBusy&&own()){chooseTree(b.dataset.treeStyle63);treeNote.textContent=''}});
       const saveTree=box.querySelector('[data-save-tree63]');

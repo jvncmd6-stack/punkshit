@@ -12,8 +12,6 @@
   A.icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="'+A.colors[i]+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>';
   A.fish='<g stroke="#102e47" stroke-width="3" stroke-linejoin="round"><path fill="#ff9955" d="M32 40 3 18l6 24-5 21 28-15M42 30 54 6l28 18M53 53l20 22 8-26"/><path fill="#ffcb76" d="M22 43Q61-8 113 36l-11 6 9 5Q66 83 22 43Z"/><path fill="#fff3cb" d="M30 46q45 11 72 0Q70 77 30 46Z"/><path fill="#fc7458" d="M70 21Q51 36 67 55L50 49Q43 35 53 24M75 42 51 36l10 15Z"/><circle cx="89" cy="32" r="7" fill="#112944"/><circle cx="91" cy="30" r="2" fill="white" stroke="none"/></g>';
   A.lake='<svg class="a35lake" aria-hidden="true" viewBox="0 0 340 180" preserveAspectRatio="xMidYMid slice"><circle cx="249" cy="61" r="43" fill="#ffe3ab"/><path fill="#44728a" d="M0 70 63 31l80 49 56-32 47 34 55-46 39 17v64H0Z"/><path fill="#183c57" d="M0 42 120 89 212 70 259 92 340 55v65H0Z"/><path fill="#1a6b80" d="M0 96h340v84H0Z"/><path fill="#12516a" d="M0 114q85-13 170 0t170 0v80H0Z"/><path stroke="#ffdf9d" opacity=".78" stroke-width="3" d="M205 100h80m-69 6h52m-32 7h44m-63 8h41m-13 9h22"/><path stroke="#7ad5d9" stroke-width="2" d="M5 105h61m33 17h33m27-19h22m102 41h42M10 152h69m71-12h33"/><g fill="#f8fbff"><circle cx="28" cy="21" r="1.5"/><circle cx="145" cy="37" r="2"/><circle cx="308" cy="12" r="1.5"/></g></svg>';
-  const fishArt=A.lake+'<svg class="a35jump" viewBox="0 0 120 80">'+A.fish+'</svg>';
-  const hand=[3,1,4].map((i,n)=>'<i style="--r:'+((n-1)*22)+'deg">'+A.icon(i)+'</i>').join('');
   A.arm='<svg viewBox="0 0 80 68"><path d="M40 0v21M32 22 13 41l11 19m24-38 19 19-11 19" stroke="#e4ecff" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="22" y="11" width="36" height="21" rx="8" fill="#ff918d"/><circle cx="40" cy="22" r="6" fill="#512d56"/></svg>';
   A.renderArena=()=>{
     const s=A.state;
@@ -22,7 +20,8 @@
     });
     const bag=(s.collections||[]).filter(i=>!i.is_sold);
     const left=Math.max(0,s.dailyPscCap-s.dailyPscEarned);
-    const card=(type,art,title,detail,attr)=>'<button class="a35tile '+type+'" '+attr+'><div aria-hidden="true">'+art+'</div><b>'+title+'</b><small>'+detail+'</small></button>';
+    const rules=(title,body)=>'<details class="arena64rules"><summary aria-label="Aturan '+title+'">Aturan</summary><div>'+body+'</div></details>';
+    const card=(i,title,detail,attr,body)=>'<li class="arena64game"><button type="button" class="arena64launch" '+attr+'><span class="arena64icon">'+A.icon(i)+'</span><span><b>'+title+'</b><small>'+detail+'</small></span><span class="arena64arrow" aria-hidden="true">›</span></button>'+rules(title,body)+'</li>';
     const goods=bag.map(i=>{
       const price=Number(i.sell_price),sell=i.category==='fish'&&price>0&&Number.isSafeInteger(Number(i.id));
       return '<div class="a35row"><span><b>'+esc(i.name)+'</b><small>'+esc(i.rarity||'Koleksi')+(i.weight?' · '+esc(String(i.weight))+' kg':'')+'</small></span>'+
@@ -30,18 +29,21 @@
     }).join('');
     const tab=s.section4||'solo';
     const panel=k=>'<section class="pane4" data-arena-panel="'+k+'" '+(k===tab?'':'hidden')+'>';
-    return '<section class="a35"><div class="scene48 arcade48"><small>PUNKSHIT · ARCADE</small><strong>Night Shift</strong><span>5 Solo · 3 Duo online</span></div><div class="a35meta"><b>'+(s.loaded?'Level '+Number(s.profile.level||1)+' · '+Number(s.profile.xp||0)+' XP':'Arena')+'</b><small>'+(s.loaded?'Sisa kuota '+left+' PSC':'')+'</small></div>'+
-      '<nav class="filters4">'+[['solo','Solo'],['duo','Duo'],['bag','Koleksi · '+bag.length]].map(([k,v])=>'<button data-arena4="'+k+'" aria-pressed="'+(k===tab)+'">'+v+'</button>').join('')+'</nav>'+
-      panel('solo')+'<div class="a35tiles">'+
-      card('crane hero36',A.arm+'<span>'+[0,1,2,3].map(A.yardArt).join('')+'</span>','Junkyard Claw · Capit','6 percobaan · Skor sesi · Tanpa PSC','data-vcap')+
-      card('lake pond36',fishArt,'Mancing Galatama',s.loaded?Number(s.fishQuota.left)+' lemparan tersisa':'3 lokasi','data-act="ar-open" data-game="fish"')+
-      card('deck',hand,'Memory Rush','6 pasang · Hadiah PSC','data-act="mem-tier"')+'</div>'+
-      '<button type="button" class="practiceEntry57" data-mem-practice57>Latihan Memory <small>Tanpa hadiah atau kuota</small></button>'+
-      '<div class="duo36"><button data-reaction>'+A.icon(1)+'Reaction Rush<small>5 percobaan · Median & terbaik</small></button><button data-quiz4>'+A.icon(5)+'Punk Quiz<small>3 tema · Rekor pribadi</small></button></div></section>'+
-      panel('duo')+'<button type="button" class="cover51" data-rooms36><small>2 AKUN · TANPA BIAYA PSC</small><strong>Sesi Duo ›</strong>Undang warga, lanjutkan giliran, atau lihat hasil Capit Tandem, Quick Duel, dan Mind Sync.</button><p>Capit Tandem: pegang sumbu yang berbeda. Quick Duel: adu hitung. Mind Sync: cocokkan pilihan.</p></section>'+
+    return '<section class="a35 arena64"><div class="a35meta arena64meta" aria-label="Progres Arena">'+
+      (s.loaded?'<span><b>Level '+Number(s.profile.level||1)+'</b> · '+Number(s.profile.xp||0)+' XP</span><small>Sisa kuota hari ini · <b>'+left+' PSC</b></small>':'<span>'+(s.failed?'Progres belum tersedia':'Memuat level dan kuota…')+'</span>')+'</div>'+
+      '<nav class="filters4" aria-label="Mode Arena">'+[['solo','Solo'],['duo','Duo'],['bag','Koleksi · '+bag.length]].map(([k,v])=>'<button type="button" data-arena4="'+k+'" aria-pressed="'+(k===tab)+'">'+v+'</button>').join('')+'</nav>'+
+      panel('solo')+'<ul class="arena64list" aria-label="Game solo">'+
+      card(3,'Junkyard Claw · Capit','6 percobaan · Skor sesi','data-vcap','Arahkan capit ke benda incaran. Barang masuk memberi 100 poin, akurasi hingga 50 poin, dan target tepat 100 poin lagi. Kombo memberi bonus 25, 50, lalu 75 poin. Gagal memutus kombo. Tahan Kendali stabil atau Shift untuk memperlambat capit. Tanpa PSC.')+
+      card(0,'Mancing Galatama',s.loaded?Number(s.fishQuota.left)+' lemparan tersisa · 3 lokasi':'3 lokasi · Ada latihan','data-act="ar-open" data-game="fish"','Pilih lokasi, lalu tahan atau lepas untuk mengikuti zona ikan. Setiap lokasi punya pola sendiri. Coba latihan gratis dulu. Tangkapan masuk ke Koleksi; PSC baru bertambah saat ikan dijual.')+
+      card(2,'Memory Rush','6 pasang · Hadiah PSC','data-act="mem-tier"','Buka dua kartu untuk mencari enam pasangan. Skor minimal 100 mendapat 4 PSC; di bawahnya mendapat 1 PSC, sesuai kuota harian. <button type="button" class="practiceEntry57" data-mem-practice57>Latihan Memory · Tanpa hadiah</button>')+
+      card(1,'Reaction Rush','5 percobaan · Waktu terbaik','data-reaction','Tunggu tanda Ketuk! Ketukan dini atau terlambat memakai satu percobaan. Hasil menampilkan median dan waktu terbaik dari percobaan sah. Tanpa PSC.')+
+      card(5,'Punk Quiz','10 soal · 3 tema','data-quiz4','Pilih RP &amp; Markas, Backstage, atau Campuran. Jawaban benar bernilai satu. Progres dan rekor tersimpan per tema. Tanpa PSC.')+
+      '</ul></section>'+
+      panel('duo')+'<ul class="arena64list" aria-label="Game duo">'+
+      card(4,'Sesi Duo','Undangan, giliran, dan hasil','data-rooms36','Capit Tandem: kontrol dua sumbu di dua perangkat. Quick Duel: adu hitung. Mind Sync: coba cocokkan pilihan. Buka Sesi Duo untuk mengundang warga atau melanjutkan permainan. Semua tanpa PSC.')+'</ul></section>'+
       panel('bag')+'<button data-w41="bag">Koleksi permanen ›</button><div class="a35bag">'+
       (s.loaded?'<small>Sisa kuota penjualan dan hadiah hari ini · '+left+' PSC</small>'+(goods||'<p>Hasil pancingan lu bakal muncul di sini.</p>'):'Memuat koleksi…')+'</div></section>'+
-      '<details class="rules4 guide48"><summary>Cara main · Skor, XP, dan PSC</summary><p><b>Capit</b> · Arahkan capit ke barang incaran. Solo punya enam giliran. Benda masuk memberi 100 poin, akurasi hingga 50 dan target tepat 100 lagi. Keberhasilan beruntun memberi bonus 25, 50, lalu 75 poin per benda. Gagal memutus kombo. Tahan Kendali stabil atau Shift untuk memperlambat laju dan ayunan. Latihan dua sumbu memakai satu perangkat. Untuk bermain bersama teman, pilih Duo → Capit Tandem.</p><p><b>Mancing</b> · Pilih lokasi. Tahan atau lepas tombol agar penanda mengikuti zona ikan. Lokasi punya pola sendiri. Coba latihan dulu, lalu jual hasil pertandingan di Koleksi.</p><p><b>Memory</b> · Buka dua kartu. Ingat letak gambar yang belum cocok sampai enam pasang terkumpul. Mode latihan boleh lihat papan lagi, tanpa kirim skor.</p><p><b>Refleks</b> · Tunggu tanda Ketuk! dalam lima percobaan. Terlalu dini atau terlalu lambat hanya memakai satu percobaan; hasil akhir menilai waktu yang sah.</p><p><b>Kuis</b> · Pilih RP & Markas, Backstage atau Campuran. Satu jawaban benar bernilai satu. Selesaikan sepuluh soal untuk mencatat rekor.</p><p><b>Duo online</b> · Quick Duel menguji hitungan. Di Mind Sync, coba pilih jawaban sama dengan teman. Buka Sesi Duo untuk melihat ajakan, giliran, dan hasil ketiga permainan.</p><p>Punk Quiz menyimpan progres dan rekor per tema. Skor Capit, refleks, dan Duo berlaku per sesi. Keempatnya tidak memberi PSC. XP menaikkan level Arena.</p><p>Memory Rush memberi 4 PSC untuk skor minimal 100, atau 1 PSC di bawahnya. Ikan masuk ke koleksi dan baru menghasilkan PSC saat dijual. Keduanya mengikuti kuota harian.</p></details>'+
+      '<details class="rules4 arena64economy"><summary>Bedanya skor, XP, dan PSC</summary><p>Skor menunjukkan hasil bermain. XP menaikkan level Arena. PSC masuk ke Dompet untuk belanja. Hadiah Memory dan penjualan ikan mengurangi sisa kuota PSC harian.</p></details>'+
       (s.failed?'<button data-vretry>Koneksi gagal · Coba lagi</button>':'')+'</section>';
   };
 

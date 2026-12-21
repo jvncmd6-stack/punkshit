@@ -23,7 +23,6 @@ dialog.className = "journal-dialog";
 dialog.innerHTML = `
   <header class="jr-header">
     <div>
-      <small>SPARK BUDDIES</small>
       <h2 id="jrTitle63">Jurnal bersama</h2>
       <p id="jrPartner"></p>
     </div>
@@ -39,23 +38,17 @@ dialog.innerHTML = `
   </section>
 
   <section id="jrPrivacy" class="jr-panel">
-    <h3>Catatan bersama</h3>
-    <p>
-      Catatan dapat dibaca kedua partner setelah
-      kalian sama-sama menyetujui akses.
-    </p>
-    <p id="jrConsentStatus"></p>
-    <button id="jrConsent" type="button" disabled>
-      Aktifkan Journal
-    </button>
-    <small>
-      Kenangan akan dihapus dari database aktif
-      ketika koneksi Spark diputus.
-    </small>
+    <h3 id="jrConsentTitle">Jurnal privat berdua</h3>
+    <p id="jrConsentStatus">Memeriksa izin…</p>
+    <details id="jrConsentDetails" open>
+      <summary>Izin jurnal</summary>
+      <p>Kalian berdua harus setuju sebelum bisa membaca atau menulis. Catatan dihapus dari database aktif jika Spark diputus.</p>
+      <button id="jrConsent" type="button" disabled>Setujui akses</button>
+    </details>
   </section>
 
   <details id="jrEditor" class="jr-panel" hidden>
-    <summary>+ Momen</summary>
+    <summary>Tulis momen</summary>
     <form id="jrForm">
       <label>Jenis kenangan
         <select id="jrKind">
@@ -191,7 +184,10 @@ function clearPrivateView() {
   $("jrTimeline").replaceChildren();
 
   $("jrConsent").disabled = true;
-  $("jrConsentStatus").textContent = "";
+  $("jrConsentStatus").textContent = "Memeriksa izin…";
+  $("jrConsentTitle").textContent = "Jurnal privat berdua";
+  $("jrConsentDetails").open = true;
+  $("jrPrivacy").classList.remove("jr-active64");
 }
 
 function setBusy(value) {
@@ -207,6 +203,7 @@ function setBusy(value) {
 }
 
 function render(data) {
+  const changedAccess = current?.active !== data.active;
   current = data;
 
   document.dispatchEvent(new CustomEvent(
@@ -228,14 +225,14 @@ function render(data) {
     ? data.entries.length+"/100 kenangan"
     : "Journal belum aktif";
 
-  $("jrConsentStatus").textContent =
-    "Lu: "+(data.myConsent ? "Setuju" : "Belum setuju")+
-    " · Partner: "+
-    (data.partnerConsent ? "Setuju" : "Belum setuju");
-
-  $("jrConsent").textContent = data.myConsent
-    ? "Tarik persetujuan"
-    : "Aktifkan Journal";
+  $("jrConsentStatus").textContent = data.active
+    ? "Hanya kalian berdua yang punya akses."
+    : data.myConsent ? "Menunggu persetujuan partner."
+    : data.partnerConsent ? "Partner sudah setuju. Giliran lu."
+    : "Belum ada persetujuan.";
+  if (changedAccess) $("jrConsentDetails").open = !data.active;
+  $("jrPrivacy").classList.toggle("jr-active64",Boolean(data.active));
+  $("jrConsent").textContent = data.myConsent ? "Tarik persetujuan" : "Setujui akses";
 
   const albumPane=dialog.dataset.pane63==="album";
   $("jrEditor").hidden = !data.active||albumPane;
@@ -250,7 +247,7 @@ function render(data) {
   if (!data.entries.length) {
     list.appendChild(node(
       "p",
-      "Belum ada kenangan. Mulai cerita kalian.",
+      "Belum ada catatan bersama.",
       "jr-empty"
     ));
   }
@@ -359,7 +356,7 @@ async function open(showAlbum=false) {
   dialog.showModal();
 
   setBusy(true);
-  notify("Memuat Journal...");
+  notify("Memuat jurnal…");
 
   try {
     const data = await request("/pairs");
@@ -430,8 +427,8 @@ $("jrConsent").onclick = () => {
 
   if (!confirm(
     allow
-      ? "Izinkan partner membaca catatan Journal?"
-      : "Jeda akses Journal untuk kedua partner?"
+      ? "Setujui akses jurnal bersama?"
+      : "Jeda akses jurnal untuk kalian berdua?"
   )) return;
 
   action(async (pair,g) => {

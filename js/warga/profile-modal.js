@@ -119,11 +119,12 @@
       var u = res.user;
       if (!u || !u.id) throw new Error('Profil tidak tersedia.');
       C.sheet(
-        '<div class="pid62 pid62-public">'+window.PunkIDMod.hero62(u)+window.PunkIDMod.shelf62(u)+
-        '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="'+C.esc(u.id)+'"></div></div>'+
+        '<div class="pid62 pid62-public">'+window.PunkIDMod.hero62(u)+
         '<div class="pid62-public-action">'+
         '<button class="btn b2" data-open-post-office data-peer="'+C.esc(u.id)+'">Kirim surat</button>'+
         '<button class="btn b2" data-act="wg-gift-open" data-uid="'+C.esc(u.id)+'" data-name="'+C.esc(u.name)+'">Kirim hadiah</button></div>'+
+        window.PunkIDMod.publicBody64(u)+
+        '<div class="lp-public-companion" data-lp-companion hidden data-companion-owner="'+C.esc(u.id)+'"></div></div>'+
         '<details class="pid62-settings"><summary>Aksi lain</summary>'+
         '<div class="lp-social-actions">' +
         '<button class="btn b2" data-open-showcase data-author="' + C.esc(u.id) + '">Portofolio</button>' +

@@ -139,23 +139,23 @@
 
   function renderRules(){
     const topics=[
-      ['Pajang item di PunkID','Di PunkID sendiri, ketuk Pajang item dan pilih Gift Pin milik lu. Pilih jadi Benda Andalan kalau mau tampil dekat foto profil. Untuk border, buka Koleksi → Dekorasi avatar. Pengunjung bisa lihat, tapi nggak bisa ngedit.','gue','PunkID'],
+      ['Pajang item di PunkID','Di PunkID sendiri, ketuk Pajang item dan pilih Gift Pin milik lu. Pilih Benda Andalan untuk menentukan pin pertama. Maksimal tiga pin tampil di cover. Ketuk Hadiah untuk melihat semua pin. Untuk border, buka Koleksi → Dekorasi avatar. Pengunjung bisa lihat, tapi nggak bisa ngedit.','gue','PunkID'],
       ['Story foto dan video · Simpan arsip','Pilih + Story di Markas atau PunkID. Periksa penerima sebelum membagikan. Untuk foto atau video, pilih satu warga atau semua warga. Batas media 16 MB dan video 30 detik. Aktifkan arsip sebelum mengirim. Story aktif 24 jam. Ketuk Dilihat di Story sendiri untuk cek penonton.','museum','Arsip di Museum'],
       ['Catat Chapter dan pilih Primary Spark','Buka Ruang pribadi di PunkID. Pilih Chapter untuk mencatat perubahan identitas IC atau Primary Spark untuk memilih partner aktif.','gue','PunkID'],
-      ['Main Solo atau Duo','Arena → Sesi Duo menampilkan Quick Duel, Mind Sync, dan Capit Tandem. Spark tidak wajib. Mancing → Latihan untuk coba lokasi tanpa memakai kuota. Skor sesi, XP, dan PSC bukan angka yang sama.','arena','Arena'],
-      ['Belanja dan cek transaksi','Di Lapak pilih asal dan jenis. Benda pajangan masuk Koleksiku dan border dipasang di avatar. Kalau checkout Karya terputus, ketuk Cek bukti pembelian; jangan bikin checkout kedua.','kas','Dompet'],
+      ['Main Solo atau Duo','Arena → Sesi Duo menampilkan Quick Duel, Mind Sync, dan Capit Tandem. Spark tidak wajib. Mancing → Latihan untuk coba lokasi tanpa memakai kuota. Ketuk Aturan di baris game. Skor sesi untuk hasil ronde, XP untuk progres, PSC buat belanja.','arena','Arena'],
+      ['Belanja dan cek transaksi','Di Lapak, ketuk Filter untuk memilih jenis, stok, dan urutan barang. Benda pajangan masuk Koleksiku dan border dipasang di avatar. Kalau checkout Karya terputus, ketuk Cek bukti pembelian; jangan bikin checkout kedua.','kas','Dompet'],
       ['Pesan karya atau buka toko','Cari portofolio lewat Galeri warga. Susun brief dengan tenggat, biaya, revisi dan izin pakai. Menyalin brief tidak mengirim pesanan atau memotong PSC. Buka Toko saya untuk mengelola karya.','lapakwarga','Karya Warga'],
       ['Cek agenda dan ulang tahun','Ketuk tanggal bertitik untuk melihat ringkasan. Pilih kategori di Agenda Markas untuk membuka acara. Gunakan Ubah di bagian Ulang tahun untuk mengganti tanggal.','event','Kalender'],
       ['Kelola undangan Spark','Terima ajakan hanya jika setuju. Relasi aktif tidak mewajibkan aktivitas harian. Pilih partner. Jurnal buat catatan berdua, Album buat foto yang kalian simpan bersama. Keduanya tetap mengikuti izin kalian. Studio Foto bisa simpan PNG langsung; periksa preview setelah ganti foto.','spark','Spark'],
-      ['Atur surat dan hadiah','Periksa pengaturan penerimaan surat dan hadiah secara terpisah. Jika kiriman tidak masuk, cek izin penerimaan sebelum meminta pengiriman ulang.','kotak','Kotak'],
+      ['Atur surat dan hadiah','Di Kotak → Surat pribadi, Privasi ada di kanan atas. Pengaturan menerima hadiah terpisah dari surat. Jika kiriman tidak masuk, cek izin penerimaan sebelum meminta pengiriman ulang.','kotak','Kotak'],
       ['Temukan Trace dan Chronicle','Di Museum, buka Trace untuk kenangan privat (Polaroid di tab Event). Chronicle untuk edisi resmi. Galeri Warga buat momen yang sengaja dibagikan.','museum','Museum'],
       ['Titip Menfess','Pilih Tulis Menfess. Pengurus meninjau pesan sebelum tayang. Lihat Kiriman gua untuk mengikuti status. Surat pribadi tetap di Kotak.','menfess','Menfess'],
       ['Beri suara di Sidang','Pilih satu jawaban dan konfirmasi. Suara terkunci dan memberi 2 Cred. Lihat tab Selesai untuk hasil akhir.','sidang','Sidang'],
       ['Pahami tanda belum dibaca','Buka Kabar untuk melihat 50 pemberitahuan terbaru dalam 30 hari. Menandai kabar dibaca tidak membuka surat atau hadiah.','markas','Kabar'],
       ['Cari teman main','Gunakan Tongkrongan untuk memposting ajakan ke grup. Gunakan Warga untuk mencari profil tertentu.','tongkrongan','Tongkrongan'],
       ['Aturan komunitas',S.rulesHelp?.pasal||'Hormati privasi dan batas RP. Jangan bagikan informasi OOC tanpa izin.'],
-      ['Hias pohon & main Dapur Natal','Masuk Kalender → Afterglow. Snowman buat rakit atau ganti aksesori. Pohon buat pilih dan simpan ornamen. Dapur buat putar glasir kue jahe sampai pas di tanda; selesaikan tiga loyang untuk buka Syal Aurora dan ekspresi Kedip. Papan untuk titipan sesuai jadwal.','event','Kalender'],
-      ['Ajukan kolektibel','Di Lapak, pilih Ajukan collectible, unggah desain Gift Pin atau border avatar, cek pratinjau dan kirim. Cek Status kurasi; item belum tampil di katalog sebelum disetujui.','lapak','Lapak']
+      ['Hias pohon & main Dapur Natal','Masuk Kalender → Afterglow. Ketuk Hias pohon untuk pilih dan simpan ornamen Natal. Rakit Snowman untuk buat karakter atau ganti aksesori. Dapur buat putar glasir kue jahe sampai pas di tanda; selesaikan tiga loyang untuk buka Syal Aurora dan ekspresi Kedip. Papan titipan buat melihat atau mengirim titipan sesuai jadwal.','event','Kalender'],
+      ['Ajukan kolektibel','Di Lapak, buka menu Kreator lalu pilih Ajukan collectible, unggah desain Gift Pin atau border avatar, cek pratinjau dan kirim. Cek Status kurasi; item belum tampil di katalog sebelum disetujui.','lapak','Lapak']
     ];
     const groups=[
       ['Mulai dari sini',[0,15,3,4]],

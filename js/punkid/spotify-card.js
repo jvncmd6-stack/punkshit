@@ -1,118 +1,70 @@
 (function () {
-  var C = window.PunkCore;
-  window.PunkIDMod = window.PunkIDMod || {};
+  'use strict';
 
-  var spotifyMetaCache = {};
+  const C=window.PunkCore;
+  const M=window.PunkIDMod=window.PunkIDMod||{};
+  const requests=new Map();
+  const titles={track:'Lagu profil',album:'Album profil',playlist:'Playlist profil',artist:'Artis profil'};
 
   function normalizeSpotifyUrl(raw) {
-    var s = String(raw || '').trim();
-    if (!s) return '';
-    return s.replace(/open\.spotify\.com\/intl-[a-zA-Z-]+\//i, 'open.spotify.com/');
+    try {
+      const url=new URL(String(raw||'').trim());
+      if(url.origin!=='https://open.spotify.com'||url.username||url.password)return '';
+      const path=url.pathname.replace(/^\/intl-[a-z-]+\//i,'/').replace(/\/$/,'');
+      return /^\/(track|album|playlist|artist)\/[a-z0-9]{22}$/i.test(path)?url.origin+path:'';
+    } catch { return ''; }
   }
 
-  function detectSpotifyType(url) {
-    if (/\/playlist\//i.test(url)) return 'Playlist';
-    if (/\/album\//i.test(url)) return 'Album';
-    if (/\/artist\//i.test(url)) return 'Artist';
-    return 'Single';
+  function safeCover(value) {
+    try {
+      const url=new URL(value);
+      return url.protocol==='https:' && /(^|\.)(scdn\.co|spotifycdn\.com)$/.test(url.hostname)?url.href:'';
+    } catch { return ''; }
   }
 
-  function applySpotifyCardDom(meta, cleanUrl) {
-    var titleEl = document.getElementById('pid-sp-title');
-    var artistEl = document.getElementById('pid-sp-artist');
-    var subEl = document.getElementById('pid-sp-sub');
-    var coverEl = document.getElementById('pid-sp-cover');
-
-    if (titleEl && meta.title) titleEl.textContent = meta.title;
-    if (artistEl) artistEl.textContent = meta.artist || 'Spotify';
-    if (subEl) subEl.textContent = meta.sub || ('Spotify · ' + detectSpotifyType(cleanUrl));
-    if (coverEl && meta.cover) {
-      coverEl.src = meta.cover;
-      coverEl.style.display = 'block';
-    }
+  function metadata(url) {
+    if(requests.has(url))return requests.get(url);
+    const task=Promise.resolve().then(()=>fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(url),{
+      credentials:'omit',signal:AbortSignal.timeout(8000)
+    })).then(response=>response.ok?response.json():null)
+      .then(data=>data?.title?{title:String(data.title).slice(0,160),artist:String(data.author_name||'Spotify').slice(0,100),cover:safeCover(data.thumbnail_url)}:null)
+      .catch(()=>null).then(data=>{
+        if(!data&&requests.get(url)===task)requests.delete(url);
+        return data;
+      });
+    if(requests.size>=64)requests.delete(requests.keys().next().value);
+    requests.set(url,task);
+    return task;
   }
 
-  function hydrateSpotifyCard(cleanUrl) {
-    if (!cleanUrl) return;
-    var cacheKey = 'psk_sp_card_v2_' + cleanUrl;
-
-    if (!spotifyMetaCache[cleanUrl]) {
-      try {
-        var saved = localStorage.getItem(cacheKey);
-        if (saved) spotifyMetaCache[cleanUrl] = JSON.parse(saved);
-      } catch (e) {}
-    }
-
-    if (spotifyMetaCache[cleanUrl]) {
-      setTimeout(function () { applySpotifyCardDom(spotifyMetaCache[cleanUrl], cleanUrl); }, 0);
-      return;
-    }
-
-    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(cleanUrl))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || !data.title) return;
-        var kind = detectSpotifyType(cleanUrl);
-        var meta = {
-          title: data.title,
-          artist: data.author_name || 'Spotify',
-          sub: data.title + ' - ' + kind + ' · Spotify',
-          cover: data.thumbnail_url || ''
-        };
-        spotifyMetaCache[cleanUrl] = meta;
-        try { localStorage.setItem(cacheKey, JSON.stringify(meta)); } catch (e) {}
-        applySpotifyCardDom(meta, cleanUrl);
-      })
-      .catch(function () {});
+  async function hydrate(url) {
+    const data=await metadata(url);
+    if(!data)return;
+    document.querySelectorAll('[data-pid64-track]').forEach(row=>{
+      if(row.dataset.pid64Track!==url)return;
+      row.querySelector('[data-pid64-title]').textContent=data.title;
+      row.querySelector('[data-pid64-artist]').textContent=data.artist;
+      if(data.cover){
+        const image=row.querySelector('img');
+        if(image.getAttribute('src')===data.cover)return;
+        image.onerror=()=>{image.hidden=true};
+        image.src=data.cover;
+        image.hidden=false;
+      }
+    });
   }
 
-  function renderSpotifyCard(rawUrl) {
-    var cleanUrl = normalizeSpotifyUrl(rawUrl);
-    if (!cleanUrl) return '';
-
-    var cacheKey = 'psk_sp_card_v2_' + cleanUrl;
-    var cached = spotifyMetaCache[cleanUrl];
-    if (!cached) {
-      try {
-        var saved = localStorage.getItem(cacheKey);
-        if (saved) {
-          cached = JSON.parse(saved);
-          spotifyMetaCache[cleanUrl] = cached;
-        }
-      } catch (e) {}
-    }
-
-    var kind = detectSpotifyType(cleanUrl);
-    var titleText = (cached && cached.title) ? cached.title : 'Memuat lagu...';
-    var artistText = (cached && cached.artist) ? cached.artist : 'Spotify';
-    var subText = (cached && cached.sub) ? cached.sub : ('Spotify · ' + kind);
-    var coverUrl = (cached && cached.cover) ? cached.cover : '';
-
-    hydrateSpotifyCard(cleanUrl);
-
-    return (
-      '<a href="' + C.esc(cleanUrl) + '" target="_blank" rel="noopener noreferrer" ' +
-         'style="display:flex;align-items:center;gap:13px;margin-top:12px;padding:10px 14px 10px 10px;' +
-         'background:#232326;border:1px solid rgba(255,255,255,.07);border-radius:16px;' +
-         'text-decoration:none;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.28)">' +
-        '<div style="width:62px;height:62px;border-radius:11px;overflow:hidden;flex-shrink:0;' +
-                    'background:linear-gradient(135deg,#1DB954,#14532d);display:grid;place-items:center">' +
-          '<img id="pid-sp-cover" src="' + C.esc(coverUrl) + '" alt="Cover" ' +
-               'style="width:100%;height:100%;object-fit:cover;' + (coverUrl ? 'display:block' : 'display:none') + '">' +
-        '</div>' +
-        '<div style="flex:1;min-width:0;text-align:left">' +
-          '<div id="pid-sp-title" style="font-size:16px;font-weight:600;color:#f5f5f7;line-height:1.25;' +
-               'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(titleText) + '</div>' +
-          '<div id="pid-sp-artist" style="font-size:13.5px;font-weight:500;color:#9a9aa1;margin-top:2px;' +
-               'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(artistText) + '</div>' +
-          '<div id="pid-sp-sub" style="font-size:12px;color:#787880;margin-top:2px;' +
-               'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + C.esc(subText) + '</div>' +
-        '</div>' +
-        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ff3b5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M6 3l5 5-5 5"/></svg>' +
-      '</a>'
-    );
+  function renderSpotifyCard(value) {
+    const url=normalizeSpotifyUrl(value);
+    if(!url)return '';
+    const fallback=titles[url.split('/')[3]]||'Musik profil';
+    queueMicrotask(()=>hydrate(url));
+    return '<a class="pid64-music" data-pid64-track="'+C.esc(url)+'" href="'+C.esc(url)+'" target="_blank" rel="noopener noreferrer">'+
+      '<span class="pid64-music-art"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg><img alt="" hidden></span>'+
+      '<span class="pid64-music-copy"><strong data-pid64-title>'+fallback+'</strong><span data-pid64-artist>Spotify</span></span>'+
+      '<span class="pid64-music-link">Buka Spotify <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l8-8M6 4h6v6"/></svg></span></a>';
   }
 
-  window.PunkIDMod.normalizeSpotifyUrl = normalizeSpotifyUrl;
-  window.PunkIDMod.renderSpotifyCard = renderSpotifyCard;
+  M.normalizeSpotifyUrl=normalizeSpotifyUrl;
+  M.renderSpotifyCard=renderSpotifyCard;
 })();

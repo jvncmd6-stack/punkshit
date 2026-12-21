@@ -32,3 +32,84 @@
 .pid63-pin .pid63-list label{display:grid;grid-template-columns:auto 44px minmax(0,1fr);gap:8px;min-height:48px;align-items:center}
 .pid63-pin input:is([type=radio],[type=checkbox]){width:auto;min-width:0}
 .pid63-pin small{display:block;color:#c8dcf0}
+
+/* PunkID: artwork first, system typography, one level of navigation. */
+#ph .pid62,#sh .pid62{
+  --id64-line:#e3ecff27;--id64-muted:#b3bfd0;--id64-ink:#f2f5fb;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--id64-ink);text-align:left
+}
+#ph .pid62-hero,#sh .pid62-hero{
+  min-height:152px;padding:16px 12px 9px;border-radius:17px;border-color:var(--id64-line);
+  background:radial-gradient(ellipse at 80% 0%,#594057,#24344d 58%,#1c283d);color:var(--id64-ink);text-align:left
+}
+.pid62-hero::before{background:linear-gradient(180deg,#10152738,#10152719 30%,#101622df 92%)}
+.pid64-id{
+  position:absolute;top:12px;left:12px;border-radius:20px;padding:4px 8px;
+  background:#121a29a8;color:#e4ebfa;font-size:10px;font-weight:650;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.pid64-pins{
+  position:absolute;top:9px;right:9px;display:flex;gap:3px;align-items:flex-end;z-index:5
+}
+#ph .pid64-pins button,#sh .pid64-pins button{
+  width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid #f2e8ff47;border-radius:13px;
+  color:inherit;background:linear-gradient(145deg,#665a764f,#1a2538b5);box-shadow:0 4px 16px #11151e63;touch-action:manipulation
+}
+.pid64-pins button:nth-child(2){transform:translateY(5px)}
+.pid64-pins button:nth-child(3){transform:translateY(10px)}
+.pid64-pins .rot,.pid64-gifts .rot{animation:none;pointer-events:none}
+.pid62-identity{grid-template-columns:63px minmax(0,1fr);gap:10px;padding-top:42px}
+.pid62-identity .av-wrap{transform:scale(.61);transform-origin:left center}
+#ph .pid62-identity h2,#sh .pid62-identity h2{font:680 clamp(20px,6vw,27px)/1.14 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.035em;color:#fbfcff}
+.pid62-identity p{font-size:13px;color:#e4eaf4}
+#ph .pid64-music,#sh .pid64-music{
+  display:flex;align-items:center;min-height:48px;gap:9px;margin:3px 0;padding:5px 1px;
+  color:var(--id64-ink);text-decoration:none;border-bottom:1px solid var(--id64-line);box-sizing:border-box
+}
+.pid64-music-art{
+  position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;overflow:hidden;border-radius:8px;color:#b8f2ca;background:#214239
+}
+.pid64-music-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pid64-music-copy{flex:1;min-width:0;display:grid;gap:2px}
+.pid64-music-copy>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pid64-music-copy strong{font-size:13px}
+.pid64-music-copy span,.pid64-music-link{font-size:11px;color:var(--id64-muted)}
+.pid64-music-link{display:inline-flex;align-items:center;gap:4px;flex:none}
+#ph .pid62-owner-actions{gap:6px;margin:7px 0}
+#ph .pid62-owner-actions button{
+  flex:1 1 auto;min-height:44px;background:#23334b;color:var(--id64-ink);border:none;border-radius:10px;font-weight:600
+}
+#ph .pid62-owner-actions button:first-child{background:#2e4764;color:#fcfdff}
+#ph #bd .pid62 .pid64-tabs,#sh .pid62 .pid64-tabs{
+  display:flex;gap:0;padding:0;margin:5px 0 0;border-radius:0;border-bottom:1px solid var(--id64-line);background:none
+}
+#ph #bd .pid62 .pid64-tabs button,#sh .pid62 .pid64-tabs button{
+  flex:1 1 0;min-width:0;min-height:44px;padding:0 3px;border:0;border-bottom:2px solid transparent;border-radius:0;
+  background:none;color:var(--id64-muted);font:600 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif
+}
+#ph #bd .pid62 .pid64-tabs button[aria-pressed=true],#sh .pid62 .pid64-tabs button[aria-pressed=true]{
+  color:var(--id64-ink);border-bottom-color:#93c6ff
+}
+.pid62 [data-page38][hidden]{display:none!important}
+.pid62-bio{margin:10px 0;color:#e4eaf3;font-size:14px;line-height:1.42}
+.pid62-chapter{
+  margin:9px 0;padding:6px 0 7px 10px;border:0;border-left:2px solid #8cc2fc89;border-radius:0;background:none;color:var(--id64-ink);text-align:left
+}
+.pid62-chapter small{letter-spacing:0;font-size:11px;color:var(--id64-muted)}
+.pid62-chapter h3{margin:2px 0;font:650 15px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--id64-ink)}
+.pid62-chapter p{margin:2px 0;font-size:13px}
+#ph .pid64-text-action,#sh .pid64-text-action{
+  min-height:44px;padding:0 3px;border:0;box-shadow:none;background:transparent;color:#a9d1ff;font-size:13px;font-weight:600;text-align:left
+}
+.pid64-gifts>p{font-size:13px;color:var(--id64-muted)}
+.pid64-gift-list details{border-bottom:1px solid var(--id64-line);padding:0 2px}
+.pid64-gift-list summary{
+  list-style:none;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:49px
+}
+.pid64-gift-list summary::-webkit-details-marker{display:none}
+.pid64-gift-list strong{font-size:13px;overflow-wrap:anywhere}
+.pid64-gift-list summary>span:last-child{color:var(--id64-muted);transition:transform .16s ease}
+.pid64-gift-list details[open] summary>span:last-child{transform:rotate(90deg)}
+.pid64-gift-info{padding:0 0 10px 49px;color:var(--id64-muted);font-size:12px;overflow-wrap:anywhere}
+.pid64-gift-info p{margin:3px 0 0;color:var(--id64-ink);white-space:pre-line}
+.pid62 :is(button,summary,a):focus-visible{outline:2px solid #a9d1ff;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){.pid64-gift-list summary>span:last-child{transition:none}}

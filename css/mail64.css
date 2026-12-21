@@ -1,0 +1,129 @@
+/* Mailbox: one navigation bar; paper styling stays in the letter itself. */
+body > .po-shell.ps-p-shell {
+  background:#101a2a;
+  color:#f1f5fc;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+body .po-shell .po-wrap {
+  background:none;
+  color:inherit;
+  min-height:100%;
+  padding:0 16px calc(32px + env(safe-area-inset-bottom,0px));
+}
+body .po-shell .po-header {
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr) 76px;
+  gap:2px;
+  min-height:55px;
+  margin:0 -16px 11px;
+  padding:0 12px;
+  background:#101a2afa;
+  border-bottom:1px solid #d7e4ff18;
+}
+body .po-shell .po-header h2 {
+  grid-column:2;
+  grid-row:1;
+  margin:0;
+  color:#f4f7ff;
+  text-align:center;
+  font:650 17px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  letter-spacing:-.015em;
+}
+body .po-shell .po-header button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:4px;
+  padding:0 3px;
+  width:auto;
+  height:44px;
+  border:0;
+  background:none;
+  color:#afccf2;
+  font:600 12px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  border-radius:7px;
+}
+body .po-shell .po-header .po-privacy64 {grid-column:3;grid-row:1;justify-self:end;}
+body .po-shell .po-header :is([data-close],[data-po-back64]) {grid-column:1;grid-row:1;justify-self:start;color:#d8e7fb;}
+body .po-shell .po-header svg,.po-shell .po-compose64 svg {width:18px;height:18px;flex:none;}
+body .po-shell .po-header :is([data-close],[data-po-back64]) svg {width:23px;height:23px;}
+/* The local controls work before and after navigation manager registration. */
+body .po-shell .po-header :is(.ps-nav-back,.po-hide-close64),
+body .po-shell [hidden] {display:none!important;}
+body .po-shell .po-tabs {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:2px;
+  padding:3px;
+  margin:0 0 12px;
+  border:0;
+  border-radius:11px;
+  background:#1c293b;
+}
+body .po-shell .po-tabs button {
+  min-height:44px;
+  padding:0 4px;
+  color:#c4d2e7;
+  background:transparent;
+  border-radius:8px;
+  font:560 13px/1.15 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+body .po-shell .po-tabs button[data-active="1"] {
+  background:#38485e;
+  color:#fff;
+  box-shadow:0 1px 3px #0004;
+}
+.po-shell .po-folderbar64 {
+  min-height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  color:#a9bad0;
+  font-size:12px;
+}
+.po-shell .po-compose64,.po-shell .po-more64 {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:44px;
+  padding:0 13px;
+  border-radius:8px;
+  border:0;
+  background:none;
+  color:#b4d2fa;
+  font:620 14px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+.po-shell .po-more64 {margin-top:5px;}
+.po-shell .po-empty64 {
+  display:grid;
+  justify-items:center;
+  gap:7px;
+  padding:clamp(28px,7vh,52px) 10px 22px;
+  text-align:center;
+}
+.po-shell .po-empty-art64 {width:132px;height:92px;margin-bottom:5px;}
+.po-shell .po-empty64 h3 {margin:0;color:#f5f7fc;font-size:18px;font-weight:650;letter-spacing:-.02em;}
+.po-shell .po-empty64 p {margin:0;color:#b7c5d9;font-size:14px;line-height:1.4;}
+.po-shell .po-empty64 .po-compose64 {margin-top:8px;background:#c7dcf9;color:#142741;}
+.po-shell .po-list {gap:0;margin:0;}
+body .po-shell .po-mail {
+  border:0;
+  border-radius:0;
+  border-bottom:1px solid #d7e4ff18;
+  background:none;
+  min-height:70px;
+  padding:8px 5px;
+}
+.po-shell .po-mail-art {flex-basis:62px;}
+.po-shell .po-mail-copy {gap:2px;}
+.po-shell .po-mail-copy strong {font:650 15px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#f1f5fc;}
+.po-shell .po-mail-copy :is(span,small),.po-shell .po-loading64 {color:#b7c5d9;}
+.po-shell .po-mail-copy small {font-size:12px;}
+.po-shell [data-status]:empty {display:none;}
+.po-shell .po-row {background:#203047;}
+.po-shell label.po-row {display:flex;}

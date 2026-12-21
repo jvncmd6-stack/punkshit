@@ -43,8 +43,8 @@ for(const [filename,initGlobal,idAttr] of [
  const map=new Map();
  let selected=0,posts=0;
  const marked={dataset:{gsOpen:'ref-2',letter:'ref-2'},focus(){selected++},scrollIntoView(){},closest(){return this},classList:{add:()=>{}}};
- const shell={isConnected:true,style:{setProperty(){}},setAttribute(){},addEventListener(){},contains:()=>false,
-   querySelector(k){if(!map.has(k))map.set(k,{scrollTop:0,scrollHeight:890});return map.get(k)},
+ const shell={isConnected:true,dataset:{},style:{setProperty(){}},setAttribute(){},addEventListener(){},contains:()=>false,
+   querySelector(k){if(!map.has(k))map.set(k,{scrollTop:0,scrollHeight:890,classList:{toggle(){}}});return map.get(k)},
    querySelectorAll:q=>q===`[${idAttr}]`?[marked]:[]};
  const win={PunkCore:{S:{user:{id:'1'}},esc:String},PunkGiftArt:{visual:()=>'',packageArt:()=>''},PunkStationery:{envelope:()=>''},
   PunkAPI:{get:async k=>k.endsWith('catalog')?{balance:500,items:[],wraps:[]}:

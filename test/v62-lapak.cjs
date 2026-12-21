@@ -8,12 +8,20 @@ const Lapak={extractInvMap:()=>({map:{},order:[],totalCount:0}),getMergedCatalog
 const document={addEventListener:(event,fn)=>{handlers[event]=fn;}};
 vm.runInNewContext(fs.readFileSync('js/modules/08-lapak.js','utf8'),{window:{PunkCore:Core,PunkAPI:API,PunkLapak:Lapak},document});
 (async()=>{
- let html=Core.Views.lapak();assert.match(html,/Ajukan collectible/);
+ let html=Core.Views.lapak();assert.match(html,/data-act="lp-creator64">Kreator/);
+ Core.sheet=markup=>{html=markup};
+ await handlers.click({target:{closest:()=>({getAttribute:()=> 'lp-creator64'})}});
+ assert.match(html,/data-act="lp-collab-sheet">Ajukan collectible/);
+ assert.match(html,/data-act="lp-submissions62">Status kurasi/);
  await new Promise(resolve=>setImmediate(resolve));
  html=Core.Views.lapak();assert.match(html,/Karya Rio/);assert.match(html,/Official Bell/);assert.match(html,/Collab Star/);
+ assert.match(html,/id="lp64Filters"[^>]* hidden/);
+ assert.match(html,/data-open-gift-studio/);
+ assert.match(html,/data-id="lapakwarga"/);
+ assert.doesNotMatch(html,/economyRongsok55|shop42/);
  S.curTab.lpSource62='official';html=Core.Views.lapak();assert.match(html,/Official Bell/);assert.doesNotMatch(html,/Collab Star|Karya Rio/);
  S.curTab.lpSource62='collab';html=Core.Views.lapak();assert.match(html,/Collab Star/);assert.doesNotMatch(html,/Official Bell|Karya Rio/);
- S.curTab.lpSource62='warga';html=Core.Views.lapak();assert.match(html,/Karya Rio/);assert.doesNotMatch(html,/Official Bell|Collab Star/);
+ S.curTab.lpSource62='warga';S.curTab.lpType='gift';html=Core.Views.lapak();assert.match(html,/Karya Rio/);assert.doesNotMatch(html,/Official Bell|Collab Star/);
  S.curTab.lpSource62='all';S.curTab.lpType='gift';html=Core.Views.lapak();assert.match(html,/Official Bell/);assert.doesNotMatch(html,/Karya Rio|Official Snow/);
  S.user={id:'2'};S.curTab.lpType='all';assert.doesNotMatch(Core.Views.lapak(),/Karya Rio/);
  const server=fs.readFileSync('src/api/marketRoutes.js','utf8');

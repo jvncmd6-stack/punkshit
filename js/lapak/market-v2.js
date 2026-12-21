@@ -340,8 +340,8 @@
     },0);
 
     return `<div data-market-v2>
-      <div data-brief-tools><div class="link4 creative42"><button data-open-showcase>Galeri warga<small>Lihat portofolio ↗</small></button><button data-open-commission>Komisi<small>Cek status ›</small></button></div><details class="vbrief"><summary>Butuh karya? Susun brief ↗</summary>
-        <p>Sepakati biaya, tenggat, revisi, dan hak pakai langsung dengan kreator. Menyalin brief tidak mengirim pesan atau memotong PSC. Jika karya disalin tanpa izin, simpan bukti dan laporkan ke pengurus.</p>
+      <div data-brief-tools class="kw64Links"><button type="button" data-open-showcase>Galeri ›</button><button type="button" data-open-commission>Komisi ›</button><details class="vbrief"><summary>Susun brief ›</summary>
+        <p>Sepakati biaya, tenggat, revisi, dan hak pakai dengan kreator. Menyalin brief tidak mengirim pesan atau memotong PSC.</p>
         <textarea rows="6" maxlength="1500" aria-label="Brief karya">${brief?esc(brief):`Karya yang dibutuhkan:
 Ukuran, format, dan referensi:
 Tenggat:

@@ -16,7 +16,7 @@ for(const f of ['arena/state','arena/lobby','arena/games-core','arena/games-extr
 s.catalog=[{name:'Pin',id:'pin',type:'gift',stock:2,price:30},{name:'Habis',id:'empty',type:'skin',stock:0},{name:'Hidden',isArchived:true,id:'arch'}];s.inv=['pin'];
 const v=c.Views;
 const store=v.lapak(); assert(store.includes('Pin')&&store.includes('Habis')&&!store.includes('Hidden'));s.curTab.lapak='lemari';assert(!v.lapak().includes('Habis'));
-assert(v.lapakwarga().includes('Butuh karya'));
+assert.match(v.lapakwarga(),/data-brief-tools[\s\S]*Susun brief/);
 const m=PunkMarketV2Views.explore({data:{items:[],stores:[],popular:[],categories:[]},query:'',category:'all',saved:new Set()});
 assert(!/Studio Collection|Resale Market|Gift Studio/.test(m));
 assert(v.museum().includes('Trace'));assert(!/Radio Gang/.test(v.rules()));assert(!/Raka/.test(v.event()));
@@ -25,7 +25,7 @@ const a=v.arena();assert(a.includes('Lele')&&a.includes('Memory Rush')&&a.includ
 console.log('Modul OK')
 assert(PunkCoreFallback.getFallbackView('lapakwarga').includes('lw-tab')); console.log('Kelola OK')
 s.inv=[];s.user={id:1,name:'Ken',cred:2,memberNo:'PSK-01',pinnedGifts:[]};
-const html=v.gue();assert.equal((html.match(/data-page38=/g)||[]).length,3);assert(html.includes('data-new36'));assert.equal((html.match(/<section/g)||[]).length,(html.match(/<\/section>/g)||[]).length);console.log('Profile OK');
+const html=v.gue();assert.deepEqual(Array.from(html.matchAll(/data-page38="([^"]+)"/g), m=>m[1]), ["profile","gifts","card","items"]);assert(html.includes('data-new36'));assert.equal((html.match(/<section/g)||[]).length,(html.match(/<\/section>/g)||[]).length);console.log('Profile OK');
 assert(a.includes('Punk Quiz')&&a.includes('Quick Duel')&&a.includes('Reaction Rush'));
 assert(v.kas().includes('data-fin4'));
 assert(v.event().includes('Tanggal penting'));

@@ -5,10 +5,28 @@
   const esc=C.esc;
   const base='/api/post-office';
 
+  const icons={
+    back:'<path d="m15 18-6-6 6-6"/>',
+    compose:'<path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 1-4 6-6 3 3-6 6z"/>',
+    privacy:'<path d="M12 21s7-3.5 7-10V6l-7-3-7 3v5c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/>'
+  };
+  const icon=(type)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[type]+'</svg>';
+  const emptyArt=`<svg class="po-empty-art64" aria-hidden="true" viewBox="0 0 144 100" fill="none">
+    <ellipse cx="72" cy="51" rx="57" ry="43" fill="#26354b"/>
+    <path d="M52 47V25a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v28" fill="#b7cde7" stroke="#0b1422" stroke-width="2" transform="rotate(8 76 38)"/>
+    <path d="M61 30h26M61 37h17" stroke="#687f9c" stroke-width="2" stroke-linecap="round" transform="rotate(8 76 38)"/>
+    <rect x="30" y="40" width="83" height="46" rx="7" fill="#d2a88e" stroke="#3c2e3b" stroke-width="2"/>
+    <path d="m32 78 27-21m52 21L85 57" stroke="#a97765" stroke-width="2"/>
+    <path d="m31 45 34 24a11 11 0 0 0 12 0l35-24" fill="#efd4bf" stroke="#a97765" stroke-width="2"/>
+    <circle cx="71" cy="66" r="8" fill="#aa4b58"/><path d="m68 66 2 2 4-4" stroke="#ffe5d5" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M22 28h8m-4-4v8m90-5h10m-5-5v10" stroke="#b9cce2" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
   let overlay=null;
 
   async function open(initialPeer='',navigation={}){
-    if(overlay)return;
+    if(overlay?.isConnected)return;
+    overlay=null;
 
     const uid=String(C.S.user?.id||'');
     if(!uid)return;
@@ -24,17 +42,15 @@
     root.innerHTML=`
       <div class="po-wrap">
         <header class="po-header">
-          <div>
-            <span class="po-kicker">KOTAK PRIBADI</span>
-            <h2>Surat</h2>
-          </div>
-          <button data-close aria-label="Tutup">✕</button>
+          <button type="button" data-close aria-label="Kembali ke halaman sebelumnya">${icon('back')}</button>
+          <button type="button" data-po-back64 data-back hidden aria-label="Kembali ke kotak surat">${icon('back')}</button>
+          <h2>Surat</h2>
+          <button type="button" data-tab="privacy" class="po-privacy64" aria-label="Privasi surat" aria-pressed="false">${icon('privacy')} <span>Privasi</span></button>
         </header>
         <nav class="po-tabs" aria-label="Kotak surat">
-          <button data-tab="inbox">Masuk</button>
-          <button data-tab="outbox">Terkirim</button>
-          <button data-tab="archive">Arsip</button>
-          <button data-tab="privacy">Privasi</button>
+          <button type="button" data-tab="inbox" aria-pressed="true">Masuk</button>
+          <button type="button" data-tab="outbox" aria-pressed="false">Terkirim</button>
+          <button type="button" data-tab="archive" aria-pressed="false">Arsip</button>
         </nav>
         <main data-body></main>
         <p data-status role="status"></p>
@@ -49,7 +65,7 @@
     const noticeId=String(navigation?.noticeId||'');
     let box,catalog,members=[],draft;
     let tab=(!noticeId&&navigation?.tab==='privacy')?'privacy':'inbox',busy=false,writing=false;
-    let current=null,pending=null,replyTo='';
+    let current=null,pending=null,replyTo='',folder='inbox';
 
     const alive=()=>root.isConnected&&
       uid===String(C.S.user?.id||'');
@@ -78,12 +94,29 @@
           </option>`).join('');
     }
 
+    function chrome(screen, title, focus=false){
+      root.dataset.poScreen64=screen;
+      root.scrollTop=0;
+      const inFolder=screen==='folder';
+      const headerBack=$('[data-po-back64]');
+      headerBack.hidden=inFolder;
+      // The close control remains available to Telegram's navigation manager.
+      $('[data-close]').classList.toggle('po-hide-close64',!inFolder);
+      $('.po-tabs').hidden=!inFolder;
+      $('.po-privacy64').hidden=!inFolder;
+      $('h2').textContent=title;
+      if(focus&&!inFolder)headerBack.focus({preventScroll:true});
+    }
+
     function paint(){
       writing=false;
       pending=null;
+      chrome(tab==='privacy'?'sub':'folder',tab==='privacy'?'Privasi surat':'Surat');
 
       root.querySelectorAll('[data-tab]').forEach(b=>{
-        b.dataset.active=b.dataset.tab===tab?'1':'0';
+        const selected=b.dataset.tab===tab;
+        b.dataset.active=selected?'1':'0';
+        b.setAttribute('aria-pressed',String(selected));
       });
 
       if(tab==='privacy'){
@@ -109,13 +142,25 @@
         !i.archived&&i.direction===(tab==='inbox'?'incoming':'outgoing')
       );
 
+      const emptyCopy={
+        inbox:['Belum ada surat masuk','Surat baru akan muncul di sini.'],
+        outbox:['Belum ada surat terkirim','Surat yang lu kirim akan muncul di sini.'],
+        archive:['Arsip masih kosong','Surat yang lu arsipkan akan tersimpan di sini.']
+      };
+      const composeAction=`<button type="button" data-compose class="po-compose64">${icon('compose')} ${draft?'Lanjutkan draf':'Tulis surat'}</button>`;
+      if(!items.length){
+        const [title,description]=box.nextOffset!==null?
+          ['Belum ada surat di bagian ini','Cek surat lainnya untuk melihat daftar lebih lama.']:emptyCopy[tab];
+        main.innerHTML=`<section class="po-empty64">${emptyArt}<h3>${title}</h3><p>${description}</p>${tab!=='archive'?composeAction:''}</section>
+          ${box.nextOffset!==null?'<button type="button" class="po-more64" data-more>Muat surat lainnya</button>':''}`;
+        return;
+      }
+
       main.innerHTML=`
-        <button class="po-primary" data-compose>
-          Tulis surat ${draft?'· Lanjutkan draf':''}
-        </button>
-        ${tab==='inbox'?`
-          <p class="po-note">${box.unread} surat belum dibaca</p>
-        `:''}
+        <div class="po-folderbar64">
+          <span>${tab==='inbox'&&box.unread?`${esc(box.unread)} belum dibaca`:''}</span>
+          ${tab!=='archive'?composeAction:''}
+        </div>
         <div class="po-list">
           ${items.map(i=>`
             <button class="po-mail" data-letter="${esc(i.id)}">
@@ -126,10 +171,9 @@
                 <small>${i.openedAt?'Dibaca':'Tersegel'} · ${esc(i.stationery.name)}</small>
               </div>
               ${!i.openedAt&&i.direction==='incoming'?'<i class="po-unread"></i>':''}
-            </button>`).join('')||
-            '<p class="po-note">Belum ada surat di halaman ini.</p>'}
+            </button>`).join('')}
         </div>
-        ${box.nextOffset!==null?'<button data-more>Muat surat lainnya</button>':''}`;
+        ${box.nextOffset!==null?'<button type="button" class="po-more64" data-more>Muat surat lainnya</button>':''}`;
     }
 
     async function load(){
@@ -153,6 +197,7 @@
       writing=true;
       pending=null;
       replyTo=d.replyTo||'';
+      chrome('sub',replyTo?'Balas surat':'Tulis surat',true);
 
       main.innerHTML=`
         <label>Penerima</label>
@@ -218,13 +263,13 @@
     function read(item){
       writing=false;
       current=item;
+      chrome('sub','Baca surat',true);
 
       main.innerHTML=`
         ${A.page(item)}
         <div class="po-actions">
           <button data-reply>Balas</button>
           <button data-archive>${item.archived?'Keluarkan dari arsip':'Arsipkan'}</button>
-          <button data-back>Kembali</button>
         </div>`;
     }
 
@@ -262,16 +307,21 @@
         return;
       }
 
-      if(!catalog)return;
+      if(!catalog&&!b.hasAttribute('data-retry64'))return;
 
       busy=true;
       status('');
 
       try{
-        if(b.dataset.tab){
-          if(!leave())return;
-          tab=b.dataset.tab;
+        if(b.hasAttribute('data-retry64')){
           await load();
+
+        }else if(b.dataset.tab){
+          if(!leave())return;
+          if(tab!=='privacy')folder=tab;
+          tab=b.dataset.tab;
+          paint();
+          if(tab==='privacy')$('[data-po-back64]').focus({preventScroll:true});
 
         }else if(b.hasAttribute('data-compose')){
           compose(draft||{});
@@ -311,7 +361,8 @@
           writing=false;
           draft=null;
           pending=null;
-          tab='outbox';
+          folder=tab='outbox';
+          chrome('folder','Surat');
 
           try{await load();status('Surat berhasil dikirim.');}
           catch{if(alive()){main.innerHTML='<div class="economyRecovery55"><h2>Surat terkirim</h2><p>Daftar surat belum bisa dimuat. Jangan kirim ulang.</p><button data-back>Lihat Terkirim</button></div>';}}
@@ -320,6 +371,7 @@
           const item=box.items.find(i=>i.id===b.dataset.letter);
 
           if(item.direction==='incoming'&&!item.openedAt){
+            chrome('sub','Surat tersegel',true);
             main.innerHTML=`
               <div class="po-sealed" data-envelope>
                 ${A.envelope(item.stationery)}
@@ -331,7 +383,6 @@
                 <button class="po-primary" data-open="${esc(item.id)}">
                   Buka segel
                 </button>
-                <button class="po-secondary" data-back>Kembali</button>
               </div>`;
           }else{
             const r=await API.post(base+'/open',{id:item.id});
@@ -377,7 +428,10 @@
           paint();
 
         }else if(b.hasAttribute('data-back')){
+          if(!leave())return;
+          if(tab==='privacy')tab=folder;
           await load();
+          if(alive())root.querySelector('[data-tab][aria-pressed="true"]')?.focus({preventScroll:true});
 
         }else if(b.hasAttribute('data-block')||b.dataset.unblock){
           const peer=b.dataset.unblock||$('[data-block-peer]').value;
@@ -400,7 +454,7 @@
     });
 
     try{
-      main.textContent='Memuat korespondensi...';
+      main.innerHTML='<p class="po-loading64" role="status">Memuat surat…</p>';
       await load();
       if(alive()&&noticeId){
         const ref=box.items.find(r=>String(r.id)===noticeId&&r.direction==='incoming');
@@ -414,7 +468,10 @@
         else compose({peerId:initialPeer});
       }
     }catch(err){
-      status(err.message||'Surat belum tersedia.');
+      if(alive()){
+        main.innerHTML='<section class="po-empty64"><h3>Surat belum bisa dimuat</h3><button type="button" class="po-compose64" data-retry64>Coba lagi</button></section>';
+        status(err.message||'Surat belum tersedia.');
+      }
     }
   }
 
