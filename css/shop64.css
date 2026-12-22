@@ -98,3 +98,7 @@
 #ph #av #bd .lp69Route button:last-child{padding-inline:4px}
 #ph #av #bd .lp69Route svg{width:14px;height:14px}
 #ph #av #bd .kw69Note{font-size:13px;margin-right:auto;color:#bdcada}
+
+#ph #av #bd [data-market-v2] .mv-product-info{grid-template-columns:minmax(0,1fr);align-content:start}
+#ph #av #bd [data-market-v2] .mv-product-info strong{overflow-wrap:anywhere}
+#ph #av #bd .lp64 .lp64Balance{white-space:normal;text-align:right;overflow-wrap:anywhere;min-width:0}

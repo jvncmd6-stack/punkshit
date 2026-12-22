@@ -105,7 +105,7 @@
     const tips45={overview:'Mulai dari antrean. Pilih pekerjaan untuk membuka panel terkait.',accounts:'Cari di antara maksimal 100 akun yang dimuat. Periksa identitas sebelum membekukan atau memulihkan akses.',mod:'Periksa hingga 30 Menfess tertua. Persetujuan dapat menerbitkan pesan di grup dan channel Telegram.',lapak:'Terbitkan barang resmi, tinjau usulan kreator dan cek katalog.',event:'Kirim pengumuman, buat agenda atau buka voting. Gunakan pratinjau sebelum menerbitkan.',owner:isOwner()?'Kelola jabatan, permintaan PSC dan riwayat tindakan pengurus.':'Ajukan PSC dengan alasan dan periksa status permintaan.'};
     var tabsHtml =
       '<div class="tools43"><div>' +
-          (isAdminOrOwner()?'<button data-w41="book">Redaksi Chronicle ↗</button>':'<b>Moderasi</b>') +
+          (isAdminOrOwner()?'<button data-w41="book">Redaksi ↗</button>':'<b>Moderasi</b>') +
           '<button class="pill" data-act="dl-refresh"' +
           (panelLoading ? ' disabled' : '') + '>' +
           (panelLoading ? 'Memuat...' : 'Muat ulang') +
@@ -125,7 +125,7 @@
       tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? 'Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
     }
     tabsHtml += '</div><p class="hint45">'+tips45[tab]+'</p>';
-    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-gallery53="review">Laporan galeri</button><button data-queue45>Menfess masuk'+(badgeMod?' · '+badgeMod:'')+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Anonim &amp; laporan</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
+    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-gallery53="review">Laporan galeri</button><button data-queue45>Menfess masuk'+(badgeMod?' · '+badgeMod:'')+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Pesan anonim</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
     if(tab==='event')tabsHtml+='<div class="links44"><button data-open-event-center>Kelola event &amp; RSVP</button><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
 
     if (tab === 'overview') {

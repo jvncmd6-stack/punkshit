@@ -4,7 +4,8 @@ const { chromium }=require('playwright');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
-  const page=await browser.newPage({viewport:{width:390,height:790}});
+  for(const [width,height] of [[320,568],[390,690],[430,932]]){
+  const page=await browser.newPage({viewport:{width,height}});
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.route('https://afterglow-fixture.test/**',route=>{
     const path=new URL(route.request().url()).pathname;
@@ -29,20 +30,25 @@ const { chromium }=require('playwright');
   for(const f of ['css/entrance60.css','css/afterglow62.css','css/afterglow63.css'])await page.addStyleTag({url:'/'+f});
   for(const f of ['js/snow52.js','js/snow-workshop58.js','js/winter41.js'])await page.addScriptTag({path:f});
   const q=s=>page.locator(s);
-  if(process.env.AFTERGLOW_SCREENSHOT)await page.evaluate(()=>{window.previewLook={hat:'kupluk',scarf:'cemara',face:'ceria',badge:'star'};});
+  const noWide=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal scroll at '+width+'×'+height);
+  await noWide();
+  if(width===390&&process.env.AFTERGLOW_SCREENSHOT)await page.evaluate(()=>{window.previewLook={hat:'kupluk',scarf:'cemara',face:'ceria',badge:'star'};});
   await page.getByText('Open fixture').click();
   await q('[data-tree63]').waitFor();
   assert.equal(await q('.afterHome64 .afterPrimary64').count(),1);
   assert.match(await q('.afterStatus64').textContent(),/24 Desember, 00.00 WIB/);
-  if(process.env.AFTERGLOW_SCREENSHOT)await q('#sh>section').screenshot({path:process.env.AFTERGLOW_SCREENSHOT});
+  await noWide();
+  if(width===390&&process.env.AFTERGLOW_SCREENSHOT)await q('#sh>section').screenshot({path:process.env.AFTERGLOW_SCREENSHOT});
   await q('[data-tree63]').click();assert(await q('[data-home64]').isHidden());
   assert.equal(await q('[data-edit-title64]').textContent(),'Hias pohon');
+  await noWide();
   await q('[data-tree-style63=berry]').click();await q('[data-edit-back64]').click();
   assert(await q('[data-tree-panel63]').isVisible(),'cancel keeps the unsaved preview');
   await q('[data-save-tree63]').click();await q('[data-tree-note63]').getByText('Ornamen tersimpan.').waitFor();
   await q('[data-edit-back64]').click();assert(await q('[data-home64]').isVisible());
   await q('[data-studio59]').click();assert(await q('[data-dress60]').isVisible());
   await q('[data-edit-back64]').click();await q('[data-forge59]').click();
+  await noWide();
   assert(await q('[data-workshop58]').isVisible());assert(await q('[data-home64]').isHidden());
   await q('[data-back60]').click();await q('[data-board52]').click();
   assert.equal(await page.evaluate(()=>window.boardCalls),1);
@@ -51,6 +57,8 @@ const { chromium }=require('playwright');
   await page.getByText('Arsip titipan',{exact:true}).waitFor();
   assert.equal(await q('[data-tree63],[data-studio59],[data-forge59]').count(),0);
   assert.deepEqual(errors,[]);
+  await page.close();
+  }
   console.log('OK V6.4 Afterglow Chromium: hierarchy, editing, save, mode exits, board, and archive');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

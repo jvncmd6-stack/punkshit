@@ -388,11 +388,11 @@
     const items=items62(u), order=items.slice(0,3).map(it=>String(it.id)), initial=border67(u);
     const border=initial.id&&(u.equippedBorderUrl||C.findItem(initial.id)?.imageUrl||C.findItem(initial.id)?.image_url)?{...initial}:null;
     const names=order.length===3?['atas','kiri','kanan']:order.length===2?['atas','kanan']:['kanan'];
-    const select=(id,i)=>'<label>Posisi '+names[i]+'<select data-slot67="'+i+'">'+items.map(it=>'<option value="'+C.esc(it.id)+'"'+(String(it.id)===id?' selected':'')+'>'+C.esc(it.name)+'</option>').join('')+'</select></label>';
-    const range=(name,label,min,max,value)=>'<label>'+label+' <output for="pid67-'+name+'">'+value+'</output><input type="range" name="'+name+'" id="pid67-'+name+'" step="any" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
+    const select=(id,i)=>'<label><span>Posisi '+names[i]+'</span><select data-slot67="'+i+'">'+items.map(it=>'<option value="'+C.esc(it.id)+'"'+(String(it.id)===id?' selected':'')+'>'+C.esc(it.name)+'</option>').join('')+'</select></label>';
+    const range=(name,label,min,max,value)=>'<div class="pid691-range"><label for="pid67-'+name+'">'+label+'</label><output aria-hidden="true" for="pid67-'+name+'">'+value+'</output><input type="range" name="'+name+'" id="pid67-'+name+'" step="any" min="'+min+'" max="'+max+'" value="'+value+'"></div>';
     C.sheet('<form class="pid62-form pid67-layout"><h2>Atur letak di sampul</h2><div data-layout-preview67 inert></div>'+
-      (border?'<fieldset class="pid67-border-controls"><legend>Border avatar</legend>'+range('y','Atas / bawah',...borderLimits671.y,border.y)+range('x','Kiri / kanan',...borderLimits671.x,border.x)+range('scale','Ukuran (%)',60,160,border.scale*100)+'<button type="button" data-layout-reset67>Reset border ini</button></fieldset>':'')+
-      (order.length?'<fieldset class="pid67-gift-controls"><legend>Hadiah di sampul</legend>'+order.map(select).join('')+'</fieldset>':!border?'<p>Belum ada border atau gift yang dipasang.</p>':'')+
+      (border?'<fieldset class="pid67-border-controls"><legend>Border avatar</legend>'+range('y','Atas / bawah',...borderLimits671.y,border.y)+range('x','Kiri / kanan',...borderLimits671.x,border.x)+range('scale','Ukuran (%)',60,160,border.scale*100)+'<button type="button" data-layout-reset67>Kembalikan ke tengah</button></fieldset>':'')+
+      (order.length?'<fieldset class="pid67-gift-controls"><legend>Hadiah di sampul</legend>'+order.map(select).join('')+'</fieldset>':!border?'<p>Pasang bingkai avatar atau hadiah dulu di Koleksi.</p>':'')+
       (order.length||border?'<button type="submit" class="btn" disabled>Simpan susunan</button><p role="status"></p>':'')+'</form>');
     const form=document.querySelector('.pid67-layout');if(!form)return;
     const preview=form.querySelector('[data-layout-preview67]'),btn=form.querySelector('[type="submit"]');
@@ -411,7 +411,11 @@
     let busy=false;
     const draw=()=>{
       const b=read();
-      if(b)for(const n of ['x','y','scale'])form.querySelector('output[for="pid67-'+n+'"]').value=Math.round(+form.elements[n].value);
+      if(b) for(const n of ['x','y','scale']){
+        const value=Math.round(+form.elements[n].value)+(n==='scale'?'%':' px');
+        form.querySelector('output[for="pid67-'+n+'"]').value=value;
+        form.elements[n].setAttribute('aria-valuetext',value);
+      }
       if(btn)btn.disabled=busy||!Object.keys(changes()).length;
       const t=document.createElement('template');
       t.innerHTML=M.hero62({...u,coverOrder67:order,borderAdj:b?{[b.id]:b}:u.borderAdj});

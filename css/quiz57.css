@@ -18,3 +18,7 @@
 .duo57 .answer49 b{display:block;margin:4px 0}
 .duo57 .answer49[data-same=true]{border-inline-start:3px solid #a5e3c4}
 .duo57 .answer49[data-same=false]{border-inline-start:3px solid #ebbe80}
+#ph .duo57 .duoSession57{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0}
+.duoSession57 strong{grid-column:1/-1}
+.duoSessionPeer57{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duoSession57 small{font-size:11px;color:#c4d0e4;text-align:right}

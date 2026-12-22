@@ -426,3 +426,14 @@
     transition:none!important;
   }
 }
+
+/* Receipt rows only; catalog and checkout retain their own layout. */
+.gs-shell [data-delivery55]{grid-template-columns:52px minmax(0,1fr) auto;gap:9px}
+.gs-shell [data-delivery55] > div{min-width:0}
+.gs-shell [data-delivery55] :is(strong,p,small,button){overflow-wrap:anywhere;white-space:normal}
+.gs-shell [data-delivery55] button{min-height:44px;min-width:50px}
+@media(max-width:360px){
+ .gs-shell [data-delivery55]{grid-template-columns:40px minmax(0,1fr);gap:8px}
+ .gs-shell [data-delivery55] .gs-delivery-art{height:42px}
+ .gs-shell [data-delivery55] button{grid-column:2;justify-self:start}
+}

@@ -42,3 +42,17 @@
 #sparkDailyDialog #sdPair{margin:7px 0;font-weight:700}
 #ph #sh .balls52 button{flex:1;min-width:0;padding:7px 0;font-size:12px;display:grid;place-items:center;gap:4px;grid-template-rows:42px auto;background:linear-gradient(#293e59,#1c2b44);border-radius:16px}
 .balls52 i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#d8f6ff 45%,#769dd2);box-shadow:0 3px 8px #040b24}
+
+/* Keep the month title and controls readable independently of member name length. */
+#ph #bd .month42>div:first-child{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:3px;text-align:center}
+#ph #bd .month42>div:first-child b{min-width:0;line-height:1.2}
+#ph #bd .month42 [data-month42]{min-height:44px;padding:0 5px}
+#ph #bd .month42 .days42{grid-template-columns:repeat(7,minmax(0,1fr))}
+#ph #bd .month42 .days42 button.marked:after{bottom:3px}
+#ph #bd .month42 .days42 button.marked{padding-bottom:7px}
+#ph #bd .party50 article button{flex:0 0 auto;min-height:44px;white-space:normal}
+@media(max-width:360px){
+ #ph #bd .month42>div:first-child b{font-size:13px}
+ #ph #bd .party50 article{column-gap:4px}
+ #ph #bd .party50 article button{max-width:46%;padding-inline:7px}
+}

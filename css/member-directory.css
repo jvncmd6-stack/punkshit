@@ -300,3 +300,24 @@
     font-size: 22px;
   }
 }
+
+/* Open actions are readable rows, never five compressed labels in one line. */
+#ph #av #bd [data-member-directory] .md-actions{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));
+  gap:4px 6px;align-items:stretch
+}
+#ph #av #bd [data-member-directory] .md-card .md-actions button{
+  min-width:0;min-height:44px;padding:8px 6px;white-space:normal;word-break:normal;
+  overflow-wrap:anywhere;text-align:center;border:1px solid #aecaef24;background:#1b2a38
+}
+#ph #av #bd [data-member-directory] .sort44{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 6px
+}
+#ph #av #bd [data-member-directory] .sort44 .md-filters{
+  flex:0 1 auto;max-width:100%;overflow-x:visible;flex-wrap:wrap
+}
+#ph #av #bd [data-member-directory] .sort44 .chip,
+#ph #av #bd [data-member-directory] .sort44 select{min-height:44px}
+#ph #av #bd [data-member-directory] .sort44 select{flex:0 0 auto;width:auto;max-width:100%;min-width:90px}
+#ph #av #bd [data-member-directory] .md-profile:focus-visible,
+#ph #av #bd [data-member-directory] .actions44 summary:focus-visible{outline:2px solid #adceef;outline-offset:0}

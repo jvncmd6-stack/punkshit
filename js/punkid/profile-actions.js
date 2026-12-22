@@ -22,35 +22,33 @@
     var ringNames = CFG.RING_NAMES || ['Biru Neon', 'Emas', 'Hijau Toxic', 'Ungu Cyber'];
 
     C.sheet(
-      '<h2 style="margin-bottom:4px">Edit profil</h2>' +
-      '<div class="preview42"><b></b><span></span><small class="meter49"></small></div>' +
-      (M.editLayout67 ? '<button type="button" class="pid67-edit-entry" data-edit-cover67>Atur letak di sampul <span aria-hidden="true">›</span></button>' : '') +
+      '<section class="pid-edit691" aria-labelledby="pid-edit-title691"><h2 id="pid-edit-title691">Edit profil</h2>' +
+      '<div class="preview42" aria-label="Pratinjau nama dan bio"><b></b><span></span><small class="meter49"></small></div>' +
 
-      '<label>Banner profil</label>' +
-      '<div class="up-box" id="bn-drop">' +
-        '<input type="file" id="bn-file" accept="image/*" hidden>' +
-        '<div style="font-size:13px;font-weight:600;color:var(--gblue)">Pilih gambar</div>' +
-        '<small style="color:var(--mut);font-size:11.5px">Mendukung JPG, PNG, WEBP, atau GIF animasi</small>' +
-        (curBanner ? '<img id="bn-prev" class="up-prev" src="' + C.esc(curBanner) + '" alt="Preview">' : '<img id="bn-prev" class="up-prev" style="display:none" alt="Preview">') +
-      '</div>' +
-
-      '<label>Nama panggilan</label>' +
+      '<label for="ed-name">Nama panggilan</label>' +
       '<input id="ed-name" maxlength="24" value="' + C.esc(u.name) + '">' +
 
-      '<label>Bio</label>' +
+      '<label for="ed-bio">Bio</label>' +
       '<textarea rows="2" id="ed-bio" maxlength="90" placeholder="Tulis bio karakter…">' + C.esc(u.bio || '') + '</textarea>' +
 
-      '<label>Link Spotify (opsional)</label>' +
-      '<input id="ed-sp" value="' + C.esc(u.spotifyUrl || '') + '" placeholder="https://open.spotify.com/track/...">' +
+      '<label for="ed-sp">Tautan Spotify <small>(opsional)</small></label>' +
+      '<input id="ed-sp" inputmode="url" value="' + C.esc(u.spotifyUrl || '') + '" placeholder="https://open.spotify.com/track/...">' +
 
-      '<label>Warna avatar</label>' +
-      '<div class="chips" id="ed-rings">' +
-        ringNames.map(function (n, idx) {
-          return '<button type="button" class="chip' + (Number(u.ringStyle) === idx ? ' on' : '') + '" data-act="pid-pick-ring" data-idx="' + idx + '">' + C.esc(n) + '</button>';
-        }).join('') +
+      '<div class="pid-banner691" id="bn-drop">' +
+        '<input type="file" id="bn-file" accept="image/*" hidden>' +
+        '<button type="button" id="bn-pick" class="pid67-edit-entry"><span>Foto sampul</span><b>Pilih gambar</b></button>' +
+        '<small>JPG, PNG, WebP, atau GIF · maksimal 5 MB</small>' +
+        (curBanner ? '<img id="bn-prev" class="up-prev" src="' + C.esc(curBanner) + '" alt="Pratinjau foto sampul">' : '<img id="bn-prev" class="up-prev" style="display:none" alt="Pratinjau foto sampul">') +
       '</div>' +
 
-      '<button class="btn" data-act="pid-save-profile">Simpan perubahan</button>'
+      '<fieldset><legend>Warna lingkar avatar</legend><div class="chips" id="ed-rings">' +
+        ringNames.map(function (n, idx) {
+          const active=Number(u.ringStyle) === idx;
+          return '<button type="button" class="chip' + (active ? ' on' : '') + '" aria-pressed="'+active+'" data-act="pid-pick-ring" data-idx="' + idx + '">' + C.esc(n) + '</button>';
+        }).join('') +
+      '</div></fieldset>' +
+      (M.editLayout67 ? '<button type="button" class="pid67-edit-entry" data-edit-cover67>Atur letak di sampul <span aria-hidden="true">›</span></button>' : '') +
+      '<button type="button" class="btn" data-act="pid-save-profile">Simpan perubahan</button></section>'
     );
 
     const preview=document.querySelector('#sh .preview42');
@@ -75,11 +73,11 @@
       if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
       M.editLayout67();
     };
-    var box = document.getElementById('bn-drop');
+    var picker = document.getElementById('bn-pick');
     var inp = document.getElementById('bn-file');
     var prev = document.getElementById('bn-prev');
 
-    box.onclick = function (e) { if (e.target !== inp) inp.click(); };
+    picker.onclick = function () { inp.click(); };
     inp.onchange = function () {
       var file = inp.files && inp.files[0];
       if (!file) return;
@@ -170,8 +168,7 @@
     } else if (act === 'pid-tune-gift') {
       if (M.openGiftTuneSheet) M.openGiftTuneSheet(t.getAttribute('data-id') || '');
     } else if (act === 'pid-pick-ring') {
-      document.querySelectorAll('#ed-rings .chip').forEach(function (c) { c.classList.remove('on'); });
-      t.classList.add('on');
+      document.querySelectorAll('#ed-rings .chip').forEach(function (c) { c.classList.toggle('on',c===t); c.setAttribute('aria-pressed',String(c===t)); });
     } else if (act === 'pid-save-profile') {
       var name = (document.getElementById('ed-name').value || '').trim();
       var bio = (document.getElementById('ed-bio').value || '').trim();

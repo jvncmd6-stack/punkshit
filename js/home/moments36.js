@@ -323,7 +323,10 @@
     for(const r of sessions){
      const b=document.createElement('button');b.type='button';b.className='duoSession57';
      const status=r.ready?'Buka hasil':r.done?(r.kind==='tandem'?'Menunggu giliran':'Cek hasil'):r.accepted?'Giliran lu':r.mine?'Cek ajakan':'Lihat ajakan';
-     b.textContent=r.gameTitle+' · '+(r.kind==='tandem'?'':'@')+r.peer+' · '+status;
+     const name=document.createElement('strong');name.textContent=r.gameTitle;
+     const peer=document.createElement('span');peer.className='duoSessionPeer57';peer.textContent=(r.kind==='tandem'?'':'@')+r.peer;peer.title=peer.textContent;
+     const action=document.createElement('small');action.textContent=status;
+     b.append(name,peer,action);
      b.onclick=()=>{if(p.live()&&actor===String(C.S.user?.id||'')){if(r.kind==='tandem')window.tandem51?.(r.id);else session(r)}};area.append(b);
     }
    }

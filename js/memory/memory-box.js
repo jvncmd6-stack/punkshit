@@ -280,7 +280,7 @@
               ${items.map(card).join('')}
             </div>
           </section>`).join('')||
-          '<p class="mb-empty">Belum ada kenangan di sini. Surat dan hadiah yang sudah dibuka akan muncul otomatis.</p>'}
+          '<p class="mb-empty">Belum ada kenangan. Buka surat atau hadiah di Kotak agar muncul di sini.</p>'}
 
         ${data.nextOffset!==null?`
           <button class="mb-more" data-mb-more>

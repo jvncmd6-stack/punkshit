@@ -304,3 +304,58 @@
 /* Existing border artwork may extend beyond the avatar; leave the name legible. */
 .pid651-coverbox .pid65-identity > .av-wrap + div{position:relative;z-index:8;min-width:0;pointer-events:none}
 #ph #sh .pid67-layout button[type=submit]:disabled{opacity:.5;cursor:default}
+
+/* Keep the form and nested controls in one readable column on small WebViews. */
+#sh :is(.pid-edit691,.pid67-layout,.pid65-form){width:100%;max-width:34rem;min-width:0;margin-inline:auto;text-align:left}
+#sh :is(.pid-edit691,.pid67-layout,.pid65-form) :is(h2,p,label,legend){word-break:normal;overflow-wrap:anywhere}
+#sh :is(.pid-edit691,.pid67-layout,.pid65-form) h2{
+  color:#f4f6fe;text-align:left;font:670 clamp(20px,6vw,24px)/1.22 system-ui;margin:0 0 10px
+}
+#sh :is(.pid-edit691,.pid67-layout,.pid65-form) label{
+  min-width:0;font:560 13px/1.38 system-ui;color:#e6eaf5;text-align:left;text-transform:none;letter-spacing:0
+}
+#sh .pid-edit691 label>small{color:#b7c5d8;font-size:12px}
+#ph #sh .pid-edit691 .preview42{padding:9px 12px;margin-bottom:10px;white-space:normal;text-align:left;border-radius:12px}
+#ph #sh .pid-edit691 .preview42 b{font:660 15px/1.33 system-ui;color:#f4f6fd;white-space:normal;margin:0 0 2px}
+#ph #sh .pid-edit691 .preview42 span{display:block;font:420 13px/1.38 system-ui}
+#ph #sh .pid-edit691 .preview42 .meter49{font:480 11px/1.35 system-ui;margin-top:4px}
+#ph #sh .pid-edit691 :is(input:not([type=file]),textarea),#ph #sh .pid67-layout select{
+  width:100%;min-width:0;font-size:16px
+}
+#sh .pid-edit691 fieldset{min-inline-size:0;margin:13px 0;padding:0;border:0}
+#sh .pid-edit691 legend{color:#e6eaf5;font:560 13px/1.38 system-ui;margin-bottom:4px}
+#ph #sh .pid-edit691 #ed-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px}
+#sh .pid-edit691 #ed-rings .chip{white-space:normal;min-width:0;min-height:44px;text-align:center;word-break:normal}
+#ph #sh .pid-edit691 .pid-banner691 .pid67-edit-entry{margin-bottom:4px;gap:10px;align-items:center}
+#ph #sh .pid-edit691 .pid-banner691 .pid67-edit-entry :is(span,b){font:inherit;min-width:0}
+#ph #sh .pid-edit691 .pid-banner691 .pid67-edit-entry b{color:#bfdbff}
+#sh .pid-banner691>small{display:block;margin:0 2px 7px;color:#b7c5d8;font-size:12px}
+#sh .pid-banner691 .up-prev{max-width:100%;max-height:130px}
+#sh .pid67-layout fieldset{min-inline-size:0}
+#sh .pid67-layout legend{padding-inline:4px;color:#e2e9f6;font:630 13px/1.25 system-ui}
+#sh .pid67-layout .pid691-range{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:center}
+#sh .pid67-layout .pid691-range output{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sh .pid67-layout .pid691-range input{min-height:44px}
+#sh .pid67-layout .pid67-gift-controls label{grid-template-columns:clamp(62px,21vw,88px) minmax(0,1fr)}
+#sh .pid67-layout .pid67-gift-controls select{text-overflow:ellipsis}
+#sh .pid67-layout [data-layout-preview67] .pid651-coverbox{margin:0}
+#sh .pid67-layout [data-layout-preview67]{min-width:0}
+#ph .pid62-owner-actions>button,#sh .pid62-public-action>button{min-width:0;line-height:1.3;word-break:normal;white-space:normal;text-align:center}
+.pid62 :is(.pid65-settings-links,.pid65-menu) button{word-break:normal;overflow-wrap:anywhere}
+
+#sh .pidTune691{min-width:0;width:100%;max-width:34rem;margin-inline:auto;text-align:left}
+#sh .pidTune691 h2{font:670 clamp(20px,6vw,24px)/1.22 system-ui;margin:0 0 4px}
+#sh .pidTune691 :is(h2,p,label){text-align:left;word-break:normal;overflow-wrap:anywhere}
+#sh .pidTune691 .pid691-range{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px;min-width:0
+}
+#sh .pidTune691 label{font:560 13px/1.38 system-ui;color:#e6eaf5;text-transform:none;letter-spacing:0}
+#sh .pidTune691 .pid691-range>span{color:#e4b1c1;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sh .pidTune691 .pid691-range input{grid-column:1/-1;width:100%;min-height:44px;margin:0 0 5px}
+#sh .pidTune691 .pid-tune-actions691{display:flex;flex-wrap:wrap;gap:6px}
+#sh .pidTune691 .pid-tune-actions691 button{flex:1 0 min(100%,116px);white-space:normal;word-break:normal;margin:0}
+#sh .pidTune691 #gt-pills{display:flex;flex-wrap:wrap;gap:5px}
+#sh .pidTune691 #gt-pills button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#sh .pidTune691 #gt-canvas{overflow:clip!important}
+@media(max-width:430px){#sh .pid-tune-stage691{transform:scale(.75)}}
+@media(max-width:360px){#sh .pid-tune-stage691{transform:scale(.64)}}

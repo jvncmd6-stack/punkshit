@@ -4,8 +4,8 @@ const root=path.resolve(__dirname,'..');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||process.env.CHROMIUM,args:['--no-sandbox']});
  try {
-  for (const width of [320,390]){
-   const page=await browser.newPage({viewport:{width,height:735},isMobile:true,hasTouch:true});
+  for (const width of [320,390,430]){
+   const page=await browser.newPage({viewport:{width,height:width===320?568:735},isMobile:true,hasTouch:true});
    await page.route('**/*',r=>{
     const u=new URL(r.request().url());
     if(u.origin!=='https://board-gift.test')return r.abort();
@@ -35,6 +35,8 @@ const root=path.resolve(__dirname,'..');
    const right=board.locator('.giftTarget66[data-spot57="snow-right"]');
    const send=board.getByRole('button',{name:'Kirim kado',exact:true});
    assert.ok(await send.isDisabled());
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await board.getByRole('textbox',{name:'Pesan privat'}).waitFor();
    assert.equal(await right.locator('ellipse[stroke-dasharray]').count(),1);
    await left.tap();
    assert.equal(await left.getAttribute('aria-pressed'),'true','target tap fallback');
@@ -76,5 +78,5 @@ const root=path.resolve(__dirname,'..');
    await page.close();
   }
  } finally {await browser.close();}
- console.log('OK V6.6 gift board: touch drag/cancel, wrapped placement, tap fallback, confirmation, persisted reload at 320 and 390px.');
+ console.log('OK V6.6 gift board: touch drag/cancel, wrapped placement, tap fallback, confirmation, persisted reload at 320, 390 and 430px.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

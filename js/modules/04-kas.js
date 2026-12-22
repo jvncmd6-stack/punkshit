@@ -20,7 +20,8 @@
     if(/gift/.test(key))return ['Hadiah','gift'];
     if(/post|letter/.test(key))return ['Surat','letter'];
     if(/arena|fish|memory|claw|quiz/.test(key))return ['Arena','arena'];
-    if(/warga|market|buy|seller|commission/.test(key))return ['Lapak','lapak'];
+    if(/warga|commission|^market_(buy|sell)$/.test(key))return ['Karya Warga','lapakwarga'];
+    if(/market|buy|seller/.test(key))return ['Lapak','lapak'];
     if(/sawer|transfer/.test(key))return ['Bagikan PSC',''];
     if(/birthday|event|snow/.test(key))return ['Kalender & acara','event'];
     return ['Saldo & aktivitas',''];
@@ -38,15 +39,15 @@
     if (!txLoaded) loadTransactions();
 
     return (
-      '<div class="wallet35"><small>DOMPET &nbsp; / &nbsp; Saldo tersedia</small><strong>' + Number(u.psc||0).toLocaleString('id-ID') + ' PSC</strong><small>' + C.esc(u.name||'Warga') + '</small></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' +
+      '<div class="wallet35 wallet70"><small>Saldo tersedia</small><strong>' + Number(u.psc||0).toLocaleString('id-ID') + ' PSC</strong><small>' + C.esc(u.name||'Warga') + '</small></div>' +
+      '<div class="wallet70-actions">' +
         '<button class="btn" style="margin-top:0" data-act="kas-sawer-sheet">Bagikan PSC</button>' +
         '<button class="btn b2" style="margin-top:0" data-act="kas-refresh">Perbarui</button>' +
       '</div>' +
 
 
-      (txHistory.length?'<div class="flow42">'+[true,false].map(plus=>'<div><small>'+(plus?'Masuk':'Keluar')+' · '+txHistory.length+' transaksi terakhir</small><b>'+txHistory.reduce((sum,t)=>sum+Math.max(0,(plus?1:-1)*(Number(t.amount)||0)),0).toLocaleString('id-ID')+' PSC</b></div>').join('')+'</div>':'')+
-      '<h3 class="gh">Riwayat transaksi</h3><p class="economyLedgerHint55">Ketuk transaksi untuk melihat sumber, status dan referensi. Riwayat ini hanya berisi transaksi yang sudah tercatat.</p>' +
+      (txHistory.length?'<div class="flow42">'+[true,false].map(plus=>'<div><small>'+(plus?'Masuk':'Keluar')+' · '+txHistory.filter(t=>(Number(t.amount)>=0)===plus).length+' transaksi</small><b>'+txHistory.reduce((sum,t)=>sum+Math.max(0,(plus?1:-1)*(Number(t.amount)||0)),0).toLocaleString('id-ID')+' PSC</b></div>').join('')+'</div>':'')+
+      '<h3 class="gh">Riwayat transaksi</h3><p class="economyLedgerHint55">Ketuk transaksi untuk lihat referensinya.</p>' +
       '<div class="filters4" data-fin4><button aria-pressed="true" data-kind="all">Semua</button><button aria-pressed="false" data-kind="in">Masuk</button><button aria-pressed="false" data-kind="out">Keluar</button></div>'+
       '<div class="grp" data-ledger4>' +
         (notice ? '<div class="rw '+(notice.startsWith('Memuat')?'load47':'')+'" role="status">'+notice+'</div>' : txHistory.length
@@ -57,9 +58,9 @@
               var source=source55(tx.type);
               var time = new Date(tx.createdAt).toLocaleString('id-ID', { timeZone:'Asia/Jakarta',day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
               return (
-                '<details class="receipt47" data-flow="'+(isPlus?'in':'out')+'"><summary class="rw tx35">' +
+                '<details class="receipt47" data-flow="'+(isPlus?'in':'out')+'"><summary class="rw tx35 tx70">' +
                   '<div><b>' + C.esc(tx.note || tx.type) + '</b><small>' + C.esc(source[0]) + ' · ' + time + ' WIB' + '</small></div>' +
-                  '<b style="color:' + col + ';font-size:14px">' + sign + Number(tx.amount).toLocaleString('id-ID') + ' PSC</b>' +
+                  '<b class="tx70Amount" style="color:' + col + '">' + sign + Number(tx.amount).toLocaleString('id-ID') + ' PSC</b>' +
                 '</summary><div><b>'+(isPlus?'PSC masuk':'PSC keluar')+' · Tercatat</b><br>Sumber: '+C.esc(source[0])+'<br>Referensi ledger '+C.esc(String(tx.id))+'<br>'+new Date(tx.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB'+sourceLink55(source[1])+'</div></details>'
               );
             }).join('')
@@ -77,7 +78,7 @@
       if(!Array.isArray(result.transactions))throw new Error();
       txHistory=result.transactions;
       notice='';
-    }catch(e){if(current===seq)notice='Riwayat belum bisa dimuat. Tekan Perbarui.'}
+    }catch(e){if(current===seq)notice='Riwayat belum termuat. Coba Perbarui.'}
     if(current===seq&&S.curApp==='kas')C.refresh();
   }
 

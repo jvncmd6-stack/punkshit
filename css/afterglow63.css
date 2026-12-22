@@ -141,3 +141,17 @@
 #ph #sh .treeTray67 small{color:inherit;font-size:10px;margin:0}
 #ph #sh .treeGhost67{position:absolute;z-index:5;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#223c50e6;box-shadow:0 6px 14px #0008;pointer-events:none}
 #ph #sh .treeSR67{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+
+#ph #sh .after60 .afterLinks64{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ph #sh .after60 .afterLinks64:has(.afterPrimary64){grid-template-columns:minmax(0,1fr)}
+#ph #sh .after60 .afterLinks64:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+#ph #sh .after60 .afterLinks64 button{white-space:normal}
+#ph #sh .afterTitle63{align-items:baseline}
+#ph #sh .afterTitle63>span{white-space:normal;text-align:end}
+#ph #sh .treeTray67 button{min-width:0;min-height:44px;padding:3px}
+#ph #sh .treeTray67 small{max-width:100%;line-height:1.2;overflow-wrap:anywhere}
+@media(max-height:720px){
+ #ph #sh .globe63{width:min(77%,clamp(177px,38dvh,255px))}
+ #ph #sh .treeStage67{height:clamp(185px,34dvh,247px)}
+ #ph #sh .afterGame63 .socket62{max-height:74px}
+}

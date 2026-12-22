@@ -51,3 +51,12 @@
 .chron62-teaser p,.chron62-intro h3{margin:0;overflow-wrap:anywhere}
 .chron62-archive>summary{cursor:pointer;min-height:44px;align-content:center;color:#f3d7aa;font-weight:700}
 .chron62-private{font-size:.8rem;padding:.65rem .8rem;background:#262a3b;color:#f9deae;border-radius:10px}
+
+/* Archive controls are stacked when the reader sheet leaves little inner width. */
+.chron57{container-type:inline-size}
+.chron57 :is(.chron57-nav,.chron57-neighbors,.chron57-toc) button{white-space:normal;max-width:100%}
+.chron57 :is(.chron57-edition strong,.chron57-neighbors button,.chron57-toc button){overflow-wrap:anywhere}
+@container (max-width:330px){
+ .chron57-filter{grid-template-columns:minmax(0,1fr)}
+ .chron57-neighbors button{flex-basis:100%}
+}

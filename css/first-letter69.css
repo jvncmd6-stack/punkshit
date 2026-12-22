@@ -36,3 +36,10 @@
 #sh .ps-first-actions69 button:disabled{opacity:.65}
 #sh .ps-first-status69:not(:empty){margin-top:4px;font-size:12px}
 .ps-first-entry69:focus-visible,.ps-first-actions69 button:focus-visible{outline:2px solid #b7dcff;outline-offset:2px}
+
+#sh .ps-first-letter69{width:100%;min-width:0;word-break:normal}
+#sh .ps-first-letter69 header>span:last-child{min-width:0;overflow-wrap:anywhere}
+#sh .ps-first-letter69 header .ps-first-icon69,
+#sh .ps-first-actions69 button svg{flex:none}
+#sh .ps-first-letter69 p{overflow-wrap:anywhere}
+#sh .ps-first-actions69 button{min-width:0;width:100%;white-space:normal;word-break:normal;text-align:center}

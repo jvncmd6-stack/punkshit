@@ -10,3 +10,28 @@
 .economyLedgerHint55{font-size:12px;margin:0 0 9px}
 .receipt47>div button{display:block;margin-top:8px}
 .com-wrap button,.wm-wrap button{min-height:44px}
+
+/* Economy surfaces: keep counts and names inside independent, shrinkable tracks. */
+#ph #bd .wallet70{min-width:0;overflow-wrap:anywhere}
+#ph #bd .wallet70 strong{font-size:clamp(20px,6vw,28px);line-height:1.16}
+#ph #bd .wallet70-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#ph #bd .wallet70-actions button{margin:0;min-width:0;white-space:normal}
+#ph #bd .receipt47 summary.tx70{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 12px}
+#ph #bd .receipt47 summary.tx70>div{min-width:0;overflow-wrap:anywhere}
+#ph #bd .receipt47 summary.tx70 .tx70Amount{max-width:none;white-space:normal;overflow-wrap:normal;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+#ph #sh .lw70Meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;align-items:start;padding:8px 10px;margin:0 0 8px;border-radius:10px;background:#ffffff09}
+#ph #sh .lw70Meta :is(strong,small){display:block;min-width:0;overflow-wrap:anywhere;text-align:left}
+#ph #sh .lw70Meta .pill{margin:0;max-width:100%;white-space:normal}
+#ph #sh .lw70Description{overflow-wrap:anywhere}
+body .gs-shell .summary51{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center}
+body .gs-shell .summary51 :is(.gs-compose-art,.gs-compose-art img,.gs-compose-art svg,.gs-compose-art video){height:72px!important;width:72px!important;max-width:100%}
+body .gs-shell .summary51 h2{font:650 17px/1.22 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-wrap:anywhere}
+body .gs-shell :is(.gs-balance,.gs-total){min-width:0;flex-wrap:wrap;gap:5px 8px}
+body .gs-shell :is(.gs-product strong,.gs-product span,.gs-total,.gs-balance,.gs-wrap-options button,.gs-note){min-width:0;overflow-wrap:anywhere}
+body .gs-shell .gs-wrap-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+body .gs-shell .gs-wrap-options button{min-width:0;white-space:normal}
+body .gs-shell .economyPay55{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+body .gs-shell select{min-width:0;max-width:100%}
+body .gs-shell .gs70State{display:grid;gap:5px;justify-items:start;padding:12px 0}
+body .gs-shell .gs70State p{margin:0}
+@media(max-width:360px){#ph #bd .receipt47 summary.tx70{grid-template-columns:minmax(0,1fr) 12px;row-gap:3px}#ph #bd .receipt47 summary.tx70::after{grid-area:1/2/3/3}#ph #bd .receipt47 summary.tx70 .tx70Amount{grid-area:2/1;text-align:left}}

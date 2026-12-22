@@ -286,7 +286,7 @@
      reader.readAsDataURL(f)
     }
    }
-   const msg=el('textarea','');msg.maxLength=360;msg.rows=5;msg.placeholder=photo?'Caption opsional':'Tulis pesan pribadi…'
+   const msg=el('textarea','');msg.maxLength=360;msg.rows=3;msg.setAttribute('aria-label',photo?'Caption Polaroid':'Pesan privat');msg.placeholder=photo?'Caption opsional':'Tulis pesan pribadi…'
    const count=el('small','0 / 360 · Privat')
    msg.oninput=()=>count.textContent=msg.value.length+' / 360 · Privat'
    // Kirim tidak diaktifkan sebelum tamu memilih posisi khusus jenis titipan.
@@ -299,7 +299,8 @@
     paint(await call(b));if(live())p.note(labels[kind]+' terkirim ke '+d.name+' · '+slotName(spot))
    })
    send.disabled=true;send.dataset.send57=kind;
-   btn('Batal',()=>paint(d))
+   const cancel=btn('Batal',()=>paint(d));
+   const actions=el('div','');actions.className='boardActions70';actions.append(cancel,send);
   }
   load().catch(e=>{if(live()){root.textContent=e.message;btn('Coba lagi',load);if(token)btn('Papan gue',()=>window.board50())}})
  }

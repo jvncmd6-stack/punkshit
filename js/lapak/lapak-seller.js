@@ -189,13 +189,13 @@
       'Kreator menyerahkan hasil sesuai kesepakatan. Cek isi paket, format hasil, dan hak pakai sebelum bayar.';
     C.sheet(
       mediaHtml +
-      '<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);padding:8px 10px;border-radius:10px;margin-bottom:10px">' +
-        '<div><b style="font-size:14px">🏪 Toko ' + C.esc(m.seller_name || 'Warga') + '</b><small style="display:block;font-size:14px">Stok: ' + (stockNum < 0 ? 'Unlimited' : stockNum) + ' · Terjual: ' + (m.sold_count || 0) + 'x</small></div>' +
+      '<div class="lw70Meta">' +
+        '<div><strong>Toko ' + C.esc(m.seller_name || 'Warga') + '</strong><small>' + (stockNum < 0 ? 'Stok tanpa batas' : 'Stok ' + stockNum) + ' · Terjual ' + Number(m.sold_count||0) + '</small></div>' +
         '<span class="pill">' + C.esc(m.category || 'Etalase') + '</span>' +
       '</div>' +
       '<h2>' + C.esc(m.title) + '</h2>' +
       '<div style="color:#FFD633;font-size:18px;font-weight:800;margin:4px 0">' + price + ' PSC</div>' +
-      '<p class="sub">' + C.esc(m.description || 'Tidak ada deskripsi tambahan.') + '</p>' +
+      '<p class="sub lw70Description">' + C.esc(m.description || 'Tidak ada deskripsi tambahan.') + '</p>' +
       '<div class="economyRongsok55"><strong>Yang lu terima · '+kind+'</strong><small>'+deliver+'</small><small>'+
         (ext?'Pratinjau '+C.esc(ext)+' bukan format hasil. ':'')+
         'Pembayaran tercatat di Karya Warga, bukan unduhan otomatis atau barang Koleksiku.</small>'+

@@ -12,3 +12,12 @@
 
 #ph #av #bd .n45 .shortcuts48 button {min-height:44px;display:flex;justify-content:center;align-items:center;gap:5px}
 #ph #av #bd .n45 .shortcuts48 svg {width:22px;height:22px;flex:0 0 22px}
+
+/* Keep all filters visible without forcing six skinny columns. */
+#ph #av #bd .n45 .tabs45{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#ph #av #bd .n45 .tabs45 button{min-height:44px;padding-inline:4px}
+#ph #av #bd .n45 .notice45>span{min-width:0;overflow-wrap:anywhere}
+#ph #av #bd .n45 .shortcuts48{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:360px){
+ #ph #av #bd .n45 .shortcuts48 button{flex-direction:column;min-height:56px;padding:5px 2px}
+}

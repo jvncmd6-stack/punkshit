@@ -21,3 +21,13 @@
 .staffSystem55{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .staffSystem55 button{min-width:0;white-space:normal}
 @media(max-width:340px){.communityDoors55,.staffSystem55{grid-template-columns:1fr}.communityDoors55 button{min-height:80px}.telegramReceipt55 li{display:grid}}
+
+/* Allow the staff controls to follow their content, not equal-width pills. */
+#ph #av #bd .dalang-os .tabs .tab{padding-inline:4px;white-space:normal;overflow-wrap:normal}
+#ph #av #bd .dalang-os .mod45 button{min-height:44px;white-space:normal;line-height:1.3}
+#ph #av #bd .dalang-os .dl-mf-row p{overflow-wrap:anywhere}
+#ph #av #bd .dalang-os :is(.staffSystem55,.dl-mf-row) button{white-space:normal}
+@media(max-width:360px){
+ #ph #av #bd .dalang-os .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ph #av #bd .dalang-os .tools43>div{flex-wrap:wrap;gap:6px}
+}

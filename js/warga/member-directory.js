@@ -131,7 +131,7 @@
         </div>
 
         ${!me?`
-          <details class="actions44" data-key="${esc(u.id)}" ${expanded.has(u.id)?"open":""}><summary aria-label="Aksi untuk ${esc(u.name)}">Aksi</summary><div class="md-actions">
+          <details class="actions44" data-key="${esc(u.id)}" ${expanded.has(u.id)?"open":""}><summary aria-label="Aksi untuk ${esc(u.name)}">Aksi</summary><div class="md-actions" role="group" aria-label="Pilihan interaksi">
             <button type="button"
               data-act="wg-sapa"
               data-uid="${esc(u.id)}"
@@ -140,7 +140,7 @@
             <button type="button"
               data-open-social-studio
               data-peer="${esc(u.id)}">
-              Opsi interaksi
+              Interaksi lain
             </button>
             <button type="button" data-open-post-office data-peer="${esc(u.id)}">Kirim surat</button>
             ${u.username?'<button type="button" data-duo55="'+esc(u.username)+'">Ajak main</button>':''}
@@ -148,7 +148,7 @@
             ${u.username?`
               <button type="button"
                 data-act="wg-spark-invite"
-                data-usn="${esc(u.username)}">Ajukan Spark</button>
+                data-usn="${esc(u.username)}">Ajak Spark</button>
             `:''}
           </div></details>`:''}
       </article>`;
@@ -176,7 +176,9 @@
 
 
     root.querySelectorAll('[data-md-filter]').forEach(b=>{
-      b.classList.toggle('on',b.dataset.mdFilter===filter);
+      const pressed=b.dataset.mdFilter===filter;
+      b.classList.toggle('on',pressed);
+      b.setAttribute('aria-pressed',String(pressed));
     });
   }
 
@@ -256,12 +258,12 @@
 
       <div class="sort44"><div class="chips md-filters">
         ${Object.entries(filters).map(([key,label])=>`
-          <button class="chip ${filter===key?'on':''}"
-            data-md-filter="${key}">${label}</button>
+          <button type="button" class="chip ${filter===key?'on':''}"
+            aria-pressed="${filter===key}" data-md-filter="${key}">${label}</button>
         `).join('')}
       </div>
 
-      <select aria-label="Urutan warga" data-md-sort>
+      <select aria-label="Urutkan warga" data-md-sort>
         <option value="online"
           ${sorting==='online'?'selected':''}>Aktif dahulu</option>
 
@@ -299,7 +301,7 @@
       <button type="button" class="md-connections-entry" data-act="app" data-id="wanted"><span><strong>Cari teman main</strong><small>Ajakan terbuka ke grup</small></span><span aria-hidden="true">›</span></button>
       </div></details>
       <p style="font-size:11px;opacity:.6">
-        Online OS berbeda dengan status online Telegram.
+        Status ini hanya untuk aktivitas di PUNKSHIT.OS.
       </p>
     </section>`;
   };

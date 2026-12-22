@@ -43,25 +43,18 @@
     (String(r.id)===id?'<small>Gue</small>':'<button data-open-post-office data-peer="'+C.esc(r.id)+'">Surat</button><button data-open-gift-studio data-peer="'+C.esc(r.id)+'">Kado</button>')+'</article>').join('');
   }
 
-  // Komponen Terpadu Time Capsule (dipakai oleh Kalender & Museum)
   function renderCapsuleForm(prefix) {
-    var minDate = getFutureDateStr(1);
-    return (
-      '<div class="grp" style="margin-bottom:14px">' +
-        '<div class="rw"><div><b>Kapsul waktu</b><small>Tulis pesan privat untuk diri lu. Kapsul bisa dibuka pukul 09.00 WIB pada tanggal pilihan.</small></div></div>' +
-      '</div>' +
-      '<label>PILIH DURASI CEPAT ATAU TANGGAL BUKA</label>' +
-      '<div class="chips" style="margin-bottom:8px">' +
-        '<button type="button" class="chip" data-act="tc-preset" data-prefix="' + prefix + '" data-days="7">+7 Hari</button>' +
-        '<button type="button" class="chip" data-act="tc-preset" data-prefix="' + prefix + '" data-days="30">+30 Hari</button>' +
-        '<button type="button" class="chip" data-act="tc-preset" data-prefix="' + prefix + '" data-days="180">+6 Bulan</button>' +
-        '<button type="button" class="chip" data-act="tc-preset" data-prefix="' + prefix + '" data-days="365">+1 Tahun</button>' +
-      '</div>' +
-      '<input id="' + prefix + '-tc-date" type="date" min="' + minDate + '" value="' + getFutureDateStr(30) + '">' +
-      '<label>PESAN UNTUK MASA DEPAN</label>' +
-      '<textarea id="' + prefix + '-tc-msg" maxlength="300" placeholder="Semoga pas kapsul ini kebuka, semua target tahun ini udah tercapai..."></textarea>' +
-      '<button class="btn" data-act="tc-save" data-prefix="' + prefix + '">🔒 KUNCI KAPSUL WAKTU</button>'
-    );
+    const min=getFutureDateStr(1), defaultDate=getFutureDateStr(30);
+    return '<div class="cap70-compose">'+
+      '<fieldset class="cap70-presets"><legend>Tanggal buka</legend><div>'+
+      [[7,'7 hari'],[30,'30 hari'],[180,'180 hari'],[365,'365 hari']].map(([d,label])=>
+        '<button type="button" data-act="tc-preset" data-prefix="'+prefix+'" data-days="'+d+'" aria-pressed="'+(d===30)+'">'+label+'</button>'
+      ).join('')+'</div></fieldset>'+
+      '<label class="cap70-field" for="'+prefix+'-tc-date"><span>Atau pilih tanggal</span><input id="'+prefix+'-tc-date" type="date" min="'+min+'" value="'+defaultDate+'" aria-describedby="'+prefix+'-tc-time"></label>'+
+      '<small class="cap70-time" id="'+prefix+'-tc-time">Bisa dibuka pukul 09.00 WIB.</small>'+
+      '<label class="cap70-field" for="'+prefix+'-tc-msg"><span>Pesan lu</span><textarea id="'+prefix+'-tc-msg" rows="3" maxlength="300" placeholder="Apa yang mau lu ingat nanti?"></textarea></label>'+
+      '<button type="button" class="btn cap70-submit" data-act="tc-save" data-prefix="'+prefix+'">Segel kapsul</button>'+
+      '<p role="status" class="cap70-feedback" data-cap-feedback70></p></div>';
   }
 
   let offset42=0, selected55=null, calendarOwner55='';
@@ -177,7 +170,8 @@
         status55=new Date(midnight).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'})+' · '+(names.join(' · ')||'Belum ada agenda tercatat');
         chosen55=dayContent55(midnight,String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0'),people,id50);
       }
-      return '<button aria-pressed="'+String(selected)+'" data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46 ':'')+(winter?'winter54':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
+      const accessibleDay=new Date(midnight).toLocaleDateString('id-ID',{day:'numeric',month:'long',timeZone:'Asia/Jakarta'})+(names.length?' · '+names.join(' · '):'');
+      return '<button aria-label="'+C.esc(accessibleDay)+'" aria-pressed="'+String(selected)+'" data-time53="'+midnight+'" data-date52="'+String(d).padStart(2,'0')+'-'+String(m+1).padStart(2,'0')+'" data-day42="'+d+'" '+(now>=midnight&&now<midnight+86400000?'aria-current="date" ':'')+'data-label="'+C.esc(names.join(' · ')||'Belum ada agenda tercatat')+'" class="'+((birthdays.length?'cake50 ':'')+(marked?'marked ':'')+(idea.length?'idea46 ':'')+(winter?'winter54':''))+'">'+d+(birthdays.length?'<small class="name52">'+C.esc(birthdays[0].name||'Warga')+(birthdays.length>1?' +'+(birthdays.length-1):'')+'</small>':'')+'</button>';
     }).join('');
     const monthGrid='<div class="month42"><div><button data-month42="-1" aria-label="Bulan sebelumnya">‹</button><b>'+month.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button data-month42="0">Hari ini</button><button data-month42="1" aria-label="Bulan berikutnya">›</button></div>'+
     '<div class="days42">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((month.getUTCDay()+6)%7)+cells+'</div><p role="status">'+C.esc(status55)+'</p><section class="chosen52 party50">'+chosen55+'</section></div>';
@@ -265,9 +259,9 @@
   }
   function capsuleRows55(){
     const data=capsules55?.owner===String(S.user?.id||'')?capsules55:null;
-    if(!data)return '<p aria-live="polite">Memuat arsip privat…</p>';
-    if(data.error)return '<p>Arsip belum bisa dibuka.</p><button data-act="tc-retry55">Coba lagi</button>';
-    if(!data.items.length)return '<p>Belum ada kapsul. Tulis yang pertama di bawah.</p>';
+    if(!data)return '<p>Memuat arsip…</p>';
+    if(data.error)return '<p>Arsip belum termuat.</p><button type="button" data-act="tc-retry55">Coba lagi</button>';
+    if(!data.items.length)return '<p>Belum ada kapsul tersimpan.</p>';
     return data.items.map(item=>{
       const label=typeof item.unlockDate==='string'?C.esc(item.unlockDate):'';
       return item.ready?'<details><summary>Siap dibuka · '+label+'</summary><p class="paper52">'+C.esc(item.message||'')+'</p></details>':
@@ -279,7 +273,13 @@
   }
   function renderKapsul() {
     loadCapsules55();
-    return '<section class="vpanel museum4 capsule55"><div class="cover51"><small>MUSEUM / CUMA LU</small><strong>Kapsul Waktu</strong>Pesan untuk diri lu di masa depan.</div><div class="link4"><button data-act="app" data-id="museum">Kembali ke Museum</button><button data-act="app" data-id="event">Kalender</button></div><h3>Arsip kapsul</h3><div data-capsules55>'+capsuleRows55()+'</div><h3>Segel pesan baru</h3>'+renderCapsuleForm('kl')+'</section>';
+    return '<section class="capsule55 cap70"><nav class="cap70-links" aria-label="Jalan pintas Kapsul Waktu">'+
+      '<button type="button" data-act="app" data-id="museum"><span aria-hidden="true">‹</span> Museum</button>'+
+      '<button type="button" data-act="app" data-id="event">Kalender <span aria-hidden="true">›</span></button></nav>'+
+      '<header class="cap70-cover"><small>PRIVAT</small><h2>Pesan buat nanti</h2><p>Tulis buat diri lu di masa depan.</p></header>'+
+      '<section aria-label="Tulis kapsul baru">'+renderCapsuleForm('kl')+'</section>'+
+      '<section class="cap70-archive" aria-labelledby="cap70-archive-title"><h3 id="cap70-archive-title">Arsip kapsul</h3>'+
+      '<div data-capsules55 aria-live="polite">'+capsuleRows55()+'</div></section></section>';
   }
 
   function openBirthdaySheet() {
@@ -300,6 +300,16 @@
 
   if (window.__punkKalenderBound) return;
   window.__punkKalenderBound = true;
+
+  function showPreset70(input){
+    const form=input?.closest?.('.cap70-compose');
+    form?.querySelectorAll('[data-days]').forEach(button=>{
+      button.setAttribute('aria-pressed',String(input.value===getFutureDateStr(Number(button.dataset.days))));
+    });
+  }
+  document.addEventListener('change',e=>{
+    if(e.target.matches?.('.cap70-compose input[type=date]'))showPreset70(e.target);
+  });
 
   document.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-act]');
@@ -351,27 +361,30 @@
       var pref = t.getAttribute('data-prefix') || 'kl';
       var days = Number(t.getAttribute('data-days')) || 30;
       var dateInp = document.getElementById(pref + '-tc-date');
-      if (dateInp) dateInp.value = getFutureDateStr(days);
+      if (dateInp) {dateInp.value = getFutureDateStr(days);showPreset70(dateInp);}
     } else if (act === 'tc-save') {
       var pfx = t.getAttribute('data-prefix') || 'kl';
       var dtEl = document.getElementById(pfx + '-tc-date');
       var msgEl = document.getElementById(pfx + '-tc-msg');
       var dt = dtEl ? dtEl.value.trim() : '';
       var msg = msgEl ? msgEl.value.trim() : '';
-      if (!dt || msg.length < 5) {
-        C.notify('PUNKSHIT', 'Cek Isian', 'Pilih tanggal buka dan tulis pesan minimal 5 huruf ya cuy.');
+      const feedback=t.closest?.('.cap70-compose')?.querySelector('[data-cap-feedback70]');
+      const say=text=>{if(feedback?.isConnected)feedback.textContent=text;};
+      if (!dt || dt<getFutureDateStr(1) || msg.length < 5) {
+        say('Pilih tanggal mulai besok dan tulis minimal 5 karakter.');
         return;
       }
       t.disabled = true;
+      say('Menyegel kapsul…');
       try {
         const actor=String(S.user?.id||'');
         await API.post('/api/capsule', { unlockDate: dt, message: msg });
         if(actor!==String(S.user?.id||''))return;
         if (msgEl) msgEl.value = '';
         capsules55=null;capsuleLoading55='';loadCapsules55(true);
-        C.notify('PUNKSHIT', 'Kapsul Terkunci 🔒', 'Sip, pesan masa depan lo dikunci aman sampai ' + dt + '!');
+        say('Kapsul tersegel. Cek di Arsip kapsul.');
       } catch (err) {
-        C.notify('PUNKSHIT', 'Belum Berhasil', err.message);
+        say(err.message || 'Kapsul belum tersimpan. Coba lagi.');
       } finally {
         t.disabled = false;
       }

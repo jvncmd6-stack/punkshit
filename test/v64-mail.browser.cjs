@@ -35,6 +35,7 @@ const {chromium}=require('playwright');
             if(url.endsWith('/catalog'))return {items:[stationery],balance:0};
             if(url.endsWith('/directory'))return {items:[{id:'warga',name:'Warga'}]};
             if(url.endsWith('/draft'))return {draft:fixture.draft};
+            if(url.endsWith('/attempt'))return {attempt:null};
             throw Error('Unexpected: '+url);
           },
           async post(url,body){
@@ -83,11 +84,12 @@ const {chromium}=require('playwright');
       await page.getByRole('button',{name:'Lanjutkan draf'}).waitFor();
       await q('.po-header [data-close]').click();
       await q('.po-shell').waitFor({state:'detached'});
-      await page.evaluate(()=>{fixture.items=[item];fixture.fail=true;});
+      await page.evaluate(()=>{fixture.items=[{...item,subject:'Judul panjang '+'x'.repeat(78),peer:{id:'warga',name:'Teman'+'y'.repeat(60)}}];fixture.fail=true;});
       await q('[data-open-post-office]').click();
       await page.getByRole('heading',{name:'Surat belum bisa dimuat'}).waitFor();
       await page.evaluate(()=>{fixture.fail=false;});
       await page.getByRole('button',{name:'Coba lagi'}).click();
+      assert.equal(await q('.po-mail').evaluate(e=>e.scrollWidth-e.clientWidth),0,'long subject/peer wrap');
       await q('[data-letter=letter1]').click();
       assert.equal(await page.evaluate(()=>fixture.posts.filter(x=>x.endsWith('/open')).length),0);
       await q('[data-open=letter1]').click();

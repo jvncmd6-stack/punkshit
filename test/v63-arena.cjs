@@ -7,7 +7,7 @@ const w={PunkCore:{S:{user:actor}},PunkArena:{panel:()=>panel},PunkAPI:{
  get:async()=>({data:[{kind:'duel',id:42,peer:'mango',expires:now+30000,accepted:false,mine:false}]}),
  post:async(p,body)=>{query=body.op; if(issue)throw Error('offline'); return {data:{owner:'1',items:[{id:'abc',phase:'y',peer:'Nama Warga',mine:true},{id:'def',phase:'x',peer:'Tunggu',mine:false},{id:'ghi',phase:'done',peer:'Hasil',mine:false}]}};}
 },tandem51:id=>opened=id,PUNK_CONFIG:{}};
-const d={getElementById:()=>null,addEventListener:(type,x)=>{if(type==='click')click=x},createElement:()=>({})};
+const d={getElementById:()=>null,addEventListener:(type,x)=>{if(type==='click')click=x},createElement:()=>({append(...nodes){this.textContent=nodes.map(n=>n.textContent).join(' · ')}})};
 vm.runInNewContext(fs.readFileSync('js/home/moments36.js','utf8'),{window:w,document:d,setInterval(){},Date});
 async function run(){
  const t={dataset:{},hasAttribute:k=>k==='data-rooms36'};

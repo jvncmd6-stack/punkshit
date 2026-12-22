@@ -138,7 +138,10 @@
 #sparkHome61 .sparkCover642 .sparkPartner642 {
   font-size:13px;
   color:#f1d4d2;
-  overflow-wrap:anywhere;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  overflow-wrap:normal;
 }
 #sparkHome61 .sparkCover642 .hasSwitch642 .sparkPartner642 {
   position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);

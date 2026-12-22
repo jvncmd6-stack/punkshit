@@ -163,13 +163,13 @@
       ['Ajukan kolektibel','Di Lapak, buka Opsi → Kreator lalu pilih Ajukan collectible, unggah desain Gift Pin atau border avatar, cek pratinjau dan kirim. Cek Status kurasi; item belum tampil di katalog sebelum disetujui.','lapak','Lapak']
     ];
     const groups=[
-      ['Ada masalah? Pilih sesuai kejadiannya',[16,17,18,19,20]],
+      ['Ada masalah?',[16,17,18,19,20]],
       ['Mulai dari sini',[0,15,3,4]],
       ['Profil & teman',[1,2,7]],
       ['Pesan, privasi & arsip',[8,9,10,12]],
       ['Acara & karya',[6,13,11,5,21,14]]
     ];
-    return '<section class="guide4 guide46 help63"><header><h3>Pusat Bantuan</h3><p>Mulai dari masalahnya: cari jalur yang tepat, siapa yang menangani, dan status apa yang bisa lu cek.</p></header><input type="search" data-guide4 placeholder="Cari: lapor, blokir, hadiah, Story…" aria-label="Cari panduan">'+groups.map(([name,ids])=>
+    return '<section class="guide4 guide46 help63"><header><h3>Pusat Bantuan</h3><p>Pilih jalur bantuan, cek siapa yang menangani dan apa yang bisa lu lacak.</p></header><input type="search" data-guide4 placeholder="Lapor, blokir, hadiah…" aria-label="Cari panduan">'+groups.map(([name,ids])=>
      '<section class="chapter46 helpSection63"><h3>'+name+'</h3><div>'+ids.map(j=>{
        const [title,body,id,label]=topics[j];
        return '<details><summary><span>'+C.esc(title)+'</span></summary><div><p>'+C.esc(body)+'</p>'+(id?'<button type="button" '+(id==='@gallery'?'data-gallery53':'data-act="app" data-id="'+id+'"')+'>Buka '+C.esc(label)+' ↗</button>':'')+'</div></details>';

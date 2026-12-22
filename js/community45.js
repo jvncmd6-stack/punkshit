@@ -82,7 +82,7 @@
   }
  }
  const related54=new Set(['idea52','tandem','snow','visit']);
- const tabs55=[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['play','Spark & main'],['agenda','Agenda'],['group','Komunitas']];
+ const tabs55=[['all','Semua'],['unread','Belum dibaca'],['mail','Kotak'],['play','Main & Spark'],['agenda','Agenda'],['group','Komunitas']];
  const agenda55=new Set(['today50','tomorrow50','bday','poll','closed']);
  const mail55=new Set(['gift','letter','secret57-in','secret57-out']);
  const groups55=r=>mail55.has(r.type)?'mail':related54.has(r.type)?'play':agenda55.has(r.type)?'agenda':'group';
@@ -102,11 +102,11 @@
    const [t,sub]=words(r);
    list+='<button data-kind48="'+esc(r.type)+'" class="notice45 '+(r.read?'':'fresh45')+'" data-notice45="'+esc(r.key)+'">'+glyph(r.type)+'<span><b>'+(r.read?'':'<i aria-label="Belum dibaca"></i>')+esc(t)+'</b><span>'+esc(sub)+'</span><small class="kabMeta55"><time datetime="'+new Date(r.at).toISOString()+'">'+time(r.at)+'</time><span data-action55="'+needs55(r)+'">'+label55(r)+'</span></small><small class="next54">'+next54(r.type)+'</small></span><em aria-hidden="true">›</em></button>';
   }
-  return '<div class="cap45 scene48 post48"><div><small>POS MARKAS</small><b>'+(!loaded?(error?'Belum sinkron':'Memuat kabar…'):count()?count()+' belum dibaca':'Semua terbaca')+'</b><button data-read45 '+(count()?'':'disabled')+'>Tandai semua dibaca</button></div></div>'+
+  return '<div class="cap45 scene48 post48"><div><small>POS MARKAS</small><b>'+(!loaded?(error?'Belum sinkron':'Memuat kabar…'):count()?count()+' belum dibaca':'Semua terbaca')+'</b><button data-read45 aria-label="Tandai semua dibaca" '+(count()?'':'disabled')+'>Tandai semua</button></div></div>'+
    '<div class="tabs45" role="group" aria-label="Filter Kabar">'+tabs55.map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45" role="status">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
-   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.9</span></p>';
+   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.9.1</span></p>';
  }
  window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){

@@ -105,10 +105,10 @@
       body.innerHTML=`
         <div class="gs-balance">
           <span>Saldo tersedia</span>
-          <strong>${catalog.balance} PSC</strong>
+          <strong>${Number(catalog.balance||0).toLocaleString('id-ID')} PSC</strong>
         </div>
 
-        <div class="gs-grid">
+        ${catalog.items.length?`<div class="gs-grid">
           ${catalog.items.map(item=>`
             <button data-gs-item="${esc(item.id)}"
               class="gs-product">
@@ -119,7 +119,7 @@
               <span>${item.price} PSC</span>
             </button>
           `).join('')}
-        </div>`;
+        </div>`:'<p class="gs-note">Belum ada hadiah di katalog.</p>'}`;
     }
 
     function compose(item){
@@ -134,7 +134,7 @@
           ${A.visual(item)}
         </div>
 
-        <div><h2>${esc(item.name)}</h2><small>${Number(item.price)} PSC · sebelum kemasan</small><button data-down51>Lihat total ↓</button></div></div>
+        <div><h2>${esc(item.name)}</h2><small>${Number(item.price).toLocaleString('id-ID')} PSC · tanpa kemasan</small><button data-down51>Lihat total ↓</button></div></div>
 
         <label>Penerima
           <select data-gs-peer>
@@ -287,8 +287,8 @@
       const summary=$('[data-gs-summary]');
       if(!summary||!chosen||!wrap)return;
       const total=Number(chosen.price)+Number(wrap.price);
-      summary.textContent=(peer?.value?'Untuk '+peer.selectedOptions[0].textContent.trim():'Penerima belum dipilih')+' · barang '+chosen.price+' PSC · kemasan '+wrap.price+' PSC';
-      $('[data-gs-total]').textContent=total+' PSC';
+      summary.textContent=(peer?.value?'Untuk '+peer.selectedOptions[0].textContent.trim():'Penerima belum dipilih')+' · hadiah '+Number(chosen.price).toLocaleString('id-ID')+' PSC · kemasan '+Number(wrap.price).toLocaleString('id-ID')+' PSC';
+      $('[data-gs-total]').textContent=total.toLocaleString('id-ID')+' PSC';
     }
 
     async function sent(result){
@@ -330,6 +330,15 @@
       members=data[2].items||[];
 
       paint();
+    }
+
+    async function loadCatalog(){
+      body.innerHTML='<p class="gs-note" role="status">Memuat katalog…</p>';
+      try{await load();return active();}
+      catch{
+        if(active())body.innerHTML='<section class="gs70State"><p class="gs-note" role="status">Hadiah belum termuat.</p><button type="button" data-gs-load>Coba lagi</button></section>';
+        return false;
+      }
     }
 
     root.addEventListener('change',async e=>{
@@ -385,12 +394,13 @@
         }else if(b.hasAttribute('data-gs-retry')){
           await sendPending();
         }else if(pending){recovery();}
+        else if(b.hasAttribute('data-gs-load'))await loadCatalog();
         else if(b.hasAttribute('data-down51')){
           scroll.scrollTop=scroll.scrollHeight;
         }else if(b.dataset.gsTab){
           saved51=0;
           tab=b.dataset.gsTab;
-          await load();
+          await loadCatalog();
 
         }else if(b.dataset.gsItem){
           saved51=scroll.scrollTop;
@@ -519,10 +529,11 @@
     });
 
     try{
-      body.textContent='Memuat koleksi...';
       if(pending)recovery();else {
-        await load();
-        if(noticeId&&active()){
+        busy=true;
+        let loaded;
+        try{loaded=await loadCatalog();}finally{busy=false;}
+        if(loaded&&noticeId&&active()){
           const target=Array.from(root.querySelectorAll('[data-gs-open]')).find(b=>b.dataset.gsOpen===noticeId);
           if(target){
             target.closest('[data-delivery55]')?.classList.add('economyFocus55');

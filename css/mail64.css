@@ -127,3 +127,12 @@ body .po-shell .po-mail {
 .po-shell [data-status]:empty {display:none;}
 .po-shell .po-row {background:#203047;}
 .po-shell label.po-row {display:flex;}
+
+/* Keep narrow letters, receipts and privacy controls readable. */
+body .po-shell .po-mail{width:100%;max-width:100%}
+.po-shell .po-mail :is(.po-mail-art,.po-mail-copy){min-width:0}
+.po-shell .po-mail-copy :is(strong,span,small),.po-shell :is(.po-row,.po-folderbar64,.po-empty64) p{overflow-wrap:anywhere}
+.po-shell :is(.po-actions,.po-row,.po-folderbar64) button{white-space:normal;overflow-wrap:anywhere;min-height:44px;max-width:100%}
+.po-shell .po-empty64{min-height:0;padding:18px 12px}
+.po-shell .po-empty-art64{max-width:92px}
+@media(max-width:360px){body .po-shell .po-mail{gap:8px;padding:10px}.po-shell .po-mail-art{flex-basis:46px}}

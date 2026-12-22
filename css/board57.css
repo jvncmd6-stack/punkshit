@@ -40,3 +40,9 @@
  width:44px;height:42px;border:0;box-shadow:none;background:none;
  filter:drop-shadow(0 5px 5px #101926ad);
 }
+
+#ph #sh .board50 .composeTitle70,#ph #sh .board50 .boardFrame63>h3{overflow-wrap:anywhere}
+#ph #sh .board50 .boardActions70{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2fr);gap:8px}
+#ph #sh .board50 .boardActions70 button{margin:0;min-width:0;min-height:44px;white-space:normal}
+#ph #sh .board50 textarea{box-sizing:border-box;width:100%;min-height:76px;resize:vertical}
+#ph #sh .board50 .snowStatus57{min-height:0;line-height:1.35;overflow-wrap:anywhere}

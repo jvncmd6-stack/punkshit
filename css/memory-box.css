@@ -270,3 +270,10 @@
     padding:10px;
   }
 }
+
+.mb-shell .mb-item-copy{min-width:0}
+.mb-shell .mb-item-copy :is(strong,span,small),.mb-shell .mb-event-card58 :is(strong,small){min-width:0;overflow-wrap:anywhere;word-break:normal}
+.mb-shell .mb-detail-nav{gap:8px;flex-wrap:wrap}
+.mb-shell :is(.mb-detail-nav,.mb-footnote,.mb-empty) button{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.mb-shell .mb-empty{padding:14px 10px}
+@media(max-width:360px){.mb-shell .mb-month .mb-grid{grid-template-columns:minmax(0,1fr)}}

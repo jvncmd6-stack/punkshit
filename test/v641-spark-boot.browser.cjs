@@ -7,7 +7,8 @@ const {chromium}=require('playwright');
  try{
   for(const [count,width] of [[0,320],[1,320],[1,390],[2,430]]){
    const page=await browser.newPage({viewport:{width,height:660}});
-   const partners=Array.from({length:count},(_,i)=>({partnerUsername:'partner_uji_'+i,status:'paired'}));
+   const longHandle='WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'.toLowerCase();
+   const partners=Array.from({length:count},(_,i)=>({partnerUsername:count===1&&width===320?longHandle:'partner_uji_'+i,status:'paired'}));
    await page.addInitScript(p=>{
      localStorage.setItem('punkshit.spark.v5',JSON.stringify({PAIRS:p}));
      window.Telegram={WebApp:{initData:'test-fixture-only',initDataUnsafe:{user:{username:'ken_uji'}}}};
@@ -38,6 +39,10 @@ const {chromium}=require('playwright');
     await spark.getByText('Arsip & studio',{exact:true}).waitFor();
     await spark.getByText('Belum ada jawaban',{exact:true}).waitFor();
     const home=spark.locator('#sparkHome61');
+    if(count===1&&width===320){
+     const handle=await home.locator('.sparkPartner642').evaluate(el=>({text:el.textContent,whiteSpace:getComputedStyle(el).whiteSpace,ellipsis:getComputedStyle(el).textOverflow,clipped:el.scrollWidth>el.clientWidth}));
+     assert.deepEqual(handle,{text:'@'+longHandle,whiteSpace:'nowrap',ellipsis:'ellipsis',clipped:true});
+    }
     const last=await home.getByRole('button',{name:/Album/}).boundingBox();
     assert(last.y+last.height<=590,'album is visible without scrolling');
     assert(await home.evaluate(el=>el.scrollWidth<=el.clientWidth),'Spark home must not overflow horizontally');

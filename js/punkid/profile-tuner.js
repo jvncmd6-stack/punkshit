@@ -94,6 +94,11 @@
     return { scale: 1, x: fallback.x, y: fallback.y, rot: fallback.rot };
   }
 
+  function slider691(id,label,min,max,value,tracker,unit) {
+    return '<div class="pid691-range"><label for="'+id+'">'+label+'</label><span id="'+tracker+'" aria-hidden="true">'+value+unit+
+      '</span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+value+'" aria-describedby="'+tracker+'"></div>';
+  }
+
   function openBorderTuneSheet(borderId) {
     var u = S.user || {};
     var bItem = C.findItem(borderId);
@@ -115,8 +120,8 @@
     }
 
     C.sheet(
-      '<h2>🎯 Atur Posisi & Ukuran Border</h2>' +
-      '<p class="sub">Pratinjau skala asli <b>92px</b> (tersimpan ke server & tampil di semua warga).</p>' +
+      '<section class="pidTune691"><h2>Atur bingkai avatar</h2>' +
+      '<p class="sub">Geser atau ubah ukuran bingkai. Warga akan melihat perubahan setelah lu menyimpan.</p>' +
 
       '<div style="display:grid;place-items:center;padding:28px 0;background:radial-gradient(circle,rgba(56,189,248,.14),rgba(15,23,42,.92));border:1px solid rgba(255,255,255,.12);border-radius:16px;margin:10px 0">' +
         '<div style="position:relative;width:92px;height:92px">' +
@@ -127,19 +132,13 @@
         '</div>' +
       '</div>' +
 
-      '<label>UKURAN / SKALA (<span id="bt-val-s">' + Math.round(cur.scale * 100) + '%</span>)</label>' +
-      '<input id="bt-scale" type="range" min="60" max="160" value="' + Math.round(cur.scale * 100) + '">' +
-
-      '<label>GESER KIRI / KANAN (<span id="bt-val-x">' + cur.x + 'px</span>)</label>' +
-      '<input id="bt-x" type="range" min="-35" max="35" value="' + cur.x + '">' +
-
-      '<label>GESER ATAS / BAWAH (<span id="bt-val-y">' + cur.y + 'px</span>)</label>' +
-      '<input id="bt-y" type="range" min="-45" max="45" value="' + cur.y + '">' +
-
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-        '<button type="button" class="btn b2" id="bt-reset">↺ Reset Tengah</button>' +
-        '<button type="button" class="btn" id="bt-save">💾 Simpan Posisi</button>' +
-      '</div>'
+      slider691('bt-scale','Ukuran',60,160,Math.round(cur.scale*100),'bt-val-s','%') +
+      slider691('bt-x','Kiri / kanan',-35,35,cur.x,'bt-val-x',' px') +
+      slider691('bt-y','Atas / bawah',-45,45,cur.y,'bt-val-y',' px') +
+      '<div class="pid-tune-actions691">' +
+        '<button type="button" class="btn b2" id="bt-reset">Reset posisi</button>' +
+        '<button type="button" class="btn" id="bt-save">Simpan posisi</button>' +
+      '</div></section>'
     );
 
     var elS = document.getElementById('bt-scale');
@@ -260,8 +259,8 @@
     var activeData = stateMap[giftItems[activeIdx].item.id];
 
     C.sheet(
-      '<h2>🎁 Atur Posisi, Ukuran & Kemiringan Gift</h2>' +
-      '<p class="sub">Geser langsung gift di pratinjau atau atur ukuran & kemiringannya di bawah.</p>' +
+      '<section class="pidTune691"><h2>Atur posisi hadiah</h2>' +
+      '<p class="sub">Pilih hadiah, lalu geser di pratinjau atau pakai pengatur di bawah.</p>' +
 
       '<div class="chips" id="gt-pills" style="margin-bottom:10px">' + selectorPills + '</div>' +
 
@@ -270,7 +269,7 @@
           '<div style="position:absolute;inset:0;border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(11,17,30,.05) 0%,rgba(15,22,38,.85) 85%,#0f1626 100%)"></div>' +
         '</div>' +
         '<div style="display:flex;justify-content:center;margin-top:-50px;position:relative;z-index:5">' +
-          '<div style="position:relative;width:92px;height:92px">' +
+          '<div class="pid-tune-stage691" style="position:relative;width:92px;height:92px">' +
             '<div style="width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #0f1626;box-shadow:0 6px 18px rgba(0,0,0,.5);background:#1e293b;display:grid;place-items:center">' +
               (photoSrc ? '<img src="' + C.esc(photoSrc) + '" style="width:100%;height:100%;object-fit:cover">' : '<b style="font-size:28px">' + C.esc((u.name || '?')[0].toUpperCase()) + '</b>') +
             '</div>' +
@@ -279,22 +278,14 @@
         '</div>' +
       '</div>' +
 
-      '<label>UKURAN GIFT (<span id="gt-val-s">' + Math.round(activeData.scale * 100) + '%</span>)</label>' +
-      '<input id="gt-scale" type="range" min="50" max="220" value="' + Math.round(activeData.scale * 100) + '">' +
-
-      '<label>KEMIRINGAN / ROTASI (<span id="gt-val-r">' + activeData.rot + '°</span>)</label>' +
-      '<input id="gt-rot" type="range" min="-45" max="45" value="' + activeData.rot + '">' +
-
-      '<label>GESER KIRI / KANAN (<span id="gt-val-x">' + activeData.x + 'px</span>)</label>' +
-      '<input id="gt-x" type="range" min="-145" max="145" value="' + activeData.x + '">' +
-
-      '<label>GESER ATAS / BAWAH (<span id="gt-val-y">' + activeData.y + 'px</span>)</label>' +
-      '<input id="gt-y" type="range" min="-110" max="65" value="' + activeData.y + '">' +
-
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-        '<button type="button" class="btn b2" id="gt-reset">↺ Reset Semua</button>' +
-        '<button type="button" class="btn" id="gt-save">💾 Simpan Layout</button>' +
-      '</div>'
+      slider691('gt-scale','Ukuran',50,220,Math.round(activeData.scale*100),'gt-val-s','%') +
+      slider691('gt-rot','Kemiringan',-45,45,activeData.rot,'gt-val-r','°') +
+      slider691('gt-x','Kiri / kanan',-145,145,activeData.x,'gt-val-x',' px') +
+      slider691('gt-y','Atas / bawah',-110,65,activeData.y,'gt-val-y',' px') +
+      '<div class="pid-tune-actions691">' +
+        '<button type="button" class="btn b2" id="gt-reset">Reset semua</button>' +
+        '<button type="button" class="btn" id="gt-save">Simpan posisi</button>' +
+      '</div></section>'
     );
 
     var elS = document.getElementById('gt-scale');
@@ -361,7 +352,9 @@
         loadSlidersForActive();
         var g = giftItems[activeIdx];
         var st = stateMap[g.item.id];
-        dragState = { startX: ev.clientX, startY: ev.clientY, origX: st.x, origY: st.y };
+        var stage=node.closest('.pid-tune-stage691');
+        var scale=stage ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
+        dragState = { startX: ev.clientX, startY: ev.clientY, origX: st.x, origY: st.y, scale: scale || 1 };
         node.setPointerCapture(ev.pointerId);
       });
 
@@ -369,8 +362,8 @@
         if (!dragState) return;
         var g = giftItems[activeIdx];
         var st = stateMap[g.item.id];
-        st.x = Math.max(-145, Math.min(145, Math.round(dragState.origX + (ev.clientX - dragState.startX))));
-        st.y = Math.max(-110, Math.min(65, Math.round(dragState.origY + (ev.clientY - dragState.startY))));
+        st.x = Math.max(-145, Math.min(145, Math.round(dragState.origX + (ev.clientX - dragState.startX)/dragState.scale)));
+        st.y = Math.max(-110, Math.min(65, Math.round(dragState.origY + (ev.clientY - dragState.startY)/dragState.scale)));
         elX.value = String(st.x);
         elY.value = String(st.y);
         document.getElementById('gt-val-x').textContent = st.x + 'px';
@@ -378,9 +371,10 @@
         refreshNodes();
       });
 
-      node.addEventListener('pointerup', function () {
-        dragState = null;
-      });
+      function endDrag(){dragState=null;}
+      node.addEventListener('pointerup',endDrag);
+      node.addEventListener('pointercancel',endDrag);
+      node.addEventListener('lostpointercapture',endDrag);
     });
 
     document.querySelectorAll('#gt-pills [data-gt-idx]').forEach(function (btn) {
