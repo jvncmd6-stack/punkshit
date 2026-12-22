@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
+import { acknowledgeFirstLetter69, pendingFirstLetter69 } from '../services/firstLetter69.mjs';
 import { createRegister68, createRegisterHandler68 } from '../services/register68.mjs';
 import { getProfile65,saveProfile65,addThumb65 } from '../services/profile65.mjs';
 import {wantedList55} from '../services/wanted55.mjs';
@@ -132,6 +133,7 @@ async function refreshTelegramPhotoOnly(uid, tgUser, oldPhotoUrl) {
 }
 
 userRouter.get('/me', (req, res) => {
+  res.set('Cache-Control','private, no-store');
   const uid = String(req.tgUser.id);
   const user = req.dbUser;
 
@@ -206,6 +208,7 @@ userRouter.get('/me', (req, res) => {
       miniappLink: ENV.MINIAPP_LINK
     },
     user: attachExtraUserFields(user, catalogMap),
+    firstLetter69: user ? pendingFirstLetter69(db,uid) : null,
     inv,
     catalog: mergedCatalog,
     onlineUsers: getOnlineUsers(),
@@ -229,6 +232,18 @@ userRouter.post('/register', createRegisterHandler68({
   }),
   onEffectError: kind => console.warn(`[register] Efek samping ${kind} gagal.`)
 }));
+
+userRouter.post('/profile/first-letter69/ack', requireUser, (req, res) => {
+  res.set('Cache-Control','private, no-store');
+  const uid = String(req.tgUser?.id || '');
+  if (!uid || uid !== String(req.dbUser.id)) {
+    return res.status(403).json({ error: 'Sesi tidak cocok.' });
+  }
+  if (!acknowledgeFirstLetter69(db,uid,Date.now())) {
+    return res.status(404).json({ error: 'Surat pertama tidak tersedia.' });
+  }
+  return res.json({ acknowledged: true });
+});
 
 userRouter.post('/profile/banner', requireUser, uploadMem.single('banner'), async (req, res) => {
   try {

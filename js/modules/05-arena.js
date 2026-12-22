@@ -19,6 +19,8 @@
 
     if (act === 'shut') {
       if (A.clearGameLoops) A.clearGameLoops();
+    } else if (act === 'fish-practice-hub69') {
+      A.openFishing2({practice:true});
     } else if (act === 'ar-open' && t.dataset.game==='fish') {
       A.openFishing2();
     } else if (act === 'fish-cast') {

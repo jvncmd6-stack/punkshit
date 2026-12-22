@@ -77,7 +77,7 @@ export function board50(db,winter,link){
    check(Number.isSafeInteger(b.id))
    const r=db.prepare('SELECT k.sender,k.kind,k.body,k.photo,p.spot FROM keeps50 k LEFT JOIN snow_spots57 p ON p.keep_id=k.id WHERE k.id=? AND k.recipient=?').get(b.id,me)
    check(r&&who(r.sender)&&!blocked(db,me,r.sender))
-   if(r.kind==='foto'&&r.photo)db.prepare('INSERT OR IGNORE INTO trace_event_open58(owner,keep_id) VALUES(?,?)').run(me,b.id)
+   if((r.kind==='foto'&&r.photo)||(['surat','kado'].includes(r.kind)&&!r.photo&&r.body?.trim()))db.prepare('INSERT OR IGNORE INTO trace_event_open58(owner,keep_id) VALUES(?,?)').run(me,b.id)
    return {owner:me,name:who(r.sender).name,body:r.body,kind:r.kind,spot:r.spot?slot57(r.kind,r.spot):null,photo:r.photo?'data:image/webp;base64,'+Buffer.from(r.photo).toString('base64'):null}
   }
   check(['share','remove','view','send','discover'].includes(b.op))

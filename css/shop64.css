@@ -90,3 +90,11 @@
 #ph #av #bd [data-market-v2] .mv-product-info{padding:7px 8px;gap:1px}
 #ph #av #bd [data-market-v2] .mv-price{font-size:14px;color:var(--shop66-copper)}
 #ph #av #bd [data-market-v2] .mv-save{min-width:44px;min-height:44px;top:4px;right:4px}
+
+/* Compact destinations: inventory in Lapak, delivery from a creator in Karya. */
+#ph #av #bd .lp69Route{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;border-bottom:1px solid var(--lp64-line);font-size:13px;color:var(--lp64-sub)}
+#ph #av #bd .lp69Route span{margin-right:auto}
+#ph #av #bd .lp69Route button{min-height:44px;padding:4px 0;display:inline-flex;align-items:center;gap:2px;background:none;border:0;border-radius:0;color:#a7e9d5;font:inherit}
+#ph #av #bd .lp69Route button:last-child{padding-inline:4px}
+#ph #av #bd .lp69Route svg{width:14px;height:14px}
+#ph #av #bd .kw69Note{font-size:13px;margin-right:auto;color:#bdcada}

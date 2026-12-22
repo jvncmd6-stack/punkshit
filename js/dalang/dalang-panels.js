@@ -14,7 +14,11 @@
 
   function renderSecurityTab(data,accounts) {
     var users = data.users || [];
-    var messages = data.pendingMenfess || [];
+    var messages = [...(data.pendingMenfess || [])].sort((a,b)=>(Number(a.created_at)||Infinity)-(Number(b.created_at)||Infinity));
+    function queueTime(item) {
+      var ms=Number(item.created_at), date=new Date(ms);
+      return ms>0&&!Number.isNaN(date.getTime())?'<time datetime="'+date.toISOString()+'">'+date.toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB</time>':'Waktu masuk tidak tersedia';
+    }
 
     var categories = Array.from(new Set(
       messages.map(function(m) {
@@ -47,11 +51,11 @@
         '</div>';
     }).join('');
 
-    var mfRows = messages.map(function(item) {
+    var mfRows = messages.map(function(item,i) {
       return '<article class="card dl-mf-row" ' +
         'data-category="' + C.esc(item.category || 'Umum') +
         '" style="padding:14px;margin-top:8px">' +
-        '<small>' + C.esc(item.category || 'Umum') + '</small>' +
+        '<small>' + (i===0?'Paling lama · ':'') + C.esc(item.category || 'Umum') + ' · ' + queueTime(item) + '</small>' +
         '<p style="font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">' +
         C.esc(item.text || '') + '</p>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
@@ -84,7 +88,7 @@
       '<button class="btn b2" data-act="dl-freeze" data-mode="unfreeze">Pulihkan</button>' +
       '</div></div>' ;
     return       '<div class="card" style="margin-top:12px">' +
-      '<h3>Menfess menunggu keputusan</h3>' +
+      '<h3>Menfess menunggu keputusan</h3>' + '<p class="sub">Maksimal 30 pengajuan paling lama. Filter hanya menyaring daftar ini. Laporan konten Galeri dan Pesan Anonim ada di jalur terpisah.</p>' +
       '<select id="dl-mf-filter">' +
       '<option value="">Semua kategori</option>' +
       categories.map(function(c) {

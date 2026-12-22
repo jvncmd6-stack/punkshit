@@ -71,6 +71,7 @@
   function product(i,saved=new Set()){
     const id=String(i.id);
     const isSaved=saved.has(id);
+    const kind=i.category==='Jasa'?'Jasa':/^(Stiker \/ GIF|WebM \/ Video)$/i.test(i.category)?'File':'Produk';
 
     return `<article class="mv-product">
       <button class="mv-product-media"
@@ -89,7 +90,7 @@
       <button type="button" class="mv-product-info"
         data-mv-product="${esc(id)}">
 
-        <small>${esc(i.store_name||i.seller_name||'Store')}</small>
+        <small>${kind} · ${esc(i.store_name||i.seller_name||'Kreator')}</small>
 
         <strong>${esc(i.title)}</strong>
 

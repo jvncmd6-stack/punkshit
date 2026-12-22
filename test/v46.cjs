@@ -21,7 +21,7 @@ const click=async(act,id)=>{const b={dataset:{},getAttribute:k=>k==='data-act'?a
  await click('mf-refresh');assert(stream().includes('mf-filter'));
  await click('mf-tab','mine');assert(v.menfess().includes('data-mid="mine" aria-pressed="true"'));
  S.user={id:2,role:'member'};assert(!v.menfess().includes('data-mid="moderation"'));S.user=user;
- const guide=v.rules();assert.equal((guide.match(/class="chapter46 helpSection63"/g)||[]).length,4);assert.equal((guide.match(/<details>/g)||[]).length,17);
+ const guide=v.rules();assert.equal((guide.match(/class="chapter46 helpSection63"/g)||[]).length,5);assert.equal((guide.match(/<details>/g)||[]).length,22);
  assert(!guide.includes('vbrief'));assert.match(guide,/Pusat Bantuan/);assert.match(guide,/Dapur Natal/);assert.match(guide,/Pajang item/);
  const real=Date.now;Date.now=()=>Date.parse('2027-01-01T00:00:00+07:00');
  const cal=v.event();assert.equal((cal.split('Lihat 18 ide sepanjang tahun')[1].match(/<time>/g)||[]).length,18);
@@ -31,6 +31,6 @@ const click=async(act,id)=>{const b={dataset:{},getAttribute:k=>k==='data-act'?a
  Date.now=real;
  window.toast45('PUNKSHIT','Sapaan di Markas','Lu menyapa <Arion>.');assert.equal(el('#ban').dataset.kind,'wave');assert(el('#ban').innerHTML.includes('&lt;Arion>'));
  window.toast45('','Gagal','Ulangi');assert.equal(el('#ban').dataset.kind,'warn');
- console.log('OK V4.6 empty, search, filters, roles, 17 concise topics, 18 proposals, 31 Dec, notification types');
+ console.log('OK V4.6 empty, search, filters, roles, 22 intent-first topics, 18 proposals, 31 Dec, notification types');
  process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1)});

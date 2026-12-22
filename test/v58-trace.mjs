@@ -35,7 +35,7 @@ db.exec(`
 const unavailable=e=>e.status===404;
 assert.deepEqual({...trace.list('1')},{owner:'1',items:[]});
 assert.throws(()=>trace.save('1',101),unavailable,'ID alone cannot be bookmarked');
-assert.throws(()=>trace.save('1',102),unavailable,'letters cannot be bookmarked as Polaroids');
+assert.throws(()=>trace.save('1',102),unavailable,'malformed letter with attached photo is unavailable');
 assert.throws(()=>trace.save('1',103),unavailable,'empty image unavailable');
 assert.throws(()=>trace.save('1',104),unavailable,'recipient boundary');
 assert.throws(()=>trace.detail('1','101'),unavailable,'detail requires a saved reference');
@@ -48,7 +48,7 @@ assert.deepEqual(trace.save('1',101),{owner:'1',id:101,saved:true});
 assert.equal(db.prepare('SELECT count(*) n FROM memory_trace58').get().n,1);
 const list=trace.list('1');
 assert.equal(list.items.length,1);
-assert.deepEqual({...list.items[0]},{id:101,name:'Rio',at:990,savedAt:123000});
+assert.deepEqual({...list.items[0]},{id:101,kind:'foto',name:'Rio',at:990,savedAt:123000});
 assert(!('photo' in list.items[0])&&!('body' in list.items[0])&&!('sender' in list.items[0]));
 assert.equal(trace.detail('1','101').item.body,'Pesan privat');
 assert.equal(trace.detail('1','101').item.photo,'data:image/webp;base64,UklGRgAAAABXRUJQ');

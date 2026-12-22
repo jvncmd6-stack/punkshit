@@ -184,6 +184,9 @@
 
     const previewName=String(mediaUrl).split(/[?#]/)[0];
     const ext=previewName.match(/\.([A-Za-z0-9]{2,5})$/)?.[1]?.toUpperCase();
+    const kind=m.category==='Jasa'?'Jasa kreator':/^(Stiker \/ GIF|WebM \/ Video)$/i.test(m.category)?'File kreator':'Produk kreator';
+    const deliver=m.category==='Jasa'?'Lu membayar jasa yang sudah disepakati. Cek hasil, revisi, dan tenggat sebelum bayar.':
+      'Kreator menyerahkan hasil sesuai kesepakatan. Cek isi paket, format hasil, dan hak pakai sebelum bayar.';
     C.sheet(
       mediaHtml +
       '<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);padding:8px 10px;border-radius:10px;margin-bottom:10px">' +
@@ -193,9 +196,9 @@
       '<h2>' + C.esc(m.title) + '</h2>' +
       '<div style="color:#FFD633;font-size:18px;font-weight:800;margin:4px 0">' + price + ' PSC</div>' +
       '<p class="sub">' + C.esc(m.description || 'Tidak ada deskripsi tambahan.') + '</p>' +
-      '<div class="economyRongsok55"><strong>Yang lu terima</strong><small>'+(m.category==='Jasa'?'Pembayaran ini untuk jasa yang sudah disepakati. ':'Pembayaran ini tercatat di Riwayat transaksi Karya Warga. ')+
-        (ext?'Format pratinjau: '+C.esc(ext)+'. ':'Format pratinjau tidak dicantumkan. ')+
-        'File pratinjau bukan file hasil. Lu menerima hasil lewat cara yang disepakati dengan kreator, bukan unduhan otomatis atau barang Koleksiku.</small>'+
+      '<div class="economyRongsok55"><strong>Yang lu terima · '+kind+'</strong><small>'+deliver+'</small><small>'+
+        (ext?'Pratinjau '+C.esc(ext)+' bukan format hasil. ':'')+
+        'Pembayaran tercatat di Karya Warga, bukan unduhan otomatis atau barang Koleksiku.</small>'+
         (!isMine&&m.category==='Jasa'?'<button type="button" data-open-commission="create" data-commission-creator="'+C.esc(m.seller_id||'')+'">Butuh brief berbeda? Minta penawaran ›</button>':'')+'</div>' +
       actionSection
     );

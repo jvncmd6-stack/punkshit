@@ -1,7 +1,7 @@
 import {hidden44} from '../../services/inbox44.mjs';
 
 const blocks=['connection_blocks','post_blocks','studio_gift_blocks','avatar_social_blocks'];
-const unavailable=()=>{throw Object.assign(new Error('Polaroid tidak tersedia.'),{status:404});};
+const unavailable=()=>{throw Object.assign(new Error('Titipan tidak tersedia.'),{status:404});};
 function key(raw){
   const id=typeof raw==='number'?raw:
     typeof raw==='string'&&/^[1-9]\d{0,15}$/.test(raw)?Number(raw):0;
@@ -35,14 +35,14 @@ export function createTrace58(db,clock=Date.now){
     // Matches the board's bilateral visibility for all shared block sources.
     const has=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
     const filter=hidden44(db,'k.sender',blocks.filter(table=>has.get(table)));
-    return `k.recipient=@me AND k.kind='foto' AND typeof(k.photo)='blob'
-      AND length(k.photo)>0 AND coalesce(u.is_frozen,0)=0 AND (${filter||'1=1'})`;
+    return `k.recipient=@me AND ((k.kind='foto' AND typeof(k.photo)='blob' AND length(k.photo)>0)
+      OR (k.kind IN ('kado','surat') AND k.photo IS NULL AND length(trim(k.body))>0)) AND coalesce(u.is_frozen,0)=0 AND (${filter||'1=1'})`;
   }
 
   const list=(uid)=>{
     const me=owner(uid);
     const items=db.prepare(`
-      SELECT k.id,u.name,k.at,m.saved_at AS savedAt
+      SELECT k.id,k.kind,u.name,k.at,m.saved_at AS savedAt
       FROM memory_trace58 m JOIN keeps50 k ON k.id=m.keep_id
       JOIN users u ON u.id=k.sender
       WHERE m.owner=@me AND ${allowed()}
@@ -54,13 +54,13 @@ export function createTrace58(db,clock=Date.now){
   const detail=(uid,input)=>{
     const me=owner(uid),id=key(input);
     const row=db.prepare(`
-      SELECT k.id,u.name,k.at,m.saved_at AS savedAt,k.body,k.photo
+      SELECT k.id,k.kind,u.name,k.at,m.saved_at AS savedAt,k.body,k.photo
       FROM memory_trace58 m JOIN keeps50 k ON k.id=m.keep_id
       JOIN users u ON u.id=k.sender
       WHERE m.owner=@me AND k.id=@id AND ${allowed()}
     `).get({me,id});
     if(!row)unavailable();
-    return {owner:me,item:{...row,photo:'data:image/webp;base64,'+Buffer.from(row.photo).toString('base64')}};
+    return {owner:me,item:{...row,photo:row.photo?'data:image/webp;base64,'+Buffer.from(row.photo).toString('base64'):null}};
   };
 
   const bookmark=db.transaction((uid,input)=>{

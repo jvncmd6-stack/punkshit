@@ -12,6 +12,7 @@
  const paths={wave:'M4 13l3 5a7 7 0 0 0 12-3V8a1.4 1.4 0 0 0-2.8 0v3-6a1.4 1.4 0 0 0-2.8 0v6-8a1.4 1.4 0 0 0-2.8 0v8-6a1.4 1.4 0 0 0-2.8 0v9L6 11a1.5 1.5 0 0 0-2 2M3 5l1 2M21 3l-1 2',letter:'M3 5H21V19H3Z M3 6L12 13L21 6',gift:'M3 9H21V20H3Z M12 9V20 M3 13H21 M12 9Q2 9 6 4Q10 2 12 9Q14 2 18 4Q22 9 12 9',poll:'M4 20V10 M12 20V4 M20 20V14',issue:'M3 4H10L12 6L14 4H21V19H14L12 21L10 19H3Z M12 6V20',review:'M4 4H20V17H11L5 21V17H4Z M8 9H16 M8 13H13',ok:'M4 12L10 18L20 6',warn:'M12 4L22 21H2Z M12 10V14 M12 17V18'};
  const glyph=t=>'<i class="seal45 '+t+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[t]||paths.ok)+'"/></svg></i>';
  const count=()=>rows.filter(r=>!r.read).length;
+ const lastFeed69=new WeakMap();
  function account(){
   if(key()===identity)return;
   identity=key();epoch++;rows=[];loaded=error=pending=false;stamp=0;mode='all';stage='open';focus='';pollOpened=undefined;version++;
@@ -30,9 +31,13 @@
   window.renderCompact?.();
   const root=q('[data-feed45]');
   if(!root||S.curApp!=='markas')return;
+  const nextMarkup=feed();
+  // A refresh returning the same notices must not replace a button mid-gesture.
+  if(lastFeed69.get(root)===nextMarkup&&root.firstElementChild)return;
+  lastFeed69.set(root,nextMarkup);
   const previous=document.activeElement,focused=root.contains?.(previous)?previous.dataset:null;
   const oldScroll=root.querySelector?.('.tabs45')?.scrollLeft||0;
-  root.innerHTML=feed();
+  root.innerHTML=nextMarkup;
   const tabs=root.querySelector?.('.tabs45');if(tabs)tabs.scrollLeft=oldScroll;
   if(focused){
    const candidates=Array.from(root.querySelectorAll('button[data-filter45],button[data-notice45],button[data-read45],[data-refresh45]'));
@@ -101,7 +106,7 @@
    '<div class="tabs45" role="group" aria-label="Filter Kabar">'+tabs55.map(([k,t])=>'<button aria-pressed="'+(mode===k)+'" data-filter45="'+k+'">'+t+'</button>').join('')+'</div>'+
    (error?'<p class="hint45" role="status">Belum tersinkron. <button data-refresh45>Coba lagi</button></p>':'')+
    (list||'<p class="blank45 note46">'+(!loaded?(error?'Kabar belum tersedia.':'Memuat kabar…'):mode==='unread'?'Semua kabar sudah dibaca.':mode==='play'?'Belum ada aktivitas partner, Duo atau Snowman.':'Belum ada kabar di sini.')+'</p>')+
-   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.8</span></p>';
+   '<p class="hint45">Maksimal 50 kabar dalam 30 hari. Kabar tetap baru jika tujuan belum berhasil dibuka. Tanda dibaca tidak membuka surat atau kado. <span class="appBuild55">V6.9</span></p>';
  }
  window.addEventListener?.('pulse47',()=>{if(pending)again47=true;else sync(true)});
  async function sync(force=false){
@@ -163,16 +168,19 @@
   }catch{if(root.isConnected&&gen===epoch&&key()===identity)root.innerHTML='<button data-retry45>Gagal memuat. Coba lagi</button>'}
  }
  window.ballot45=()=>{account();queueMicrotask(polls);return '<div class="ballot45"><p class="hint45">Pilih satu jawaban. Setelah konfirmasi, suara terkunci dan lu dapat 2 Cred. Hasil tampil setelah memilih atau saat voting selesai.</p><div data-polls45>Memuat voting…</div></div>'};
- function jump(selector){q(selector)?.scrollIntoView({block:'center'})}
- document.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const d=b.dataset;
-  if('dismiss45'in d)q('#ban').classList.remove('on');
-  if('refresh45'in d)sync(true);
-  if('filter45'in d&&tabs55.some(([k])=>k===d.filter45)){mode=d.filter45;paint()}
-  if('read45'in d){b.disabled=true;await read(rows.filter(r=>!r.read).map(r=>r.key));b.disabled=false}
-  if('notice45'in d){
-   const r=rows.find(x=>x.key===d.notice45);if(!r)return;
+ // Reuse Kabar's exact, account-guarded route. No sender or message content on Markas.
+ function currentResume69(){
+  if(!loaded||error||!S.user?.id||key()!==identity)return null;
+  const now=Date.now(),cutoff=now-3*86400000;
+  return rows.filter(r=>!r.read&&['letter','gift'].includes(r.type)&&r.id&&r.at>=cutoff&&r.at<=now)
+   .sort((a,b)=>b.at-a.at)[0]||null;
+ }
+ window.resumeNotice69=()=>{
+  account();
+  const r=currentResume69();
+  return !r?null:r.type==='gift'?{title:'Ada kado buat lu',action:'Lihat kiriman'}:{title:'Ada surat buat lu',action:'Lihat surat'};
+ };
+ async function openNotice69(r){
    const gen=epoch,accountKey=key();
    let done=false;
    const opened=()=>{
@@ -204,6 +212,19 @@
     else{C.openApp('kotak');q(r.type==='letter'?'[data-open-post-office]':'[data-open-gift-studio]')?.click()}
    }else if(['poll','closed'].includes(r.type)){pollOpened=opened;focus=r.id;C.openApp('sidang')}
    else window.toast45('','Kabar tidak tersedia','Tujuannya sudah tidak aktif.');
+ }
+ function jump(selector){q(selector)?.scrollIntoView({block:'center'})}
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if('dismiss45'in d)q('#ban').classList.remove('on');
+  if('refresh45'in d)sync(true);
+  if('filter45'in d&&tabs55.some(([k])=>k===d.filter45)){mode=d.filter45;paint()}
+  if('read45'in d){b.disabled=true;await read(rows.filter(r=>!r.read).map(r=>r.key));b.disabled=false}
+  if('notice45'in d||'resume69'in d){
+   account();
+   const r='resume69'in d?currentResume69():rows.find(x=>x.key===d.notice45);
+   if(r)await openNotice69(r);
   }
   if('phase45'in d||'retry45'in d){stage=d.phase45||stage;polls()}
   if('close45'in d&&confirm('Tutup sekarang? Warga tidak bisa memilih lagi.')){

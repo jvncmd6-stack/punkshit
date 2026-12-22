@@ -327,8 +327,9 @@
         '<h2 style="margin-top:6px">' + C.esc(it.name) + '</h2>' +
         '<div style="color:#FFD633;font-size:16px;font-weight:800;margin:4px 0">' + (price > 0 ? price + ' PSC ' : '') + '<small style="color:' + (isOutOfStock ? '#FCA5A5' : 'var(--mut)') + ';font-weight:600">(' + stockInfo + ')</small></div>' +
         '<p class="sub">' + C.esc(it.desc || 'Koleksi PUNKSHIT.OS') + '</p>' +
-        '<div class="economyRongsok55"><strong>'+C.esc([origin?.source,it.collection,origin?.maker].filter(Boolean).join(' · ') || 'Asal koleksi belum dicantumkan')+'</strong>'+
+        '<div class="economyRongsok55"><strong>Yang lu terima · Koleksi</strong>'+
           '<small>'+C.esc(destination)+'</small>'+
+          '<small>'+C.esc([origin?.source,it.collection,origin?.maker].filter(Boolean).join(' · ') || 'Asal koleksi belum dicantumkan')+'</small>'+
           (archived?'<small>Koleksi arsip tidak bisa dibeli di etalase.</small>':owned?'':'<small>Pembelian masuk Koleksiku dan tidak langsung mengubah profil.</small>')+
           (giftFlow?'<small>Jika dikirim sebagai hadiah, barang masuk ke koleksi penerima, bukan koleksi lu.</small>':'')+'</div>' +
       '</div>' +

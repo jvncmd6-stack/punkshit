@@ -193,3 +193,14 @@
 .arena64rules .practiceEntry57{margin-top:7px;min-height:44px}
 .arena64 .arena64economy{font-size:12px;margin-top:6px}
 .arena64 .arena64economy summary{cursor:pointer;min-height:44px;align-content:center}
+
+/* Arena 6.9: a separate solo path, without changing the reward flow. */
+.arena64 .arenaMetrics69,.arena64 .arenaCap69,#ph #sh .a35 .arenaCap69{margin:4px 0 8px;font-size:12px;line-height:1.4;color:#d4e4ef}
+.arena64 .arenaCap69,#ph #sh .a35 .arenaCap69{border-left:2px solid #f1b36c;padding-left:8px;color:#ffdfb1}
+.arena64 .arenaPractice69{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;border:1px solid #8fcbca63;background:#364d5a4d;border-radius:8px;margin:6px 0;padding:6px 8px}
+.arena64 .arenaPractice69 b,.arena64 .arenaPractice69 small{display:block}
+.arena64 .arenaPractice69 small{font-size:11px;color:#d4e4ef}
+.arena64 .arenaPractice69 button,#ph #sh .a35 .fishMode69,#ph #sh .a35end button{min-height:44px}
+.arena64 .arenaPractice69 button,#ph #sh .a35 .fishMode69{border:1px solid #8fcbca63;border-radius:8px;padding:4px 9px;background:#233e52;color:#e4f6ee;font-weight:650}
+#ph #sh .a35 .fishSpots69{display:grid;gap:4px;margin:6px 0}
+#ph #sh .a35 .fishSpots69 button{min-height:44px;padding:6px 8px;border-radius:8px}

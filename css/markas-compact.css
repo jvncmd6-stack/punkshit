@@ -70,3 +70,7 @@
 #punk-signup68 [data-signup-note68]{margin-block:9px;color:#d8e3f4;font:500 13px/1.4 system-ui}
 #punk-signup68 [data-signup-note68]:empty{display:none}
 #punk-signup68 button:disabled{opacity:.6}
+
+#priority [data-priority-letter69]{display:none}
+#priority:is([data-open-first-letter69],[data-resume69]) [data-priority-letter69]{display:block}
+#priority:is([data-open-first-letter69],[data-resume69]) svg:not([data-priority-letter69]){display:none}

@@ -137,13 +137,14 @@
       ['letter','Surat'],
       ['gift','Hadiah'],
       ['favorite','Favorit'],
-      ['event','Event · Polaroid']
+      ['event','Event · Titipan']
     ].map(([id,label])=>{
       const active=view==='event'?id==='event':id==='favorite'?filter.favorite:filter.kind===id&&!filter.favorite;
       return `<button data-mb-filter="${id}" data-active="${active}" aria-pressed="${active}">${label}</button>`;
     }).join('')}</nav>`;
     const goodId=id=>Number.isSafeInteger(id)&&id>0;
-    const moments=()=>`<div class="mb-event-head58"><small>ARSIP EVENT · PRIVAT</small><h3>Polaroid Snowman</h3><p>Bookmark dari papan milik lu. Foto hanya dimuat saat momen dibuka.</p></div>`;
+    const eventLabel=kind=>({kado:'Kado simbolis',surat:'Surat',foto:'Polaroid'})[kind]||'Polaroid';
+    const moments=()=>`<div class="mb-event-head58"><small>ARSIP EVENT · PRIVAT</small><h3>Titipan Snowman</h3><p>Bookmark privat dari papan lu. Isi titipan baru dimuat saat dibuka.</p></div>`;
     const eventDate=(value,prefix='')=>Number.isFinite(value)&&!Number.isNaN(new Date(value).getTime())?prefix+date(value):'';
     function paintEvents(mode='ready'){
       eventDetail=null;
@@ -153,11 +154,11 @@
         :eventRows.length?`<div class="mb-event-list58">${eventRows.map(item=>`
           <button type="button" data-mb-event-id="${item.id}" class="mb-event-card58">
             <span class="mb-polaroid58" aria-hidden="true">◇</span>
-            <span><strong>${esc(item.name||'Polaroid Snowman')}</strong>
+            <span><strong>${esc(eventLabel(item.kind)+' · '+(item.name||'Snowman'))}</strong>
             <small>${esc(eventDate(item.at))}</small></span>
             <span aria-hidden="true">›</span>
           </button>`).join('')}</div>`
-        :'<section class="mb-empty"><p>Belum ada Polaroid di Trace.</p><small>Buka titipan foto di papan Snowman dan pilih Simpan ke Trace.</small><button data-mb-source="snowman">Buka papan Snowman</button></section>');
+        :'<section class="mb-empty"><p>Belum ada titipan di Trace.</p><small>Buka titipan di papan Snowman dan pilih Simpan ke Trace.</small><button data-mb-source="snowman">Buka papan Snowman</button></section>');
     }
 
     function invalidAccount(){
@@ -187,7 +188,7 @@
     async function openMoment(id){
       if(!goodId(id)||eventBusy)return;
       const version=++revision;eventBusy=true;
-      status('Memuat satu Polaroid…');
+      status('Memuat titipan…');
       try{
         const res=await API.get(base+'/event?id='+encodeURIComponent(id));
         if(!alive()){if(root.isConnected)invalidAccount();return}
@@ -195,23 +196,23 @@
         if(String(res?.owner)!==uid||res.item?.id!==id)throw Error('Momen tidak tersedia.');
         eventDetail=res.item;
         main.innerHTML=`<div class="mb-detail-nav"><button data-mb-event-back>Kembali ke event</button><small>PREVIEW PRIVAT</small></div>
-          <article class="mb-polaroid-detail58"><figure data-mb-event-photo></figure><h3>${esc(eventDetail.name||'Polaroid Snowman')}</h3>
+          <article class="mb-polaroid-detail58">${eventDetail.photo?'<figure data-mb-event-photo></figure>':''}<h3>${esc(eventLabel(eventDetail.kind)+' · '+(eventDetail.name||'Snowman'))}</h3>
           <small>${esc(eventDate(eventDetail.at))} ${esc(eventDate(eventDetail.savedAt,'· Disimpan '))}</small>
           ${eventDetail.body?`<p>${esc(eventDetail.body)}</p>`:''}</article>
           <button type="button" data-mb-event-remove>Hapus bookmark dari Trace</button>
-          <small class="mb-event-note58">Foto asli tetap di papan Snowman.</small>`;
+          <small class="mb-event-note58">Titipan asli tetap di papan Snowman.</small>`;
         const photo=String(eventDetail.photo||''),frame=$('[data-mb-event-photo]');
-        if(photo.length<=12000000&&/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)){
+        if(frame&&photo.length<=12000000&&/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)){
           const img=document.createElement('img');
           img.alt='Polaroid Snowman';img.decoding='async';
           img.onerror=()=>{if(alive()&&revision===version)frame.textContent='Foto tidak bisa ditampilkan. Kembali lalu coba buka lagi.'};
           frame.append(img);img.src=photo;
-        }else frame.textContent='Foto tidak tersedia untuk ditampilkan.';
+        }else if(frame)frame.textContent='Foto tidak tersedia untuk ditampilkan.';
         status('');
         $('[data-mb-event-back]')?.focus?.({preventScroll:true});
       }catch(err){
         if(!alive()){if(root.isConnected)invalidAccount();return}
-        if(version===revision&&view==='event')status('Polaroid ini belum bisa dibuka. Muat ulang daftar dan coba lagi.');
+        if(version===revision&&view==='event')status('Titipan ini belum bisa dibuka. Muat ulang daftar dan coba lagi.');
       }finally{eventBusy=false}
     }
 
@@ -220,7 +221,7 @@
       if(!goodId(id)||eventBusy)return;
       const version=revision;eventBusy=true;
       try{
-        const text='Foto asli tetap di papan Snowman.';
+        const text='Titipan asli tetap di papan Snowman.';
         const yes=window.ask49?await window.ask49('Hapus bookmark dari Trace?',text,'Hapus bookmark',true):window.confirm('Hapus bookmark dari Trace? '+text);
         if(!yes||!alive()||version!==revision||eventDetail?.id!==id)return;
         const result=await API.post(base+'/event-remove',{id});
@@ -229,7 +230,7 @@
         if(String(result?.owner)!==uid||result.id!==id||result.saved!==false)throw Error('Bookmark belum dikonfirmasi.');
         eventRows=eventRows.filter(item=>item.id!==id);revision++;
         paintEvents();
-        status('Bookmark dihapus. Foto asli tetap di papan Snowman.');
+        status('Bookmark dihapus. Titipan asli tetap di papan Snowman.');
       }catch(err){
         if(alive()&&version===revision)status('Bookmark belum bisa dihapus. Coba lagi.');
       }finally{eventBusy=false}

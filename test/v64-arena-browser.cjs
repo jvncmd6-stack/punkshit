@@ -49,9 +49,52 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await lobby.getByRole('button',{name:/Sesi Duo/}).isVisible(), true);
       await lobby.getByRole('button',{name:'Solo',exact:true}).click();
       await lobby.getByRole('button',{name:/Mancing Galatama/}).click();
-      await page.locator('#sh.open').getByRole('heading',{name:'Mancing Galatama'}).waitFor();
+      const sheet=page.locator('#sh');
+      await sheet.getByRole('heading',{name:'Mancing Galatama'}).waitFor();
+      assert.equal(await sheet.locator('[data-act=fish-cast]').count(),3);
+      await sheet.getByRole('button',{name:'Kembali ke Arena'}).click();
+      await sheet.locator('.a35play').waitFor({state:'hidden'});
+      await page.evaluate(()=>{
+        const A=window.PunkArena,S=window.PunkCore;
+        A.state.dailyPscEarned=A.state.dailyPscCap;
+        A.state.fishQuota={left:0,cooldownEndsAt:Date.now()+1000*60*60};
+        window.arenaPracticeCalls69=[];
+        const post=window.PunkAPI.post;
+        window.PunkAPI.post=(url,...rest)=>{
+          if(url.startsWith('/api/arena/'))window.arenaPracticeCalls69.push(url);
+          return post(url,...rest);
+        };
+        S.refresh();
+      });
+      assert.match(await lobby.locator('.arenaCap69').innerText(),/Kuota PSC hari ini habis/);
+      assert.match(await lobby.locator('.arenaMetrics69').innerText(),/Skor.*XP.*PSC/);
+      await lobby.getByRole('button',{name:/Mancing Galatama/}).click();
+      await sheet.getByRole('heading',{name:'Latihan Mancing'}).waitFor();
+      assert.equal(await sheet.locator('[data-act=fish-cast]').count(),0);
+      assert.equal(await sheet.locator('[data-fish-practice57]').count(),3);
+      await sheet.getByRole('button',{name:'Kembali ke Arena'}).click();
+      await lobby.getByRole('button',{name:'Latihan Mancing',exact:true}).click();
+      await sheet.getByRole('heading',{name:'Latihan Mancing'}).waitFor();
+      await sheet.getByRole('button',{name:/Tepi danau/}).click();
+      await sheet.getByRole('button',{name:'Akhiri latihan'}).click();
+      await sheet.locator('.a35play').waitFor({state:'hidden'});
+      await lobby.getByRole('button',{name:'Latihan Mancing',exact:true}).click();
+      await sheet.getByRole('button',{name:/Palung/}).click();
+      await sheet.getByRole('button',{name:'Ulangi latihan'}).waitFor({timeout:18000});
+      assert.match(await sheet.locator('.a35end h2').innerText(),/tanpa XP atau PSC/);
+      await sheet.getByRole('button',{name:'Ganti lokasi'}).click();
+      assert.equal(await sheet.locator('[data-fish-practice57]').count(),3);
+      await sheet.getByRole('button',{name:'Kembali ke Arena'}).click();
+      assert.deepEqual(await page.evaluate(()=>window.arenaPracticeCalls69),[]);
+      await page.evaluate(()=>{
+        // Capped PSC doesn't stop fishing for an inventory item and XP.
+        window.PunkArena.state.fishQuota={left:1,cooldownEndsAt:0};
+        window.PunkCore.refresh();
+      });
+      await lobby.getByRole('button',{name:/Mancing Galatama/}).click();
+      assert.equal(await sheet.locator('[data-act=fish-cast]').count(),3);
       await page.close();
     }
-    console.log('OK V6.4 Arena entry at 320px / 390px: progress, 5 games, rules, Duo, fishing');
+    console.log('OK V6.9 Arena entry at 320px / 390px: progress, 5 games, rules, Duo, capped/solo practice, cancel/restart, 0 practice API calls');
   } finally { await browser.close(); }
 })().catch(err => {console.error(err);process.exitCode=1});

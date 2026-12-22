@@ -1,3 +1,5 @@
+import { grantFirstLetter69, initFirstLetter69, pendingFirstLetter69 } from './firstLetter69.mjs';
+
 export const STARTER_PSC68 = 110;
 const STARTER_NOTE = 'Modal awal warga baru PunkID';
 
@@ -6,6 +8,7 @@ export function initRegister68(db) {
     singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
     last_number INTEGER NOT NULL CHECK(last_number >= 1000)
   )`);
+  initFirstLetter69(db);
 }
 
 export class RegisterError68 extends Error {
@@ -36,7 +39,7 @@ export function createRegister68(db, ownerIds = []) {
       if (Number(existing.is_frozen) === 1 && existing.role !== 'owner' && !owners.has(uid)) {
         throw new RegisterError68(403, 'Akun lu sedang dibatasi oleh pengurus.');
       }
-      return { user: existing, created: false };
+      return { user: existing, created: false, firstLetter69: pendingFirstLetter69(db,uid) };
     }
 
     const name = cleanName(rawName, tgUser);
@@ -54,7 +57,8 @@ export function createRegister68(db, ownerIds = []) {
       name, memberNo, owners.has(uid) ? 'owner' : 'member', STARTER_PSC68, '🔥 Baru Masuk Markas', now, now);
     db.prepare('INSERT INTO transactions(user_id,type,amount,note,created_at) VALUES(?,?,?,?,?)')
       .run(uid, 'bonus', STARTER_PSC68, STARTER_NOTE, now);
-    return { user: select.get(uid), created: true };
+    grantFirstLetter69(db,uid,now);
+    return { user: select.get(uid), created: true, firstLetter69: { pending:true } };
   });
 
   return (tgUser, rawName, now = Date.now()) => {
@@ -72,7 +76,7 @@ export function createRegisterHandler68({ save, format, photo, welcome, onEffect
   return (req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     try {
-      const { user, created } = save(req.tgUser, req.body?.name);
+      const { user, created, firstLetter69 } = save(req.tgUser, req.body?.name);
       if (created) {
         setImmediate(() => {
           for (const [kind, run] of [['avatar', () => photo(user.id, req.tgUser)], ['welcome', () => welcome(user)]]) {
@@ -80,7 +84,7 @@ export function createRegisterHandler68({ save, format, photo, welcome, onEffect
           }
         });
       }
-      return res.json({ user: format(user), inv: [] });
+      return res.json({ user: format(user), inv: [], firstLetter69 });
     } catch (error) {
       if (error instanceof RegisterError68) return res.status(error.status).json({ error: error.message });
       return next(error);

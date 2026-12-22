@@ -48,6 +48,11 @@ window.PunkCore = (function () {
     markasTimer=setTimeout(()=>{markasTimer=0;autoResumeMarkas('timer')},bootDelay[autoTries++]);
   }
 
+  function rememberLetter69(data){
+    S.firstLetter69={owner:String(data?.user?.id||''),pending:data?.firstLetter69?.pending===true};
+    window.PunkWelcome69?.receive(data);
+  }
+
   function resumeFirstDestination(){
     if(firstDestinationDone)return;
     firstDestinationDone=true;
@@ -313,14 +318,17 @@ window.PunkCore = (function () {
     if(signupDraft68()!==draft||!data?.user?.id||(draft.actor&&String(data.user.id)!==draft.actor))return false;
     // A verified user response is enough to enter even if the subsequent full refresh is slow.
     S.user=data.user;S.inv=data.inv||[];
+    rememberLetter69(data);
     if(Array.isArray(data.catalog))S.catalog=data.catalog;
     signup68=null;
     if($('punk-signup68')?.isConnected&&$('sh')?.classList.contains('open'))shut();
     refresh();
     notify('PUNKSHIT','PunkID aktif',confirmedByRead?'Pendaftaran lu sudah tersimpan.': 'Selamat datang, '+S.user.name+'!');
-    const first=playable(pendingEntry)?pendingEntry:playable(tg?.initDataUnsafe?.start_param)?tg.initDataUnsafe.start_param:'gue';
+    const start=tg?.initDataUnsafe?.start_param;
+    const first=playable(pendingEntry)?pendingEntry:playable(start)?start:'';
     pendingEntry=null;firstDestinationDone=true;
-    openApp(first);
+    if(!first&&!start&&window.PunkWelcome69?.pending?.())window.PunkWelcome69.open();
+    else if(first||!start)openApp(first||'gue');
     return true;
   }
 
@@ -434,6 +442,7 @@ window.PunkCore = (function () {
 
       if (data.user) {
         S.user = data.user;
+        rememberLetter69(data);
         S.inv = data.inv || [];
         S.catalog = Array.isArray(data.catalog) ? data.catalog : [];
         S.onlineUsers = data.onlineUsers || [];

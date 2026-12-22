@@ -1,18 +1,26 @@
 (() => {
   const A=window.PunkArena;
   const spots=[['pinggir','Tepi danau','Santai','Gerak ikan pelan'],['tengah','Tengah danau','Sedang','Zona lebih sempit'],['palung','Palung','Sulit','Tarikan lebih cepat']];
-  A.openFishing2=()=>{
-    const p=A.panel('Mancing Galatama','<div class="a35water">'+A.lake+'</div><p>Tahan untuk mengangkat penanda, lepas untuk menurunkannya. Kejar bagian tengah zona ikan, bukan cuma pinggirnya. Saat ikan bersiap melesat, lihat panah dan antisipasi arah.</p>'+
-      spots.map(([id,label,level,hint])=>'<button class="a35row" data-act="fish-cast" data-spot="'+id+'"><span><b>'+label+'</b><small>'+hint+'</small></span>'+level+' ›</button>').join('')+
-      '<details><summary>Latihan per lokasi · Tanpa hadiah</summary><p>Pilih lokasi yang mau dilatih. Latihan tidak memakai kuota lemparan.</p>'+
-      spots.map(([id,label])=>'<button type="button" data-fish-practice57="'+id+'">Latihan · '+label+'</button>').join('')+
-      '</details><p role="status"></p>');
-    p.querySelectorAll('[data-fish-practice57]').forEach(button=>button.onclick=()=>A.startFishingCast(button.dataset.fishPractice57,{practice:true}));
+  const practiceCopy='Tidak memakai lemparan. Tidak menambah XP, PSC, atau ikan di Koleksi.';
+  const fishingSpots69=(practice)=>spots.map(([id,label,level,hint])=>'<button type="button" class="a35row" '+(practice?'data-fish-practice57="'+id+'"':'data-act="fish-cast" data-spot="'+id+'"')+'><span><b>'+label+'</b><small>'+hint+'</small></span>'+level+' ›</button>').join('');
+  A.openFishing2=(options={})=>{
+    const limited=!!A.fishLimited69?.();
+    const practice=options.practice===true||limited;
+    const note=limited?'<p class="arenaCap69">Lemparan berhadiah habis. Kamu masih bisa berlatih di semua lokasi.</p>':'';
+    const availability=practice
+      ? '<p>'+practiceCopy+'</p>'
+      : '<p>Tangkapan masuk Koleksi dan memberi XP. PSC baru masuk saat ikan dijual, sesuai kuota PSC.</p><button type="button" class="fishMode69" data-act="fish-practice-hub69">Latihan tanpa kuota</button>';
+    const p=A.panel(practice?'Latihan Mancing':'Mancing Galatama',
+      '<div class="a35water">'+A.lake+'</div>'+note+availability+
+      '<h3>Pilih lokasi</h3><div class="fishSpots69">'+fishingSpots69(practice)+'</div>'+
+      '<p role="status"></p><button type="button" class="fishMode69" data-act="shut">Kembali ke Arena</button>');
+    p.querySelectorAll('[data-fish-practice57]').forEach(button=>button.onclick=()=>{if(p.live())A.startFishingCast(button.dataset.fishPractice57,{practice:true})});
   };
   A.startFishingCast=async (spot,opts={})=>{
     spot=spots.some(row=>row[0]===spot)?spot:'pinggir';
     const practice=opts.practice===true;
-    const p=A.panel('Mancing Galatama','<div class="a35water"><div class="fishHud57"><strong>'+spots.find(row=>row[0]===spot)[1]+'</strong><span data-fish-phase57>'+ (practice?'LATIHAN':'MENUNGGU') +'</span></div>'+A.lake+'<div class="a35float"></div><svg class="a35swim" viewBox="0 0 120 80">'+A.fish+'</svg></div><div class="a35meter" aria-hidden="true"><i></i><b></b></div><div class="a35meta"><small>Progres tangkap</small><b id="a35pct">35%</b></div><progress aria-label="Progres tangkap" max="100" value="35"></progress><p role="status">Melempar kail…</p><button type="button" class="a35go fishReel57" disabled>Tahan untuk menarik</button><div class="fishControls57"><button type="button" data-fish-toggle57 aria-pressed="false">Mode ketuk: nonaktif</button><button type="button" data-fish-pause57 disabled>Jeda</button></div><small class="skillHint57">Sentuh &amp; tahan, atau gunakan Spasi/Enter. Mode ketuk: ketuk untuk mulai menarik, ketuk lagi untuk melepas.</small>');
+    if(!practice&&A.fishLimited69?.()){A.openFishing2({practice:true});return;}
+    const p=A.panel(practice?'Latihan Mancing':'Mancing Galatama','<div class="a35water"><div class="fishHud57"><strong>'+spots.find(row=>row[0]===spot)[1]+'</strong><span data-fish-phase57>'+ (practice?'LATIHAN':'MENUNGGU') +'</span></div>'+A.lake+'<div class="a35float"></div><svg class="a35swim" viewBox="0 0 120 80">'+A.fish+'</svg></div><div class="a35meter" aria-hidden="true"><i></i><b></b></div><div class="a35meta"><small>Progres tangkap</small><b id="a35pct">35%</b></div><progress aria-label="Progres tangkap" max="100" value="35"></progress><p role="status">Melempar kail…</p><button type="button" class="a35go fishReel57" disabled>Tahan untuk menarik</button><div class="fishControls57"><button type="button" data-fish-toggle57 aria-pressed="false">Mode ketuk: nonaktif</button><button type="button" data-fish-pause57 disabled>Jeda</button></div><small class="skillHint57">Sentuh &amp; tahan, atau gunakan Spasi/Enter. Mode ketuk: ketuk untuk mulai menarik, ketuk lagi untuk melepas.</small>'+(practice?'<p class="skillHint57">'+practiceCopy+'</p><button type="button" class="fishMode69" data-act="shut">Akhiri latihan</button>':''));
     const btn=p.querySelector('button'),zone=p.querySelector('.a35meter i'),needle=p.querySelector('.a35meter b'),fish=p.querySelector('.a35swim');
     const meter=p.querySelector('.a35meter'),phase=p.querySelector('[data-fish-phase57]');
     const toggle=p.querySelector('[data-fish-toggle57]'),pause=p.querySelector('[data-fish-pause57]');
@@ -38,7 +46,7 @@
     };
     let ses;
     try{ses=practice?{biteDelayMs:750,tensionDifficulty:0}:await window.PunkAPI.post('/api/arena/session/start',{game:'fish',mode:spot})}
-    catch(e){A.end(p,e.message,A.openFishing2);return}
+    catch(e){A.end(p,e.message,()=>A.openFishing2({practice:true}),3,{repeatLabel:'Beralih ke latihan',nextLabel:'Cek lokasi',next:()=>A.openFishing2()});A.loadArenaState?.(true);return}
     if(!p.live())return;
     p.note(ses.rarityHint||'Tunggu pelampung bergerak…');
     const again=practice?()=>A.startFishingCast(spot,{practice:true}):A.openFishing2;
@@ -80,7 +88,7 @@
         if(last!==tip){p.note(tip);last=tip;}
         if(progress===100||progress===0||elapsed>=45){
           ended=true;held=false;btn.disabled=pause.disabled=true;
-          if(practice){A.end(p,progress===100?'Berhasil! Tarikan stabil mempercepat tangkapan. Latihan tidak memberi hadiah.':(progress===0?'Kail lepas. Posisikan penanda di tengah zona.':'Waktu latihan habis. Ikuti zona lebih awal.'),again,progress===100?5:3);return;}
+          if(practice){A.end(p,(progress===100?'Berhasil! Tarikan stabil mempercepat tangkapan.':progress===0?'Kail lepas. Posisikan penanda di tengah zona.':'Waktu latihan habis. Ikuti zona lebih awal.')+' Latihan selesai · tanpa XP atau PSC.',again,progress===100?5:3,{repeatLabel:'Ulangi latihan',nextLabel:'Ganti lokasi',next:()=>A.openFishing2({practice:true})});return;}
           A.finish(p,ses.sessionId,{caught:progress===100,spot},again);
           return;
         }

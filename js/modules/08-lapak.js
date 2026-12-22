@@ -52,7 +52,6 @@
       if([400,404,422].includes(err.status)){
         remember63(uid,null);
         C.sheet('<h2>Pembelian tidak diteruskan</h2><p>'+C.esc(err.message)+'</p><button class="btn b2" data-act="shut">Tutup</button>');
-        if(S.curApp==='lapak')loadWarga62(true);
         return;
       }
       C.sheet('<h2>Status pembelian belum pasti</h2><p>Jangan bayar ulang. Cek referensi yang sama tanpa mendebit PSC.</p><button class="btn" data-act="lw-receipt63">Cek bukti pembelian</button>');
@@ -66,37 +65,14 @@
       else C.sheet('<h2>Pesanan belum tercatat</h2><p>Cek lagi tanpa membayar, atau lanjutkan permintaan yang sama. Server menjaga agar hanya ada satu pembayaran.</p><button class="btn b2" data-act="lw-receipt63">Cek lagi</button><button class="btn" data-act="lw-resume63">Lanjutkan permintaan yang sama</button>');
     }catch(err){if(uid===String(S.user?.id||''))C.notify('PUNKSHIT','Bukti belum termuat',err.message);}
   }
-  let warga62={owner:'',items:[],state:'idle'};
   function applyWarga63(r,uid=String(S.user?.id||'')){
     if(uid!==String(S.user?.id||''))return;
-    if(Array.isArray(r.items)){S.market=r.items;warga62={owner:uid,items:r.items,state:'ready'};}
+    if(Array.isArray(r.items))S.market=r.items;
     if(Array.isArray(r.orders))S.marketOrders=r.orders;
   }
   const namesOf62=c=>c?.username?'@'+c.username:c?.name||'';
   const sourceOf62=i=>i.isCollab||i.is_collab||i.creatorName||(Array.isArray(i.creators)&&i.creators.length)?'collab':'official';
-  const sourceNames62={official:'Official',collab:'Collab',warga:'Karya Warga'};
-  async function loadWarga62(force=false){
-    const owner=String(S.user?.id||'');
-    if(!owner)return;
-    if(warga62.owner!==owner)warga62={owner,items:[],state:'idle'};
-    if(!force&&warga62.state!=='idle'||warga62.state==='loading')return;
-    const request=warga62;request.state='loading';
-    try{
-      const r=await API.get('/api/shop');
-      if(warga62!==request||owner!==String(S.user?.id||''))return;
-      applyWarga63(r,owner);
-    }catch{request.state='error';}
-    if(owner===String(S.user?.id||'')&&S.curApp==='lapak'){
-      const active=document.activeElement,searching=active?.matches('[data-find-item]');
-      const selection=searching?[active.selectionStart,active.selectionEnd]:null;
-      C.refresh();
-      if(searching){
-        const input=document.querySelector('[data-shop64] [data-find-item]');
-        input?.focus({preventScroll:true});
-        if(input&&selection[0]!=null)input.setSelectionRange(...selection);
-      }
-    }
-  }
+  const sourceNames62={official:'Official',collab:'Collab'};
   let search64={owner:null,katalog:{},lemari:{}};
   function getSearch64(mine){
     const owner=String(S.user?.id||'');
@@ -113,16 +89,14 @@
   function defaultRenderLapak(){
     const esc=C.esc,owned=L.extractInvMap(),mine=S.curTab.lapak==='lemari';
     const state=getSearch64(mine);
-    const tab=S.curTab.lpType||'all',source=S.curTab.lpSource62||'all';
+    const tab=S.curTab.lpType||'all',source=Object.hasOwn(sourceNames62,S.curTab.lpSource62)?S.curTab.lpSource62:'all';
     const catalog=mine?owned.order.map(id=>L.resolveCatalogItem(id,owned.map[id].meta)).filter(Boolean):
       L.getMergedCatalogWithThemes().filter(x=>!x.isArchived&&x.id);
-    if(!mine&&['all','warga'].includes(source)&&S.user?.id)loadWarga62();
-    const label={warga:'Karya',gift:'Hadiah',theme:'Tema',skin:'Kartu',border:'Bingkai'};
+    const label={gift:'Pajangan / hadiah',theme:'Tema OS',skin:'Kartu PunkID',border:'Bingkai avatar'};
     const tabs=(entries,key,act,prop,style,label)=>'<div class="lp64Tabs '+style+'" role="group" aria-label="'+label+'">'+entries.map(([id,name])=>
       '<button type="button" data-act="'+act+'" data-'+prop+'="'+esc(id)+'" aria-pressed="'+(key===id)+'">'+esc(name)+'</button>').join('')+'</div>';
-    const warga=!mine&&['all','warga'].includes(source)&&warga62.owner===String(S.user?.id)?warga62.items.filter(i=>i?.id&&i.status==='open'&&Number(i.stock)!==0):[];
     const sourceCatalog=catalog.filter(i=>mine||source==='all'||source===sourceOf62(i));
-    const kinds=[...new Set([...sourceCatalog.map(i=>i.type),...(warga.length||source==='warga'?['warga']:[])].filter(Boolean))];
+    const kinds=[...new Set(sourceCatalog.map(i=>i.type).filter(Boolean))];
     const filter=!kinds.includes(tab)?'all':tab;
     const cards=sourceCatalog.filter(i=>filter==='all'||i.type===filter).map(i=>{
       const stock=L.getStockNum(i),qty=owned.map[String(i.id)]?.qty||0;
@@ -133,32 +107,25 @@
       return {price,available,keyword,html:hidden=>'<button type="button" data-act="lp-detail" data-price="'+price+'" data-available="'+available+'" data-id="'+esc(i.id)+'" data-keyword="'+esc(keyword)+'"'+hidden+'>'+
         '<div class="vart">'+C.renderItemVisual(i,76,false)+'</div><small class="lp64Origin">'+esc(sourceNames62[sourceOf62(i)]+' · '+(label[i.type]||i.type||'Koleksi'))+
         '</small><b>'+esc(i.name)+'</b><strong>'+esc(status)+'</strong></button>'};
-    }).concat((filter==='all'||filter==='warga')?warga.map(i=>{
-      const media=String(i.image_url||i.imageUrl||'');
-      const price=Number(i.price||0),keyword=[i.title,i.seller_name,i.category,'karya warga'].join(' ').toLowerCase();
-      return {price,available:true,keyword,html:hidden=>'<button type="button" data-act="lw-detail" data-id="'+esc(i.id)+'" data-price="'+price+'" data-available="true" data-keyword="'+esc(keyword)+'"'+hidden+'><span class="vart">'+(media&&!/\.(webm|mp4)(?:$|[?#])/i.test(media)?'<img loading="lazy" decoding="async" alt="" src="'+esc(API.assetUrl(media))+'">':'<span>'+shopIcon64('box')+(media?'Buka video':'Tanpa foto')+'</span>')+'</span><small class="lp64Origin">Karya Warga · '+esc(i.category||'Karya')+'</small><b>'+esc(i.title)+'</b><strong>'+price.toLocaleString('id-ID')+' PSC</strong></button>'};
-    }):[]);
-    const wargaState=!mine&&['all','warga'].includes(source)?warga62.state:'';
+    });
     const needle=(state.q||'').trim().toLowerCase();
     const matches=i=>i.keyword.includes(needle)&&(!state.only||i.available);
     const order=state.sort||'base';
     const orderedCards=cards.map((i,pos)=>({...i,pos})).sort((a,b)=>compare64(a,b,order));
-    const browseBusy=wargaState==='loading'||wargaState==='error';
     return '<section class="vshop lp64" data-shop64="'+(mine?'collection':'catalog')+'">'+
       '<div class="lp64Top">'+tabs([['katalog','Katalog'],['lemari','Koleksiku · '+owned.totalCount]],mine?'lemari':'katalog','lp-tab','tab','lp64Segment','Lapak')+
       '<button type="button" class="lp64Balance" data-act="app" data-id="kas" aria-label="Buka dompet dan riwayat">'+Number(S.user?.psc||0).toLocaleString('id-ID')+' PSC'+shopIcon64('chevron')+'</button></div>'+
       recoveryButton63()+
       '<div class="lp64Find"><label><input type="search" data-find-item aria-label="Cari benda atau kreator" placeholder="Cari benda atau kreator" value="'+esc(state.q||'')+'"></label>'+
-      '<button type="button" data-act="lp-filter64" aria-expanded="'+!!state.open+'" aria-controls="lp64Filters">'+shopIcon64('filter')+'Filter'+(filter!=='all'||state.only||order!=='base'?'<span class="lp64Dot" aria-label="aktif"></span>':'')+'</button></div>'+
+      '<button type="button" data-act="lp-filter64" aria-expanded="'+!!state.open+'" aria-controls="lp64Filters">'+shopIcon64('filter')+'Filter'+(filter!=='all'||state.only||order!=='base'||(!mine&&source!=='all')?'<span class="lp64Dot" aria-label="aktif"></span>':'')+'</button></div>'+
       '<div id="lp64Filters" class="lp64Filters" '+(state.open?'':'hidden')+'>'+
+      (mine?'':tabs([['all','Semua asal'],...Object.entries(sourceNames62)],source,'lp-source62','source','lp64Origins','Asal benda'))+
       tabs([['all','Semua jenis'],...kinds.map(k=>[k,label[k]||k])],filter,'lp-type','type','lp64Kinds','Jenis benda')+
       '<div class="stock4"><label><input type="checkbox" data-stock4 '+(state.only?'checked':'')+'> '+(mine?'Sedang terpasang':'Hanya tersedia')+'</label><select aria-label="Urutkan benda" data-sort4>'+order64.map(([id,label])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+label+'</option>').join('')+'</select></div></div>'+
-      (mine?'':tabs([['all','Semua'],...Object.entries(sourceNames62)],source,'lp-source62','source','lp64Origins','Asal benda'))+
-      '<div class="lp64Links" role="group" aria-label="Menu Lapak">'+(mine?'<button type="button" data-w41="bag">Koleksi eksklusif '+shopIcon64('chevron')+'</button>':
-        '<button type="button" data-act="app" data-id="lapakwarga">Karya Warga '+shopIcon64('chevron')+'</button><button type="button" data-open-gift-studio>Kemasan '+shopIcon64('chevron')+'</button><button type="button" data-act="lp-creator64">Kreator '+shopIcon64('chevron')+'</button>')+'</div>'+
+      '<div class="lp69Route">'+(mine?'<span>Benda yang lu miliki</span><button type="button" data-w41="bag">Koleksi eksklusif '+shopIcon64('chevron')+'</button>':
+        '<span>Benda masuk Koleksiku</span><button type="button" data-act="app" data-id="lapakwarga" aria-label="Karya Warga · File dan jasa">File &amp; jasa '+shopIcon64('chevron')+'</button><button type="button" data-act="lp-creator64">Opsi</button>')+'</div>'+
       '<div class="vshelf">'+orderedCards.map(i=>i.html(' data-pos="'+i.pos+'"'+(matches(i)?'':' hidden'))).join('')+'</div>'+
-      '<p class="lp64Empty" role="status" data-empty-item data-warga-busy="'+browseBusy+'" '+(cards.some(matches)||browseBusy?'hidden':'')+'>'+shopIcon64('box')+'<span>'+(mine&&!cards.length?'Belum ada benda di Koleksiku.':'Belum ada benda yang cocok.')+'</span></p>'+
-      (wargaState==='loading'?'<p class="lp64Progress" role="status">Memuat karya warga…</p>':wargaState==='error'?'<button type="button" class="lp64Progress" data-act="lp-retry62">Karya warga belum termuat · Coba lagi</button>':'')+'</section>';
+      '<p class="lp64Empty" role="status" data-empty-item '+(cards.some(matches)?'hidden':'')+'>'+shopIcon64('box')+'<span>'+(mine&&!cards.length?'Belum ada benda di Koleksiku.':'Belum ada benda yang cocok.')+'</span></p></section>';
   }
   function compare64(a,b,sort){
     return sort==='az'?a.keyword.localeCompare(b.keyword,'id'):sort==='base'?a.pos-b.pos:
@@ -176,9 +143,9 @@
     cards.sort((a,b)=>compare64(a.dataset,b.dataset,state.sort));
     root.querySelector('.vshelf').append(...cards);
     const empty=root.querySelector('[data-empty-item]');
-    empty.hidden=empty.dataset.wargaBusy==='true'||cards.some(b=>!b.hidden);
+    empty.hidden=cards.some(b=>!b.hidden);
     const filter=root.querySelector('[data-act="lp-filter64"]');
-    const filtered=!!root.querySelector('[data-type]:not([data-type="all"])[aria-pressed="true"]')||state.only||state.sort!=='base';
+    const filtered=!!root.querySelector('[data-type]:not([data-type="all"])[aria-pressed="true"]')||state.only||state.sort!=='base'||!!root.querySelector('[data-source]:not([data-source="all"])[aria-pressed="true"]');
     if(filtered&&!filter.querySelector('.lp64Dot'))filter.insertAdjacentHTML('beforeend','<span class="lp64Dot" aria-label="aktif"></span>');
     if(!filtered)filter.querySelector('.lp64Dot')?.remove();
   }
@@ -209,11 +176,13 @@
       root.querySelector('.lp64Filters').hidden=!state.open;
       t.setAttribute('aria-expanded',String(state.open));
     } else if (act === 'lp-creator64') {
-      C.sheet('<h2>Kreator</h2><p>Ajukan hadiah atau bingkai untuk dikurasi sebagai koleksi Collab.</p><button class="btn" data-act="lp-collab-sheet">Ajukan collectible</button><button class="btn b2" data-act="lp-submissions62">Status kurasi</button>');
+      C.sheet('<h2>Opsi Lapak</h2><button class="btn b2" data-open-gift-studio>Hadiah &amp; kemasan</button><h3>Kurasi Collab</h3><p class="sub">Ajukan desain pajangan atau bingkai untuk Koleksiku.</p><button class="btn" data-act="lp-collab-sheet">Ajukan collectible</button><button class="btn b2" data-act="lp-submissions62">Status kurasi</button>');
     } else if (act === 'lp-source62') {
+      if(t.dataset.source==='warga')return C.openApp('lapakwarga');
       S.curTab.lpSource62=t.dataset.source;C.refresh();
+      document.querySelector('[data-source][aria-pressed="true"]')?.focus({preventScroll:true});
     } else if (act === 'lp-retry62') {
-      await loadWarga62(true);
+      return C.openApp('lapakwarga');
     } else if (act === 'lp-submissions62') {
       const uid=String(S.user?.id||'');
       try{
@@ -236,7 +205,8 @@
       L.openCollabSubmitSheet();
     } else if (act === 'lw-detail') {
       var sid = t.getAttribute('data-id');
-      var found = [...(S.market || []),...(warga62.owner===String(S.user?.id)?warga62.items:[])].find(function (x) { return String(x.id) === String(sid); });
+      var found = (S.market || []).find(function (x) { return String(x.id) === String(sid); });
+      t.focus?.({preventScroll:true});
       L.openShopItemDetail(found);
     } else if (act === 'lw-receipt63'||act==='lw-resume63') {
       const uid=String(S.user?.id||''),intent=pending63(uid);
@@ -397,6 +367,7 @@
       var itemId = t.getAttribute('data-id');
       var invInfo = L.extractInvMap();
       var entry = invInfo.map[String(itemId)];
+      t.focus?.({preventScroll:true});
       L.openItemDetail(L.resolveCatalogItem(itemId, entry && entry.meta));
     } else if (act === 'lp-equip-toggle') {
       var eqId = t.getAttribute('data-id');

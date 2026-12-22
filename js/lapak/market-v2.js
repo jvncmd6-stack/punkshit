@@ -340,9 +340,11 @@
 
     return `<div data-market-v2>
       <div data-mv-nav>${nav()}</div>
+      ${L.recoveryButton63?.()||''}
       <div data-brief-tools class="kw64Links" role="group" aria-label="Galeri dan komisi">
-        <button type="button" data-open-showcase>Galeri</button><button type="button" data-open-commission>Komisi</button><details class="vbrief"><summary>Susun brief</summary>
+        <span class="kw69Note">Hasil dari kreator</span><button type="button" data-open-commission>Komisi</button><details class="vbrief"><summary>Susun brief</summary>
         <p>Sepakati biaya, tenggat, revisi, dan hak pakai dengan kreator. Menyalin brief tidak mengirim pesan atau memotong PSC.</p>
+        <button type="button" data-open-showcase>Galeri portofolio</button>
         <textarea rows="6" maxlength="1500" aria-label="Brief karya">${brief?esc(brief):`Karya yang dibutuhkan:
 Ukuran, format, dan referensi:
 Tenggat:
@@ -409,6 +411,8 @@ Izin penggunaan:`}</textarea>
         return;
       }
 
+      if(!b.isConnected || account!==String(S.user?.id||'') || S.curApp!=='lapakwarga')return;
+      b.focus({preventScroll:true});
       return L.openShopItemDetail(existing);
     }
 

@@ -98,7 +98,7 @@
         !['overview','accounts','mod'].includes(tab)) {
       tab = 'overview';
     }
-    var badgeMod = adminData.pendingMenfess.length;
+    var badgeMod = !panelLoading&&!panelError ? adminData.pendingMenfess.length : 0;
     var badgeCol = adminData.pendingCollabs.length;
     var badgeReq = adminData.pscRequests.length;
 
@@ -125,7 +125,7 @@
       tabsHtml += '<button class="tab' + (tab === 'owner' ? ' on' : '') + '" data-act="dl-tab" data-tab="owner">' + (isOwner() ? 'Brankas' : '💰 Izin PSC') + (badgeReq ? ' (' + badgeReq + ')' : '') + '</button>';
     }
     tabsHtml += '</div><p class="hint45">'+tips45[tab]+'</p>';
-    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-gallery53="review">Laporan galeri</button><button data-queue45>Pesan · '+badgeMod+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Laporan</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
+    if(tab==='mod')tabsHtml+='<div class="links44 mod45"><button data-gallery53="review">Laporan galeri</button><button data-queue45>Menfess masuk'+(badgeMod?' · '+badgeMod:'')+'</button>'+(isAdminOrOwner()?'<button data-replies45>Balasan</button><button data-secret45>Anonim &amp; laporan</button>':'')+'<button data-act="app" data-id="wanted">Ajakan</button></div>';
     if(tab==='event')tabsHtml+='<div class="links44"><button data-open-event-center>Kelola event &amp; RSVP</button><button data-builder45>Buat voting</button><button data-act="app" data-id="sidang">Hasil</button><button data-act="app" data-id="event">Kalender</button></div>';
 
     if (tab === 'overview') {
@@ -136,7 +136,7 @@
     }
 
     if (tab === 'accounts') return tabsHtml + window.PunkDalang.renderSecurityTab(adminData,true);
-    if (tab === 'mod') return tabsHtml + window.PunkDalang.renderSecurityTab(adminData);
+    if (tab === 'mod') return tabsHtml + (panelLoading||panelError ? '<p id="dl-mf-filter" class="hint45" role="status">'+(panelLoading?'Memeriksa antrean Menfess…':'Antrean Menfess belum bisa dipastikan. Pilih Muat ulang sebelum mengambil keputusan.')+'</p>' : window.PunkDalang.renderSecurityTab(adminData));
     if (tab === 'lapak' && isAdminOrOwner()) return tabsHtml + window.PunkDalang.renderCatalogTab(adminData);
     if (tab === 'event' && isAdminOrOwner()) return tabsHtml + window.PunkDalang.renderAssistantTab();
     if (tab === 'owner' && isAdminOrOwner()) return tabsHtml + window.PunkDalang.renderVaultTab(adminData, isOwner());

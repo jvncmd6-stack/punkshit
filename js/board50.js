@@ -121,14 +121,14 @@
        el('small','Dari '+item.name+' · hanya lu');
        if(item.photo){const image=el('img','');image.alt='Polaroid dari '+item.name;image.src=item.photo}
        if(item.body)el('p',item.body).className='paper52';
-       if(item.kind==='foto'&&item.photo){
-        const note=el('small','Pilihan pribadi. Polaroid tidak dikirim ke Story, Galeri, atau Chronicle.');note.className='traceSave58';
+       if((item.kind==='foto'&&item.photo)||(['surat','kado'].includes(item.kind)&&item.body)){
+        const note=el('small','Pilihan pribadi. Titipan tidak muncul di Story, Galeri, atau Chronicle.');note.className='traceSave58';
         const saveBtn=btn('Simpan ke Trace',async b=>{
          const res=await A.post('/api/memory-box/event-save',{id:Number(r.id)});
          if(!live()||!b.isConnected)return;
          if(String(res.owner)!==id||Number(res.id)!==Number(r.id)||res.saved!==true)throw Error('Simpanan belum terkonfirmasi.');
          b.textContent='✓ Tersimpan di Trace';
-         note.textContent='Ada di Trace → Event. Hapus bookmark di sana tanpa menghapus Polaroid asli.';
+         note.textContent='Ada di Trace → Event. Hapus bookmark di sana tanpa menghapus titipan asli.';
          if(!root.querySelector('[data-trace-event58]')){
           const link=btn('Buka Trace · Event',()=>{if(live())window.PunkMemoryBox?.open('event')});link.dataset.traceEvent58='';
          }

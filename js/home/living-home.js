@@ -35,18 +35,34 @@
     const duo=!!u&&Number(window.duoCount4)>0;
     $('priority').dataset.act='app';
     $('priority').removeAttribute?.('data-rooms36');
+    $('priority').removeAttribute?.('data-resume69');
+    $('priority').removeAttribute?.('data-open-first-letter69');
     $('priority').dataset.id = e ? 'event' : 'gue';
     $('eyebrow').textContent = e ? (start <= now ? 'BERLANGSUNG' : 'AGENDA TERDEKAT') : 'PUNK ID';
     $('headline').textContent = e ? e.title : u?.name || 'PunkID';
     $('subtitle').textContent = e ? new Date(start).toLocaleString('id-ID', {
       timeZone:'Asia/Jakarta', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
     }) + ' WIB  →' : 'Buka identitas dan pajangan →';
-    if(duo){
+    const first=!!u&&window.PunkWelcome69?.pending?.();
+    const resume=!!u&&(!e||start>now)&&window.resumeNotice69?.();
+    if(first){
+      delete $('priority').dataset.act;
+      $('priority').dataset.openFirstLetter69='';
+      $('eyebrow').textContent='BUAT LU';
+      $('headline').textContent='Surat Pertama';
+      $('subtitle').textContent='Buka sambutan Markas →';
+    }else if(duo){
       delete $('priority').dataset.act;
       $('priority').dataset.rooms36='';
       $('eyebrow').textContent='ARENA · DUO';
       $('headline').textContent=window.duoCount4+' sesi perlu dicek';
       $('subtitle').textContent='Buka undangan dan sesi →';
+    }else if(resume){
+      delete $('priority').dataset.act;
+      $('priority').dataset.resume69='';
+      $('eyebrow').textContent='SAMBUNG LAGI';
+      $('headline').textContent=resume.title;
+      $('subtitle').textContent=resume.action+' →';
     }
     $('headline').parentElement.title = $('headline').textContent;
   };
