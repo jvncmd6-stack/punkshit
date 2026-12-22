@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
+import { createRegister68, createRegisterHandler68 } from '../services/register68.mjs';
 import { getProfile65,saveProfile65,addThumb65 } from '../services/profile65.mjs';
 import {wantedList55} from '../services/wanted55.mjs';
 import {missions} from './missionRoutes.js';
 import { Router } from 'express';
 import { ENV } from '../config/env.js';
 import { db } from '../database/db.js';
-import { requireUser } from '../middlewares/authTma.js';
+import { queueTelegramAvatarSync, requireUser } from '../middlewares/authTma.js';
 import { uploadMem, processAndSaveImage } from '../middlewares/upload.js';
 import {
   formatUser,
@@ -130,14 +131,9 @@ async function refreshTelegramPhotoOnly(uid, tgUser, oldPhotoUrl) {
   } catch (_) {}
 }
 
-userRouter.get('/me', async (req, res) => {
+userRouter.get('/me', (req, res) => {
   const uid = String(req.tgUser.id);
-  let user = req.dbUser;
-
-  if (user && !user.photo_url) {
-    await refreshTelegramPhotoOnly(uid, req.tgUser, user.photo_url);
-    user = db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
-  }
+  const user = req.dbUser;
 
   const catalogMap = getFullCatalogMap();
 
@@ -221,42 +217,18 @@ userRouter.get('/me', async (req, res) => {
   });
 });
 
-userRouter.post('/register', async (req, res) => {
-  if (req.dbUser) {
-    return res.json({ user: attachExtraUserFields(req.dbUser), inv: [] });
-  }
-
-  const uid = String(req.tgUser.id);
-  const rawName = String(req.body?.name || req.tgUser.first_name || 'Warga').trim().slice(0, 24);
-  if (rawName.length < 2) {
-    return res.status(400).json({ error: 'Nama minimal 2 karakter cuy.' });
-  }
-
-  const totalUsers = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
-  const memberNo = `PSK-${String(1001 + totalUsers).padStart(4, '0')}`;
-  const role = (ENV.OWNER_IDS || []).includes(uid) ? 'owner' : 'member';
-  const now = Date.now();
-
-  db.prepare(`
-    INSERT INTO users (id, username, name, member_no, role, psc, presence, presence_at, created_at)
-    VALUES (?, ?, ?, ?, ?, 110, '🔥 Baru Masuk Markas', ?, ?)
-  `).run(uid, req.tgUser.username || '', rawName, memberNo, role, now, now);
-
-  db.prepare('INSERT INTO transactions (user_id, type, amount, note, created_at) VALUES (?, ?, ?, ?, ?)')
-    .run(uid, 'bonus', 110, 'Modal awal warga baru PunkID', now);
-
-  await refreshTelegramPhotoOnly(uid, req.tgUser, '');
-  const freshUser = db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
-
-  await broadcastToTelegram({
+userRouter.post('/register', createRegisterHandler68({
+  save: createRegister68(db, ENV.OWNER_IDS || []),
+  format: attachExtraUserFields,
+  photo: (uid, tgUser) => queueTelegramAvatarSync(uid, tgUser, ''),
+  welcome: ({ name, member_no: memberNo }) => broadcastToTelegram({
     target: 'group',
-    text: `🪪 <b>WARGA BARU RESMI GABUNG!</b>\n<b>${escHtml(rawName)}</b> (${memberNo}) baru aja cetak PunkID dan mampir ke markas. Selamat datang di tongkrongan!`,
+    text: `🪪 <b>WARGA BARU RESMI GABUNG!</b>\n<b>${escHtml(name)}</b> (${memberNo}) baru aja cetak PunkID dan mampir ke markas. Selamat datang di tongkrongan!`,
     buttonText: '🪪 LIHAT MARKAS',
-    feedText: `Warga baru ${rawName} (${memberNo}) resmi gabung ke markas!`
-  });
-
-  res.json({ user: attachExtraUserFields(freshUser), inv: [] });
-});
+    feedText: `Warga baru ${name} (${memberNo}) resmi gabung ke markas!`
+  }),
+  onEffectError: kind => console.warn(`[register] Efek samping ${kind} gagal.`)
+}));
 
 userRouter.post('/profile/banner', requireUser, uploadMem.single('banner'), async (req, res) => {
   try {

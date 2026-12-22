@@ -22,6 +22,15 @@ const cooldownCleanup = setInterval(() => {
 
 cooldownCleanup.unref();
 
+// Initial registration and ordinary startup share one cooldown. The account can
+// render its initials while Telegram is slow; an explicit photo action is separate.
+export function queueTelegramAvatarSync(uid, tgUser, expectedPhotoUrl = '') {
+  const now = Date.now();
+  if ((avatarSyncCooldown.get(uid) || 0) >= now) return Promise.resolve();
+  avatarSyncCooldown.set(uid, now + 5 * 60 * 1000);
+  return Promise.resolve().then(() => syncTelegramAvatar(uid, tgUser, { expectedPhotoUrl }));
+}
+
 // Endpoint migrasi browser khusus Owner yang memakai verifikasi query ?ownerId=
 const OWNER_BROWSER_PATHS = [
   '/admin/backup',
@@ -108,11 +117,11 @@ export function authTma(req, res, next) {
       });
     }
 
-    const now = Date.now();
     const isCustomPhoto = (user.photo_url || '').startsWith('/uploads/') && !(user.photo_url || '').includes('/pfp-');
-    if (!isCustomPhoto && (avatarSyncCooldown.get(uid) || 0) < now) {
-      avatarSyncCooldown.set(uid, now + 5 * 60 * 1000);
-      syncTelegramAvatar(uid, tgUser).catch(() => {});
+    // /register launches the initial photo lookup only for the created account.
+    const registering = req.method === 'POST' && /^\/register\/?$/i.test(req.path);
+    if (!registering && !isCustomPhoto) {
+      queueTelegramAvatarSync(uid, tgUser, user.photo_url || '').catch(() => {});
     }
   }
 

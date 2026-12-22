@@ -2,7 +2,9 @@ const {strict:assert}=require('assert'), fs=require('fs'), http=require('http'),
 const {chromium}=require('playwright');
 const root=process.cwd();
 const index=fs.readFileSync('index.html','utf8');
-const styles=[...index.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[0]+'>').join('');
+// The fixture mounts both rooms directly rather than running the real loader.
+const styles=[...index.matchAll(/(?:<link rel="stylesheet" href="|<template data-feature68="lapakwarga" data-href=")([^"]+)"/g)]
+  .map(([,url])=>'<link rel="stylesheet" href="'+url+'">').join('');
 const fixture=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${styles}
 <div id="ph" class="phone winter44"><main id="av" class="av open"><div class="nav"><button class="bk">‹ Beranda</button><span class="nt">Lapak</span><div></div></div><div class="sc" id="sc"><div id="bd" data-room42="lapak"></div></div></main><aside id="sh"></aside></div>

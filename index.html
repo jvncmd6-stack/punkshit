@@ -23,11 +23,11 @@
   <link rel="stylesheet" href="./css/final-polish.css?v=4101">
   <link rel="stylesheet" href="./css/feedback-center.css?v=4101">
   <link rel="stylesheet" href="./css/member-directory.css?v=4101">
-  <link rel="stylesheet" href="./css/market-v2.css?v=4101">
-  <link rel="stylesheet" href="./css/market-v2-controls.css?v=4101">
+  <template data-feature68="lapakwarga" data-href="./css/market-v2.css?v=4101"></template>
+  <template data-feature68="lapakwarga" data-href="./css/market-v2-controls.css?v=4101"></template>
   <link rel="stylesheet" href="./css/guided-experience.css?v=4101">
   <link rel="stylesheet" href="./css/interface-refinement.css?v=4101">
-  <link rel="stylesheet" href="./css/store-appearance.css?v=4101">
+  <template data-feature68="lapakwarga" data-href="./css/store-appearance.css?v=4101"></template>
   <link rel="stylesheet" href="./css/community-refinement.css?v=4101">
   <link rel="stylesheet" href="./css/natural-motion.css?v=4101">
   <link rel="stylesheet" href="./css/social-studio.css?v=4101">
@@ -47,7 +47,7 @@
 
   <link rel="stylesheet" href="./css/living-corner.css?v=4101">
   <link rel="stylesheet" href="./css/collectible-market.css?v=4101">
-<link rel="stylesheet" href="./css/markas-compact.css?v=6501">
+<link rel="stylesheet" href="./css/markas-compact.css?v=6801">
   <link rel="stylesheet" href="./css/modules-v32.css?v=4101">
   <link rel="stylesheet" href="./css/interior-v35.css?v=6501">
 <link rel="stylesheet" href="./css/v4.css?v=4101">
@@ -70,14 +70,14 @@
 <link rel="stylesheet" href="./css/play55.css?v=5501">
 <link rel="stylesheet" href="./css/community55.css?v=5501">
 <link rel="stylesheet" href="./css/kabar55.css?v=6501">
-<meta name="punkshit-build" content="6.7.1">
+<meta name="punkshit-build" content="6.8">
 <link rel="stylesheet" href="./css/snow-roll56.css?v=5601">
 <link rel="stylesheet" href="./css/season55.css?v=6301">
 <link rel="stylesheet" href="./css/secret57.css?v=5701">
 <link rel="stylesheet" href="./css/chronicle57.css?v=6201">
 <link rel="stylesheet" href="./css/board57.css?v=6701">
 <link rel="stylesheet" href="./css/tandem57.css?v=5701">
-<link rel="stylesheet" href="./css/memory57.css?v=5701">
+<template data-feature68="arena" data-href="./css/memory57.css?v=5701"></template>
 <link rel="stylesheet" href="./css/quiz57.css?v=5701">
 <link rel="stylesheet" href="./css/spark57.css?v=5701">
 <link rel="stylesheet" href="./css/trace58.css?v=6201">
@@ -100,6 +100,13 @@
 #ph #av #bd .doors65 .door65-copy small{font:400 12px/1.3 system-ui,sans-serif;color:#bdceda}
 #ph #av #bd .doors65 .door65-next{color:#a8c0d0;text-align:end}
 </style>
+<template data-feature68="arena" data-src="./js/arena/games-core.js?v=6301"></template>
+<template data-feature68="arena" data-src="./js/arena/games-extra.js?v=5701"></template>
+<template data-feature68="lapakwarga" data-src="./js/lapak/store-appearance-ui.js?v=4101"></template>
+<template data-feature68="lapakwarga" data-src="./js/lapak/market-v2-components.js?v=4101"></template>
+<template data-feature68="lapakwarga" data-src="./js/lapak/market-v2-views.js?v=6601"></template>
+<template data-feature68="lapakwarga" data-src="./js/lapak/store-customizer.js?v=4101"></template>
+<template data-feature68="lapakwarga" data-src="./js/lapak/market-v2.js?v=6601"></template>
 </head>
 <body>
   <div class="phone" id="ph">
@@ -168,6 +175,7 @@
     <!-- Home Screen -->
     <main class="home" id="home"><div class="lh-scroll" id="compact">
 <header><strong>PUNKSHIT<span>.OS</span></strong><button id="staff44" hidden data-act="app" data-id="dalang">Dalang</button></header>
+<section id="markas-connection68" hidden aria-label="Status Markas"><div role="status" aria-atomic="true"><strong id="markas-msg68"></strong><small id="markas-detail68"></small></div><button type="button" id="markas-retry68" data-act="markas-retry68">Coba lagi</button></section>
 <div id="moments" hidden></div>
 <button id="priority" data-act="app" data-id="gue"><small id="eyebrow">MARKAS</small><b id="headline">PunkID</b><span id="subtitle">Buka profil →</span>
 <svg viewBox="0 0 140 120" aria-hidden="true"><defs><linearGradient id="foil" x2=".7" y2="1"><stop stop-color="#fff5cd"/><stop offset=".55" stop-color="#edba54"/><stop offset="1" stop-color="#a35d18"/></linearGradient></defs><g transform="rotate(-16 70 60)"><rect x="15" y="37" width="110" height="68" rx="11" fill="#8d253c"/><rect x="15" y="29" width="110" height="68" rx="11" fill="url(#foil)"/><path d="M15 46H125V57H15Z" fill="#15253e"/><path d="M26 77H66M26 84H51" stroke="#70431b" stroke-width="3"/><circle cx="103" cy="76" r="14" fill="#ae2942"/><path d="M104 64L95 77H102L100 87L111 73H104Z" fill="#fff4cf"/></g></svg></button>
@@ -215,7 +223,8 @@
   <script src="./js/core/state.js?v=6501"></script>
   <script src="./js/core/fallback-views.js?v=6301"></script>
   <script src="./js/confirm49.js?v=4901"></script>
-  <script src="./js/core.js?v=6501"></script>
+  <script src="./js/core.js?v=6801"></script>
+  <script src="./js/core/feature68.js?v=6801"></script>
 
   <!-- 11 Modul Utama + Ruang Dalang -->
 
@@ -228,11 +237,9 @@
   <script src="./js/modules/04-kas.js?v=5501"></script>
   <script src="./js/arena/state.js?v=4101"></script>
   <script src="./js/arena/lobby.js?v=6501"></script>
-  <script src="./js/arena/games-core.js?v=6301"></script>
-  <script src="./js/arena/games-extra.js?v=5701"></script>
   <script src="./js/arena/yard36.js?v=5701"></script>
   <script src="./js/arena/arena-fx.js?v=4101"></script>
-  <script src="./js/modules/05-arena.js?v=4101"></script>
+  <script src="./js/modules/05-arena.js?v=6801"></script>
   <script src="./js/warga/profile-modal.js?v=6501"></script>
   <script src="./js/warga/social-hub.js?v=6301"></script>
   <script src="./js/warga/kotak-archive.js?v=6301"></script>
@@ -243,7 +250,7 @@
   <script src="./js/lapak/lapak-seller.js?v=6301"></script>
   <script src="./js/lapak/lapak-themes.js?v=6301"></script>
   <script src="./js/modules/08-lapak.js?v=6601"></script>
-  <script src="./js/lapak/commission-center.js?v=6301"></script>
+  <script src="./js/lapak/commission-center.js?v=6801"></script>
   <script src="./js/museum/museumHelpers.js?v=4101"></script>
   <script src="./js/museum/photobooth.js?v=4101"></script>
   <script src="./js/museum/museumViews.js?v=6601"></script>
@@ -264,12 +271,7 @@
   <script src="./js/story41.js?v=6601"></script>
   <script src="./js/snow-roll56.js?v=5601"></script><script src="./js/tree67.js?v=6701"></script><script src="./js/snow52.js?v=6701"></script><script src="./js/snow-workshop58.js?v=6301"></script><script src="./js/winter41.js?v=6701"></script>
   <script src="./js/home/moments36.js?v=6601"></script>
-  <script src="./js/lapak/store-appearance-ui.js?v=4101"></script>
-  <script src="./js/lapak/market-v2-components.js?v=4101"></script>
-  <script src="./js/lapak/market-v2-views.js?v=6601"></script>
-  <script src="./js/lapak/market-v2.js?v=6601"></script>
 
-  <script src="./js/lapak/store-customizer.js?v=4101"></script>
   <script src="./js/gifts/unboxing.js?v=4101"></script>
   <script src="./js/luxury/gift-motion-assets.js?v=4101"></script>
   <script src="./js/luxury/gift-packaging.js?v=4101"></script>
@@ -300,5 +302,5 @@
   <script src="./js/creative/showcase/gallery.js?v=4101"></script>
   <script src="./js/core/navigation-manager.js?v=4101"></script>
 
-<script src="./js/modules/01-markas.js?v=6501"></script><script src="./js/v4.js?v=5801"></script><script src="./js/interior42.js?v=4401"></script><script src="./js/december44.js?v=4701"></script><script src="./js/community45.js?v=6711"></script><script src="./js/live47.js?v=4701"></script><script src="./js/board50.js?v=6701"></script><script src="./js/tandem51.js?v=6301"></script><script src="./js/gallery53.js?v=5501"></script></body>
+<script src="./js/modules/01-markas.js?v=6501"></script><script src="./js/v4.js?v=5801"></script><script src="./js/interior42.js?v=4401"></script><script src="./js/december44.js?v=4701"></script><script src="./js/community45.js?v=6801"></script><script src="./js/live47.js?v=4701"></script><script src="./js/board50.js?v=6701"></script><script src="./js/tandem51.js?v=6301"></script><script src="./js/gallery53.js?v=5501"></script></body>
 </html>

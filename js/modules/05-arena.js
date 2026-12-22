@@ -5,7 +5,8 @@
   var S = C.S;
 
   C.Views.arena = function () {
-    return A.renderArena ? A.renderArena() : '<div class="rw"><small>Sebentar cuy, lagi nyiapin mesin Arena...</small></div>';
+    const draw = () => A.renderArena ? A.renderArena() : '<div class="rw"><small>Sebentar cuy, lagi nyiapin mesin Arena...</small></div>';
+    return window.PunkFeature68 ? window.PunkFeature68.render('arena', draw) : draw();
   };
 
   if (window.__punkArenaBound) return;

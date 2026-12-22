@@ -85,7 +85,7 @@ export async function notifyPrivateUser(targetUserId, text, { buttonText = '🪪
   }
 }
 
-export async function syncTelegramAvatar(userId, tgUserObj = null) {
+export async function syncTelegramAvatar(userId, tgUserObj = null, { expectedPhotoUrl = null } = {}) {
   const uid = String(userId);
   if (tgUserObj && tgUserObj.username !== undefined) {
     db.prepare('UPDATE users SET username = ? WHERE id = ?').run(tgUserObj.username || '', uid);
@@ -111,8 +111,11 @@ export async function syncTelegramAvatar(userId, tgUserObj = null) {
     await fs.promises.writeFile(savePath, buf);
 
     const publicUrl = `/uploads/banners/${filename}?v=${Date.now()}`;
-    db.prepare('UPDATE users SET photo_url = ? WHERE id = ?').run(publicUrl, uid);
-    return publicUrl;
+    const result = expectedPhotoUrl === null
+      ? db.prepare('UPDATE users SET photo_url = ? WHERE id = ?').run(publicUrl, uid)
+      : db.prepare("UPDATE users SET photo_url = ? WHERE id = ? AND COALESCE(photo_url,'') = ?")
+        .run(publicUrl, uid, expectedPhotoUrl);
+    return result.changes ? publicUrl : null;
   } catch {
     return null;
   }

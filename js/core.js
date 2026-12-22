@@ -12,6 +12,49 @@ window.PunkCore = (function () {
   var $ = function (id) { return document.getElementById(id); };
   var banTimer = null;
   var sessionReady = false;
+  let markasRequest=null,markasState='idle',markasTimer=0,sessionTimer=0,pendingEntry=null;
+  let bootStarted=false, firstDestinationDone=false, autoTries=0;
+  const bootDelay=[1800,4500];
+  const playable=key=>typeof key==='string'&&(Object.hasOwn(Views,key)||Object.hasOwn(CFG.ICONS||{},key));
+
+  function showMarkas(state){
+    markasState=state;
+    const box=$('markas-connection68'), title=$('markas-msg68'), detail=$('markas-detail68'), retry=$('markas-retry68');
+    if(!box||!title||!detail||!retry)return;
+    const visible=state!=='idle'&&state!=='ready';
+    box.hidden=!visible;
+    if(!visible)return;
+    let msg='',hint='';
+    if(state==='joining'){msg='Menghubungkan ke Markas…';hint='Halaman pilihan lu akan dibuka setelah terhubung.';}
+    if(state==='offline'){msg='Internet lagi putus';hint='Markas coba nyambung lagi saat koneksi balik.';}
+    if(state==='server'){msg='Markas belum bisa dihubungi';hint='Lu bisa coba lagi tanpa menutup Mini App.';}
+    if(state==='auth'){msg='Sesi Telegram belum bisa diverifikasi';hint='Tutup Mini App dan buka lagi dari Telegram.';}
+    if(state==='throttle'){msg='Markas lagi ramai';hint='Tunggu sebentar, lalu coba lagi.';}
+    if(title.textContent!==msg)title.textContent=msg;
+    if(detail.textContent!==hint)detail.textContent=hint;
+    retry.hidden=state==='auth'||state==='joining';
+    retry.disabled=state==='joining';
+  }
+
+  function autoResumeMarkas(reason){
+    if(sessionReady||markasRequest||markasState==='auth'||markasState==='throttle'||navigator.onLine===false||document.hidden)return;
+    if(reason==='online')autoTries=0;
+    syncFromServer(false);
+  }
+
+  function scheduleMarkas(){
+    clearTimeout(markasTimer);
+    if(markasState!=='server'||sessionReady||navigator.onLine===false||document.hidden||autoTries>=bootDelay.length)return;
+    markasTimer=setTimeout(()=>{markasTimer=0;autoResumeMarkas('timer')},bootDelay[autoTries++]);
+  }
+
+  function resumeFirstDestination(){
+    if(firstDestinationDone)return;
+    firstDestinationDone=true;
+    const requested=pendingEntry||tg?.initDataUnsafe?.start_param;
+    pendingEntry=null;
+    if(playable(requested))openApp(requested);
+  }
   var sheetTrigger55 = null;
 
   function notify(who, tag, txt) {
@@ -163,11 +206,10 @@ window.PunkCore = (function () {
     if (id === 'channel' || id === 'ch') return openExternalLink(CFG.CHANNEL_URL, 'Channel Markas');
 
     if (!S.user && !sessionReady) {
-      return notify(
-        'PUNKSHIT',
-        'Markas',
-        'Koneksi belum siap. Coba lagi.'
-      );
+      if(playable(id))pendingEntry=id;
+      if(markasRequest||markasState==='idle')showMarkas('joining');
+      $('markas-connection68')?.scrollIntoView?.({block:'nearest'});
+      return;
     }
 
     if (!S.user) {
@@ -233,16 +275,95 @@ window.PunkCore = (function () {
     renderHome();
   }
 
+  let signup68=null,signupFlight68=false;
+  const telegramActor68=()=>String(tg?.initDataUnsafe?.user?.id||'');
+  function signupDraft68(){
+    const actor=telegramActor68();
+    if(signup68?.actor!==actor)signup68={actor,name:'',uncertain:false};
+    return signup68;
+  }
+
   function openWelcomeSheet() {
-    var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
-    var defName = ((tgUser.first_name || '') + ' ' + (tgUser.last_name || '')).trim() || 'Warga Baru';
+    const draft=signupDraft68(),tgUser=tg?.initDataUnsafe?.user||{};
+    const defName=((tgUser.first_name||'')+' '+(tgUser.last_name||'')).trim().slice(0,24);
     sheet(
-      '<h1>Selamat datang!</h1>' +
-      '<p class="sub">Akun Telegram lu udah terdeteksi. Isi nama buat bikin Punk ID.</p>' +
+      '<form id="punk-signup68"><h1>Selamat datang!</h1>' +
+      '<p class="sub">Pilih nama tongkrongan buat PunkID lu.</p>' +
       '<label for="nk">Nama tongkrongan</label>' +
-      '<input id="nk" maxlength="24" value="' + esc(defName.slice(0, 24)) + '" autocomplete="off">' +
-      '<button class="btn" data-act="core-reg">Aktifkan Punk ID</button>'
+      '<input id="nk" name="name" minlength="2" maxlength="24" value="' + esc(draft.name||defName) + '" autocomplete="off" required>' +
+      '<button type="submit" class="btn">Aktifkan Punk ID</button>' +
+      '<p data-signup-note68 role="status"></p></form>'
     );
+    const form=$('punk-signup68');if(form?.addEventListener){
+      form.addEventListener('input',e=>{if(e.target.id==='nk')draft.name=e.target.value});
+      form.addEventListener('submit',e=>{e.preventDefault();signupAction68(form,draft);});
+      paintSignup68(form,draft);
+    }
+  }
+
+  function paintSignup68(form,draft,msg=''){
+    if(!form?.isConnected)return;
+    const action=form.querySelector('button[type="submit"]'),input=form.querySelector('#nk'),note=form.querySelector('[data-signup-note68]');
+    action.disabled=signupFlight68;input.readOnly=signupFlight68||draft.uncertain;
+    action.textContent=signupFlight68?(draft.uncertain?'Mengecek status…':'Mendaftarkan…'):draft.uncertain?'Cek status':'Aktifkan Punk ID';
+    note.textContent=msg||(draft.uncertain?'Status pendaftaran belum pasti. Cek dulu supaya lu nggak perlu daftar ulang.':'');
+  }
+
+  function signupComplete68(form,data,draft,confirmedByRead){
+    if(signupDraft68()!==draft||!data?.user?.id||(draft.actor&&String(data.user.id)!==draft.actor))return false;
+    // A verified user response is enough to enter even if the subsequent full refresh is slow.
+    S.user=data.user;S.inv=data.inv||[];
+    if(Array.isArray(data.catalog))S.catalog=data.catalog;
+    signup68=null;
+    if($('punk-signup68')?.isConnected&&$('sh')?.classList.contains('open'))shut();
+    refresh();
+    notify('PUNKSHIT','PunkID aktif',confirmedByRead?'Pendaftaran lu sudah tersimpan.': 'Selamat datang, '+S.user.name+'!');
+    const first=playable(pendingEntry)?pendingEntry:playable(tg?.initDataUnsafe?.start_param)?tg.initDataUnsafe.start_param:'gue';
+    pendingEntry=null;firstDestinationDone=true;
+    openApp(first);
+    return true;
+  }
+
+  async function signupAction68(form,draft){
+    if(signupFlight68||!form.isConnected||signupDraft68()!==draft)return;
+    const checkOnly=draft.uncertain, input=form.querySelector('#nk');
+    if(!checkOnly){
+      draft.name=input.value.trim();
+      if(draft.name.length<2){paintSignup68(form,draft,'Nama minimal 2 karakter.');input.focus();return;}
+    }
+    let msg='';signupFlight68=true;paintSignup68(form,draft);
+    const reconcile=async()=>{
+      const current=await API.get('/api/me');
+      if(signupDraft68()!==draft)return true;
+      if(current?.user){
+        if(!signupComplete68(form,current,draft,true))throw new Error('Pendaftaran belum bisa dikonfirmasi.');
+        return true;
+      }
+      if(current&&Object.hasOwn(current,'user')&&current.user===null){
+        draft.uncertain=false;msg='Akun belum tercatat. Nama lu tetap ada, bisa coba daftar lagi.';return false;
+      }
+      throw new Error('Status akun belum tersedia.');
+    };
+    try{
+      if(checkOnly){await reconcile();return;}
+      try{
+        const result=await API.post('/api/register',{name:draft.name});
+        if(!signupComplete68(form,result,draft,false))throw new Error('Pendaftaran belum bisa dikonfirmasi.');
+      }catch(err){
+        if(signupDraft68()!==draft)return;
+        const code=Number(err?.status);
+        if(code===400||code===422){msg=err.message;return;}
+        if(code===401||code===403){msg='Sesi Telegram belum bisa diverifikasi. Buka ulang dari Telegram.';return;}
+        // A lost POST response may have committed; never send a second POST automatically.
+        draft.uncertain=true;paintSignup68(form,draft);
+        await reconcile();
+      }
+    }catch{
+      if(signupDraft68()===draft){draft.uncertain=true;msg='Belum bisa memastikan status. Nama lu masih ada.';}
+    }finally{
+      signupFlight68=false;
+      if(signup68===draft)paintSignup68($('punk-signup68'),draft,msg);
+    }
   }
 
   // Silent Auto-Sync PP Telegram (1x per sesi buka web, tanpa menimpa bio/banner/stiker/nama)
@@ -276,11 +397,34 @@ window.PunkCore = (function () {
       });
   }
 
-  async function syncFromServer(silent) {
+  function syncFromServer(silent) {
+    if(markasRequest)return markasRequest;
+    if(!sessionReady){
+      clearTimeout(markasTimer);
+      if(navigator.onLine===false){showMarkas('offline');return Promise.resolve();}
+      if(!bootStarted){
+        bootStarted=true;
+        sessionTimer=setTimeout(()=>{if(!sessionReady&&markasRequest)showMarkas('joining')},650);
+      }else showMarkas('joining');
+    }
+    // Assign before reading the network. Retry, visibility and online events share one attempt.
+    markasRequest=Promise.resolve().then(()=>performSync(silent)).finally(()=>{
+      markasRequest=null;
+      clearTimeout(sessionTimer);
+      if(!sessionReady)scheduleMarkas();
+    });
+    return markasRequest;
+  }
+
+  async function performSync(silent) {
     var dot = $('sync-dot');
     try {
       var data = await API.get('/api/me');
+      if(!data||!Object.hasOwn(data,'user')||(data.user!=null&&!data.user.id))throw new Error('Data Markas belum lengkap.');
+      const opening=!sessionReady;
       sessionReady = true;
+      autoTries=0;clearTimeout(sessionTimer);clearTimeout(markasTimer);
+      showMarkas('ready');
       if (dot) dot.style.background = '#34C759';
 
       if (data.config) {
@@ -301,10 +445,7 @@ window.PunkCore = (function () {
         refresh();
         autoSyncTelegramPhoto();
 
-        if (!silent) {
-          var startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
-          if (startParam && (Views[startParam] || (CFG.ICONS && CFG.ICONS[startParam]))) openApp(startParam);
-        }
+        if(opening)resumeFirstDestination();
       } else {
         S.catalog = Array.isArray(data.catalog) ? data.catalog : [];
         renderHome();
@@ -312,8 +453,13 @@ window.PunkCore = (function () {
       }
     } catch (err) {
       if (dot) dot.style.background = '#FF453A';
+      if(!sessionReady){
+        const code=Number(err?.status);
+        showMarkas([401,403].includes(code)?'auth':code===429?'throttle':navigator.onLine===false?'offline':'server');
+        return;
+      }
       renderHome();
-      if (!silent) notify('PUNKSHIT', 'Koneksi terganggu', 'Markas lagi susah diakses. Coba buka lagi sebentar.');
+      if (!silent) notify('PUNKSHIT', 'Koneksi terganggu', 'Markas lagi susah diakses. Coba lagi sebentar.');
     }
   }
 
@@ -322,7 +468,10 @@ window.PunkCore = (function () {
     if (!t || t.disabled) return;
     var act = t.getAttribute('data-act');
 
-    if (act === 'app') openApp(t.getAttribute('data-id'), t);
+    if(act==='markas-retry68'){
+      autoTries=0;syncFromServer(false);
+    }
+    else if (act === 'app') openApp(t.getAttribute('data-id'), t);
     else if (act === 'close') {
       $('av').classList.remove('open');
       $('home').classList.remove('bk');
@@ -338,18 +487,7 @@ window.PunkCore = (function () {
         if (input) { input.focus(); input.scrollIntoView({block:'center'}); }
       }
     }
-    else if (act === 'core-reg') {
-      var name = ($('nk').value || '').trim();
-      if (name.length < 2) return;
-      t.disabled = true;
-      try {
-        var res = await API.post('/api/register', { name: name });
-        S.user = res.user; S.inv = res.inv || [];
-        shut(); refresh();
-        notify('PUNKSHIT', '→ Grup Punkshit', 'Selamat datang! ' + S.user.name + ' resmi jadi warga.');
-        setTimeout(function () { openApp('gue'); }, 600);
-      } catch (err) { t.disabled = false; notify('PUNKSHIT', 'Error', err.message); }
-    } else if (act === 'core-capsule') {
+    else if (act === 'core-capsule') {
       var unlockDate = ($('cap-date').value || '').trim();
       var message = ($('cap-msg').value || '').trim();
       if (!unlockDate || message.length < 5) return notify('PUNKSHIT', 'Lengkapi Data', 'Tanggal dan pesan minimal 5 karakter.');
@@ -396,6 +534,15 @@ window.PunkCore = (function () {
     }
   } catch (e) {}
 
+  window.addEventListener?.('online',()=>autoResumeMarkas('online'));
+  window.addEventListener?.('offline',()=>{
+    if(!sessionReady){clearTimeout(markasTimer);showMarkas('offline');}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&!sessionReady&&['server','offline'].includes(markasState)){
+      clearTimeout(markasTimer);autoResumeMarkas('visible');
+    }
+  });
   renderHome();
   syncFromServer(false);
 

@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import { ENV } from '../config/env.js';
+import { initRegister68 } from '../services/register68.mjs';
 import { initProfile65 } from '../services/profile65.mjs';
 
 export const db = new Database(ENV.DB_PATH);
@@ -20,6 +21,7 @@ function safeAddColumn(table, colDef) {
 }
 
 export function initDb() {
+  initRegister68(db);
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,

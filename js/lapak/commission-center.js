@@ -425,7 +425,7 @@
   L.openCommissionCenter=open;
 
   const previous=C.Views.lapakwarga;
-  C.Views.lapakwarga=function(){
+  const fallbackMarket=function(){
     const market=typeof previous==='function'?previous.apply(this,arguments):
       window.PunkCoreFallback?.getFallbackView('lapakwarga')||'';
     return `<section class="economyRongsok55">
@@ -434,6 +434,9 @@
       <button type="button" data-open-commission="create">Minta penawaran ›</button>
       <button type="button" data-open-commission="list">Status pesanan ›</button>
     </section>`+market;
+  };
+  C.Views.lapakwarga=function(){
+    return window.PunkFeature68 ? window.PunkFeature68.render('lapakwarga', fallbackMarket) : fallbackMarket();
   };
 
   document.addEventListener('click',e=>{
