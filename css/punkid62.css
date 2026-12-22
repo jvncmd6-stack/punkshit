@@ -300,3 +300,7 @@
 .pid67-layout .pid67-border-controls input{grid-column:1/-1}
 #ph #sh .pid67-edit-entry{display:flex;justify-content:space-between;align-items:center;min-height:44px;width:100%;margin:2px 0 12px;padding:0 12px;border:1px solid #b4ccf02c;border-radius:12px;background:#23324b;color:#f0f5fe;text-align:left;font:650 13px/1.2 system-ui}
 #ph #sh .pid67-edit-entry span{color:#bfdbff;font-size:17px}
+
+/* Existing border artwork may extend beyond the avatar; leave the name legible. */
+.pid651-coverbox .pid65-identity > .av-wrap + div{position:relative;z-index:8;min-width:0;pointer-events:none}
+#ph #sh .pid67-layout button[type=submit]:disabled{opacity:.5;cursor:default}

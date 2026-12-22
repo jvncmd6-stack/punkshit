@@ -358,20 +358,20 @@ userRouter.post('/profile/layout67', requireUser, (req,res)=>{
     const all=getFullCatalogMap();
     const owns=db.prepare('SELECT 1 FROM inventory WHERE user_id=? AND item_id=?');
     const pinned=parsePinnedGifts(row.pinned_gift_id).filter(id=>all.get(id)?.type==='gift'&&owns.get(uid,id));
-    if(!Array.isArray(coverOrder)||coverOrder.length!==Math.min(pinned.length,3)||
-       new Set(coverOrder).size!==coverOrder.length||coverOrder.some(id=>typeof id!=='string'||!pinned.includes(id))) {
+    if(coverOrder!==undefined&&(!Array.isArray(coverOrder)||coverOrder.length!==Math.min(pinned.length,3)||
+       new Set(coverOrder).size!==coverOrder.length||coverOrder.some(id=>typeof id!=='string'||!pinned.includes(id)))) {
       return invalid('Pajangan berubah. Buka lagi pengaturan sampul.');
     }
     if(border!==undefined&&border!==null){
       const {id,x,y,scale}=border;
       if(!id||id!==row.equipped_border_id||all.get(id)?.type!=='border'||!owns.get(uid,id)||
-        ![x,y,scale].every(Number.isFinite)||Math.abs(x)>8||Math.abs(y)>8||scale<.75||scale>1.1){
+        ![x,y,scale].every(Number.isFinite)||Math.abs(x)>35||Math.abs(y)>45||scale<.6||scale>1.6){
         return invalid('Border tidak aktif atau pengaturannya di luar batas.');
       }
       const map=parseJsonObject(row.border_adj);
-      db.prepare('UPDATE users SET border_adj=? WHERE id=?').run(JSON.stringify({...(Array.isArray(map)?{}:map),[id]:{x,y,scale}}),uid);
+      db.prepare('UPDATE users SET border_adj=? WHERE id=?').run(JSON.stringify({...(Array.isArray(map)?{}:map),[id]:{...map?.[id],x,y,scale}}),uid);
     }
-    db.prepare(`INSERT INTO profile_layout67(user_id,ordering) VALUES(?,?)
+    if(coverOrder!==undefined)db.prepare(`INSERT INTO profile_layout67(user_id,ordering) VALUES(?,?)
       ON CONFLICT(user_id) DO UPDATE SET ordering=excluded.ordering`).run(uid,JSON.stringify(coverOrder));
     return {user:attachExtraUserFields(db.prepare('SELECT * FROM users WHERE id=?').get(uid),all)};
   });

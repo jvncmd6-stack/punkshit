@@ -202,10 +202,11 @@
     return list;
   }
 
-  const bounded67=(n,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(n)?n:fallback));
+  const bounded67=(n,min,max,fallback)=>Math.max(min,Math.min(max,n!=null&&Number.isFinite(Number(n))?Number(n):fallback));
+  const borderLimits671={x:[-35,35],y:[-45,45],scale:[.6,1.6]};
   function border67(u){
     const id=u.equippedBorderId, raw=u.borderAdj?.[id]||{};
-    return {id,x:bounded67(raw.x,-8,8,0),y:bounded67(raw.y,-8,8,0),scale:bounded67(raw.scale,.75,1.1,1)};
+    return {id,x:bounded67(raw.x,...borderLimits671.x,0),y:bounded67(raw.y,...borderLimits671.y,0),scale:bounded67(raw.scale,...borderLimits671.scale,1)};
   }
 
   const profile65Icon=(d)=>'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
@@ -388,18 +389,30 @@
     const border=initial.id&&(u.equippedBorderUrl||C.findItem(initial.id)?.imageUrl||C.findItem(initial.id)?.image_url)?{...initial}:null;
     const names=order.length===3?['atas','kiri','kanan']:order.length===2?['atas','kanan']:['kanan'];
     const select=(id,i)=>'<label>Posisi '+names[i]+'<select data-slot67="'+i+'">'+items.map(it=>'<option value="'+C.esc(it.id)+'"'+(String(it.id)===id?' selected':'')+'>'+C.esc(it.name)+'</option>').join('')+'</select></label>';
-    const range=(name,label,min,max,value)=>'<label>'+label+' <output for="pid67-'+name+'">'+value+'</output><input type="range" name="'+name+'" id="pid67-'+name+'" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
+    const range=(name,label,min,max,value)=>'<label>'+label+' <output for="pid67-'+name+'">'+value+'</output><input type="range" name="'+name+'" id="pid67-'+name+'" step="any" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
     C.sheet('<form class="pid62-form pid67-layout"><h2>Atur letak di sampul</h2><div data-layout-preview67 inert></div>'+
-      (order.length?'<fieldset class="pid67-gift-controls"><legend>Hadiah di sampul</legend>'+order.map(select).join('')+'</fieldset>':'<p>Belum ada hadiah yang dipajang.</p>')+
-      (border?'<fieldset class="pid67-border-controls"><legend>Border avatar</legend>'+range('x','Kiri / kanan',-8,8,border.x)+range('y','Atas / bawah',-8,8,border.y)+range('scale','Ukuran (%)',75,110,Math.round(border.scale*100))+'<button type="button" data-layout-reset67>Reset border</button></fieldset>':(!order.length?'<p>Pakai border dari Koleksiku untuk atur posisinya di sini.</p>':''))+
-      (order.length||border?'<button type="submit" class="btn">Simpan susunan</button><p role="status"></p>':'')+'</form>');
+      (border?'<fieldset class="pid67-border-controls"><legend>Border avatar</legend>'+range('y','Atas / bawah',...borderLimits671.y,border.y)+range('x','Kiri / kanan',...borderLimits671.x,border.x)+range('scale','Ukuran (%)',60,160,border.scale*100)+'<button type="button" data-layout-reset67>Reset border ini</button></fieldset>':'')+
+      (order.length?'<fieldset class="pid67-gift-controls"><legend>Hadiah di sampul</legend>'+order.map(select).join('')+'</fieldset>':!border?'<p>Belum ada border atau gift yang dipasang.</p>':'')+
+      (order.length||border?'<button type="submit" class="btn" disabled>Simpan susunan</button><p role="status"></p>':'')+'</form>');
     const form=document.querySelector('.pid67-layout');if(!form)return;
     const preview=form.querySelector('[data-layout-preview67]'),btn=form.querySelector('[type="submit"]');
-    const controls=[...form.querySelectorAll('[data-slot67]')];
-    const read=()=>border?{id:border.id,x:+form.elements.x.value,y:+form.elements.y.value,scale:+form.elements.scale.value/100}:null;
+    const controls=[...form.querySelectorAll('[data-slot67]')], originalOrder=order.slice();
+    const touched=new Set(), initialControl={x:border?.x,y:border?.y,scale:border?.scale*100};
+    const read=()=>border?{id:border.id,...Object.fromEntries(['x','y','scale'].map(k=>{
+      const val=+form.elements[k].value;
+      return [k,touched.has(k)&&val!==initialControl[k]?(k==='scale'?val/100:val):border[k]];
+    }))}:null;
+    const changes=()=>{
+      const payload={},b=read();
+      if(order.some((id,i)=>id!==originalOrder[i]))payload.coverOrder=order.slice();
+      if(b&&['x','y','scale'].some(k=>b[k]!==border[k]))payload.border=b;
+      return payload;
+    };
+    let busy=false;
     const draw=()=>{
       const b=read();
-      if(b)for(const n of ['x','y','scale'])form.querySelector('output[for="pid67-'+n+'"]').value=form.elements[n].value;
+      if(b)for(const n of ['x','y','scale'])form.querySelector('output[for="pid67-'+n+'"]').value=Math.round(+form.elements[n].value);
+      if(btn)btn.disabled=busy||!Object.keys(changes()).length;
       const t=document.createElement('template');
       t.innerHTML=M.hero62({...u,coverOrder67:order,borderAdj:b?{[b.id]:b}:u.borderAdj});
       preview.replaceChildren(t.content.firstElementChild);
@@ -409,22 +422,33 @@
       if(j>=0)order[j]=order[i];
       order[i]=next; controls.forEach((field,k)=>field.value=order[k]); draw();
     };
-    for(const input of form.querySelectorAll('input[type=range]'))input.oninput=draw;
+    for(const input of form.querySelectorAll('input[type=range]')){
+      input.oninput=()=>{touched.add(input.name);draw()};
+      input.onkeydown=e=>{
+        const step={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
+        if(!Object.hasOwn(step,e.key))return;
+        e.preventDefault();
+        // 'Atas / bawah' uses negative pixels to raise the art.
+        const delta=input.name==='y'&&e.key.startsWith('Arrow')&&['ArrowUp','ArrowDown'].includes(e.key)?-step[e.key]:step[e.key];
+        input.value=String(bounded67(+input.value+delta*(e.shiftKey?5:1),+input.min,+input.max,0));input.oninput();
+      };
+    }
     const reset=form.querySelector('[data-layout-reset67]');
-    if(reset)reset.onclick=()=>{form.elements.x.value=0;form.elements.y.value=0;form.elements.scale.value=100;draw()};
+    if(reset)reset.onclick=()=>{for(const [k,v] of Object.entries({x:0,y:0,scale:100})){touched.add(k);form.elements[k].value=v}draw()};
     draw();
     if(!btn)return;
     const owns=()=>form.isConnected&&String(S.user?.id||'')===uid;
     form.onsubmit=async e=>{
       e.preventDefault();if(!owns()||btn.disabled)return;
-      const status=form.querySelector('[role=status]');status.textContent='Menyimpan susunan…';btn.disabled=true;
+      const payload=changes();if(!Object.keys(payload).length)return;
+      const status=form.querySelector('[role=status]');status.textContent='Menyimpan susunan…';busy=true;btn.disabled=true;
       try{
-        const result=await API.post('/api/profile/layout67',{coverOrder:order.slice(),border:read()});
+        const result=await API.post('/api/profile/layout67',payload);
         if(!owns())return;
         if(String(result?.user?.id||'')!==uid)throw Error('Susunan belum tersimpan.');
         S.user=result.user;C.shut();C.refresh();C.notify?.('PUNKSHIT','Profil','Susunan sampul tersimpan.');
       }catch(err){if(owns())status.textContent=err?.message||'Susunan belum tersimpan.';}
-      finally{if(owns())btn.disabled=false;}
+      finally{busy=false;if(owns())btn.disabled=!Object.keys(changes()).length;}
     };
   }
 
